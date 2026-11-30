@@ -162,8 +162,8 @@ pull request's `Workers Builds: kolwen` check rather than assumed.
 **How the pin moves.** `.github/dependabot.yml` has an `npm` entry that checks daily. Dependabot
 opens a pull request that edits `package.json` and the lockfile, and CI runs on it. A patch or
 minor bump then auto-merges once the required checks are green, through the existing
-`dependabot-auto-merge.yml`, which gates on the author being `dependabot[bot]` and on the update
-not being a major one, and has no filter by package ecosystem. **A major bump waits for the
+`dependabot-auto-merge.yml`, which gates on the author being `dependabot[bot]` and on the update being
+a patch or a minor one, and has no filter by package ecosystem. **A major bump waits for the
 owner**, and the pull request is assigned to the maintainer so it is seen. No Dependabot `npm`
 pull request has been observed yet.
 

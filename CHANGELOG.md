@@ -21,6 +21,7 @@ Section types map to bump size (keepachangelog.com/en/1.1.0):
 
 ### Changed  -> MAJOR
   ### Fixed / non-breaking ### Changed / ### Security -> PATCH
+This repository ships two packages, so its version headings name the package: `## [npm X.Y.Z]` or `## [py X.Y.Z]`, never a bare `## [X.Y.Z]`. A named divergence from the canon.
 Newest version first, each under `## [X.Y.Z] - YYYY-MM-DD`. A released entry is
 immutable -- to correct one, add a forward-pointing note in the NEW entry, never
 edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
@@ -193,6 +194,7 @@ the pointer to it.
   unchanged, and 72 hours returns only if counsel reads the Office's notice as binding providers.
 
 - `wrangler.jsonc` sets `upload_source_maps: true`, so a source map that cannot be resolved fails the upload instead of being skipped. `surface-check` holds that key at the top level of the file.
+- The Dependabot auto-merge step merges only a patch or a minor bump, by an allowlist of those two update types. An update of any other type, including a major bump, waits for a person.
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 
@@ -458,6 +460,10 @@ the pointer to it.
   every brand asset, and a post-deploy check comparing the live site to what is committed.
 - The contributor spine: contributing guide, code of conduct, this changelog, issue templates.
 - `THREAT_MODEL.md` says what the repository is, what it protects, and what a scanner finding about it covers.
+- A markdownlint configuration (`.markdownlint.json`) from the published-code canon, so the Markdown lint reads the same rules as the sibling repositories.
+- A front-door link check (`scripts/front-door-links.mjs`) in its own workflow. It fetches every outside link in the five front doors and fails on a link that no longer answers at the page it names.
+- A relative-link and anchor check (`scripts/link-check.mjs`) in its own workflow. It reads the repository's Markdown files and fails on a link to a file or heading that is not there.
+- A coverage report in its own workflow (`coverage.yml`). It runs the tests on the enumerated roster and reports line coverage; it sets no threshold.
 
 ## [npm 0.0.2] - 2026-11-03
 

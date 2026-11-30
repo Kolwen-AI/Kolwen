@@ -42,6 +42,8 @@ published from outside this tree, so its code is not here.
 | Code scanning | `.github/workflows/codeql.yml`, `.github/codeql/codeql-config.yml` | CodeQL on pushes, pull requests and a schedule. |
 | Scorecard | `.github/workflows/scorecard.yml` | OpenSSF Scorecard. |
 | Markdown lint | `.github/workflows/markdownlint.yml` | Lints the Markdown files. |
+| Link checks | `.github/workflows/link-check.yml`, `.github/workflows/front-door-links.yml` | `link-check.yml` checks that relative links and anchors in the repository's Markdown resolve. `front-door-links.yml` fetches the outside links of the five front doors and fails on one that no longer answers at the page it names. |
+| Coverage report | `.github/workflows/coverage.yml` | Runs the tests on the enumerated roster and uploads a line-coverage report. Report only: it sets no threshold and fails no run. |
 | Live check | `.github/workflows/deploy-check.yml` | Runs `post-deploy-check.mjs` against the live site when a push to `main` changes `web/`, `wrangler.jsonc` or the check itself, and on demand. |
 | Dependency updates | `.github/dependabot.yml`, `.github/workflows/dependabot-auto-merge.yml` | Version updates, and automatic merge of Dependabot patch and minor bumps once CI passes. |
 | Publishing | `.github/workflows/publish-pypi.yml`, `py/pyproject.toml` | Publishes the Python package on a `py-v*` tag or a manual run, with OIDC trusted publishing. No API token is stored. |
