@@ -2,6 +2,7 @@
 // A relative link in a markdown file must name a tracked file; a #fragment into a markdown file must match a heading slug of that file.
 // Read here: inline links and images ([text](target), ![alt](target)). Not read: reference-style definitions, bare autolinks, raw HTML links, and
 // every external link (scheme, or //host), which front-door-links.mjs checks at the page it names.
+// False reds, all loud and none silent: a target holding a ")" (`[x](a(1).md)`), an anchor to a setext heading (`Top\n===`, `#top`) and a directory link (`[d](docs/)`) are reported as findings.
 import { posix } from 'node:path';
 
 // GitHub's heading slug: lower-case, every character that is not a letter, number, mark, space, hyphen or underscore removed, each space a hyphen.

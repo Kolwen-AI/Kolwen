@@ -1,6 +1,6 @@
 name: link-check
 
-# Every relative link of every tracked markdown file names a tracked file, and every #anchor into a markdown file matches a heading slug of that
+# Every inline relative link of every tracked markdown file names a tracked file (reference definitions, raw HTML links and autolinks are not read), and every #anchor into a markdown file matches a heading slug of that
 # file (scripts/link-check.mjs; the rules in scripts/lib/link-check.mjs). markdownlint checks format; nothing else checks that a link resolves. External
 # links are front-door-links.yml's job. No paths: filter: a link can point at any tracked file, so every change runs the check (SKILL-REPO-PATTERN.md).
 on:

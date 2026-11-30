@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// link-check: every relative link of every tracked markdown file names a tracked file, and every #anchor into a markdown file matches a heading
+// link-check: every inline relative link of every tracked markdown file names a tracked file (reference definitions, raw HTML links and autolinks are not read), and every #anchor into a markdown file matches a heading
 // slug of that file (the rules: scripts/lib/link-check.mjs). Run from the repository root by .github/workflows/link-check.yml, and by hand.
 //
 // Usage:   node scripts/link-check.mjs
