@@ -6,7 +6,7 @@ name: front-door-links
 # scripts/front-door-links.mjs, fails loud on a 404, a page that no longer answers, a redirect that drops the page a deep link names, and a
 # "publishing soon" note beside a page that is live. An image whose host times out, answers a server error or rate limits is a WARN line and a
 # ::warning annotation that does not fail the run; before any warning it prints one ::notice titled front-door-links-count with both counts,
-# which the org's weekly watcher reads. It is copied from the canon (TheColliery/.github, templates/published-code) by blob, with one named divergence: GOVERNANCE.md and ACCESSIBILITY.md are left out of the list and the paths: filters, because this repository has neither.
+# which the org's weekly watcher reads. It is copied from the canon (TheColliery/.github, templates/published-code) by blob, with two named divergences: (1) GOVERNANCE.md and ACCESSIBILITY.md are left out of the list and the paths: filters, because this repository has neither; (2) the job's timeout-minutes is larger than the canon's, sized in the job's own comment.
 on:
   push:
     branches: [main]
