@@ -71,9 +71,15 @@ test('the probed set is every worker PATH, the cache-busted missing path and /st
 });
 
 test('a request that never answers is recorded as the class timeout, with no status', async () => {
-  const hangs = (url, init) => new Promise((_, rej) => init.signal.addEventListener('abort', () => {
-    const e = new Error('aborted'); e.name = 'TimeoutError'; rej(e);
-  }));
+  // The probe's deadline is an AbortSignal.timeout, and its timer is unref'd: alone it does not keep the event loop alive. So this fake holds a ref'd
+  // guard until the abort fires, and the guard's own rejection (no TimeoutError name) makes a missed abort fail the assertion instead of ending the file.
+  const hangs = (url, init) => new Promise((_, rej) => {
+    const guard = setTimeout(() => rej(new Error('the abort never fired')), 5000);
+    init.signal.addEventListener('abort', () => {
+      clearTimeout(guard);
+      const e = new Error('aborted'); e.name = 'TimeoutError'; rej(e);
+    });
+  });
   const recs = await runAvailability({ origin: 'https://example.invalid', paths: ['/'], timeoutMs: 30, fetchImpl: hangs, write: () => {} });
   assert.equal(recs[0].status, null);
   assert.equal(recs[0].error, 'timeout');
