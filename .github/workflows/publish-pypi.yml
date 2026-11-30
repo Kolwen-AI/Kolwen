@@ -60,7 +60,7 @@ jobs:
           printf '%s' "$TAG" | grep -Eq '^py-v[A-Za-z0-9._-]+$' || {
             echo "::error::refusing to publish: '$TAG' is not a py-v* tag name"; exit 1; }
 
-          api() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" \
+          api() { curl -sS --max-time 60 --fail-with-body -H "Authorization: Bearer $TOKEN" \
                     -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/$1"; }
 
           ref_json=$(api "git/ref/tags/$TAG") || {

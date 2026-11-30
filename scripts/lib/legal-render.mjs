@@ -450,7 +450,7 @@ export const NOSCRIPT_STYLE = '';
 //      the viewport; each language's h2 carries the same id (the renderer writes them in order), so the other page's section has the same id. With no such h2, the link goes to the top.
 // With the script blocked, the link still works and lands at the top of the other page.
 export const SCRIPT = `(function () {
-  try { localStorage.removeItem('kolwen-lang'); } catch (e) {}
+  try { localStorage.removeItem('kolwen-lang'); } catch (e) { /* storage may be blocked (a private window, site data cleared): nothing to clear */ }
   function sectionAbove() {
     var found = null, hs = document.querySelectorAll('main h2[id]');
     for (var i = 0; i < hs.length; i++) { if (hs[i].getBoundingClientRect().top < 1) found = hs[i].id; else break; }

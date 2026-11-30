@@ -141,7 +141,7 @@ class RunTests(TestCase):
 class CliTests(TestCase):
     def _run(self, *args):
         return subprocess.run([sys.executable, str(HERE / "measure.py"), *args],
-                              capture_output=True, text=True, encoding="utf-8")
+                              capture_output=True, text=True, encoding="utf-8", timeout=60)
 
     def test_help_exits_zero_and_names_both_modes(self):
         r = self._run("--help")

@@ -157,7 +157,8 @@ test('with SUBSCRIBE on (test only): a subscribe stores verified false and a tok
 // The address check runs in a child with a heap cap and a kill timer: a check that goes super-linear is killed, and the test fails.
 const ADDRESS_CHILD = [
   "const { handleSubscription } = await import(process.argv[1]);",
-  "const email = 'a@' + 'a.'.repeat(40000) + '@';",
+  // 2000 characters: under the body cap (worker/index.mjs MAX_SUBSCRIBE_BODY, 4096 bytes), so the address check is what is timed. An over-cap body is refused by the cap before the check, and scripts/worker-headers.test.mjs proves that.
+  "const email = 'a@' + 'a.'.repeat(1000) + '@';",
   "const req = new Request('https://kolwen.com/subscribe', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ email }) });",
   "const t0 = performance.now();",
   "const res = await handleSubscription(req, { SUBSCRIBE: 'on', SUBSCRIBERS: { put: async () => {} } });",

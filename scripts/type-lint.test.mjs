@@ -140,8 +140,11 @@ test('the safe-area gutters are max(our minimum, env(safe-area-inset-*)), so the
 });
 
 // ── the rule in the gate every push runs ─────────────────────────────────────────────────────────────────────────
+// The git ls-files figure the other test files use (fonts.test.mjs, gate-residue.test.mjs, legal-pages.test.mjs: 30 s).
+const GIT_TIMEOUT_MS = 30_000;
+
 test('surface-check rule 21 checks each page on its own: a page it cannot check is one FAIL line naming it, the other pages are still checked, and nothing is a stack trace', () => {
-  const tracked = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean);
+  const tracked = execSync('git ls-files', { cwd: ROOT, encoding: 'utf8', timeout: GIT_TIMEOUT_MS }).split('\n').filter(Boolean);
   const dir = mkdtempSync(join(tmpdir(), 'rule21-'));
   const home = join(dir, '.sandbox-home');
   mkdirSync(home, { recursive: true });

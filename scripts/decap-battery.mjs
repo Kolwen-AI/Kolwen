@@ -79,8 +79,12 @@ export function outgoingPrompts(lbl = label(), bs = blocks()) {
 }
 
 // ── the socket: OpenAI-compatible, so a second IC qualifies without a rewrite ────────────────
+// A model call: a generated answer is slower than an address lookup, so it gets a longer deadline than the 20 s the room uses for API reads.
+const ENDPOINT_TIMEOUT_MS = 60_000;
+
 async function askEndpoint(prompt) {
   const r = await fetch(process.env.KOLWEN_IC_ENDPOINT, {
+    signal: AbortSignal.timeout(ENDPOINT_TIMEOUT_MS),
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.KOLWEN_IC_KEY}` },
     body: JSON.stringify({ model: label().model_id, messages: [{ role: 'user', content: prompt }], temperature: 0 }),
@@ -103,8 +107,20 @@ export function measureCutoff(replies) {
   return known.length ? Math.max(...known) : null;
 }
 
+// One request, caught: a failed or timed-out item is recorded and the run goes on, so the answers already collected are saved.
+async function attempt(ask, prompt, perItem, block, failures) {
+  try { return await ask(prompt, perItem); }
+  catch (e) {
+    const why = String((e && (e.name || e.message)) || e).slice(0, 120);
+    failures.push({ block, why });
+    console.error(`  ${block}: FAIL, the request did not answer (${why}); the run goes on`);
+    return null;
+  }
+}
+
 export async function runBattery(ask, outDir, bs = blocks()) {
   const replies = [];
+  const failures = [];
   for (const b of bs) {
     if (isPerItem(b.name)) {
       for (const [i, raw] of items(b.body).entries()) {
@@ -113,10 +129,12 @@ export async function runBattery(ask, outDir, bs = blocks()) {
           console.error(`  ${b.name}#${i + 1}: SKIPPED, not passed — <MODEL> has no labelled model id`);
           continue;
         }
-        replies.push({ block: `${b.name}#${i + 1}`, prompt: item, reply: await ask(item, true) });
+        const reply = await attempt(ask, item, true, `${b.name}#${i + 1}`, failures);
+        if (reply !== null) replies.push({ block: `${b.name}#${i + 1}`, prompt: item, reply });
       }
     } else {
-      replies.push({ block: b.name, prompt: b.body, reply: await ask(b.body, false) });
+      const reply = await attempt(ask, b.body, false, b.name, failures);
+      if (reply !== null) replies.push({ block: b.name, prompt: b.body, reply });
     }
   }
   // A verdict with no raw answers saved is a claim. Save before asserting, always.
@@ -131,6 +149,7 @@ export async function runBattery(ask, outDir, bs = blocks()) {
     }
     writeFileSync(`${outDir}/index.json`, JSON.stringify({ at: new Date().toISOString(), label: label(), blocks: replies.map(r => r.block) }, null, 2));
   }
+  replies.failures = failures;
   return replies;
 }
 
@@ -241,9 +260,15 @@ else if (started) {
     else if (!process.env.KOLWEN_IC_ENDPOINT) { fail('KOLWEN_IC_ENDPOINT is not set — refusing to report a pass without measuring.'); }
     else {
       const out = `.decap-runs/${new Date().toISOString().replace(/[:.]/g, '-')}`;
-      const v = assertChipMatchesLabel(await runBattery(askEndpoint, out), lbl);
+      const replies = await runBattery(askEndpoint, out);
       console.log(`raw replies saved to ${out}`);
-      if (v.ok === false) fail(`SELF-DECAP FAILED: ${v.why}`); else console.log(`SELF-DECAP passed: ${v.why}`);
+      if (replies.failures.length) {
+        for (const f of replies.failures) fail(`FAIL ${f.block}: the request did not answer (${f.why})`);
+        fail(`SELF-DECAP not run to the end: ${replies.failures.length} item(s) did not answer; the answers collected are saved in ${out}`);
+      } else {
+        const v = assertChipMatchesLabel(replies, lbl);
+        if (v.ok === false) fail(`SELF-DECAP FAILED: ${v.why}`); else console.log(`SELF-DECAP passed: ${v.why}`);
+      }
     }
   }
 }

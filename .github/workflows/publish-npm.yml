@@ -67,7 +67,7 @@ jobs:
           printf '%s' "$TAG" | grep -Eq '^npm-v[0-9]+\.[0-9]+\.[0-9]+$' || {
             echo "::error::refusing to publish: '$TAG' is not an npm-vX.Y.Z tag name"; exit 1; }
 
-          api() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" \
+          api() { curl -sS --max-time 60 --fail-with-body -H "Authorization: Bearer $TOKEN" \
                     -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/$1"; }
 
           ref_json=$(api "git/ref/tags/$TAG") || {
@@ -113,7 +113,7 @@ jobs:
           tagname=$(printf '%s' "$tag_json" | jq -r '.tag')
           bind="$RUNNER_TEMP/bind"
           mkdir -p "$bind/scripts/lib"
-          fetch_guard() { curl -sS --fail-with-body -H "Authorization: Bearer $TOKEN" \
+          fetch_guard() { curl -sS --max-time 60 --fail-with-body -H "Authorization: Bearer $TOKEN" \
                             -H "Accept: application/vnd.github.raw" \
                             "https://api.github.com/repos/$REPO/contents/$1?ref=$GITHUB_SHA" -o "$bind/$1"; }
           fetch_guard scripts/npm-release-guard.mjs || {

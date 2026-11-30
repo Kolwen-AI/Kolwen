@@ -142,6 +142,30 @@ export function emailShape(email) {
 }
 const TOKEN_SHAPE = /^[0-9a-f]{48}$/;
 
+// R-079: the largest form body /subscribe reads. One address is under 300 bytes; the cap is generous and refuses a body that would be parsed whole.
+const MAX_SUBSCRIBE_BODY = 4096;
+
+// Reads the request body up to MAX_SUBSCRIBE_BODY bytes, from its declared length first and from the stream otherwise. Null when over the cap: the body is not parsed.
+async function boundedBody(request) {
+  const declared = Number(request.headers.get('content-length') ?? 0);
+  if (declared > MAX_SUBSCRIBE_BODY) return null;
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_SUBSCRIBE_BODY) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let at = 0;
+  for (const chunk of chunks) { bytes.set(chunk, at); at += chunk.byteLength; }
+  return bytes;
+}
+
 // /subscribe, switched off by default: while SUBSCRIBE is not "on" both methods answer 404 and the store is not touched. Returns null for any other path.
 // A subscriber is stored under a random token as { email, verified: false, created }; no mail is sent in this build.
 export async function handleSubscription(request, env) {
@@ -150,7 +174,11 @@ export async function handleSubscription(request, env) {
   const off = env.SUBSCRIBE !== 'on' || !env.SUBSCRIBERS;
   if (off) return secured(new Response('not found', { status: 404 }), url.hostname);
   if (request.method === 'POST') {
-    const email = String((await request.formData().catch(() => null))?.get('email') ?? '').trim();
+    const body = await boundedBody(request);
+    if (body === null) return text('request body too large', 413, url.hostname);
+    // parsed here, never returned: a Request carries the bytes so the form is read the same way the route read it before the cap
+    const form = await new Request(request.url, { method: 'POST', headers: { 'content-type': request.headers.get('content-type') ?? '' }, body }).formData().catch(() => null);
+    const email = String(form?.get('email') ?? '').trim();
     if (!emailShape(email)) return text('enter an email address', 400, url.hostname);
     const token = [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, '0')).join('');
     await env.SUBSCRIBERS.put(token, JSON.stringify({ email, verified: false, created: new Date().toISOString() }));
@@ -168,6 +196,7 @@ export async function handleSubscription(request, env) {
 // The paths the Worker answers itself. Every other path goes to the assets; a navigation to one of these reaches the Worker only through run_worker_first (wrangler.jsonc).
 // RFC 8461 policy for mta-sts.kolwen.com: testing mode, served on that host only (LWK-220 item 1; dark until its DNS record exists). The body is the design's, CRLF line endings.
 const mtaStsResponse = (method, host = '') => secured(new Response(method === 'HEAD' ? null : MTA_STS_POLICY, { headers: { 'content-type': 'text/plain; charset=utf-8', 'content-length': String(new TextEncoder().encode(MTA_STS_POLICY).length), 'cache-control': 'no-store' } }), host);
+// R-109 (the head's ruling, 2026-11-30): /status.json and the MTA-STS policy are read-only GETs and owe no app-level rate limit. /subscribe owes a rate limit and CSRF protection before it is switched on, as it owes them now that its route is in code.
 export const WORKER_ROUTES = ['/status.json', '/subscribe', MTA_STS_PATH];
 
 export default {

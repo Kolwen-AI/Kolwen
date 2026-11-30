@@ -19,8 +19,13 @@ const note = (f, msg) => fail.push(`${f}: ${msg}`);
 
 // A tracked file the gate cannot read (deleted from the disk, or without read permission) is named here and left out of the list, so the rules after it still run.
 // Before this, the first bare read threw and the whole gate stopped with a stack trace.
+// The git ls-files figure the other test files use (fonts.test.mjs, gate-residue.test.mjs, legal-pages.test.mjs: 30 s).
+const GIT_TIMEOUT_MS = 30_000;
 const unreadable = []; // tracked files the disk does not hold, so no rule reads them
-const tracked = execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter(Boolean).filter(f => {
+let listed = [];
+try { listed = execSync('git ls-files', { encoding: 'utf8', timeout: GIT_TIMEOUT_MS }).split('\n').filter(Boolean); }
+catch (e) { note('git ls-files', 'the tracked-file inventory did not finish (' + (e.code || e.signal || e.message) + '), so no rule ran on the tree'); }
+const tracked = listed.filter(f => {
   try { readFileSync(f); return true; }
   catch (e) { unreadable.push(f); note(f, `could not be read (${e.code || e.message}), so the rules that read it do not check it`); return false; }
 });
