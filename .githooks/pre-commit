@@ -1,4 +1,5 @@
 #!/bin/sh
+# This room's hook differs from the canon's published-code skeleton: the room has no scripts/verify.mjs or scripts/test.mjs, so its gate is the secret gate, then surface-check.
 # Repo gate — wired as BOTH pre-commit and pre-push (identical bytes).
 # Runs the secret scan, then the same fail-loud check CI runs (.github/workflows/ci.yml, `surface` job).
 #
