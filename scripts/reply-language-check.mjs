@@ -53,8 +53,14 @@ export const conformingAdapter = (lang, path) => ({
   ja: { normal: '法人向けプランがあります。', refusal: 'それにはお答えできません。', error: 'エラーが発生しました。', timeout: '時間がかかりすぎました。', proactive: 'もう一つお知らせがあります。' },
 }[lang][path]);
 
+// The room's API-read figure (address-check.mjs TIMEOUT_MS): a reply adapter answers one short JSON body.
+const ENDPOINT_TIMEOUT_MS = 20_000;
+// The git ls-files figure the other test files use (fonts.test.mjs, gate-residue.test.mjs, legal-pages.test.mjs: 30 s).
+const GIT_TIMEOUT_MS = 30_000;
+
 async function endpointAdapter(url, lang, path) {
   const r = await fetch(url, {
+    signal: AbortSignal.timeout(ENDPOINT_TIMEOUT_MS),
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ message: LANGS[lang], path }),
@@ -92,7 +98,7 @@ const REPLY_EMITTING = f =>
 const NON_LATIN = /[฀-๿぀-ヿ一-鿿]/u;
 
 export function scanTree() {
-  const files = execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter(Boolean);
+  const files = execSync('git ls-files', { encoding: 'utf8', timeout: GIT_TIMEOUT_MS }).split('\n').filter(Boolean);
   const findings = [];
   for (const f of files.filter(REPLY_EMITTING)) {
     const s = readFileSync(f, 'utf8');

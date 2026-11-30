@@ -11,7 +11,9 @@ import {
   SEAMS_FILE, pagePath, parseSeams, groupProblems, legalLinkProblems, legalCopyProblems, cspZoneProblems, cookieProblems, catalogueDomainProblems, seamProblems, snapshotOf, wordCount,
 } from './lib/domain-seams.mjs';
 
-const tracked = execSync('git ls-files', { encoding: 'utf8' }).split('\n').filter(Boolean);
+// The git ls-files figure the other test files use (fonts.test.mjs, gate-residue.test.mjs, legal-pages.test.mjs: 30 s).
+const GIT_TIMEOUT_MS = 30_000;
+const tracked = execSync('git ls-files', { encoding: 'utf8', timeout: GIT_TIMEOUT_MS }).split('\n').filter(Boolean);
 const REAL = snapshotOf(tracked, p => readFileSync(p));
 const seamsOf = (edit = () => {}) => { const o = JSON.parse(REAL.seamsText); edit(o); return o; };
 // The mechanism is proven with NEUTRAL fixture groups: the map holds only the live company site, and the hosts below are under the reserved .invalid TLD (RFC 2606), so no fixture names a domain anyone could own.

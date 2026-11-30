@@ -36,7 +36,7 @@ async function main() {
   const [sha, maxS = '500'] = process.argv.slice(2);
   const end = Date.now() + Number(maxS) * 1000;
   for (;;) {
-    const j = await (await fetch(`https://api.github.com/repos/Kolwen-AI/Kolwen/commits/${sha}/check-runs?per_page=100`, { headers: H })).json();
+    const j = await (await fetch(`https://api.github.com/repos/Kolwen-AI/Kolwen/commits/${sha}/check-runs?per_page=100`, { headers: H, signal: AbortSignal.timeout(20_000) })).json();
     const runs = j.check_runs || [];
     const v = judge(runs);
     if (v.state !== 'open' || Date.now() > end) {

@@ -9,7 +9,7 @@ export function githubToken(name) {
   if (!NAMES.has(name)) throw new Error(`unknown token name: ${name}`);
   let tok = process.env[name] || '';
   if (!tok && process.platform === 'win32') {
-    tok = execFileSync('powershell', ['-NoProfile', '-Command', `[Environment]::GetEnvironmentVariable('${name}','User')`]).toString().trim();
+    tok = execFileSync('powershell', ['-NoProfile', '-Command', `[Environment]::GetEnvironmentVariable('${name}','User')`], { timeout: 10_000 /* the Windows registry read: the figure address-check.mjs uses for its reg query */ }).toString().trim();
   }
   if (!tok) throw new Error(`${name} is not set (process or Windows User environment)`);
   return tok;

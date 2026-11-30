@@ -79,8 +79,12 @@ export function outgoingPrompts(lbl = label(), bs = blocks()) {
 }
 
 // ── the socket: OpenAI-compatible, so a second IC qualifies without a rewrite ────────────────
+// A model call: a generated answer is slower than an address lookup, so it gets a longer deadline than the 20 s the room uses for API reads.
+const ENDPOINT_TIMEOUT_MS = 60_000;
+
 async function askEndpoint(prompt) {
   const r = await fetch(process.env.KOLWEN_IC_ENDPOINT, {
+    signal: AbortSignal.timeout(ENDPOINT_TIMEOUT_MS),
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.KOLWEN_IC_KEY}` },
     body: JSON.stringify({ model: label().model_id, messages: [{ role: 'user', content: prompt }], temperature: 0 }),
