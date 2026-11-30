@@ -75,7 +75,9 @@ export async function runMatrix(adapter) {
   const fails = [];
   for (const lang of Object.keys(LANGS)) {
     for (const path of PATHS) {
-      const reply = await adapter(lang, path);
+      let reply;
+      try { reply = await adapter(lang, path); }
+      catch (e) { fails.push({ lang, path, got: 'no answer', reply: String((e && (e.name || e.message)) || e).slice(0, 120) }); continue; }
       const got = replyLanguage(reply);
       if (got !== lang) fails.push({ lang, path, got, reply: reply.slice(0, 60) });
     }
