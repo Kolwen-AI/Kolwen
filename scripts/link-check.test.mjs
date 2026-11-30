@@ -101,6 +101,17 @@ test('RED: a double-backtick code span hides the link inside it, as CommonMark d
   assert.equal(r.findings.length, 0, JSON.stringify(r.findings));
 });
 
+test('RED: a code span opens at the first backtick of its run, so a link after a two-backtick run is still read', () => {
+  const r = checkLinks([{ path: 'README.md', text: '``[bad](missing.md)`\n' }], ['README.md']);
+  assert.equal(r.findings.length, 1, JSON.stringify(r.findings));
+  assert.match(r.findings[0].reason, /missing\.md/);
+});
+
+test('a backslash before a letter stays in the destination, as CommonMark keeps it', () => {
+  const r = checkLinks([{ path: 'README.md', text: '[x](a\\b.md)\n' }], ['README.md', 'a\\b.md']);
+  assert.equal(r.findings.length, 0, JSON.stringify(r.findings));
+});
+
 test('RED: an image nested inside a linked image is checked, not hidden by the outer link', () => {
   const r = checkLinks([{ path: 'README.md', text: '[![logo](missing.png)](README.md)\n' }], ['README.md']);
   assert.equal(r.findings.length, 1, JSON.stringify(r.findings));

@@ -61,7 +61,7 @@ export function headingSlugs(text) {
 
 // Replaces every inline code span with spaces of the same length, so a link inside a span is not read and the columns stay put. A span opens with
 // a backtick run and closes with a run of the SAME length (CommonMark), so ``[x](y)`` is one span.
-const CODE_SPAN = /(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g;
+const CODE_SPAN = /(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g;
 const blankCodeSpans = line => line.replace(CODE_SPAN, span => ' '.repeat(span.length));
 
 // Checks every relative link of the files. files: [{ path, text }] (the markdown files); tracked: the repository's tracked paths (default: the
