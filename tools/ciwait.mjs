@@ -5,6 +5,8 @@
 import { githubToken } from './github-token.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+// The room's API-read figure (scripts/address-check.mjs TIMEOUT_MS): one check-runs page per poll.
+const TIMEOUT_MS = 20_000;
 
 export const FAILING = new Set(['failure', 'cancelled', 'timed_out', 'action_required', 'startup_failure']);
 
@@ -36,7 +38,7 @@ async function main() {
   const [sha, maxS = '500'] = process.argv.slice(2);
   const end = Date.now() + Number(maxS) * 1000;
   for (;;) {
-    const j = await (await fetch(`https://api.github.com/repos/Kolwen-AI/Kolwen/commits/${sha}/check-runs?per_page=100`, { headers: H, signal: AbortSignal.timeout(20_000) })).json();
+    const j = await (await fetch(`https://api.github.com/repos/Kolwen-AI/Kolwen/commits/${sha}/check-runs?per_page=100`, { headers: H, signal: AbortSignal.timeout(TIMEOUT_MS) })).json();
     const runs = j.check_runs || [];
     const v = judge(runs);
     if (v.state !== 'open' || Date.now() > end) {

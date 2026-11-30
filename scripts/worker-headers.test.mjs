@@ -120,9 +120,11 @@ test('R-079: /subscribe answers 413 to a form body over the cap, declared or str
   const big = 'x'.repeat(10 * 1024);
   const stored = [];
   const on = { SUBSCRIBE: 'on', SUBSCRIBERS: { put: async (k, v) => { stored.push(k, v); }, delete: async () => {}, get: async () => null, list: async () => ({ keys: [] }) } };
-  const declared = new Request('https://kolwen.com/subscribe', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'email=' + big });
+  // The length is set explicitly: a Request built from a string body carries no content-length, so the declared branch would never run.
+  const declared = new Request('https://kolwen.com/subscribe', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'content-length': String(6 + big.length) }, body: 'email=' + big });
   const a = await worker.fetch(declared, on);
   assert.equal(a.status, 413, 'a declared oversized body is refused');
+  assert.equal(declared.bodyUsed, false, 'and refused before its body is read (the declared branch, not the stream bound)');
   const streamed = new Request('https://kolwen.com/subscribe', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('email=' + big)); c.close(); } }), duplex: 'half' });
   const b = await worker.fetch(streamed, on);
   assert.equal(b.status, 413, 'a streamed oversized body with no length is refused');

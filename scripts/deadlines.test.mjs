@@ -2,13 +2,17 @@
 // deadline set in code (common/coding-style.md Error Handling item 6; common/testing.md Determinism; powershell/runtime.md §1).
 // Node: fetch needs a signal; execSync, execFileSync and spawnSync need a timeout; an async child (spawn, exec, execFile)
 // needs a timeout or a kill timer named in EXEMPT. PowerShell: Invoke-RestMethod and Invoke-WebRequest need -TimeoutSec.
+// READ: .mjs/.js/.cjs files (fetch; execSync, execFileSync, spawnSync; spawn, exec, execFile), .ps1 files (Invoke-RestMethod,
+// Invoke-WebRequest), and the command of a workflow run line (a node --test at a command position). NOT READ: Python (subprocess), curl and
+// other shell inside workflow steps, and every other language. The known sites outside the read set carry their deadlines in place:
+// tools/step-zero/test_measure.py (subprocess.run, timeout=60) and .github/workflows/publish-npm.yml, publish-pypi.yml (curl --max-time 60).
 // Workflows: a node --test line needs --test-timeout. Per input, never in aggregate: each kind is proven by an inline
 // fixture the scanner must flag and one it must pass, and the real tree must hold at least one call of each kind.
 // Run: node --test scripts/deadlines.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +26,8 @@ const EXCLUDED = new Map([
 
 // Exemptions. Each names the file, a substring of the line, the reason, and proof: text that must still be in the file, so a stale entry fails.
 const EXEMPT = [
+  { file: 'scripts/front-door-links.test.mjs', match: 'return fetch(u, o);', proof: 'const counting = (u, o) => { calls++; return fetch(u, o); };',
+    reason: 'a canon copy (TheColliery/.github): a counting wrapper that forwards the engine\'s own options; scripts/lib/front-door-links.mjs passes a signal on every fetch, and that file is read' },
   { file: 'scripts/lib/legal-render.mjs', match: "fetch('/status.json'", proof: "fetch('/status.json', { cache: 'no-store' })",
     reason: 'runs in the reader\'s browser inside the served page script (a string); item 6 binds CLI scripts, gates and release tooling, not a served page' },
   { file: 'scripts/rendered-check.test.mjs', match: "fetch('/', { method: 'HEAD' })", proof: "page.evaluate(`(async () => { const h = await fetch('/', { method: 'HEAD' })",
@@ -75,11 +81,25 @@ export function maskCode(src) {
       out += blank(src.slice(i, end));
       i = end;
     } else if (c === '`') {
+      // Literal template text is blanked; each ${...} is code, masked recursively, so a call inside it is seen.
       let j = i + 1;
-      while (j < n && src[j] !== '`') j += src[j] === '\\' ? 2 : 1;
-      const end = Math.min(j + 1, n);
-      out += blank(src.slice(i, end));
-      i = end;
+      let lit = '';
+      let piece = '`';
+      while (j < n && src[j] !== '`') {
+        if (src[j] === '\\') { lit += '  '; j += 2; } else if (src[j] === '$' && src[j + 1] === '{') {
+          let depth = 1;
+          let k = j + 2;
+          while (k < n && depth > 0) { if (src[k] === '{') depth += 1; else if (src[k] === '}') depth -= 1; k += 1; }
+          const closed = depth === 0;
+          piece += blank(lit) + '${' + maskCode(src.slice(j + 2, closed ? k - 1 : k)) + (closed ? '}' : '');
+          lit = '';
+          j = k;
+        } else { lit += src[j] === '\n' ? '\n' : ' '; j += 1; }
+      }
+      piece += blank(lit);
+      const closed = j < n;
+      out += closed ? piece + '`' : piece;
+      i = closed ? j + 1 : n;
     } else {
       out += c;
       i += 1;
@@ -108,10 +128,45 @@ const lineTextAt = (src, index) => {
   return src.slice(start, e < 0 ? src.length : e).trim();
 };
 
+// The top-level arguments of a masked call: the text between its outer parentheses, split at commas at depth 0.
+function callArgs(span) {
+  const args = [];
+  let depth = 0;
+  let cur = '';
+  for (const ch of span.slice(1, span.endsWith(')') ? -1 : undefined)) {
+    if ('([{'.includes(ch)) depth += 1;
+    else if (')]}'.includes(ch)) depth -= 1;
+    if (ch === ',' && depth === 0) { args.push(cur); cur = ''; } else cur += ch;
+  }
+  args.push(cur);
+  return args;
+}
+
+// The option keys of an object-literal argument at its top level only: nested groups are removed, so a key inside a payload does not count.
+function topLevelOf(arg) {
+  const s = arg.trim().replace(/^\{/, '').replace(/\}$/, '');
+  let out = '';
+  let depth = 0;
+  for (const ch of s) {
+    if ('([{'.includes(ch)) { depth += 1; continue; }
+    if (')]}'.includes(ch)) { depth = Math.max(0, depth - 1); continue; }
+    if (depth === 0) out += ch;
+  }
+  return out;
+}
+
+// True when the call passes an object-literal option named `key` (signal, or timeout with a value that is not a literal 0: Node reads 0 as no clock).
+function hasOption(span, key) {
+  const keyText = key === 'signal'
+    ? /(^|[,\s])signal\s*(?:[,:]|$)/
+    : /(^|[,\s])timeout\s*(?:,|$|:(?!\s*0\s*(?:,|$)))/;
+  return callArgs(span).some(a => a.trim().startsWith('{') && keyText.test(topLevelOf(a)));
+}
+
 const NODE_KINDS = [
-  { kind: 'fetch', re: /(?<![\w$.])fetch\s*\(/g, ok: span => /\bsignal\b/.test(span) },
-  { kind: 'exec', re: /(?<![\w$.])(?:execSync|execFileSync|spawnSync)\s*\(/g, ok: span => /\btimeout\b/.test(span) },
-  { kind: 'spawn', re: /(?<![\w$.])(?:spawn|execFile|exec)\s*\(/g, ok: span => /\btimeout\b/.test(span) },
+  { kind: 'fetch', re: /(?<![\w$.])fetch\s*\(/g, ok: span => hasOption(span, 'signal') },
+  { kind: 'exec', re: /(?<![\w$.])(?:execSync|execFileSync|spawnSync)\s*\(/g, ok: span => hasOption(span, 'timeout') },
+  { kind: 'spawn', re: /(?<![\w$.])(?:spawn|execFile|exec)\s*\(/g, ok: span => hasOption(span, 'timeout') },
 ];
 
 // Every call of a node kind in one file, with ok = whether its argument span carries the deadline.
@@ -143,12 +198,19 @@ export function scanPs(file, src) {
 }
 
 // Every node --test line in one workflow file.
+// A node --test is read at a command position only: the command of a run line (after run:), or a line that starts with node. A word
+// inside a quoted argument (a sed pattern, an echo) is data, not a run. Each segment split at && || ; is one command.
 export function scanYml(file, src) {
   const calls = [];
   src.split(/\r?\n/).forEach((raw, idx) => {
     const t = raw.trim();
-    if (t.startsWith('#') || !/\bnode --test\b/.test(raw)) return;
-    calls.push({ file, line: idx + 1, kind: 'yml', text: t, ok: /--test-timeout=\d+/.test(raw) });
+    if (t.startsWith('#')) return;
+    const cmd = /^(?:-\s*)?run:\s*(.*)$/.exec(t)?.[1] ?? t;
+    for (const seg of cmd.split(/&&|\|\||;/)) {
+      const s = seg.trim();
+      if (!/^node\b/.test(s) || !/(^|\s)--test(\s|$)/.test(s)) continue;
+      calls.push({ file, line: idx + 1, kind: 'yml', text: t, ok: /--test-timeout=\d+/.test(s) });
+    }
   });
   return calls;
 }
@@ -187,6 +249,16 @@ test('the witness flags each kind on a red fixture and passes the same kind writ
   assert.equal(scanPs('f.ps1', 'function Invoke-RestMethod { }').length, 0, 'a function definition is not a call');
   assert.equal(scanYml('w.yml', '      - run: node --test scripts/a.test.mjs').filter(c => !c.ok).length, 1, 'node --test with no --test-timeout');
   assert.equal(scanYml('w.yml', '      - run: node --test --test-timeout=300000 scripts/a.test.mjs').filter(c => !c.ok).length, 0, 'with --test-timeout');
+  // RED-first for the review's findings: options before --test are still a run; a quoted word is data; a key in a payload is not the option.
+  assert.equal(scanYml('w.yml', '      - run: node --max-old-space-size=1024 --test scripts/a.test.mjs').filter(c => !c.ok).length, 1, 'a node option before --test');
+  assert.equal(scanYml('w.yml', '      - run: npm ci && node --test scripts/a.test.mjs').filter(c => !c.ok).length, 1, 'a run inside a shell chain');
+  assert.equal(scanYml('w.yml', "      roster=$(grep -F 'x' ci.yml | sed -e 's/.*- run: node --test //')").length, 0, 'a sed pattern that quotes node --test is data');
+  assert.equal(scanYml('w.yml', '        node --test --experimental-test-coverage --test-timeout=300000 \\').filter(c => !c.ok).length, 0, 'a run block line with its timeout');
+  assert.equal(scanNode('f.mjs', 'await fetch(url, { body: JSON.stringify({ signal: true }) });').filter(c => !c.ok).length, 1, 'a signal key in a payload is not the option');
+  assert.equal(scanNode('f.mjs', "execSync('x', { env: { timeout: 1 } });").filter(c => !c.ok).length, 1, 'a timeout key in a nested object is not the option');
+  assert.equal(scanNode('f.mjs', "execSync('x', { timeout: 0 });").filter(c => !c.ok).length, 1, 'timeout 0 is no clock');
+  assert.equal(scanNode('f.mjs', 'const text = `${await fetch(url)}`;').filter(c => !c.ok).length, 1, 'a call inside a template interpolation is code');
+  assert.equal(scanNode('f.mjs', 'const text = `fetch(url) is only words`;').length, 0, 'the words of a template are text');
 });
 
 test('every outbound call and child-process wait in the tracked tree carries a deadline, or is exempt by name', () => {
@@ -198,6 +270,7 @@ test('every outbound call and child-process wait in the tracked tree carries a d
 test('each exemption is still in the file it names, with its proof text, and states a reason', () => {
   for (const e of EXEMPT) {
     assert.ok(e.reason && e.reason.length > 0, `${e.file}: a reason is stated`);
+    if (!existsSync(join(ROOT, e.file))) continue; // a file this tree does not hold cannot be stale; the other branch carries it
     const src = readFileSync(join(ROOT, e.file), 'utf8');
     assert.ok(src.includes(e.match), `${e.file}: the exempt call is still there (${e.match})`);
     assert.ok(src.includes(e.proof), `${e.file}: the proof is still there (${e.proof})`);
