@@ -6,6 +6,9 @@
 // Invoke-WebRequest), and the command of a workflow run line (a node --test at a command position). NOT READ: Python (subprocess), curl and
 // other shell inside workflow steps, and every other language. The known sites outside the read set carry their deadlines in place:
 // tools/step-zero/test_measure.py (subprocess.run, timeout=60) and .github/workflows/publish-npm.yml, publish-pypi.yml (curl --max-time 60).
+// NOT READ, so a pass is not read as more than this: a quoted YAML run scalar (`run: "node --test x"`); quotes when a line is split at && || ;
+// (a false red only); a command behind a prefix (`VAR=1 node`, `env`, `timeout`, `xvfb-run`); and inside maskCode, a nested template brace and a
+// regex literal holding a backtick.
 // Workflows: a node --test line needs --test-timeout. Per input, never in aggregate: each kind is proven by an inline
 // fixture the scanner must flag and one it must pass, and the real tree must hold at least one call of each kind.
 // Run: node --test scripts/deadlines.test.mjs
@@ -197,6 +200,17 @@ export function scanPs(file, src) {
   return calls;
 }
 
+// A shell comment ends the command text: a # that starts a word, outside quotes, cuts the rest of the segment.
+function stripComment(s) {
+  let quote = null;
+  for (let i = 0; i < s.length; i += 1) {
+    const ch = s[i];
+    if (quote) { if (ch === quote) quote = null; } else if (ch === '"' || ch === "'") quote = ch;
+    else if (ch === '#' && (i === 0 || /\s/.test(s[i - 1]))) return s.slice(0, i);
+  }
+  return s;
+}
+
 // Every node --test line in one workflow file.
 // A node --test is read at a command position only: the command of a run line (after run:), or a line that starts with node. A word
 // inside a quoted argument (a sed pattern, an echo) is data, not a run. Each segment split at && || ; is one command.
@@ -207,7 +221,7 @@ export function scanYml(file, src) {
     if (t.startsWith('#')) return;
     const cmd = /^(?:-\s*)?run:\s*(.*)$/.exec(t)?.[1] ?? t;
     for (const seg of cmd.split(/&&|\|\||;/)) {
-      const s = seg.trim();
+      const s = stripComment(seg).trim();
       if (!/^node\b/.test(s) || !/(^|\s)--test(\s|$)/.test(s)) continue;
       calls.push({ file, line: idx + 1, kind: 'yml', text: t, ok: /--test-timeout=\d+/.test(s) });
     }
@@ -254,6 +268,9 @@ test('the witness flags each kind on a red fixture and passes the same kind writ
   assert.equal(scanYml('w.yml', '      - run: npm ci && node --test scripts/a.test.mjs').filter(c => !c.ok).length, 1, 'a run inside a shell chain');
   assert.equal(scanYml('w.yml', "      roster=$(grep -F 'x' ci.yml | sed -e 's/.*- run: node --test //')").length, 0, 'a sed pattern that quotes node --test is data');
   assert.equal(scanYml('w.yml', '        node --test --experimental-test-coverage --test-timeout=300000 \\').filter(c => !c.ok).length, 0, 'a run block line with its timeout');
+  // RED-first for CodeRabbit 4736630180: an option that sits in a shell comment is no option; a real option followed by a comment still is.
+  assert.equal(scanYml('w.yml', '      - run: node --test scripts/a.test.mjs # --test-timeout=1').filter(c => !c.ok).length, 1, 'a timeout inside a shell comment is not the option');
+  assert.equal(scanYml('w.yml', '      - run: node --test --test-timeout=300000 scripts/a.test.mjs # the roster').filter(c => !c.ok).length, 0, 'a real timeout before a comment');
   assert.equal(scanNode('f.mjs', 'await fetch(url, { body: JSON.stringify({ signal: true }) });').filter(c => !c.ok).length, 1, 'a signal key in a payload is not the option');
   assert.equal(scanNode('f.mjs', "execSync('x', { env: { timeout: 1 } });").filter(c => !c.ok).length, 1, 'a timeout key in a nested object is not the option');
   assert.equal(scanNode('f.mjs', "execSync('x', { timeout: 0 });").filter(c => !c.ok).length, 1, 'timeout 0 is no clock');
