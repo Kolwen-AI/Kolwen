@@ -22,7 +22,7 @@ Section types map to bump size (keepachangelog.com/en/1.1.0):
 ### Changed  -> MAJOR
   ### Fixed / non-breaking ### Changed / ### Security -> PATCH
 This repository ships two packages, so its version headings name the package: `## [npm X.Y.Z]` or `## [py X.Y.Z]`, never a bare `## [X.Y.Z]`. A named divergence from the canon.
-Newest version first, each under `## [X.Y.Z] - YYYY-MM-DD`. A released entry is
+Newest version first, each under `## [npm X.Y.Z] - YYYY-MM-DD` or `## [py X.Y.Z] - YYYY-MM-DD`. A released entry is
 immutable -- to correct one, add a forward-pointing note in the NEW entry, never
 edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 -->
@@ -462,7 +462,7 @@ the pointer to it.
 - `THREAT_MODEL.md` says what the repository is, what it protects, and what a scanner finding about it covers.
 - A markdownlint configuration (`.markdownlint.json`) from the published-code canon, so the Markdown lint reads the same rules as the sibling repositories.
 - A front-door link check (`scripts/front-door-links.mjs`) in its own workflow. It fetches every outside link in the five front doors and fails on a link that no longer answers at the page it names.
-- A relative-link and anchor check (`scripts/link-check.mjs`) in its own workflow. It reads the repository's Markdown files and fails on a link to a file or heading that is not there.
+- A relative-link and anchor check (`scripts/link-check.mjs`) in its own workflow. It reads the inline links of the repository's Markdown files and fails on a link to a file or heading that is not there; reference-style links, raw HTML links and autolinks are not read.
 - A coverage report in its own workflow (`coverage.yml`). It runs the tests on the enumerated roster and reports line coverage; it sets no threshold.
 
 ## [npm 0.0.2] - 2026-11-03

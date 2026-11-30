@@ -43,7 +43,7 @@ published from outside this tree, so its code is not here.
 | Scorecard | `.github/workflows/scorecard.yml` | OpenSSF Scorecard. |
 | Markdown lint | `.github/workflows/markdownlint.yml` | Lints the Markdown files. |
 | Link checks | `.github/workflows/link-check.yml`, `.github/workflows/front-door-links.yml` | `link-check.yml` checks that relative links and anchors in the repository's Markdown resolve. `front-door-links.yml` fetches the outside links of the five front doors and fails on one that no longer answers at the page it names. |
-| Coverage report | `.github/workflows/coverage.yml` | Runs the tests on the enumerated roster and uploads a line-coverage report. Report only: it sets no threshold and fails no run. |
+| Coverage report | `.github/workflows/coverage.yml` | Runs the tests on the enumerated roster and uploads a line-coverage report. Report only: it sets no threshold and is not a required check, but the run fails if the `ci.yml` roster line is missing or a test or the conversion fails. |
 | Live check | `.github/workflows/deploy-check.yml` | Runs `post-deploy-check.mjs` against the live site when a push to `main` changes `web/`, `wrangler.jsonc` or the check itself, and on demand. |
 | Dependency updates | `.github/dependabot.yml`, `.github/workflows/dependabot-auto-merge.yml` | Version updates, and automatic merge of Dependabot patch and minor bumps once CI passes. |
 | Publishing | `.github/workflows/publish-pypi.yml`, `py/pyproject.toml` | Publishes the Python package on a `py-v*` tag or a manual run, with OIDC trusted publishing. No API token is stored. |
@@ -86,7 +86,7 @@ published from outside this tree, so its code is not here.
 - **GitHub Actions.** Runs the workflows. Workflows default to read access to
   the repository. A pull request from a fork is untrusted input. The publish
   job runs only on a `py-v*` tag or a manual run.
-- **Maintainers and their automated tools.** A contributor's change reaches `main` only through the required status checks (`all-green`, which collects the CI jobs, and the CodeQL analysis). The maintainer's admin role can bypass those checks, and does: this is a one-person repository that sometimes pushes directly to `main` (`SECURITY.md`). The rule is set on GitHub, outside this tree.
+- **Maintainers and their automated tools.** A contributor's change reaches `main` only through the required status checks (`all-green`, which collects the CI jobs, and the CodeQL analysis). The link checks (`link-check`, and `front-door-links` when a front door or its script changes) also run on pull requests, as advisory checks and not required ones. The maintainer's admin role can bypass those checks, and does: this is a one-person repository that sometimes pushes directly to `main` (`SECURITY.md`). The rule is set on GitHub, outside this tree.
 
 ## 5. In scope for a scanner finding
 

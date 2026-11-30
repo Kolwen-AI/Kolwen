@@ -99,7 +99,7 @@ checkable rather than asserted:
 - CodeQL, OpenSSF Scorecard and Dependabot run here. A ruleset on `main` requires the
   `all-green` and `analyze (javascript)` checks and blocks deletion and force-push—**and the
   maintainer's admin role can bypass it, and does**, because this is a one-person repository
-  that pushes directly. The ruleset's real job is gating Dependabot's automatic merges.
+  that pushes directly. The ruleset's real job is gating Dependabot's automatic merges. The link checks (`link-check`, and `front-door-links` when a front door or its script changes) also run on pull requests, as advisory checks and not required ones.
 
 ## Independent Scanning—NVIDIA SkillSpector
 
