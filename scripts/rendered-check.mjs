@@ -293,10 +293,10 @@ const KEY_CODES = { Tab: { code: 'Tab', vk: 9 }, Enter: { code: 'Enter', vk: 13,
 async function freshLoad(page, origin, path, lang, width = 1280, height = 400) {
   await page.setViewport(width, height);
   await page.goto(origin + path);
-  await page.evaluate(`(() => { try { localStorage.removeItem('kolwen-lang'); } catch (e) {} return true; })()`);
+  await page.evaluate(`(() => { try { localStorage.removeItem('kolwen-lang'); } catch (e) { /* storage may be blocked: nothing to clear */ } return true; })()`);
   await page.goto(origin + path); // the page script reads the store on this load, so it sees the cleared one
   if (lang === 'th') {
-    await page.evaluate(`(() => { try { localStorage.setItem('kolwen-lang', 'th'); } catch (e) {} return true; })()`);
+    await page.evaluate(`(() => { try { localStorage.setItem('kolwen-lang', 'th'); } catch (e) { /* storage may be blocked: the page keeps its own address's language */ } return true; })()`);
     await page.goto(origin + path);
   }
 }

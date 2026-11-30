@@ -263,7 +263,7 @@
 <script>
 /* site-script:begin */
 (function () {
-  try { localStorage.removeItem('kolwen-lang'); } catch (e) {}
+  try { localStorage.removeItem('kolwen-lang'); } catch (e) { /* storage may be blocked (a private window, site data cleared): nothing to clear */ }
   function sectionAbove() {
     var found = null, hs = document.querySelectorAll('main h2[id]');
     for (var i = 0; i < hs.length; i++) { if (hs[i].getBoundingClientRect().top < 1) found = hs[i].id; else break; }
