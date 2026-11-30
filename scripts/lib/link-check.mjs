@@ -2,7 +2,7 @@
 // A relative link in a markdown file must name a tracked file; a #fragment into a markdown file must match a heading slug of that file.
 // Read here: inline links and images ([text](target), ![alt](target)). Not read: reference-style definitions, bare autolinks, raw HTML links, and
 // every external link (scheme, or //host), which front-door-links.mjs checks at the page it names.
-// False reds, all loud and none silent: an anchor to a setext heading (`Top\n===`, `#top`) and a directory link (`[d](docs/)`) are reported as findings.
+// False reds, all loud and none silent: an anchor to a setext heading (`Top\n===`, `#top`), a heading with an HTML entity (`## Tom &amp; Jerry` slugs as `tom-amp-jerry`, where GitHub renders `&`) and a directory link (`[d](docs/)`) are reported as findings.
 // A destination with balanced parentheses (`[x](a(1).md)`) is read whole, as CommonMark reads it; a destination with an unbalanced one is no link at all.
 import { posix } from 'node:path';
 
