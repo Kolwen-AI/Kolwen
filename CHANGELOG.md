@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- **The repository's test suites run on Node 22, 24 and 26 on Linux, and two PowerShell tool tests run on Windows.** Each of the four Node-suite jobs (`surface`, `reply-language`, `clone-test`, `secret-scan`) runs once per Node line, and every leg must pass before the merge gate. The headless browser check and the asset check stay on one Node line.
 - **The repository moved to the Kolwen-AI organisation.** Its links, badges and package metadata now name `Kolwen-AI/Kolwen`; the published packages keep the old links until the next publish.
 - **The changelog and the served pages name held drafts by topic only, never by their rules or values** (K-211).
 - **The refund entries of the terms gain named cases, a set-off and a change-of-terms clause, held pending counsel** (BB-572, BB-573).
