@@ -17,6 +17,9 @@ const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
 // The inline link or image: an optional !, the text (group 1; one level of nested brackets allowed), then ( target (group 2, one level of balanced
 // parentheses allowed) optional title ).
 const LINK = /!?\[((?:[^[\]]|\[[^\]]*\])*)\]\(\s*(<[^>]*>|(?:[^\s()]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g;
+// A backslash before ASCII punctuation is an escape (CommonMark 0.31.2): it is resolved in a destination before the URL is split and looked up.
+// A backslash before any other character stays as it is.
+const DEST_ESCAPE = /\\([!-\/:-@\[-`{-~])/g;
 // Every destination of a line: the link's own, then the images nested in its text (a linked image is two destinations, and the outer match consumes both).
 function destinationsOf(scan, out = []) {
   for (const m of scan.matchAll(LINK)) { out.push(m[2]); destinationsOf(m[1], out); }
@@ -80,7 +83,7 @@ export function checkLinks(files, tracked = files.map(f => f.path)) {
     outsideFences(text, (raw, line) => {
       const scan = blankCodeSpans(raw);
       for (const dest of destinationsOf(scan)) {
-        const target = dest.replace(/^<(.*)>$/, '$1');
+        const target = dest.replace(/^<(.*)>$/, '$1').replace(DEST_ESCAPE, '$1');
         if (target === '' || SCHEME.test(target) || target.startsWith('//')) continue;
         links += 1;
         const fail = reason => findings.push({ file: path, line, link: target, reason });

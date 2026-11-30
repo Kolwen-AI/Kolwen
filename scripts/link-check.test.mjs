@@ -107,6 +107,11 @@ test('RED: a code span opens at the first backtick of its run, so a link after a
   assert.match(r.findings[0].reason, /missing\.md/);
 });
 
+test('RED: a backslash escape of ASCII punctuation in a destination is resolved before the lookup', () => {
+  const r = checkLinks([{ path: 'README.md', text: '[x](a\\_b.md)\n' }], ['README.md', 'a_b.md']);
+  assert.equal(r.findings.length, 0, JSON.stringify(r.findings));
+});
+
 test('a backslash before a letter stays in the destination, as CommonMark keeps it', () => {
   const r = checkLinks([{ path: 'README.md', text: '[x](a\\b.md)\n' }], ['README.md', 'a\\b.md']);
   assert.equal(r.findings.length, 0, JSON.stringify(r.findings));
