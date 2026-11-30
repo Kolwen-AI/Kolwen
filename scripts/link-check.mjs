@@ -29,12 +29,22 @@ async function loadChecker() {
 export async function main() {
   const checker = await loadChecker();
   if (!checker) return 1;
-  const tracked = trackedPaths();
-  const files = tracked.filter(p => /\.md$/i.test(p)).map(path => ({ path, text: readFileSync(path, 'utf8') }));
+  // Each failed inventory or read is its own FAIL line and counts in the summary; one bad file never stops the others (testing: a per-item gate).
+  const failures = [];
+  let tracked = [];
+  try { tracked = trackedPaths(); }
+  catch (err) { failures.push(`FAIL git ls-files: the tracked-file inventory did not finish (${String(err && (err.code || err.signal) || 'error').slice(0, 60)}), so no link was checked`); }
+  const files = [];
+  for (const path of tracked.filter(p => /\.md$/i.test(p))) {
+    try { files.push({ path, text: readFileSync(path, 'utf8') }); }
+    catch (err) { failures.push(`FAIL ${path}: the file did not read (${String(err && err.code || 'error').slice(0, 60)}), so its links were not checked`); }
+  }
   const result = checker.checkLinks(files, tracked);
+  for (const line of failures) console.log(line);
   for (const f of result.findings) console.log(`FAIL ${f.file}:${f.line}: ${f.link}: ${f.reason}`);
-  console.log(`link-check: ${result.links} relative link(s) in ${result.files} markdown file(s), ${result.findings.length} broken`);
-  return result.findings.length === 0 ? 0 : 1;
+  const broken = result.findings.length + failures.length;
+  console.log(`link-check: ${result.links} relative link(s) in ${result.files} markdown file(s), ${broken} broken`);
+  return broken === 0 ? 0 : 1;
 }
 
 if (isMainModule(import.meta.url)) {

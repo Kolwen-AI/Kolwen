@@ -2,7 +2,8 @@
 // A relative link in a markdown file must name a tracked file; a #fragment into a markdown file must match a heading slug of that file.
 // Read here: inline links and images ([text](target), ![alt](target)). Not read: reference-style definitions, bare autolinks, raw HTML links, and
 // every external link (scheme, or //host), which front-door-links.mjs checks at the page it names.
-// False reds, all loud and none silent: a target holding a ")" (`[x](a(1).md)`), an anchor to a setext heading (`Top\n===`, `#top`) and a directory link (`[d](docs/)`) are reported as findings.
+// False reds, all loud and none silent: an anchor to a setext heading (`Top\n===`, `#top`) and a directory link (`[d](docs/)`) are reported as findings.
+// A destination with balanced parentheses (`[x](a(1).md)`) is read whole, as CommonMark reads it; a destination with an unbalanced one is no link at all.
 import { posix } from 'node:path';
 
 // GitHub's heading slug: lower-case, every character that is not a letter, number, mark, space, hyphen or underscore removed, each space a hyphen.
@@ -13,8 +14,17 @@ export function slugify(heading) {
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 const HEADING = /^ {0,3}#{1,6}(?:[ \t]+|$)(.*?)(?:[ \t]+#+)?[ \t]*$/;
 const SCHEME = /^[a-z][a-z0-9+.-]*:/i;
-// The inline link or image: an optional !, the text (one level of nested brackets allowed), then ( target optional title ).
-const LINK = /!?\[(?:[^[\]]|\[[^\]]*\])*\]\(\s*(<[^>]*>|[^\s)]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g;
+// The inline link or image: an optional !, the text (group 1; one level of nested brackets allowed), then ( target (group 2, one level of balanced
+// parentheses allowed) optional title ).
+const LINK = /!?\[((?:[^[\]]|\[[^\]]*\])*)\]\(\s*(<[^>]*>|(?:[^\s()]|\([^\s()]*\))+)(?:\s+(?:"[^"]*"|'[^']*'|\([^)]*\)))?\s*\)/g;
+// Every destination of a line: the link's own, then the images nested in its text (a linked image is two destinations, and the outer match consumes both).
+function destinationsOf(scan, out = []) {
+  for (const m of scan.matchAll(LINK)) { out.push(m[2]); destinationsOf(m[1], out); }
+  return out;
+}
+// The text a renderer keeps before slugging: link and image markup reduced to its text, emphasis delimiters out, underscores inside a word kept.
+const EMPHASIS = /(^|[^\p{L}\p{N}\p{M}])([*_]{1,3})(?=\S)([^*_]*?\S)\2(?![\p{L}\p{N}\p{M}])/gu;
+const renderedText = heading => heading.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(EMPHASIS, '$1$3');
 
 // Walks the lines of a markdown text and tells, for each line, whether it is inside a fenced code block.
 function outsideFences(text, visit) {
@@ -38,16 +48,21 @@ export function headingSlugs(text) {
   outsideFences(text, line => {
     const h = HEADING.exec(line);
     if (!h) return;
-    const base = slugify(h[1].replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1'));
-    const count = seen.get(base) ?? 0;
-    seen.set(base, count + 1);
-    slugs.add(count === 0 ? base : `${base}-${count}`);
+    const base = slugify(renderedText(h[1]));
+    // GitHub takes the first free suffix: a candidate already allocated (a heading that is itself `Install-1`) is skipped, never reused.
+    let n = seen.get(base) ?? 0;
+    let slug;
+    do { slug = n === 0 ? base : `${base}-${n}`; n += 1; } while (slugs.has(slug));
+    seen.set(base, n);
+    slugs.add(slug);
   });
   return slugs;
 }
 
-// Replaces every inline code span with spaces of the same length, so a link inside a span is not read and the columns stay put.
-const blankCodeSpans = line => line.replace(/`[^`]*`/g, span => ' '.repeat(span.length));
+// Replaces every inline code span with spaces of the same length, so a link inside a span is not read and the columns stay put. A span opens with
+// a backtick run and closes with a run of the SAME length (CommonMark), so ``[x](y)`` is one span.
+const CODE_SPAN = /(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g;
+const blankCodeSpans = line => line.replace(CODE_SPAN, span => ' '.repeat(span.length));
 
 // Checks every relative link of the files. files: [{ path, text }] (the markdown files); tracked: the repository's tracked paths (default: the
 // paths of files). Returns { findings: [{ file, line, link, reason }], files, links } where a finding names the defect site.
@@ -64,13 +79,16 @@ export function checkLinks(files, tracked = files.map(f => f.path)) {
   for (const { path, text } of files) {
     outsideFences(text, (raw, line) => {
       const scan = blankCodeSpans(raw);
-      for (const m of scan.matchAll(LINK)) {
-        const target = m[1].replace(/^<(.*)>$/, '$1');
+      for (const dest of destinationsOf(scan)) {
+        const target = dest.replace(/^<(.*)>$/, '$1');
         if (target === '' || SCHEME.test(target) || target.startsWith('//')) continue;
         links += 1;
         const fail = reason => findings.push({ file: path, line, link: target, reason });
         const hash = target.indexOf('#');
-        const pathPart = hash < 0 ? target : target.slice(0, hash);
+        // The query is not part of the file name: cut it before the path is decoded and looked up (a percent-encoded `%3F` stays).
+        const pathWithQuery = hash < 0 ? target : target.slice(0, hash);
+        const query = pathWithQuery.indexOf('?');
+        const pathPart = query < 0 ? pathWithQuery : pathWithQuery.slice(0, query);
         const frag = hash < 0 ? null : target.slice(hash + 1);
         let decoded;
         try { decoded = decodeURIComponent(pathPart); } catch { fail('the path is not valid percent-encoding'); continue; }

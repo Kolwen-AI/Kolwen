@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,6 +81,63 @@ test('a link that climbs out of the repository is a finding', () => {
   assert.match(r.findings[0].reason, /leaves the repository/);
 });
 
+test('RED: a destination with balanced parentheses resolves to the file it names', () => {
+  const r = checkLinks([{ path: 'README.md', text: '[x](docs/a(b).md)\n' }, { path: 'docs/a(b).md', text: '# A\n' }], ['README.md', 'docs/a(b).md']);
+  assert.equal(r.findings.length, 0, JSON.stringify(r.findings));
+});
+
+test('RED: a heading with emphasis slugs as GitHub renders it, and literal underscores stay', () => {
+  const r = checkLinks([{ path: 'README.md', text: '# _Install_\n# install_steps\n[a](#install)\n[b](#install_steps)\n' }]);
+  assert.equal(r.findings.length, 0, JSON.stringify(r.findings));
+});
+
+test('RED: the third of three identical headings takes install-2, not a repeat of install-1', () => {
+  const text = '# Install\n# Install-1\n# Install\n[x](#install-2)\n';
+  assert.equal(checkLinks([{ path: 'README.md', text }]).findings.length, 0, 'install-2 must resolve');
+});
+
+test('RED: a double-backtick code span hides the link inside it, as CommonMark does', () => {
+  const r = checkLinks([{ path: 'README.md', text: '``[example](missing.md)``\n' }]);
+  assert.equal(r.findings.length, 0, JSON.stringify(r.findings));
+});
+
+test('RED: an image nested inside a linked image is checked, not hidden by the outer link', () => {
+  const r = checkLinks([{ path: 'README.md', text: '[![logo](missing.png)](README.md)\n' }], ['README.md']);
+  assert.equal(r.findings.length, 1, JSON.stringify(r.findings));
+  assert.match(r.findings[0].reason, /missing\.png/);
+});
+
+test('RED: a query on a local image is not part of the file name', () => {
+  const r = checkLinks([{ path: 'README.md', text: '![logo](logo.png?raw=true)\n' }], ['README.md', 'logo.png']);
+  assert.equal(r.findings.length, 0, JSON.stringify(r.findings));
+});
+
+test('RED (CLI): one unreadable tracked markdown file is its own FAIL line, and the rest are still checked', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'linkcheck-gone-'));
+  try {
+    const env = { ...process.env, HOME: dir, USERPROFILE: dir, TEMP: dir, TMP: dir, TMPDIR: dir };
+    writeFileSync(join(dir, 'README.md'), '[bad](missing.md)\n');
+    writeFileSync(join(dir, 'gone.md'), '# gone\n');
+    for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
+    rmSync(join(dir, 'gone.md'));
+    const run = spawnSync(process.execPath, ['--max-old-space-size=512', CLI], { cwd: dir, env, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
+    assert.equal(run.status, 1, run.stdout + run.stderr);
+    assert.match(run.stdout, /FAIL gone\.md: /, 'the unreadable file is named');
+    assert.match(run.stdout, /FAIL README\.md:1: missing\.md: no tracked file/, 'the other file is still checked');
+    assert.match(run.stdout, /2 broken/, 'the summary counts the read failure');
+    assert.doesNotMatch(run.stderr, /at .*link-check/, 'no raw stack trace');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('RED: every child process this test file spawns carries its own heap cap', () => {
+  const src = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+  const spawns = src.split('\n').filter(l => /spawnSync\(process\.execPath/.test(l));
+  assert.ok(spawns.length >= 2, 'the file spawns the CLI twice at least');
+  for (const line of spawns) assert.match(line, /--max-old-space-size=\d+/, line.trim());
+});
+
 test('the CLI exits 1 and prints one FAIL line per broken link, and 0 on a clean tree', () => {
   const dir = mkdtempSync(join(tmpdir(), 'linkcheck-'));
   try {
@@ -89,13 +146,13 @@ test('the CLI exits 1 and prints one FAIL line per broken link, and 0 on a clean
     writeFileSync(join(dir, 'README.md'), '# Top\n[bad](docs/missing.md)\n[ok](docs/a.md#ภาษาไทย-ok)\n');
     writeFileSync(join(dir, 'docs', 'a.md'), '## ภาษาไทย ok\n');
     for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
-    const bad = spawnSync(process.execPath, [CLI], { cwd: dir, env, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
+    const bad = spawnSync(process.execPath, ['--max-old-space-size=512', CLI], { cwd: dir, env, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
     assert.equal(bad.status, 1, bad.stdout + bad.stderr);
     assert.match(bad.stdout, /FAIL README\.md:2: docs\/missing\.md: no tracked file/);
     assert.doesNotMatch(bad.stdout, /ภาษาไทย-ok/, 'the Thai anchor line is not a finding');
     writeFileSync(join(dir, 'README.md'), '# Top\n[ok](docs/a.md)\n');
     assert.equal(spawnSync('git', ['add', '-A'], { cwd: dir, env, timeout: 60000 }).status, 0);
-    const clean = spawnSync(process.execPath, [CLI], { cwd: dir, env, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
+    const clean = spawnSync(process.execPath, ['--max-old-space-size=512', CLI], { cwd: dir, env, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
     assert.equal(clean.status, 0, clean.stdout + clean.stderr);
   } finally {
     rmSync(dir, { recursive: true, force: true });
