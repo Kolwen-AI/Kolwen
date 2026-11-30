@@ -98,8 +98,10 @@ const REPLY_EMITTING = f =>
 const NON_LATIN = /[฀-๿぀-ヿ一-鿿]/u;
 
 export function scanTree() {
-  const files = execSync('git ls-files', { encoding: 'utf8', timeout: GIT_TIMEOUT_MS }).split('\n').filter(Boolean);
   const findings = [];
+  let files;
+  try { files = execSync('git ls-files', { encoding: 'utf8', timeout: GIT_TIMEOUT_MS }).split('\n').filter(Boolean); }
+  catch (e) { findings.push('git ls-files: the tracked-file inventory did not finish (' + (e.code || e.signal || e.message) + '), so the tree was not scanned'); return { scanned: 0, findings }; }
   for (const f of files.filter(REPLY_EMITTING)) {
     const s = readFileSync(f, 'utf8');
     if (NON_LATIN.test(s)) findings.push(`${f}: contains non-Latin text in a reply-emitting file`);
