@@ -194,8 +194,12 @@ the pointer to it.
 
 - `wrangler.jsonc` sets `upload_source_maps: true`, so a source map that cannot be resolved fails the upload instead of being skipped. `surface-check` holds that key at the top level of the file.
 
+- The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
+
 ### Fixed
 
+- Every outbound call and every child-process wait made by the repository's Node scripts and tools now has a deadline, so a stalled request ends its check with an error instead of hanging it.
+- The empty `catch` blocks in the checks now say why they are empty.
 - Rules 13, 16 and 17 read the bodies of comments, `<script>`, `<style>`, `<title>`, `<textarea>` and the other raw-text and RCDATA elements as text, not as markup, through one shared reader. A tag written inside one of them is no longer read as an element or a control. This closes two fail-opens: rule 17 could miss a buy control written after an `<a>` inside such a body, and rule 13 could hash the wrong body after a `<script>` or `<style>` opener inside such data. The check for plan wording, which reads visible text, now also skips comment bodies; script and style bodies were already skipped.
 - The robots `noindex` check decodes numeric character references of any length in the `content` value before it looks for `noindex`, leading zeros included, so `&#110;oindex` is read as `noindex` however many zeros the reference carries.
 - `scripts/post-deploy-check.mjs` sets its exit code and returns, instead of calling `process.exit()`, so output still waiting in a pipe is written before the process ends.
@@ -204,6 +208,8 @@ the pointer to it.
 
 ### Security
 
+- `/subscribe` refuses a form body over 4,096 bytes with a 413 answer before it parses the body. The route still answers 404 while it is switched off.
+- The route list in `worker/index.mjs` records that `/subscribe` needs a rate limit and CSRF protection before it is switched on.
 - The `undici` dependency was pinned to 7.30.1 by an `overrides` entry in `package.json`, while the `wrangler` pin brought in `miniflare`, which pinned `undici` 7.29.1 exactly. The override closed three advisories that `npm audit` reported for `undici` 7.0.0 to 7.30.0 (GHSA-4qv8-2p9j-2685, GHSA-f72v-6w45-q472 and GHSA-xjj6-f33q-929c), and the moderate findings on `miniflare` and `wrangler` that came through it. It came out once `miniflare`'s own pin carried 7.30.1. Nothing in the site changed: `undici` is a development dependency, and the site ships no code that uses it.
 - A manual run of the PyPI publish workflow now always publishes to TestPyPI, as the workflow's
   own comment already said, whatever ref it starts on.
