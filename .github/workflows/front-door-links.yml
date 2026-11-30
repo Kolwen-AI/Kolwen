@@ -49,9 +49,11 @@ jobs:
   front-door-links:
     name: front-door-links
     runs-on: ubuntu-latest
-    # testing.md: a finite clock. The engine gives each request 10 s, one retry after 2 s on a transient answer, so forty links that all time
-    # out twice take about 15 minutes; a front door that long is its own finding.
-    timeout-minutes: 15
+    # testing.md: a finite clock, sized to the checker's worst case, not a typical run. Per link the engine can spend: two probes of MAX_HOPS+1 = 6
+    # requests at 10 s each (120 s), the 2 s pause before the one retry, and one GitHub API fallback request at 10 s: 132 s. The five front doors
+    # hold 22 distinct URLs (counted 2026-11-30), so 22 x 132 s = 2904 s, about 48.4 min, and 60 minutes holds that with checkout and setup. Named
+    # divergence from the canon's 15 minutes, which sized the canon's own front-door list, not this repository's. Re-size here when the count moves.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
