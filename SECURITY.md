@@ -79,7 +79,7 @@ One advisory covers one flaw that can be fixed on its own.
 
 An advisory states facts only, with no promotional wording. The reporter is credited in GitHub's advisory credit, as the section above says, and not in the description.
 
-An advisory starts as a draft repository security advisory, visible only to the maintainer and the people added to it, which is where the impact is discussed privately. It is published when the issue is disclosed, once the fix ships or at 90 days at most, as the section above says. GitHub's documentation ([About repository security advisories](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/about-repository-security-advisories), read 2026-11-15) describes the two steps as "Create a draft security advisory, and use the draft to privately discuss the impact of the vulnerability on your project" and "Publish the security advisory to alert your community of the vulnerability once a patch is released". Kolwen also publishes at 90 days when no patch has shipped, as the section above says.
+An advisory starts as a draft repository security advisory, visible only to the maintainer and the people added to it, which is where the impact is discussed privately. It is published when the issue is disclosed, once the fix ships or at 90 days at most, as the section above says. GitHub's documentation ([Repository security advisories](https://docs.github.com/en/code-security/concepts/vulnerability-reporting-and-management/repository-security-advisories), read 2026-11-30) describes the two steps as "Create a draft security advisory, and use the draft to privately discuss the impact of the vulnerability on your project" and "Publish the security advisory to alert your community of the vulnerability once a patch is released". Kolwen also publishes at 90 days when no patch has shipped, as the section above says.
 
 ## What this repository already does
 
@@ -99,7 +99,7 @@ checkable rather than asserted:
 - CodeQL, OpenSSF Scorecard and Dependabot run here. A ruleset on `main` requires the
   `all-green` and `analyze (javascript)` checks and blocks deletion and force-push—**and the
   maintainer's admin role can bypass it, and does**, because this is a one-person repository
-  that pushes directly. The ruleset's real job is gating Dependabot's automatic merges.
+  that pushes directly. The ruleset's real job is gating Dependabot's automatic merges. The link checks (`link-check`, and `front-door-links` when a front door or its script changes) also run on pull requests, as advisory checks and not required ones.
 
 ## Independent Scanning—NVIDIA SkillSpector
 

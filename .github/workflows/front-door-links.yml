@@ -1,0 +1,79 @@
+name: front-door-links
+
+# Every outward link of a FRONT DOOR (the files a visitor reads before anything else) answers at the page it names.
+# link-check.yml checks the links INSIDE the repository; this one reads the links that LEAVE it, on every change to a front door and on a weekly
+# clock, because a docs page rots while the README stands still (six READMEs said "publishing soon" about pages that were live). The engine,
+# scripts/front-door-links.mjs, fails loud on a 404, a page that no longer answers, a redirect that drops the page a deep link names, and a
+# "publishing soon" note beside a page that is live. An image whose host times out, answers a server error or rate limits is a WARN line and a
+# ::warning annotation that does not fail the run; before any warning it prints one ::notice titled front-door-links-count with both counts,
+# which the org's weekly watcher reads. It is copied from the canon (TheColliery/.github, templates/published-code) by blob, with two named divergences: (1) GOVERNANCE.md and ACCESSIBILITY.md are left out of the list and the paths: filters, because this repository has neither; (2) the job's timeout-minutes is larger than the canon's, sized in the job's own comment.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'SECURITY.md'
+      - 'CONTRIBUTING.md'
+      - 'PRIVACY.md'
+      - 'CODE_OF_CONDUCT.md'
+      - 'scripts/front-door-links.mjs'
+      - 'scripts/lib/front-door-links.mjs'
+      - '.github/workflows/front-door-links.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - 'SECURITY.md'
+      - 'CONTRIBUTING.md'
+      - 'PRIVACY.md'
+      - 'CODE_OF_CONDUCT.md'
+      - 'scripts/front-door-links.mjs'
+      - 'scripts/lib/front-door-links.mjs'
+      - '.github/workflows/front-door-links.yml'
+  schedule:
+    - cron: '17 6 * * 1' # weekly, Monday 06:17 UTC; an off-the-hour minute, as GitHub's own scheduling advice asks
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# cancel-in-progress: TRUE -- the job reads files and fetches pages; it publishes nothing, so a superseded run leaves nothing half-done.
+concurrency:
+  group: front-door-links-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The job id is the status-check context GitHub reports. `check` is link-check.yml's job and a required check in the rooms' rulesets, so this
+  # job carries its own name: a required match must never be met by the wrong job (CoalHearth's INSPECT, order 17a). The name: equals the id, so the
+  # context stays the same and zizmor's anonymous-definition is answered (CoalFace's courier, order 18a).
+  front-door-links:
+    name: front-door-links
+    runs-on: ubuntu-latest
+    # testing.md: a finite clock, sized to the checker's worst case, not a typical run. Per link the engine can spend: two probes of MAX_HOPS+1 = 6
+    # requests at 10 s each (120 s), the 2 s pause before the one retry, and one GitHub API fallback at 10 s: 132 s. The count is the engine's own
+    # distinct URLs, re-derived with: node --input-type=module -e "import { readFileSync } from 'node:fs'; import { extractLinks } from './scripts/lib/front-door-links.mjs'; const f = ['README.md','SECURITY.md','CONTRIBUTING.md','PRIVACY.md','CODE_OF_CONDUCT.md']; console.log(new Set(f.flatMap(x => extractLinks(readFileSync(x,'utf8')).map(l => l.url))).size)"
+    # It printed 9 on 2026-11-30: 9 x 132 s = 1188 s, about 20 min. 30 minutes holds that with checkout, setup and headroom for a count that grows.
+    # Named divergence from the canon's 15 minutes, which sized the canon's own front-door list, not this repository's. Re-size here when the count moves.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # This job pushes nothing, so the workflow token has no business staying in .git/config for the
+          # rest of the job, readable by every later step (SKILL-REPO-PATTERN.md, Layer 5).
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      # The front doors that exist here, the same list the paths: filters above name. An empty list is a failure, never a green run that read nothing.
+      - name: Front-door links answer at the page they name
+        # The workflow's own token, read-only, for ONE use: a github.com repository link whose anonymous answer stays 5xx (GitHub's incident of 2026-11-09 left anonymous requests at 504 and
+        # authenticated ones unaffected) is asked of the REST API instead. A 504 that persists there too stays a finding.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          files=()
+          for f in README.md SECURITY.md CONTRIBUTING.md PRIVACY.md CODE_OF_CONDUCT.md; do
+            if [ -f "$f" ]; then files+=("$f"); fi
+          done
+          if [ "${#files[@]}" -eq 0 ]; then echo "::error::no front door found, nothing was checked"; exit 1; fi
+          node scripts/front-door-links.mjs "${files[@]}" || exit 1

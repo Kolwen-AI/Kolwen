@@ -1088,9 +1088,10 @@ test('the WSL route starts only the System32 wsl.exe: KOLWEN_WSL_EXE no longer e
 // Every script that starts itself when it is run has the same guard, from scripts/lib/entry-guard.mjs: run through a
 // junction or a symlink it does what a direct run does, and an import runs nothing. The scripts run in a bare copy of scripts/ (no web/, no git), where each one ends in its own failure line and a
 // code other than 0: so a silent 0 is the guard's doing and nothing else. A script is added to this list when it starts itself, or the first test below fails.
-const SELF_RUNNING = ['address-check', 'availability-log', 'decap-battery', 'font-subset', 'npm-release-guard', 'page-weight', 'rendered-check', 'reply-language-check', 'sitemap-lastmod'];
+const SELF_RUNNING = ['address-check', 'availability-log', 'decap-battery', 'font-subset', 'link-check', 'npm-release-guard', 'page-weight', 'rendered-check', 'reply-language-check', 'sitemap-lastmod'];
 // The canon's copies, byte for byte: TheColliery/.github owns them, including their entry guard (release-notes.mjs has one; verify-release-shape.mjs calls main() unguarded, a canon fix tracked in #158), so the self-start checks below skip exactly these and no other script.
-const CANON_COPIES = ['release-notes.mjs', 'verify-release-shape.mjs', 'lib/release-shape.mjs'];
+// front-door-links.mjs is a canon copy that starts itself, so it sits here and not in SELF_RUNNING: the found list is computed over the own scripts only.
+const CANON_COPIES = ['release-notes.mjs', 'verify-release-shape.mjs', 'lib/release-shape.mjs', 'front-door-links.mjs'];
 
 // The bare copy and a way to run a script of it: the folder is made here, and nothing outside it is touched.
 function bareCopy() {
