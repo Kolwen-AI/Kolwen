@@ -16,7 +16,7 @@ A tool that counts how many tokens a tokenizer makes of a sample text, per chara
 
 The script does not carry a list of tokenizers. The person who runs it supplies one, as a text file with one `repository revision` pair per line. Blank lines and lines starting with `#` are skipped. Each repository is a Hugging Face model id. Each revision is a commit hash or its first 12 characters; the run checks that the revision the Hub returns starts with the one given.
 
-```
+```text
 # comment
 owner/model-name a1b2c3d4e5f6
 ```
@@ -42,7 +42,7 @@ Each entrant and language pair becomes either a measurement row or an error row.
 
 ## Running it
 
-```
+```sh
 python measure.py --fetch --entrants <entrant file> --flores-dir <devtest folder> --languages <codes> --out-dir <output folder>
 python measure.py --offline --entrants <entrant file>
 ```

@@ -261,11 +261,11 @@ Each is a numbered checklist; in the register entry each step carries who did it
 
 Templates with blanks. The maintainer sends; each is read by counsel before the plan is final. The Office's notice is prepared in Thai as well [to be confirmed with counsel before this plan is final]. The Office's electronic channel is [to be confirmed with counsel before this plan is final]; until then the notice goes in writing, which the notice allows (ข้อ 6).
 
-**(i) To the Office (PDPC notice ข้อ 6, four content items "as far as can be stated").** Notice of a personal data breach by Kolwen, a data controller. Time we became aware: ___ (and how). 1. Nature and kind of the breach (confidentiality, integrity or availability); number of people or records affected: ___ (approximate figures are allowed). 2. Contact for more information: ___. 3. Likely effects on the people: ___. 4. Measures taken or planned to prevent, stop or fix the breach and to reduce harm: ___. Information not yet known and when it will follow: ___. If sent after 72 hours: the reasons: ___.
+**(i) To the Office (PDPC notice ข้อ 6, four content items "as far as can be stated").** Notice of a personal data breach by Kolwen, a data controller. Time we became aware: \_\_\_ (and how). 1. Nature and kind of the breach (confidentiality, integrity or availability); number of people or records affected: \_\_\_ (approximate figures are allowed). 2. Contact for more information: \_\_\_. 3. Likely effects on the people: \_\_\_. 4. Measures taken or planned to prevent, stop or fix the breach and to reduce harm: \_\_\_. Information not yet known and when it will follow: \_\_\_. If sent after 72 hours: the reasons: \_\_\_.
 
-**(ii) A request to be excused for lateness (ข้อ 7).** The facts and the reasons the notice could not be made within 72 hours: ___; the time we became aware: ___; what we have done since: ___. Sent promptly and not later than 15 days after awareness.
+**(ii) A request to be excused for lateness (ข้อ 7).** The facts and the reasons the notice could not be made within 72 hours: \_\_\_; the time we became aware: \_\_\_; what we have done since: \_\_\_. Sent promptly and not later than 15 days after awareness.
 
-**(iii) To a customer, where Kolwen is the processor (clock 3).** A dedicated message, not combined with other news. What happened and when: ___. What data of yours was involved: ___. What we have done: ___. What you may need to do as the controller of that data: ___. Contact: ___. Where the controller channel is not safe to use (compromised), a second channel is used.
+**(iii) To a customer, where Kolwen is the processor (clock 3).** A dedicated message, not combined with other news. What happened and when: \_\_\_. What data of yours was involved: \_\_\_. What we have done: \_\_\_. What you may need to do as the controller of that data: \_\_\_. Contact: \_\_\_. Where the controller channel is not safe to use (compromised), a second channel is used.
 
 **(iv) To the people affected, high risk (clock 4; ข้อ 10; GDPR Art 34(2)).** A dedicated message in plain language in the language of the person's last contact: a summary of what happened; contact for questions; the likely effects; what Kolwen has done; and what the person can do to protect themselves (for example, change a password). Not sent through a channel the breach compromised. Not only a press release or a blog post. Where individual notice is impossible (no contact details), a group or public notice by mass media, online social media or electronic means, which must not cause harm (ข้อ 11).
 
@@ -319,47 +319,47 @@ Recovery starts when the incident lead says so, on stated criteria, and checks: 
 
 | Source | Edition read | URL |
 |---|---|---|
-| NIST SP 800-61 Rev. 3 | April 2025 | https://csrc.nist.gov/pubs/sp/800/61/r3/final |
-| NIST SP 800-84 | September 2006 | https://csrc.nist.gov/pubs/sp/800/84/final |
-| NIST SP 800-53 Rev. 5.2.0 | catalog last modified 2026-10-22 | https://github.com/usnistgov/oscal-content/tree/main/nist.gov/SP800-53/rev5 |
-| ISO/IEC 27035-1:2023, -2:2023, -3:2020, -4:2024; ISO 22398:2013 | publisher pages (abstract and scope only; the standards' clauses are not public and are not quoted) | https://www.iso.org/standard/78973.html and the pages for the others |
-| CISA, Cybersecurity Incident and Vulnerability Response Playbooks | November 2021 | https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks |
-| FEMA, HSEEP doctrine | January 2020 | https://www.fema.gov/emergency-managers/national-preparedness/exercises/hseep |
-| EDPB, Guidelines 9/2022 on personal data breach notification, version 2.0 | adopted 2023 | https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-92022-personal-data-breach-notification-under_en |
-| GDPR Arts 33, 34 | as read through the EDPB guideline and UK GDPR | https://www.legislation.gov.uk/eur/2016/679/article/33 |
-| PDPA B.E. 2562, ss 37(4), 40 | MDES unofficial translation | https://mdes.go.th/law/detail/1905-Personal-Data-Protection-Act--B-E--2562--2019- |
-| PDPC notice on criteria and procedures for personal data breach notification B.E. 2565 | Royal Gazette vol. 139, special part 292 ง, 15 December B.E. 2565 | https://www.mdes.go.th/law/detail/6336 |
+| NIST SP 800-61 Rev. 3 | April 2025 | <https://csrc.nist.gov/pubs/sp/800/61/r3/final> |
+| NIST SP 800-84 | September 2006 | <https://csrc.nist.gov/pubs/sp/800/84/final> |
+| NIST SP 800-53 Rev. 5.2.0 | catalog last modified 2026-10-22 | <https://github.com/usnistgov/oscal-content/tree/main/nist.gov/SP800-53/rev5> |
+| ISO/IEC 27035-1:2023, -2:2023, -3:2020, -4:2024; ISO 22398:2013 | publisher pages (abstract and scope only; the standards' clauses are not public and are not quoted) | <https://www.iso.org/standard/78973.html> and the pages for the others |
+| CISA, Cybersecurity Incident and Vulnerability Response Playbooks | November 2021 | <https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks> |
+| FEMA, HSEEP doctrine | January 2020 | <https://www.fema.gov/emergency-managers/national-preparedness/exercises/hseep> |
+| EDPB, Guidelines 9/2022 on personal data breach notification, version 2.0 | adopted 2023 | <https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-92022-personal-data-breach-notification-under_en> |
+| GDPR Arts 33, 34 | as read through the EDPB guideline and UK GDPR | <https://www.legislation.gov.uk/eur/2016/679/article/33> |
+| PDPA B.E. 2562, ss 37(4), 40 | MDES unofficial translation | <https://mdes.go.th/law/detail/1905-Personal-Data-Protection-Act--B-E--2562--2019-> |
+| PDPC notice on criteria and procedures for personal data breach notification B.E. 2565 | Royal Gazette vol. 139, special part 292 ง, 15 December B.E. 2565 | <https://www.mdes.go.th/law/detail/6336> |
 | PDPC Office, guide to risk assessment and notification v1.0 | 15 December B.E. 2565 (guidance, not law) | the Office's guide on the same site |
-| ECB Banking Supervision letter SSM-2026-0301 | 7 July 2026, to significant institutions | https://www.bankingsupervision.europa.eu/press/letterstobanks/shared/pdf/2026/ssm.2026_letter_on_AI_enabled_cybersecurity_threats.en.pdf |
-| Bank of England, FCA and HM Treasury joint statement | 15 May 2026 | https://www.bankofengland.co.uk/news/2026/may/boe-fca-and-hm-treasury-joint-statement-on-frontier-ai-models-and-cyber-resilience |
-| HKMA circular "Strengthening Cyber Resilience amid Artificial Intelligence-Empowered Cyber Threats" | 2 June 2026 | https://brdr.hkma.gov.hk/eng/doc-ldg/docId/getPdf/20260529-8-EN/20260529-8-EN.pdf |
-| Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" | May 2026 (modified 29 May 2026) | https://www.cyber.gc.ca/en/guidance/frontier-artificial-intelligence |
-| NCSC (UK), "Responding to active exploitation of vulnerabilities" | v2.1, 1 May 2026 | https://www.ncsc.gov.uk/collection/vulnerability-management/guidance/responding-to-active-exploitation |
-| NCSC (UK) blogs: "Preparing for a 'vulnerability patch wave'" (1 May 2026); "Why cyber defenders need to be ready for frontier AI" (30 March 2026); "Retaining defensive advantage in the age of frontier AI cyber capabilities" (15 April 2026) | the three blog pages | https://www.ncsc.gov.uk/blogs/prepare-for-vulnerability-patch-wave; https://www.ncsc.gov.uk/blogs/why-cyber-defenders-need-to-be-ready-for-frontier-ai; https://www.ncsc.gov.uk/blogs/retaining-defensive-advantage-in-the-age-of-frontier-ai-cyber-capabilities |
-| FS-ISAC Sector Risk Advisory "Preparing the Enterprise for AI-Enabled Vulnerability Discovery" | 19 April 2026 | https://www.fsisac.com/hubfs/Knowledge/AI/SectorRiskAdvisory_PreparingtheEnterpriseforAI-EnabledVulnerabilityDiscovery.pdf |
-| NIST AI 100-2 E2025, "Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations" | March 2025 (03/24/25 Final) | https://csrc.nist.gov/pubs/ai/100/2/e2025/final |
-| NIST AI 600-1, "Generative Artificial Intelligence Profile" | 26 July 2024 (page updated 8 April 2026) | https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence |
-| OWASP Top 10 for LLM Applications | 2025 | https://genai.owasp.org/llm-top-10/ |
-| OWASP Top 10 for Agentic Applications | 2026 (Version 2026, December 2025) | https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/ |
-| NCSC (UK) and partners, "Guidelines for secure AI system development" | 27 November 2023 | https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development |
-| CISA and partners, "Careful Adoption of Agentic Artificial Intelligence (AI) Services" | 1 May 2026 | https://www.cisa.gov/news-events/news/cisa-us-and-international-partners-release-guide-secure-adoption-agentic-ai |
-| OWASP GenAI Red Teaming Manual | Version 1.0, 20 October 2026 | https://genai.owasp.org/resource/genai-red-teaming-manual-version-1-0/ |
-| EU General-Purpose AI Code of Practice | published 10 July 2025 | https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai |
-| Prometheus, "Alerting" practices (what to alert on) | page read 2026-11-15 | https://prometheus.io/docs/practices/alerting/ |
-| NIST IR 8374 Rev. 1, "Ransomware Risk Management: A CSF 2.0 Community Profile" | June 2026 (final 11 June 2026) | https://csrc.nist.gov/pubs/ir/8374/r1/final |
-| NIST SP 800-184, Guide for Cybersecurity Event Recovery | December 2016 | https://csrc.nist.gov/pubs/sp/800/184/final |
-| NIST SP 800-209, Security Guidelines for Storage Infrastructure | October 2020 | https://csrc.nist.gov/pubs/sp/800/209/final |
-| CISA #StopRansomware Guide | September 2023; the web page read, not the PDF | https://www.cisa.gov/stopransomware/ransomware-guide |
-| CISA Cross-Sector Cybersecurity Performance Goals, Version 2.0 | December 2025 | https://www.cisa.gov/sites/default/files/2025-12/CPG_Report_2.0_508c.pdf |
-| NCSC (UK), "Mitigating malware and ransomware attacks" | v3.0, 13 February 2020 (reviewed 9 September 2021) | https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks |
-| NCSC (UK), "Offline backups in an online world" | 13 August 2019 | https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world |
-| ENISA, Threat Landscape for Ransomware Attacks | July 2022 | https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20Threat%20Landscape%20for%20Ransomware%20Attacks.pdf |
-| US-CERT (Carnegie Mellon), "Data Backup Options" | 2012 | https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf |
+| ECB Banking Supervision letter SSM-2026-0301 | 7 July 2026, to significant institutions | <https://www.bankingsupervision.europa.eu/press/letterstobanks/shared/pdf/2026/ssm.2026_letter_on_AI_enabled_cybersecurity_threats.en.pdf> |
+| Bank of England, FCA and HM Treasury joint statement | 15 May 2026 | <https://www.bankofengland.co.uk/news/2026/may/boe-fca-and-hm-treasury-joint-statement-on-frontier-ai-models-and-cyber-resilience> |
+| HKMA circular "Strengthening Cyber Resilience amid Artificial Intelligence-Empowered Cyber Threats" | 2 June 2026 | <https://brdr.hkma.gov.hk/eng/doc-ldg/docId/getPdf/20260529-8-EN/20260529-8-EN.pdf> |
+| Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" | May 2026 (modified 29 May 2026) | <https://www.cyber.gc.ca/en/guidance/frontier-artificial-intelligence> |
+| NCSC (UK), "Responding to active exploitation of vulnerabilities" | v2.1, 1 May 2026 | <https://www.ncsc.gov.uk/collection/vulnerability-management/guidance/responding-to-active-exploitation> |
+| NCSC (UK) blogs: "Preparing for a 'vulnerability patch wave'" (1 May 2026); "Why cyber defenders need to be ready for frontier AI" (30 March 2026); "Retaining defensive advantage in the age of frontier AI cyber capabilities" (15 April 2026) | the three blog pages | <https://www.ncsc.gov.uk/blogs/prepare-for-vulnerability-patch-wave>; <https://www.ncsc.gov.uk/blogs/why-cyber-defenders-need-to-be-ready-for-frontier-ai>; <https://www.ncsc.gov.uk/blogs/retaining-defensive-advantage-in-the-age-of-frontier-ai-cyber-capabilities> |
+| FS-ISAC Sector Risk Advisory "Preparing the Enterprise for AI-Enabled Vulnerability Discovery" | 19 April 2026 | <https://www.fsisac.com/hubfs/Knowledge/AI/SectorRiskAdvisory_PreparingtheEnterpriseforAI-EnabledVulnerabilityDiscovery.pdf> |
+| NIST AI 100-2 E2025, "Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations" | March 2025 (03/24/25 Final) | <https://csrc.nist.gov/pubs/ai/100/2/e2025/final> |
+| NIST AI 600-1, "Generative Artificial Intelligence Profile" | 26 July 2024 (page updated 8 April 2026) | <https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence> |
+| OWASP Top 10 for LLM Applications | 2025 | <https://genai.owasp.org/llm-top-10/> |
+| OWASP Top 10 for Agentic Applications | 2026 (Version 2026, December 2025) | <https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/> |
+| NCSC (UK) and partners, "Guidelines for secure AI system development" | 27 November 2023 | <https://www.ncsc.gov.uk/collection/guidelines-secure-ai-system-development> |
+| CISA and partners, "Careful Adoption of Agentic Artificial Intelligence (AI) Services" | 1 May 2026 | <https://www.cisa.gov/news-events/news/cisa-us-and-international-partners-release-guide-secure-adoption-agentic-ai> |
+| OWASP GenAI Red Teaming Manual | Version 1.0, 20 October 2026 | <https://genai.owasp.org/resource/genai-red-teaming-manual-version-1-0/> |
+| EU General-Purpose AI Code of Practice | published 10 July 2025 | <https://digital-strategy.ec.europa.eu/en/policies/contents-code-gpai> |
+| Prometheus, "Alerting" practices (what to alert on) | page read 2026-11-15 | <https://prometheus.io/docs/practices/alerting/> |
+| NIST IR 8374 Rev. 1, "Ransomware Risk Management: A CSF 2.0 Community Profile" | June 2026 (final 11 June 2026) | <https://csrc.nist.gov/pubs/ir/8374/r1/final> |
+| NIST SP 800-184, Guide for Cybersecurity Event Recovery | December 2016 | <https://csrc.nist.gov/pubs/sp/800/184/final> |
+| NIST SP 800-209, Security Guidelines for Storage Infrastructure | October 2020 | <https://csrc.nist.gov/pubs/sp/800/209/final> |
+| CISA #StopRansomware Guide | September 2023; the web page read, not the PDF | <https://www.cisa.gov/stopransomware/ransomware-guide> |
+| CISA Cross-Sector Cybersecurity Performance Goals, Version 2.0 | December 2025 | <https://www.cisa.gov/sites/default/files/2025-12/CPG_Report_2.0_508c.pdf> |
+| NCSC (UK), "Mitigating malware and ransomware attacks" | v3.0, 13 February 2020 (reviewed 9 September 2021) | <https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks> |
+| NCSC (UK), "Offline backups in an online world" | 13 August 2019 | <https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world> |
+| ENISA, Threat Landscape for Ransomware Attacks | July 2022 | <https://www.enisa.europa.eu/sites/default/files/publications/ENISA%20Threat%20Landscape%20for%20Ransomware%20Attacks.pdf> |
+| US-CERT (Carnegie Mellon), "Data Backup Options" | 2012 | <https://www.cisa.gov/sites/default/files/publications/data_backup_options.pdf> |
 | PDPC notice on erasure, destruction and de-identification B.E. 2567 | Royal Gazette vol. 141, special part 217 ง, 13 August B.E. 2567 | the Royal Gazette's own pages (URL not yet recorded) |
-| Cursor, "Security notice — malicious version of Anthropic.claude-code (2.1.312 and 2.1.313) identified in the Cursor VS Code Extension Marketplace" | 29 October 2026, updated 30 October 2026 | https://cursor.com/blog/claude-code-extension-security-notice |
-| Codecov, security update on its Bash Uploader | 15 April 2021 | https://about.codecov.io/security-update/ |
-| CISA, alert on the supply chain compromise of the npm ecosystem | 23 September 2025 | https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem |
-| Regulation (EU) 2024/2847 (Cyber Resilience Act) | Official Journal L, 20 November 2024; reporting obligations apply from 11 September 2026 | the Official Journal text (URL not yet recorded); the dates of application as the Commission's page gives them, https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act |
+| Cursor, "Security notice — malicious version of Anthropic.claude-code (2.1.312 and 2.1.313) identified in the Cursor VS Code Extension Marketplace" | 29 October 2026, updated 30 October 2026 | <https://cursor.com/blog/claude-code-extension-security-notice> |
+| Codecov, security update on its Bash Uploader | 15 April 2021 | <https://about.codecov.io/security-update/> |
+| CISA, alert on the supply chain compromise of the npm ecosystem | 23 September 2025 | <https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem> |
+| Regulation (EU) 2024/2847 (Cyber Resilience Act) | Official Journal L, 20 November 2024; reporting obligations apply from 11 September 2026 | the Official Journal text (URL not yet recorded); the dates of application as the Commission's page gives them, <https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act> |
 
 International standards and guides come first; Thai law is the local layer on top. The Thai notice is quoted in the section where it applies; its text was read in the Gazette's own pages.
 

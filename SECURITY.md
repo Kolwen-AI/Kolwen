@@ -31,7 +31,7 @@ Published security advisories for this repository are listed on its [Security Ad
 
 This repository is the public face of Kolwen. What ships from it:
 
-**In scope**
+### In scope
 - `web/`—the static pages, `worker/index.mjs` (the one script the Worker runs) and `wrangler.jsonc` which configures them. The deployment is served
   at `kolwen.com`, and CI verifies the served bytes against this repo there. The Worker's own
   `workers.dev` address is turned off by `workers_dev: false` in `wrangler.jsonc`; it answered 404 when read on 2026-10-04.
@@ -44,7 +44,7 @@ This repository is the public face of Kolwen. What ships from it:
 - `.github/`—the workflows, and also `dependabot.yml` and `codeql/codeql-config.yml`, where a
   weakened path filter or config is as much a finding as a change to a workflow itself.
 
-**Out of scope**
+### Out of scope
 - **The model.** Kolwen is in development. No model, weights, or inference service has been
   released and no release date is set, so there is nothing here that runs a model. If and when
   one is released, this scope will be updated.
