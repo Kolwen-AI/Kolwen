@@ -26,6 +26,7 @@ param([Parameter(Mandatory)][int]$Pr, [Parameter(Mandatory)][string]$HeadPrefix,
 # Kolwen head: squash-merge one PR by REST after checking open CodeQL alerts on its merge ref, that the head has not moved, and that every check run on the head SHA is green
 # (all-green success, no failing run). The check is Assert-GreenRuns in kw-check-runs.ps1; no flag or parameter bypasses it.
 $ErrorActionPreference = 'Stop' # Stop: a failed read or a refused check ends the run; no merge follows an error
+try {
 . (Join-Path $PSScriptRoot 'kw-check-runs.ps1')
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $rt = Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI
@@ -45,3 +46,4 @@ Assert-GreenRuns -Runs $runs
 $payload = @{ merge_method = 'squash'; sha = $p.head.sha; commit_title = [string]$Title; commit_message = $msg } | ConvertTo-Json -Compress
 $r = Invoke-RestMethod -TimeoutSec 60 -Method Put -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/pulls/$Pr/merge" -Headers $h -Body ([System.Text.Encoding]::UTF8.GetBytes($payload)) -ContentType 'application/json; charset=utf-8'
 "merged=$($r.merged) sha=$($r.sha)"
+} catch { Write-Output "FAIL kw-merge: $($_.Exception.Message)"; exit 1 }

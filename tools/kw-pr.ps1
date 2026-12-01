@@ -21,6 +21,7 @@ The file whose text is the body.
 [CmdletBinding()]
 param([string]$Title, [string]$Head, [string]$BodyFile)
 $ErrorActionPreference = 'Stop' # Stop: a failed create ends the run; no PR number is printed from an error
+try {
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $tok = Get-GitHubToken -Name GITHUB_TOKEN
 $h = @{ Authorization = "Bearer $tok"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
@@ -32,3 +33,4 @@ $r = Invoke-RestMethod -TimeoutSec 60 -Method Post -Uri 'https://api.github.com/
 $g = Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/pulls/$($r.number)" -Headers $hr
 $same = ($g.body -replace "`r","").TrimEnd("`n") -eq ($body -replace "`r","").TrimEnd("`n")
 "PR #$($r.number) head=$($g.head.sha) bodyLen sent=$($body.Length) got=$($g.body.Length) match=$same"
+} catch { Write-Output "FAIL kw-pr: $($_.Exception.Message)"; exit 1 }
