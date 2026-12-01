@@ -97,7 +97,11 @@ jobs:
       - run: node scripts/page-weight.mjs
 
   rendered:
-    name: rendered (320 px reflow, 200% text, CSP, reading theme, Thai glyphs, skip link, header, keys)
+    name: rendered (320 px reflow, 200% text, CSP, reading theme, Thai glyphs, skip link, header, keys; node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
     runs-on: ubuntu-latest
     timeout-minutes: 15 # 174 s over 1 run (the first run on a runner, 2026-10-18: 17 s for the check, 152 s for its tests); a thin sample, resize from more runs
     steps:
@@ -106,8 +110,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          # One Node line, deliberately: a headless browser run against the built pages, stated on this job's own line. The reflow and contrast numbers are measured on this one line, not re-measured per Node major.
-          node-version: 24
+          node-version: ${{ matrix.node }}
       # The rendered checks (the house accessibility and typography rules): every page, in both languages, in the headless Chrome the runner already has, driven over the DevTools protocol with Node's own
       # WebSocket (no dependency). A 320 CSS px viewport must not scroll sideways (WCAG 2.2 SC 1.4.10); text at 200% must not be cut or lost (SC 1.4.4); the browser must report no
       # Content-Security-Policy violation under the real headers. On the pages that declare data-job="prose" (the reading theme), in the light and in the dark scheme: a solid ground, every text
