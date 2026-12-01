@@ -1,3 +1,16 @@
+<#
+.SYNOPSIS
+Witness for the merge refusal: Assert-GreenRuns over hand-built check-run lists, with no network and no merge.
+
+.DESCRIPTION
+Feeds Assert-GreenRuns hand-built check-run lists and the recorded red head, and checks that each refusal names its failing check. Run it under Windows PowerShell 5.1. This script has no -Version switch because it has no version of its own.
+
+.EXAMPLE
+powershell -NoProfile -File tools\kw-merge.test.ps1
+
+#>
+[CmdletBinding()]
+param()
 # Tests for the merge refusal (kw-check-runs.ps1: Assert-GreenRuns) over hand-built check-run lists in the REST shape. No network, no merge.
 # Run: powershell -NoProfile -File kw-merge.test.ps1
 $ErrorActionPreference = 'Stop'
