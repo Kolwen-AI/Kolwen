@@ -5,6 +5,9 @@ Witness for the help and parameter surface of every tools/*.ps1: comment-based h
 .DESCRIPTION
 Enumerates tools/*.ps1 from disk, so the witness checks every tool that exists and never a list kept by hand. Each file is checked three ways. Its comment-based help must exist, with a synopsis and an example, and Get-Help must show that same synopsis. Its parse tree must declare [CmdletBinding()] on the param block. And a call with an undeclared parameter must exit non-zero with PowerShell's binding error. The third check runs only where the second passes: a script without [CmdletBinding()] accepts the undeclared parameter and runs its body, and that body may reach the network. These tools have no -Version switch because they have no version of their own.
 
+.PARAMETER MutantChild
+A child run of this witness, started by the legs below with a mutant copy of the tools. It runs only the per-file checks and names the legs it skipped. Declared as an argument, so no environment variable can skip a leg.
+
 .EXAMPLE
 powershell -NoProfile -NonInteractive -File tools/cli-surface.test.ps1
 
@@ -12,7 +15,7 @@ powershell -NoProfile -NonInteractive -File tools/cli-surface.test.ps1
 # Shape, written once for all tools. The help block carries, in this order: .SYNOPSIS (one line), .DESCRIPTION (what the tool does, and the sentence on the missing -Version switch),
 # one .PARAMETER per declared parameter, and one .EXAMPLE. The param block carries [CmdletBinding()]. A library dot-sourced by another tool follows the same shape.
 [CmdletBinding()]
-param()
+param([switch]$MutantChild)
 # Error mode, stated: Continue. Each native call is judged by its exit code, and the child is started through System.Diagnostics.Process, so its stderr comes back whole.
 $ErrorActionPreference = 'Continue'
 # PowerShell 5.1 would cut a child's multi-line error to its first line when the call is redirected in a script.
@@ -37,8 +40,8 @@ catch { Write-Output "FAIL witness: cannot list $PSScriptRoot ($($_.Exception.Me
 # A floor: at least one tool besides this witness. A folder holding only the witness is not a pass.
 $self = Split-Path -Leaf $PSCommandPath
 if (@($names | Where-Object { (Split-Path -Leaf $_) -ne $self }).Count -eq 0) { Write-Output "FAIL witness: no tool other than $self found in $PSScriptRoot"; exit 1 }
-# A child run of this witness (a mutant copy, below) runs only the per-file checks: the legs below start processes of their own.
-$isChild = [bool]$env:CLI_SURFACE_CHILD
+# A child run of this witness (a mutant copy, below) runs only the per-file checks: the legs below start processes of their own. The switch is declared, so only the legs' own child receives it.
+$isChild = [bool]$MutantChild
 $fails = 0
 foreach ($path in $names) {
   $leaf = Split-Path -Leaf $path
@@ -84,6 +87,20 @@ foreach ($path in $names) {
       if (-not $text.Contains('FAIL ' + [IO.Path]::GetFileNameWithoutExtension($leaf) + ':')) { $why += "a Stop tool that calls a network cmdlet prints no 'FAIL <name>:' line" }
     }
   }
+  # A network call must sit between the first try line and the last catch line of its body (kw291d, N3): one after the catch, or before the try, is outside the guard.
+  if ($mode -eq 'Stop' -and $src -join "`n" -match '(?m)^\s*try\s*\{') {
+    $tryAt = -1; $catchAt = -1
+    for ($i = 0; $i -lt $src.Count; $i++) {
+      if ($tryAt -lt 0 -and $src[$i] -match '^\s*try\s*\{') { $tryAt = $i }
+      if ($src[$i] -match '^\s*\}\s*catch\s*\{') { $catchAt = $i }
+    }
+    if ($tryAt -ge 0 -and $catchAt -ge 0) {
+      for ($i = 0; $i -lt $src.Count; $i++) {
+        $l = $src[$i]
+        if ($l -notmatch '^\s*#' -and $l -notmatch '^\s*function\s' -and $l -match '\bInvoke-(RestMethod|WebRequest)\b' -and ($i -lt $tryAt -or $i -gt $catchAt)) { $why += "a network call (line $($i + 1)) sits outside the try block"; break }
+      }
+    }
+  }
   if ($why.Count -gt 0) { $fails++; foreach ($w in $why) { Write-Output "FAIL ${leaf}: $w" } }
   else { Write-Output "PASS ${leaf}: help, [CmdletBinding()], undeclared parameter refused before any work" }
 }
@@ -112,6 +129,26 @@ function Invoke-RerequestLeg([string]$SourcePath, [string]$TokenLibrary) {
   }
   finally { Remove-Item -LiteralPath $legDir -Recurse -Force }
 }
+# A mutant run: a copy of the tools with one file changed by a scriptblock, checked by a child run of this witness (which runs only the per-file checks).
+function Invoke-MutantRun([string]$FileName, [scriptblock]$Mutate) {
+  $mutDir = Join-Path ([IO.Path]::GetTempPath()) ('cli-surface-mutant-' + [guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Path $mutDir | Out-Null
+  try {
+    Copy-Item -Path (Join-Path $PSScriptRoot '*.ps1') -Destination $mutDir
+    $mutFile = Join-Path $mutDir $FileName
+    $mutIn = [System.IO.File]::ReadAllLines($mutFile, [System.Text.Encoding]::UTF8)
+    $mutLines = @(& $Mutate $mutIn)
+    [System.IO.File]::WriteAllLines($mutFile, [string[]]$mutLines, (New-Object System.Text.UTF8Encoding $false))
+    $mPsi = New-Object System.Diagnostics.ProcessStartInfo
+    $mPsi.FileName = 'powershell.exe'
+    $mPsi.Arguments = '-NoProfile -NonInteractive -File "' + (Join-Path $mutDir 'cli-surface.test.ps1') + '" -MutantChild'
+    $mPsi.UseShellExecute = $false; $mPsi.RedirectStandardOutput = $true; $mPsi.RedirectStandardError = $true; $mPsi.CreateNoWindow = $true
+    $mProc = [System.Diagnostics.Process]::Start($mPsi)
+    $mOut = $mProc.StandardOutput.ReadToEnd(); $null = $mProc.StandardError.ReadToEnd(); $mProc.WaitForExit()
+    return [pscustomobject]@{ Code = $mProc.ExitCode; Out = $mOut }
+  }
+  finally { Remove-Item -LiteralPath $mutDir -Recurse -Force }
+}
 if (-not $isChild) {
   $rr = Invoke-RerequestLeg (Join-Path $PSScriptRoot 'rerequest.ps1') (Join-Path $PSScriptRoot 'github-token.ps1')
   if ($rr.Problem) { Write-Output "FAIL rerequest.ps1: $($rr.Problem)"; $fails++ }
@@ -132,27 +169,25 @@ if (-not $isChild) {
   }
   finally { Remove-Item -LiteralPath $anchorDir -Recurse -Force }
 
-  # N1 (kw290i): a copy of the tools with a second, contrary $ErrorActionPreference line in joblog.ps1 must fail the mode check. The copy runs this witness
-  # in a child, which skips these legs (CLI_SURFACE_CHILD), so the copy cannot recurse into itself.
-  $mutDir = Join-Path ([IO.Path]::GetTempPath()) ('cli-surface-mutant-' + [guid]::NewGuid().ToString('N'))
-  New-Item -ItemType Directory -Path $mutDir | Out-Null
-  try {
-    Copy-Item -Path (Join-Path $PSScriptRoot '*.ps1') -Destination $mutDir
-    $mutFile = Join-Path $mutDir 'joblog.ps1'
-    $mutLines = @([System.IO.File]::ReadAllLines($mutFile, [System.Text.Encoding]::UTF8)) + @('$ErrorActionPreference = ''Continue'' # a contrary second mode line, late in the file')
-    [System.IO.File]::WriteAllLines($mutFile, [string[]]$mutLines, (New-Object System.Text.UTF8Encoding $false))
-    $mPsi = New-Object System.Diagnostics.ProcessStartInfo
-    $mPsi.FileName = 'powershell.exe'
-    $mPsi.Arguments = '-NoProfile -NonInteractive -File "' + (Join-Path $mutDir 'cli-surface.test.ps1') + '"'
-    $mPsi.UseShellExecute = $false; $mPsi.RedirectStandardOutput = $true; $mPsi.RedirectStandardError = $true; $mPsi.CreateNoWindow = $true
-    $mPsi.EnvironmentVariables['CLI_SURFACE_CHILD'] = '1'
-    $mProc = [System.Diagnostics.Process]::Start($mPsi)
-    $mOut = $mProc.StandardOutput.ReadToEnd(); $null = $mProc.StandardError.ReadToEnd(); $mProc.WaitForExit()
-    if ($mProc.ExitCode -eq 1 -and $mOut -match 'FAIL joblog\.ps1: more than one \$ErrorActionPreference') { Write-Output "PASS joblog.ps1 mutant: a second, contrary error-mode line fails the mode check" }
-    else { Write-Output "FAIL joblog.ps1 mutant: a second, contrary error-mode line passed the mode check (exit $($mProc.ExitCode))"; $fails++ }
-  }
-  finally { Remove-Item -LiteralPath $mutDir -Recurse -Force }
+  # N1 (kw290i): a copy of the tools with a second, contrary $ErrorActionPreference line in joblog.ps1 must fail the mode check.
+  $n1 = Invoke-MutantRun 'joblog.ps1' { param($l) @($l) + @('$ErrorActionPreference = ''Continue'' # a contrary second mode line, late in the file') }
+  if ($n1.Code -eq 1 -and $n1.Out -match 'FAIL joblog\.ps1: more than one \$ErrorActionPreference') { Write-Output "PASS joblog.ps1 mutant: a second, contrary error-mode line fails the mode check" }
+  else { Write-Output "FAIL joblog.ps1 mutant: a second, contrary error-mode line passed the mode check (exit $($n1.Code))"; $fails++ }
+
+  # N3 (kw291d): a network call after the last catch, and one before the first try, must each fail the try check with the call's line.
+  $n3a = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$z = Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1"') }
+  if ($n3a.Code -eq 1 -and $n3a.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant: a request after the catch fails the try check" }
+  else { Write-Output "FAIL qa-body.ps1 mutant: a request after the catch was not flagged as outside the try block (exit $($n3a.Code))"; $fails++ }
+  $n3b = Invoke-MutantRun 'qa-body.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { if ($x -match '^try \{') { $o.Add('$z = Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1"') }; $o.Add($x) }; $o.ToArray() }
+  if ($n3b.Code -eq 1 -and $n3b.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant: a request before the try fails the try check" }
+  else { Write-Output "FAIL qa-body.ps1 mutant: a request before the try was not flagged as outside the try block (exit $($n3b.Code))"; $fails++ }
+
+  # N4 (kw291d): a child run names the legs it skipped. Run with the argument on unmodified tools: the summary must say so.
+  $n4 = Invoke-MutantRun 'joblog.ps1' { param($l) $l }
+  if ($n4.Out -match 'SKIPPED') { Write-Output "PASS child summary names the skipped legs" }
+  else { Write-Output "FAIL child summary names no skipped legs (a skipped leg would read as a pass)"; $fails++ }
 }
+if ($isChild) { Write-Output 'SKIPPED in a mutant child (-MutantChild): the rerequest leg, the N2 anchor leg and the N1 and N3 mutant legs; this run checks the per-file rules only' }
 Write-Output "checked $($names.Count) tool file(s), $fails with a finding"
 if ($fails -gt 0) { exit 1 }
 Write-Output 'ALL PASS'
