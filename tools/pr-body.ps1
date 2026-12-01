@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+Replaces the body of a pull request from a file, then reads it back and compares it.
+
+.DESCRIPTION
+Patches the pull request body with GITHUB_TOKEN, then reads it back with GITHUB_READ_TOKEN_KOLWEN_AI and prints whether it matches. Writes to GitHub: one PATCH. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Pr
+The pull request number.
+
+.PARAMETER BodyFile
+The file whose text is the new body.
+
+.EXAMPLE
+.\tools\pr-body.ps1 -Pr 213 -BodyFile body.md
+
+#>
+[CmdletBinding()]
 param([int]$Pr, [string]$BodyFile)
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $t=Get-GitHubToken -Name GITHUB_TOKEN; $h=@{Authorization="Bearer $t";Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}

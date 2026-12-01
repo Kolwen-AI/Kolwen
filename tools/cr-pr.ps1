@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+Prints the CodeRabbit check, reviews and comments on a pull request and commit.
+
+.DESCRIPTION
+Reads the CodeRabbit check run on a commit with GITHUB_TOKEN, then the pull request reviews and comments with GITHUB_READ_TOKEN_KOLWEN_AI, and prints the CodeRabbit lines with any rate-limit or coverage note. GET only. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Pr
+The pull request number.
+
+.PARAMETER Sha
+The commit SHA.
+
+.EXAMPLE
+.\tools\cr-pr.ps1 -Pr 213 -Sha 3f4e461
+
+#>
+[CmdletBinding()]
 param([int]$Pr,[string]$Sha)
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $t=Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI; $h=@{Authorization="Bearer $t";Accept='application/vnd.github+json'}

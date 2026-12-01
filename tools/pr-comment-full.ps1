@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+Prints the full text of each pull-request comment whose body matches a pattern.
+
+.DESCRIPTION
+Reads the issue comments of a pull request with GITHUB_READ_TOKEN_KOLWEN_AI and prints each matching comment id, update time and text, markup stripped. GET only. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Pr
+The pull request number.
+
+.PARAMETER Pattern
+A regular expression the comment body must match.
+
+.EXAMPLE
+.\tools\pr-comment-full.ps1 -Pr 213 -Pattern 'terminal='
+
+#>
+[CmdletBinding()]
 param([int]$Pr, [string]$Pattern)
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $t=Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI; $h=@{Authorization="Bearer $t";Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}

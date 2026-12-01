@@ -112,7 +112,8 @@ the pointer to it.
 
 ### Changed
 
-- **The test suites run on Node 22, 24 and 26 on Linux.** Five Node-suite jobs (`surface`, `rendered`, `reply-language`, `clone-test`, `secret-scan`) run once per Node line, and every leg must pass before the merge gate. Two PowerShell tool tests run on Windows. The byte-identity check of the brand assets stays on one Node line.
+- **The test suites run on Node 22, 24 and 26 on Linux.** Five Node-suite jobs (`surface`, `rendered`, `reply-language`, `clone-test`, `secret-scan`) run once per Node line, and every leg must pass before the merge gate. Three PowerShell tool witnesses run on Windows, in the `windows-tools` job. The byte-identity check of the brand assets stays on one Node line.
+- **The helper scripts under `tools/` have comment-based help and refuse an unknown parameter.** `Get-Help` shows each script's help, and the Windows CI job checks every script for this shape.
 - **The repository moved to the Kolwen-AI organisation.** Its links, badges and package metadata now name `Kolwen-AI/Kolwen`; the published packages keep the old links until the next publish.
 - **The changelog and the served pages name held drafts by topic only, never by their rules or values** (K-211).
 - **The refund entries of the terms gain named cases, a set-off and a change-of-terms clause, held pending counsel** (BB-572, BB-573).

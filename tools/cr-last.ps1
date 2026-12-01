@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+Prints the latest CodeRabbit comments on a pull request, then the CodeRabbit check run on a commit.
+
+.DESCRIPTION
+Reads the issue comments of a pull request with GITHUB_READ_TOKEN_KOLWEN_AI and prints each CodeRabbit comment's text, markup stripped and cut to 4000 characters. Then it reads the CodeRabbit check run on the commit with GITHUB_TOKEN. GET only. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Pr
+The pull request number.
+
+.PARAMETER Sha
+The commit SHA.
+
+.EXAMPLE
+.\tools\cr-last.ps1 -Pr 213 -Sha 3f4e461
+
+#>
+[CmdletBinding()]
 param([Parameter(Mandatory)][int]$Pr, [Parameter(Mandatory)][string]$Sha)
 # The latest CodeRabbit comments on a PR (their text, markup stripped, first 4000 characters), then the CodeRabbit check run on a commit. Read only: GET.
 . (Join-Path $PSScriptRoot 'github-token.ps1')

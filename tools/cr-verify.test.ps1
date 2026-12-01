@@ -1,3 +1,16 @@
+<#
+.SYNOPSIS
+Witness for the Verify read path: the read calls only GET, and the press calls exactly one POST.
+
+.DESCRIPTION
+Stubs the REST and web request cmdlets so no request leaves the machine, runs cr-verify.ps1 once to read and once to press, and checks the recorded calls. Run it under Windows PowerShell 5.1. This script has no -Version switch because it has no version of its own.
+
+.EXAMPLE
+powershell -NoProfile -File tools\cr-verify.test.ps1
+
+#>
+[CmdletBinding()]
+param()
 # Witness for the Verify read path: Invoke-RestMethod and Invoke-WebRequest are stubs that record each call's method (no network, no comment).
 # The read run must record only GET; the press run (-Press) must record exactly one POST. Run: powershell -NoProfile -File cr-verify.test.ps1
 $ErrorActionPreference = 'Stop'
