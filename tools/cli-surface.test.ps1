@@ -74,6 +74,28 @@ foreach ($path in $names) {
   if ($why.Count -gt 0) { $fails++; foreach ($w in $why) { Write-Output "FAIL ${leaf}: $w" } }
   else { Write-Output "PASS ${leaf}: help, [CmdletBinding()], undeclared parameter refused before any work" }
 }
+# The failure leg of rerequest.ps1 (LWK4-072): a failed request must end with a FAIL line and exit 1. The copy in a scratch folder has Invoke-WebRequest shadowed by a
+# function that throws, so no request leaves the machine. The scratch folder is removed after the child exits.
+$legDir = Join-Path ([IO.Path]::GetTempPath()) ('cli-surface-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $legDir | Out-Null
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'github-token.ps1') -Destination $legDir
+$legSrc = [System.IO.File]::ReadAllLines((Join-Path $PSScriptRoot 'rerequest.ps1'), [System.Text.Encoding]::UTF8)
+$legAt = -1; for ($i = 0; $i -lt $legSrc.Count; $i++) { if ($legSrc[$i] -match '^param\(') { $legAt = $i; break } }
+$legOut = New-Object System.Collections.Generic.List[string]
+for ($i = 0; $i -lt $legSrc.Count; $i++) { $legOut.Add($legSrc[$i]); if ($i -eq $legAt) { $legOut.Add('function Invoke-WebRequest { throw ''witness: simulated failed request'' }') } }
+[System.IO.File]::WriteAllLines((Join-Path $legDir 'rerequest.ps1'), $legOut.ToArray(), (New-Object System.Text.UTF8Encoding $false))
+$legPsi = New-Object System.Diagnostics.ProcessStartInfo
+$legPsi.FileName = 'powershell.exe'
+$legPsi.Arguments = '-NoProfile -NonInteractive -File "' + (Join-Path $legDir 'rerequest.ps1') + '" -Check 1'
+$legPsi.UseShellExecute = $false; $legPsi.RedirectStandardOutput = $true; $legPsi.RedirectStandardError = $true; $legPsi.CreateNoWindow = $true
+$legPsi.EnvironmentVariables['GITHUB_TOKEN'] = 'witness-token'
+$legProc = [System.Diagnostics.Process]::Start($legPsi)
+$legStdout = $legProc.StandardOutput.ReadToEnd(); $null = $legProc.StandardError.ReadToEnd(); $legProc.WaitForExit()
+$legCode = $legProc.ExitCode
+Remove-Item -LiteralPath $legDir -Recurse -Force
+if ($legCode -ne 1) { Write-Output "FAIL rerequest.ps1: a failed request exited $legCode, want 1"; $fails++ }
+elseif ($legStdout -notmatch 'FAIL rerequest: witness: simulated failed request') { Write-Output "FAIL rerequest.ps1: a failed request printed no FAIL line naming the failure"; $fails++ }
+else { Write-Output "PASS rerequest.ps1: a failed request prints a FAIL line and exits 1" }
 Write-Output "checked $($names.Count) tool file(s), $fails with a finding"
 if ($fails -gt 0) { exit 1 }
 Write-Output 'ALL PASS'
