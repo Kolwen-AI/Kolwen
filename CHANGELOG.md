@@ -113,6 +113,7 @@ the pointer to it.
 ### Changed
 
 - The tools witness checks that each network call in a Stop tool sits inside the body of a `try` that has a `catch`, and its child run takes a declared switch rather than an environment variable.
+- Dependabot holds a new npm version for seven days after it is published before it opens a pull request. The hold covers version updates only; GitHub does not hold back a security update.
 - Every helper script under `tools/` states its error mode. A failed request prints a `FAIL <tool>: <message>` line and exits 1 (`rerequest` included); `jobdur` reports each failed run and exits 1 at the end. Before, several tools printed the error and exited 0.
 - **The test suites run on Node 22, 24 and 26 on Linux.** Five Node-suite jobs (`surface`, `rendered`, `reply-language`, `clone-test`, `secret-scan`) run once per Node line, and every leg must pass before the merge gate. Three PowerShell tool witnesses run on Windows, in the `windows-tools` job. The byte-identity check of the brand assets stays on one Node line.
 - **The helper scripts under `tools/` have comment-based help and refuse an unknown parameter.** `Get-Help` shows each script's help, and the Windows CI job checks every script for this shape.
@@ -451,7 +452,7 @@ the pointer to it.
 - Wrangler is pinned as a devDependency in a new `package.json` and `package-lock.json`, at
   4.136.3 exactly. Dependabot's new `npm` entry checks daily; a patch or minor bump auto-merges
   once CI is green, through the existing `dependabot-auto-merge.yml`, and a major bump waits for
-  the owner. No Dependabot `npm` pull request has been observed yet.
+  the owner. Dependabot has opened npm pull requests since 2026-09-28.
 - A real 404 page, in both languages. An address with no page behind it now answers HTTP 404;
   it used to answer 200 with the home page, so crawlers indexed pages that do not exist.
 - Cache-Control headers for the static assets. The page itself stays on must-revalidate, because
