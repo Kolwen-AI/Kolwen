@@ -4,4 +4,4 @@ Helpers for the repository's GitHub, CI and CodeRabbit work: reading check runs 
 
 Every tool has comment-based help and a declared `[CmdletBinding()]`. `Get-Help tools/alerts.ps1` shows a tool's help. `& .\tools\alerts.ps1 -?` shows it inside a PowerShell session, but `powershell -File tools/alerts.ps1 -?` prints nothing, so use `Get-Help` from the command line. An unknown parameter is refused: `powershell -File tools/alerts.ps1 -Bogus 1` exits 1 with a binding error before the tool's body runs. `cli-surface.test.ps1` checks this shape for every `tools/*.ps1`.
 
-A failed request says so: a tool that reads or writes GitHub prints a `FAIL <tool>: <message>` line and exits 1, and no tool prints an error and exits 0 on a failed request. `jobdur` reports each failed run, prints the other runs, and exits 1 at the end.
+A failed request says so: a tool that reads or writes GitHub prints a `FAIL <tool>: <message>` line and exits 1, and no tool prints an error and exits 0 on a failed request. `jobdur` reports each failed run, prints the other runs, and exits 1 at the end. The witness checks that each network call in a Stop tool sits inside its `try` block.
