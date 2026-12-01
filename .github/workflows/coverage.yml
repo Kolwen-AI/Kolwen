@@ -29,7 +29,7 @@ name: Coverage
 #      .github/workflows/ci.yml instead, so the job runs. ci.yml stays the authority on WHICH
 #      tests must pass; this workflow only reports coverage.
 #   2. FILE LIST. The canon's runner discovers *.test.* files by glob on disk. This run takes
-#      the tracked test files (git ls-files) minus scripts/pattern-bounds.test.mjs, which gets its own step:
+#      the tracked test files (git ls-files) minus the two heavy files, which get their own steps:
 #      the heavy steps are the measurement (see 3 and 4). A file this run cannot yet time is not
 #      dropped: it is named below and its own step times it.
 #   3. HEAVY FILES. scripts/page-claims.test.mjs and scripts/pattern-bounds.test.mjs each keep
