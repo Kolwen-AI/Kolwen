@@ -72,7 +72,7 @@ jobs:
       matrix:
         node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
     runs-on: ubuntu-latest
-    timeout-minutes: 30 # worst case by the clocks: setup about 10 s, the shared step 606 s on Node 22 (run 46553396204, which held page-claims, so an upper bound without it), then page-claims at its 900000 ms clock: 10 + 606 + 900 = 1516 s, and 30 min is 1800 s. Job totals on that run: 617 s on 22, 380 s on 24, 210 s on 26
+    timeout-minutes: 30 # run cf9edd3 (one run): the job took 753 s on 22, 263 s on 24 and 343 s on 26. Clocks: 10 s setup + 600 s shared step + 900 s page-claims = 1510 s, inside 1800 s
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -88,12 +88,12 @@ jobs:
       - run: node scripts/sitemap-lastmod.mjs
       # The one robots.txt comparison rule the post-deploy check applies (it cannot run here: it needs the live site).
       # And the legal-state switch's tests: the Thai 7-day clause is in TERMS.md only while legal/legal-state.json says a trigger is met.
-      # The shared clock is 600000 ms. It binds each file: on Node 22 a file that runs past it fails at the clock. Measured on run 46553396204 (head 7964194): this step took
-      # 606 s on Node 22 with page-claims.test.mjs in it, 368 s on 24 and 204 s on 26. The Node 22 leg passed 929 tests with 0 failures, so every file in it finished under 600 s there.
-      # On Node 24 the same 300000 ms flag passed rendered-check.test.mjs in 444 s (run 46543039474), so that flag did not end the file there.
+      # The shared clock is 600000 ms. It binds each file: on Node 22 a file that runs past it fails at the clock. Run cf9edd3, Node 22 (the slowest leg): this step took 240 s,
+      # 97 s on 24 and 117 s on 26, with page-claims.test.mjs in its own step below. 600000 ms is 2.5 times the 240 s figure.
+      # On Node 24 the 300000 ms flag passed rendered-check.test.mjs in 444 s (run 46543039474, head 3f4e461), so that flag did not end the file there.
       - run: node --test --test-timeout=600000 scripts/accessibility-statement.test.mjs scripts/availability-log.test.mjs scripts/lib/release-shape.test.mjs scripts/release-notes.test.mjs scripts/verify-release-shape.test.mjs scripts/seo-tags.test.mjs scripts/robots-edge.test.mjs scripts/legal-state.test.mjs scripts/legal-pages.test.mjs scripts/address-check.test.mjs scripts/fonts.test.mjs scripts/font-coverage.test.mjs scripts/font-versions.test.mjs scripts/page-weight.test.mjs scripts/html-tokens.test.mjs scripts/coderabbit-config.test.mjs scripts/i18n-catalogue.test.mjs scripts/type-lint.test.mjs scripts/reading-theme.test.mjs scripts/domain-seams.test.mjs scripts/workflow-permissions.test.mjs scripts/raw-text.test.mjs scripts/gate-residue.test.mjs scripts/override-watch.test.mjs scripts/sitemap-lastmod.test.mjs scripts/worker-monitor.test.mjs scripts/worker-status.test.mjs scripts/worker-headers.test.mjs scripts/worker-routes.test.mjs scripts/status-page.test.mjs scripts/browser-start.test.mjs scripts/woff2-bounds.test.mjs scripts/pattern-bounds.test.mjs scripts/subprocessor-page.test.mjs scripts/headers-file.test.mjs scripts/contained-read.test.mjs scripts/page-template-slots.test.mjs scripts/page-weight-gaps.test.mjs scripts/npm-release-guard.test.mjs scripts/deadlines.test.mjs tools/ciwait.test.mjs scripts/front-door-links.test.mjs scripts/link-check.test.mjs
-      # page-claims.test.mjs has its own step, so the next run prints its file time on every Node line: the spec reporter's summary carries the run's duration_ms, which for one file is that file's time (the first run confirms it).
-      # Its clock, 900000 ms, is 1.5 times the 606 s shared step on Node 22 (run 46553396204): an upper bound, not a per-file measurement. The first run that prints the file time replaces it.
+      # page-claims.test.mjs has its own step, so its file time is printed on every Node line (the spec reporter's summary, duration_ms).
+      # Run cf9edd3: 506 s on Node 22, 157 s on 24 and 221 s on 26. Its clock, 900000 ms, is 1.78 times the Node 22 figure.
       - run: node --test --test-reporter=spec --test-timeout=900000 scripts/page-claims.test.mjs
       # All seven pages are generated: terms, privacy and refund from TERMS.md, PRIVACY.md and the clause file; the changelog from CHANGELOG.md; home, pricing and 404 from web-src/pages and the language catalogue web-src/i18n. A page edited by hand, a source edited without a re-render, a visible string that is not a catalogue slot, or a key missing in a language, fails here.
       - run: node scripts/legal-pages.mjs --check
@@ -109,7 +109,7 @@ jobs:
       matrix:
         node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # worst case by the clocks: setup about 10 s, the check 45 to 55 s (runs 46553396204 and 46543039474), the test step at its 600000 ms clock: 10 + 55 + 600 = 665 s, inside 900 s. The test step is measured only on Node 24: 444 s (run 46543039474)
+    timeout-minutes: 15 # run cf9edd3 (one run): the job took 345 s on 22, 498 s on 24 and 389 s on 26. Clocks: 10 s setup + 55 s check + 600 s test = 665 s, inside 900 s
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -127,9 +127,7 @@ jobs:
       # in that order, and a language button switches with Space and with Enter without moving the page (keys).
       - run: node --max-old-space-size=1024 scripts/rendered-check.mjs
       # The checks' own tests: each defect planted in a copy of web/ (a 400 px element, a clipped box, an unhashed inline style, faint text, a tight line height) must be found.
-      # The clock is 600000 ms, for the same reason as the surface step above.
-      # Measured: 444 s on 24 (passed under the 300000 ms flag, run 46543039474), 285 s on 26, and failed at the clock on 22 (300005 ms, run 46543039474).
-      # 600000 ms is 1.35 times the 24 figure. Not re-measured on 7964194: its check step failed first (B1, the doc-writer's, open).
+      # Run cf9edd3: 284 s on 22, 433 s on 24 and 341 s on 26, against the 600000 ms clock. 600000 ms is 1.39 times the 433 s figure.
       - run: node --max-old-space-size=1024 --test --test-timeout=600000 scripts/rendered-check.test.mjs
   reply-language:
     name: reply language (LWK-131, node ${{ matrix.node }})
