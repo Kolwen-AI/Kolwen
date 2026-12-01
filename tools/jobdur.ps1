@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+Prints the duration of each completed job whose name starts with a given text, over the latest successful CI runs.
+
+.DESCRIPTION
+Reads the latest successful runs of ci.yml with GITHUB_READ_TOKEN_KOLWEN_AI and prints, for each matching completed job, the run id, event, commit and duration in seconds. GET only. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Job
+The start of the job name.
+
+.PARAMETER Runs
+How many recent successful runs to read.
+
+.EXAMPLE
+.\tools\jobdur.ps1 -Job surface -Runs 10
+
+#>
+[CmdletBinding()]
 param([string]$Job, [int]$Runs = 15)
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $t=Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI; $h=@{Authorization="Bearer $t";Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}
