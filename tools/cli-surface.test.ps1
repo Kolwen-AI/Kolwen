@@ -42,7 +42,7 @@ $self = Split-Path -Leaf $PSCommandPath
 if (@($names | Where-Object { (Split-Path -Leaf $_) -ne $self }).Count -eq 0) { Write-Output "FAIL witness: no tool other than $self found in $PSScriptRoot"; exit 1 }
 # The network-command finder (kw291j, kw291l): every command in the tree whose name is Invoke-RestMethod or Invoke-WebRequest, or one of their aliases as the live
 # session defines them (Get-Alias, never a typed list), after a module qualifier is stripped. Each is reported with its line, whether it sits in the body of a try
-# statement, and whether it sits inside a function with one of the two full names (a test stub, not a call). Comments and strings are not commands in the tree.
+# statement, and whether it sits inside a function with one of the two full names (a test stub, not a call). Comments and strings are not commands in the tree. The walk stops at the first function definition: a try outside that function does not guard a body that runs later (kw291m).
 function Get-NetworkCommands($ast) {
   $names = @('Invoke-RestMethod', 'Invoke-WebRequest') + @(Get-Alias -Definition 'Invoke-RestMethod', 'Invoke-WebRequest' | ForEach-Object { $_.Name })
   $commands = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true)
@@ -52,7 +52,7 @@ function Get-NetworkCommands($ast) {
     if ($names -notcontains (($name -split '\\')[-1])) { continue }
     $guarded = $false; $stub = $false; $child = $c; $node = $c.Parent
     while ($null -ne $node) {
-      if ($node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -match '^Invoke-(RestMethod|WebRequest)$') { $stub = $true; break }
+      if ($node -is [System.Management.Automation.Language.FunctionDefinitionAst]) { if ($node.Name -match '^Invoke-(RestMethod|WebRequest)$') { $stub = $true }; break }
       if ($node -is [System.Management.Automation.Language.TryStatementAst] -and $child.Extent.StartOffset -ge $node.Body.Extent.StartOffset -and $child.Extent.EndOffset -le $node.Body.Extent.EndOffset) { $guarded = $true; break }
       $child = $node; $node = $node.Parent
     }
@@ -217,6 +217,10 @@ if (-not $isChild) {
   $p10 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$z = Microsoft.PowerShell.Utility\Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1"') }
   if ($p10.Code -eq 1 -and $p10.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P10: a module-qualified name after the catch fails the try check" }
   else { Write-Output "FAIL qa-body.ps1 mutant P10: a module-qualified name after the catch was not flagged (exit $($p10.Code))"; $fails++ }
+  # P11 (kw291m, PR #243 review): a request in a function defined inside a try and called after it. A definition is not a call, so the outer try does not guard the function body.
+  $p11 = Invoke-MutantRun 'qa-body.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { $o.Add($x); if ($x -match '^try \{') { $o.Add('function Invoke-GitHub { Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1" }') } }; $o.Add('Invoke-GitHub'); $o.ToArray() }
+  if ($p11.Code -eq 1 -and $p11.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P11: a request in a function defined inside a try and called after it fails the try check" }
+  else { Write-Output "FAIL qa-body.ps1 mutant P11: a request in a function defined inside a try and called after it was not flagged (exit $($p11.Code))"; $fails++ }
   # CR-b2 (kw291l, F4): prose inside a block comment in a Stop file with no network call is text, so no 'prints no FAIL line' finding.
   $crb2 = Invoke-MutantRun 'kw-merge.test.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { $o.Add($x); if ($x -match '^\$ErrorActionPreference') { $o.Add('<#'); $o.Add('Invoke-RestMethod is named here, in prose.'); $o.Add('#>') } }; $o.ToArray() }
   if ($crb2.Out -notmatch "kw-merge\.test\.ps1: a Stop tool that calls a network cmdlet") { Write-Output "PASS kw-merge.test.ps1 mutant CR-b2: prose naming a cmdlet in a block comment is not a network call" }
