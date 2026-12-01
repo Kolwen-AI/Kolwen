@@ -1,4 +1,4 @@
-// The static lint of the layout tokens (build-qc.md W-I18N-10, W-FMT-11), over the style blocks of the built pages:
+// The static lint of the layout tokens (the house typography and font-size rules), over the style blocks of the built pages:
 //  - every font-size is rem, or a clamp()/calc()/min()/max() whose value carries a rem term: no px, pt or other absolute unit, no em, ex, ch or percentage, and no viewport unit unless a rem term
 //    stands in the same value (text never scales by viewport units alone: WCAG SC 1.4.4, failure F94). This holds for the `font-size` property and for the size inside a `font` shorthand;
 //  - every clamp() anywhere in a font-size carries a rem term;

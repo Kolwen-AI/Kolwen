@@ -1,5 +1,5 @@
 // The page templates (web-src/pages/*.html): a page as HTML with named slots, filled from the language catalogue (scripts/lib/i18n-catalogue.mjs) by the one zero-dependency build
-// (scripts/legal-pages.mjs). The template holds the STRUCTURE; every visible string is a slot, and a template that holds one is a build failure (build-qc.md C-I18N-16, C-I18N-17, C-FMT-02).
+// (scripts/legal-pages.mjs). The template holds the STRUCTURE; every visible string is a slot, and a template that holds one is a build failure (the house catalogue and page rules).
 //
 // SLOTS (the only syntax; a slot is on one line and holds no space):
 //   {{home.hero.title}}     the value of a catalogue key, as HTML text (its markup becomes tags)

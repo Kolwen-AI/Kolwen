@@ -1,5 +1,5 @@
 // Witness for the deadline rule: every outbound call and every child-process wait in a tracked script carries a
-// deadline set in code (common/coding-style.md Error Handling item 6; common/testing.md Determinism; powershell/runtime.md §1).
+// deadline set in code (the house deadline rule: a deadline set in code, never the library default).
 // Node: fetch needs a signal; execSync, execFileSync and spawnSync need a timeout; an async child (spawn, exec, execFile)
 // needs a timeout or a kill timer named in EXEMPT. PowerShell: Invoke-RestMethod and Invoke-WebRequest need -TimeoutSec.
 // READ: .mjs/.js/.cjs files (fetch; execSync, execFileSync, spawnSync; spawn, exec, execFile), .ps1 files (Invoke-RestMethod,

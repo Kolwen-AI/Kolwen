@@ -70,7 +70,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24, 26]  # the LTS lines in Active or Maintenance (Release WG schedule.json; ecc/node/runtime.md §6)
+        node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
     runs-on: ubuntu-latest
     timeout-minutes: 15 # K-193: 210 to 374 s over 20 runs (median 281.5 s, 2026-11-20 to 2026-11-22); 15 min is about 2.4 times the slowest
     steps:
@@ -106,10 +106,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          # One Node line, deliberately: a headless browser run against the built pages (runtime.md §6 names the browser suite as the
-          # single-line exception). The reflow and contrast numbers are measured on this one line, not re-measured per Node major.
+          # One Node line, deliberately: a headless browser run against the built pages, stated on this job's own line. The reflow and contrast numbers are measured on this one line, not re-measured per Node major.
           node-version: 24
-      # The rendered checks (build-qc.md W-A11Y-07, W-FMT-11): every page, in both languages, in the headless Chrome the runner already has, driven over the DevTools protocol with Node's own
+      # The rendered checks (the house accessibility and typography rules): every page, in both languages, in the headless Chrome the runner already has, driven over the DevTools protocol with Node's own
       # WebSocket (no dependency). A 320 CSS px viewport must not scroll sideways (WCAG 2.2 SC 1.4.10); text at 200% must not be cut or lost (SC 1.4.4); the browser must report no
       # Content-Security-Policy violation under the real headers. On the pages that declare data-job="prose" (the reading theme), in the light and in the dark scheme: a solid ground, every text
       # element at 4.5:1 (3:1 large) against the colour it really sits on (SC 1.4.3), line heights of 1.5 (Latin) and 1.65 (Thai), and no Latin line over 80 characters. CI=true is set by

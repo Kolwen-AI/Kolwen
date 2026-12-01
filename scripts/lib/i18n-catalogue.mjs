@@ -1,4 +1,4 @@
-// The language catalogue: web-src/i18n/<bcp47>.json, one file per language, the single home of every string the site's own pages show (build-qc.md C-I18N-17).
+// The language catalogue: web-src/i18n/<bcp47>.json, one file per language, the single home of every string the site's own pages show (the house catalogue rule).
 //
 // SHAPE. A file is a JSON object whose top-level keys are the PAGE names (home, pricing, notfound, status) plus one shared group (the header, the footer, the page note), never a domain: a page that
 // moves to another domain keeps its strings (design note R1.3). Keys are lowercase ASCII (letters, digits, hyphens), nested as objects; the flat dot-path (`home.hero.title`) is the key the

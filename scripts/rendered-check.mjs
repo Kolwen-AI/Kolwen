@@ -1,4 +1,4 @@
-// The rendered checks (build-qc.md W-A11Y-07, W-FMT-11, and the CSP the pages are served under), in a real headless browser, over every page of web/ in both languages:
+// The rendered checks (the house accessibility and typography rules, and the CSP the pages are served under), in a real headless browser, over every page of web/ in both languages:
 //   reflow   a 320 CSS px wide viewport has no horizontal scroll (WCAG 2.2 SC 1.4.10): documentElement.scrollWidth <= clientWidth.
 //   zoom     text at 200% (SC 1.4.4): the root font-size is set to 200%, as the visitor's own setting does, on a 1280 px window, and then
 //            - the page does not scroll sideways, and

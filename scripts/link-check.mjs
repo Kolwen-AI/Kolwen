@@ -5,7 +5,7 @@
 // Usage:   node scripts/link-check.mjs
 // Output:  one `FAIL <file>:<line>: <link>: <reason>` line per broken link, then one summary line. Exit 0 when every link resolves, 1 otherwise.
 // Reads the tracked files with git (git ls-files), so an untracked file is neither a link target nor checked.
-// Node builtins only at the top level (node/runtime.md section 1); the checker is imported inside the try, so a missing module is a FAIL line.
+// Node builtins only at the top level (a static import would fail before the try exists); the checker is imported inside the try, so a missing module is a FAIL line.
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { isMainModule } from './lib/entry-guard.mjs';

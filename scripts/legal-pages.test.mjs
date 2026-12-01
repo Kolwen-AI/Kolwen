@@ -961,7 +961,7 @@ test('Contact lists info, support, abuse and appeals beside the security.txt, in
 });
 
 // ── rule 17 lets stand only the switch buttons the shared header and footer render ───────────────────────────────────────────────
-// Rule 4 refuses the invisible characters. The one it lets through is the no-break space the Thai typography row puts before the repetition mark (build-qc.md W-I18N-12), and only there.
+// Rule 4 refuses the invisible characters. The one it lets through is the no-break space the Thai typography row puts before the repetition mark (the house typography rule for Thai), and only there.
 test('surface-check rule 4 lets a no-break space stand before the Thai repetition mark and refuses it anywhere else', () => {
   const dir = surfaceCopy();
   try {
