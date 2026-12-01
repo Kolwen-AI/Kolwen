@@ -5,8 +5,8 @@ name: CI
 # `assets` (regenerate every brand file, fail on any byte difference), `surface` (the room's
 # published-claim laws), `reply-language` (the reply-language harness proving it detects the failure, then
 # a tree scan), `clone-test` (the decap battery's label source of truth and its self-test),
-# `secret-scan` (the house scanner's own tests, then the scan) and `rendered` (the 320 px reflow and 200% text checks in a real headless browser).
-# `all-green` needs all six and is the stable required context either way.
+# `secret-scan` (the house scanner's own tests, then the scan), `rendered` (the 320 px reflow and 200% text checks in a real headless browser)
+# and `windows-tools` (the two PowerShell 5.1 witnesses, run on Windows). `all-green` needs all seven and is the stable required context either way.
 
 on:
   push:
@@ -66,16 +66,20 @@ jobs:
       - run: git diff --exit-code -- brand/ web/favicon.svg web/favicon-32.png web/apple-touch-icon.png
 
   surface:
-    name: surface (published claims)
+    name: surface (published claims, node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # K-193: 210 to 374 s over 20 runs (median 281.5 s, 2026-11-20 to 2026-11-22); 15 min is about 2.4 times the slowest
+    timeout-minutes: 30 # run cf9edd3 (one run): the job took 753 s on 22, 263 s on 24 and 343 s on 26. Clocks: 10 s setup + 600 s shared step + 900 s page-claims = 1510 s, inside 1800 s
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
       # The room's own laws, mechanised: trademark FILED-never-registered · no filing
       # identifier · no kitchen leakage · Thai orthography · HTML + ld+json integrity ·
       # bilingual structure · every stated contrast ratio recomputed from its own hex pair.
@@ -84,7 +88,13 @@ jobs:
       - run: node scripts/sitemap-lastmod.mjs
       # The one robots.txt comparison rule the post-deploy check applies (it cannot run here: it needs the live site).
       # And the legal-state switch's tests: the Thai 7-day clause is in TERMS.md only while legal/legal-state.json says a trigger is met.
-      - run: node --test --test-timeout=300000 scripts/accessibility-statement.test.mjs scripts/availability-log.test.mjs scripts/lib/release-shape.test.mjs scripts/release-notes.test.mjs scripts/verify-release-shape.test.mjs scripts/page-claims.test.mjs scripts/seo-tags.test.mjs scripts/robots-edge.test.mjs scripts/legal-state.test.mjs scripts/legal-pages.test.mjs scripts/address-check.test.mjs scripts/fonts.test.mjs scripts/font-coverage.test.mjs scripts/font-versions.test.mjs scripts/page-weight.test.mjs scripts/html-tokens.test.mjs scripts/coderabbit-config.test.mjs scripts/i18n-catalogue.test.mjs scripts/type-lint.test.mjs scripts/reading-theme.test.mjs scripts/domain-seams.test.mjs scripts/workflow-permissions.test.mjs scripts/raw-text.test.mjs scripts/gate-residue.test.mjs scripts/override-watch.test.mjs scripts/sitemap-lastmod.test.mjs scripts/worker-monitor.test.mjs scripts/worker-status.test.mjs scripts/worker-headers.test.mjs scripts/worker-routes.test.mjs scripts/status-page.test.mjs scripts/browser-start.test.mjs scripts/woff2-bounds.test.mjs scripts/pattern-bounds.test.mjs scripts/subprocessor-page.test.mjs scripts/headers-file.test.mjs scripts/contained-read.test.mjs scripts/page-template-slots.test.mjs scripts/page-weight-gaps.test.mjs scripts/npm-release-guard.test.mjs scripts/deadlines.test.mjs tools/ciwait.test.mjs scripts/front-door-links.test.mjs scripts/link-check.test.mjs
+      # The shared clock is 600000 ms. It binds each file: on Node 22 a file that runs past it fails at the clock. Run cf9edd3, Node 22 (the slowest leg): this step took 240 s,
+      # 97 s on 24 and 117 s on 26, with page-claims.test.mjs in its own step below. 600000 ms is 2.5 times the 240 s figure.
+      # On Node 24 the 300000 ms flag passed rendered-check.test.mjs in 444 s (run 46543039474, head 3f4e461), so that flag did not end the file there.
+      - run: node --test --test-timeout=600000 scripts/accessibility-statement.test.mjs scripts/availability-log.test.mjs scripts/lib/release-shape.test.mjs scripts/release-notes.test.mjs scripts/verify-release-shape.test.mjs scripts/seo-tags.test.mjs scripts/robots-edge.test.mjs scripts/legal-state.test.mjs scripts/legal-pages.test.mjs scripts/address-check.test.mjs scripts/fonts.test.mjs scripts/font-coverage.test.mjs scripts/font-versions.test.mjs scripts/page-weight.test.mjs scripts/html-tokens.test.mjs scripts/coderabbit-config.test.mjs scripts/i18n-catalogue.test.mjs scripts/type-lint.test.mjs scripts/reading-theme.test.mjs scripts/domain-seams.test.mjs scripts/workflow-permissions.test.mjs scripts/raw-text.test.mjs scripts/gate-residue.test.mjs scripts/override-watch.test.mjs scripts/sitemap-lastmod.test.mjs scripts/worker-monitor.test.mjs scripts/worker-status.test.mjs scripts/worker-headers.test.mjs scripts/worker-routes.test.mjs scripts/status-page.test.mjs scripts/browser-start.test.mjs scripts/woff2-bounds.test.mjs scripts/pattern-bounds.test.mjs scripts/subprocessor-page.test.mjs scripts/headers-file.test.mjs scripts/contained-read.test.mjs scripts/page-template-slots.test.mjs scripts/page-weight-gaps.test.mjs scripts/npm-release-guard.test.mjs scripts/deadlines.test.mjs tools/ciwait.test.mjs scripts/front-door-links.test.mjs scripts/link-check.test.mjs
+      # page-claims.test.mjs has its own step, so its file time is printed on every Node line (the spec reporter's summary, duration_ms).
+      # Run cf9edd3: 506 s on Node 22, 157 s on 24 and 221 s on 26. Its clock, 900000 ms, is 1.78 times the Node 22 figure.
+      - run: node --test --test-reporter=spec --test-timeout=900000 scripts/page-claims.test.mjs
       # All seven pages are generated: terms, privacy and refund from TERMS.md, PRIVACY.md and the clause file; the changelog from CHANGELOG.md; home, pricing and 404 from web-src/pages and the language catalogue web-src/i18n. A page edited by hand, a source edited without a re-render, a visible string that is not a catalogue slot, or a key missing in a language, fails here.
       - run: node scripts/legal-pages.mjs --check
       # Step zero's tests (tools/step-zero): standard library only, on the runner's own Python 3; the tokenizer library is not needed for them.
@@ -93,17 +103,21 @@ jobs:
       - run: node scripts/page-weight.mjs
 
   rendered:
-    name: rendered (320 px reflow, 200% text, CSP, reading theme, Thai glyphs, skip link, header, keys)
+    name: rendered (320 px reflow, 200% text, CSP, reading theme, Thai glyphs, skip link, header, keys; node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # 174 s over 1 run (the first run on a runner, 2026-10-18: 17 s for the check, 152 s for its tests); a thin sample, resize from more runs
+    timeout-minutes: 15 # run cf9edd3 (one run): the job took 345 s on 22, 498 s on 24 and 389 s on 26. Clocks: 10 s setup + 55 s check + 600 s test = 665 s, inside 900 s
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
-      # The rendered checks (build-qc.md W-A11Y-07, W-FMT-11): every page, in both languages, in the headless Chrome the runner already has, driven over the DevTools protocol with Node's own
+          node-version: ${{ matrix.node }}
+      # The rendered checks (the house accessibility and typography rules): every page, in both languages, in the headless Chrome the runner already has, driven over the DevTools protocol with Node's own
       # WebSocket (no dependency). A 320 CSS px viewport must not scroll sideways (WCAG 2.2 SC 1.4.10); text at 200% must not be cut or lost (SC 1.4.4); the browser must report no
       # Content-Security-Policy violation under the real headers. On the pages that declare data-job="prose" (the reading theme), in the light and in the dark scheme: a solid ground, every text
       # element at 4.5:1 (3:1 large) against the colour it really sits on (SC 1.4.3), line heights of 1.5 (Latin) and 1.65 (Thai), and no Latin line over 80 characters. CI=true is set by
@@ -113,9 +127,14 @@ jobs:
       # in that order, and a language button switches with Space and with Enter without moving the page (keys).
       - run: node --max-old-space-size=1024 scripts/rendered-check.mjs
       # The checks' own tests: each defect planted in a copy of web/ (a 400 px element, a clipped box, an unhashed inline style, faint text, a tight line height) must be found.
-      - run: node --max-old-space-size=1024 --test --test-timeout=300000 scripts/rendered-check.test.mjs
+      # Run cf9edd3: 284 s on 22, 433 s on 24 and 341 s on 26, against the 600000 ms clock. 600000 ms is 1.39 times the 433 s figure.
+      - run: node --max-old-space-size=1024 --test --test-timeout=600000 scripts/rendered-check.test.mjs
   reply-language:
-    name: reply language (LWK-131)
+    name: reply language (LWK-131, node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
     runs-on: ubuntu-latest
     timeout-minutes: 10 # LWK-216: max 13 s over 11 runs
     steps:
@@ -124,7 +143,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
       # The reply is in the language of the MESSAGE, on every path. No reply surface ships yet,
       # so what runs today is the harness proving it DETECTS the failure (red fixture = the
       # Synantic shape, a Thai template on an English message) and a tree scan for hard-coded
@@ -135,7 +154,11 @@ jobs:
       # The endpoint report's own test: a reply with control characters is written as one escaped field, and the finding stays on one line.
       - run: node --test --test-timeout=60000 scripts/reply-language-check.test.mjs
   clone-test:
-    name: never a clone (LWK-132)
+    name: never a clone (LWK-132, node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
     runs-on: ubuntu-latest
     timeout-minutes: 10 # LWK-216: max 11 s over 11 runs
     steps:
@@ -144,7 +167,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
       # The chip the ladder measures must equal the label the product shows. web/ic.json is the
       # single source of truth for that label. A swap changes it and this job re-runs, but ONLY its
       # `--label` and `--self-test` steps: the real battery run (the runner against the labelled chip,
@@ -163,7 +186,11 @@ jobs:
       - name: battery self-test (fixture-free legs always; fixture leg skips loudly)
         run: node scripts/decap-battery.mjs --self-test
   secret-scan:
-    name: secret scan (LWK-239)
+    name: secret scan (LWK-239, node ${{ matrix.node }})
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
     runs-on: ubuntu-latest
     # Bounds, stated as arithmetic: each scanner test step is capped at 6 minutes (its file's outer bound, 360 s); two of them are
     # 12 minutes, and the checkout, setup and gate steps are allowed the remaining 3, so 15 minutes. (The earlier 10-minute bound,
@@ -175,7 +202,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24
+          node-version: ${{ matrix.node }}
       # The house secret scan. The scanner's own tests (an EXPLICIT file list, never the directory form, which breaks
       # on Node 24) and the gate's spawn tests run first; then the gate itself in tree mode, the only mode a CI
       # checkout can run (it has no pushed range, and the gate says so in its PASS line). The push-time scan of
@@ -195,11 +222,30 @@ jobs:
         timeout-minutes: 6
         run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-gate.test.mjs
       - run: node scripts/secret-gate.mjs
+  windows-tools:
+    name: windows tools (PowerShell 5.1)
+    runs-on: windows-latest
+    timeout-minutes: 5 # both witnesses ran in about 1 s each under Windows PowerShell 5.1 on 2026-12-01 (5.1.26100); 5 min is the bound, not the estimate
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The tools under tools/ are written for Windows PowerShell 5.1, so the witnesses run in that shell (`shell: powershell`), not in pwsh.
+      # Each test stubs its network calls (Invoke-RestMethod, Invoke-WebRequest), so no token is read here.
+      - name: cr-verify witness (read path GET only, press path one POST)
+        shell: powershell
+        run: ./tools/cr-verify.test.ps1
+      - name: kw-merge witness (recorded red head is refused)
+        shell: powershell
+        run: ./tools/kw-merge.test.ps1
+
   # A single STABLE required-check context (job names drift; this does not).
   # Rulesets require `all-green`, never the per-job names.
   all-green:
     name: all-green
-    needs: [assets, surface, rendered, reply-language, clone-test, secret-scan]
+    needs: [assets, surface, rendered, reply-language, clone-test, secret-scan, windows-tools]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5 # LWK-216: max 5 s over 11 runs

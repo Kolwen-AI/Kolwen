@@ -155,11 +155,11 @@ for (const f of tracked.filter(PUBLISHED)) {
   if (/ํา/.test(s)) note(f, 'decomposed SARA AM (U+0E4D U+0E32) — must be U+0E33');
   // An invisible character is any space separator (Unicode category Zs: U+00A0, U+202F, U+2007, U+3000 ...), line or paragraph separator (Zl, Zp: U+2028, U+2029), default-ignorable code point
   // (U+200B to U+200D, U+2060, U+00AD, U+180E, U+FEFF ...) or the braille pattern blank U+2800 (a symbol that draws nothing) except the plain space. Two are allowed: the one no-break space U+00A0 the Thai
-  // typography row puts before the repetition mark U+0E46 (build-qc.md W-I18N-12, kept by the catalogue lint), and the emoji presentation selectors U+FE0E and U+FE0F, which the published text carries
+  // typography row puts before the repetition mark U+0E46 (the house Thai typography rule, kept by the catalogue lint), and the emoji presentation selectors U+FE0E and U+FE0F, which the published text carries
   // after a symbol (the warning sign in PRIVACY.md and brand/README.md). Every other one is a finding, named once per file. In a page the character references are decoded first, so `&#8239;`, `&shy;` or
   // `&ZeroWidthSpace;` is found as the character it makes; the no-break space written as a reference has its own finding below.
   // THE NEXT LANGUAGE: the refused set includes characters some scripts need (U+3000 in Japanese typography, U+200E and U+200F in Arabic and Hebrew, U+200C in Persian and Hindi). A catalogue that takes
-  // such a language names its exception HERE, by file and by code point, in the same unit as the language (build-qc.md C-I18N-03); until then each is refused.
+  // such a language names its exception HERE, by file and by code point, in the same unit as the language (the house catalogue rule); until then each is refused.
   const NBSP_MARK = String.fromCharCode(0xa0, 0xe46), MARK = String.fromCharCode(0xe46), BRAILLE_BLANK = 0x2800;
   const named = new Set();
   const scan = (text, how) => {
@@ -1266,7 +1266,7 @@ const NOINDEX_META_OK = new Set(['web/404.html', 'web/subprocessors.html', 'web/
 }
 
 // ── 21. The layout tokens hold: rem type, no bare viewport type, the viewport meta of the formula ──
-// build-qc.md W-I18N-10 and W-FMT-11, on every tracked page under web/ (and the font manifest it links): every font-size is rem, or a clamp() that carries a rem term, so the visitor's own
+// the house font-size rule, on every tracked page under web/ (and the font manifest it links): every font-size is rem, or a clamp() that carries a rem term, so the visitor's own
 // text size scales it (SC 1.4.4, failure F94); the viewport meta has width=device-width, initial-scale=1 and viewport-fit=cover and nothing that blocks zoom. The rules and their stated limits
 // are in scripts/lib/type-lint.mjs, and scripts/type-lint.test.mjs plants each defect. NON-VACUITY: no tracked page is a finding.
 {
@@ -1287,7 +1287,7 @@ const NOINDEX_META_OK = new Set(['web/404.html', 'web/subprocessors.html', 'web/
 }
 
 // ── 22. The reading theme holds its contrast, in both colour schemes ──
-// build-qc.md W-A11Y-05, W-FMT-12 (WCAG 2.2 SC 1.4.3, 1.4.11): every text/ground pair of the reading theme (scripts/lib/layout-tokens.mjs READING_PAIRS, the header and the footer colours
+// the house contrast rule (WCAG 2.2 SC 1.4.3, 1.4.11): every text/ground pair of the reading theme (scripts/lib/layout-tokens.mjs READING_PAIRS, the header and the footer colours
 // included) is computed in the light scheme and in the dark one, each on its own, and a pair under its floor (4.5:1 for text, 3:1 for a graphic or the border of a control) is a finding. The
 // colours of the pages as a browser computes them are measured by the rendered check (scripts/rendered-check.mjs, the `contrast` check). NON-VACUITY: a theme with no pair is a finding.
 {

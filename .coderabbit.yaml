@@ -58,7 +58,7 @@ reviews:
     - "!web/fonts/**/*.woff2"
     - "!**/*.png"
   path_instructions:
-    # Restates scripts-quality.md section 1 (fail loud) and hooks-safety.md section 6, commandment 2 (zero dependencies).
+    # Restates two house rules: a CLI fails loud with a named error, and a script takes no dependency beyond the Node built-ins.
     - path: "scripts/**"
       instructions: |
         Report a change that breaks any of these:
@@ -92,7 +92,7 @@ reviews:
         - A claim states only what runs. The site says the product is in development and not open for use. The Kolwen word mark is filed and pending, never registered, and no page carries the registration symbol. No filing number appears on a page (surface-check rules 1, 2 and 17).
         - The browser floor is Baseline widely available: a newer feature is used only behind feature detection, with a fallback that keeps the page readable and the language switch working, and with no polyfill bundle and no transpile step.
         - WCAG 2.2 Level A and AA hold (web-build rule W-A11Y-01).
-    # Restates the headers of scripts/lib/i18n-catalogue.mjs and scripts/lib/page-template.mjs, and build-qc rows C-I18N-01, C-I18N-03, C-I18N-06, C-I18N-16, C-I18N-17 and W-I18N-12 as scripts/legal-pages.mjs checks them.
+    # Restates the headers of scripts/lib/i18n-catalogue.mjs and scripts/lib/page-template.mjs, and the house catalogue rules for translated strings as scripts/legal-pages.mjs checks them.
     - path: "web-src/**"
       instructions: |
         web-src/ holds the sources of the home, pricing and 404 pages: web-src/i18n/<bcp47>.json is the language catalogue, one file per language, and web-src/pages/*.html are the templates that scripts/legal-pages.mjs fills from it. Report a change that breaks any of these:

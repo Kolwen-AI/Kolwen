@@ -623,7 +623,7 @@ ${pageNoteHtml(lang)}`;
 
 // ── 5c. The four site pages, from their templates and the language catalogue ──────────────────────────────────
 // Home, pricing, the 404 page and the status page are templates (web-src/pages/<group>.html) whose slots are filled from web-src/i18n/<tag>.json, and the shared blocks come in whole as
-// {{block:name}}, so these pages are all generated and none has a part that is kept by hand (build-qc.md C-FMT-02). The group is the top-level key of the catalogue that the page reads (with `shared`): a page that
+// {{block:name}}, so these pages are all generated and none has a part that is kept by hand (the house rule against hand-kept pages). The group is the top-level key of the catalogue that the page reads (with `shared`): a page that
 // moves to another domain keeps its strings. The status page is unannounced (no link, not in the sitemap; it carries no noindex, which surface-check rule 16 refuses on a production page). The subprocessor page is unannounced the same way; it carries the one noindex that rule 16 exempts by name; its reading of /status.json is part of the shared inline page script, which runs it only on a page with [data-status].
 // `path` is the English address of the page (the Thai file's address is /th/ followed by it); null for the 404 page, which has no address of its own.
 export const SITE_PAGES = [

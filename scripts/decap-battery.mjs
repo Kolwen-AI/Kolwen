@@ -169,7 +169,7 @@ export function assertChipMatchesLabel(replies, lbl) {
     why: measured <= declared ? 'measured chip is within the label' : `measured ${measured} but the label says ${declared} — the chip is not what the label claims` };
 }
 
-// This file imports node builtins only (node/runtime.md section 1: a static import of a missing lib would end the run with no FAIL line), so the shared entry guard is loaded here, inside a try.
+// This file imports node builtins only (a static import of a missing lib would end the run with no FAIL line), so the shared entry guard is loaded here, inside a try.
 // It compares REAL paths, so a run through a junction or a symlink still runs; the file name test it replaces ended in the name as typed, which a link or a renamed copy of the file could spoof.
 let started = false, guardError = null;
 try { started = (await import('./lib/entry-guard.mjs')).isMainModule(import.meta.url); } catch (e) { guardError = e; }

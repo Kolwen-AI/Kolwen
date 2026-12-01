@@ -1,6 +1,6 @@
 // Tests for the language catalogue (web-src/i18n/<bcp47>.json), the page templates (web-src/pages/*.html) and the build that renders the site's pages from them
 // (scripts/lib/i18n-catalogue.mjs, scripts/lib/page-template.mjs, scripts/lib/legal-render.mjs, scripts/legal-pages.mjs). The rows they answer are named in each test
-// (build-qc.md C-I18N-01, -03, -05, -06, -16, -17; W-I18N-12; C-FMT-02). Node builtins only. A test that needs a changed tree works on a copy in a temp folder; every child has a heap cap and a kill timeout.
+// (the house catalogue and typography rules). Node builtins only. A test that needs a changed tree works on a copy in a temp folder; every child has a heap cap and a kill timeout.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';

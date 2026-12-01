@@ -1,7 +1,7 @@
 // The layout tokens: the house layout formula (AnchorPin + BaseDimension x AdaptiveScale + SafeAreaInsets) as CSS custom properties, defined in this ONE place and emitted into the style block
 // of every page as the synced block `site-tokens-css` (scripts/lib/legal-render.mjs), the way the header and footer rules are. Nothing else on the site writes a size twice.
 //
-// WHAT THIS IS NOT: it is not the DTCG token file and not its Resolver (build-qc.md C-FMT-01), which are held for a ruling and are assumed by nothing here. The names follow one rule, so a
+// WHAT THIS IS NOT: it is not the DTCG token file and not its Resolver (the house token-file rule), which are held for a ruling and are assumed by nothing here. The names follow one rule, so a
 // later DTCG file can generate the same ones: a token at the path `font.size.1` is the custom property `--kw-font-size-1` (the path joined by dashes, prefixed `--kw-`). Until then this table
 // IS the source, and a hand-kept second stylesheet is not allowed to appear beside it.
 //
