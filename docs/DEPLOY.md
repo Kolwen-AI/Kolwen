@@ -164,7 +164,7 @@ opens a pull request that edits `package.json` and the lockfile, and CI runs on 
 minor bump then auto-merges once the required checks are green, through the existing
 `dependabot-auto-merge.yml`, which gates on the author being `dependabot[bot]` and on the update being
 a patch or a minor one, and has no filter by package ecosystem. **A major bump waits for the
-owner**, and the pull request is assigned to the maintainer so it is seen. At the remote on 2026-12-02, 13 Dependabot npm pull requests existed: 10 merged, 2 closed, 1 open.
+owner**, and the pull request is assigned to the maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
 
 **A bump deploys without `deploy-check`.** Every push to `main` deploys, but `deploy-check` runs
 only on a push touching `web/`, `wrangler.jsonc` or the checker, and a bump touches none of them.

@@ -451,7 +451,7 @@ the pointer to it.
 - Wrangler is pinned as a devDependency in a new `package.json` and `package-lock.json`, at
   4.136.3 exactly. Dependabot's new `npm` entry checks daily; a patch or minor bump auto-merges
   once CI is green, through the existing `dependabot-auto-merge.yml`, and a major bump waits for
-  the owner. At the remote on 2026-12-02, 13 Dependabot npm pull requests existed: 10 merged, 2 closed, 1 open.
+  the owner. Dependabot has opened npm pull requests since 2026-09-28.
 - A real 404 page, in both languages. An address with no page behind it now answers HTTP 404;
   it used to answer 200 with the home page, so crawlers indexed pages that do not exist.
 - Cache-Control headers for the static assets. The page itself stays on must-revalidate, because
