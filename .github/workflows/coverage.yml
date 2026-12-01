@@ -32,16 +32,18 @@ name: Coverage
 #      the tracked test files (git ls-files) minus the heavy files, which get their own steps:
 #      the heavy steps are the measurement (see 3). A file this run cannot yet time is not
 #      dropped: it is named below and its own step times it.
-#   3. HEAVY FILES, OWN STEPS. scripts/page-claims.test.mjs and scripts/pattern-bounds.test.mjs
-#      run one per step, each with its own clock, so CI prints each file's own time (the
-#      spec reporter's summary carries the duration_ms of the one file). Measured without
-#      coverage on run cf9edd3 (head): page-claims 506 s on Node 22, 157 s on 24, 221 s on 26.
-#      pattern-bounds is a candidate of the coverage stall under measurement (kw288m return,
-#      step 1), not yet measured. Each heavy step's 15-minute clock is a placeholder bound for
-#      the first measurement, NOT a coverage figure: it is re-sized from the first run's times.
+#   3. HEAVY FILES. scripts/page-claims.test.mjs is NOT in this run. Under --experimental-test-coverage
+#      its reader-shape group takes 243 s and four of its seven child tests reach their 60 s kill
+#      (measured on the PR branch at dd0f838). The same children finish in about 5 s when the
+#      coverage flag is off, and removing NODE_V8_COVERAGE, NODE_OPTIONS or NODE_TEST_CONTEXT from
+#      the child environment does not change it: the channel is NOT FOUND. The file keeps running
+#      without coverage in ci.yml on every push (run cf9edd3: 506 s Node 22, 157 s Node 24, 221 s
+#      Node 26). scripts/pattern-bounds.test.mjs runs in its own step with its own clock; it is not
+#      yet measured under coverage, so its 15-minute clock is a placeholder bound.
 #   4. JOB CLOCK. The canon's 20 minutes was sized for the canon's runner, not this roster. The
-#      job clock here is the sum of the step clocks (the main run 15, two heavy steps 15 each,
-#      merge and convert under 1), so no step is cut short by the job. Re-size from the first run.
+#      job clock is the sum of the step clocks (main 15, pattern-bounds 15, merge and convert 1
+#      each: 32) plus 3 minutes for checkout and setup-node: 35. The main step's one measured
+#      reading is run 67d43fd on this branch: 658,825 ms (10.98 min). Re-size from the next run.
 #
 # Every step after the checkout is gated on .github/workflows/ci.yml existing (always true in
 # this repo; the canon's gate on scripts/test.mjs is named divergence 1).
@@ -63,7 +65,7 @@ jobs:
   coverage:
     name: coverage (report only)
     runs-on: ubuntu-latest
-    timeout-minutes: 45 # divergence 4: the sum of the step clocks below, not a coverage figure
+    timeout-minutes: 35 # divergence 4: the step clocks below (15 + 15 + 1 + 1) plus 3 minutes, not a coverage figure
     permissions:
       contents: read
       code-quality: write
@@ -92,15 +94,6 @@ jobs:
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=lcov --test-reporter-destination=coverage/main.lcov \
             $files
-      - name: Run page-claims with coverage (heavy; its own time is printed)
-        if: hashFiles('.github/workflows/ci.yml') != ''
-        timeout-minutes: 15
-        run: |
-          mkdir -p coverage
-          node --test --test-timeout=900000 --experimental-test-coverage \
-            --test-reporter=spec --test-reporter-destination=stdout \
-            --test-reporter=lcov --test-reporter-destination=coverage/page-claims.lcov \
-            scripts/page-claims.test.mjs
       - name: Run pattern-bounds with coverage (heavy; its own time is printed)
         if: hashFiles('.github/workflows/ci.yml') != ''
         timeout-minutes: 15
