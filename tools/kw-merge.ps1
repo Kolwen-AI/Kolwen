@@ -1,3 +1,27 @@
+<#
+.SYNOPSIS
+Squash-merges one pull request, and refuses when the head moved, a CodeQL alert is open, or a check run on the head is not green.
+
+.DESCRIPTION
+Reads the open CodeQL alerts on the merge ref, the head SHA and the check runs on that head, then squash-merges with GITHUB_TOKEN, using the commit title and the message from a file. Each refusal is a throw that names its reason, and no parameter bypasses the check. Writes to GitHub: one PUT on success. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Pr
+The pull request number.
+
+.PARAMETER HeadPrefix
+The start of the head commit SHA the merge is judged on.
+
+.PARAMETER Title
+The squash commit title.
+
+.PARAMETER MsgFile
+The file whose text is the squash commit message.
+
+.EXAMPLE
+.\tools\kw-merge.ps1 -Pr 213 -HeadPrefix 3f4e461 -Title "Fix the rendered check" -MsgFile msg.md
+
+#>
+[CmdletBinding()]
 param([Parameter(Mandatory)][int]$Pr, [Parameter(Mandatory)][string]$HeadPrefix, [Parameter(Mandatory)][string]$Title, [Parameter(Mandatory)][string]$MsgFile)
 # Kolwen head: squash-merge one PR by REST after checking open CodeQL alerts on its merge ref, that the head has not moved, and that every check run on the head SHA is green
 # (all-green success, no failing run). The check is Assert-GreenRuns in kw-check-runs.ps1; no flag or parameter bypasses it.

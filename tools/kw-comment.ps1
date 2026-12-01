@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+Posts one issue or pull-request comment from a file, and prints the length sent and the length read back.
+
+.DESCRIPTION
+Posts the text of the file as a comment with GITHUB_TOKEN, then prints the new comment id and both lengths, so a truncated post shows. Writes to GitHub: one POST. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Issue
+The issue or pull request number.
+
+.PARAMETER BodyFile
+The file whose text is the comment.
+
+.EXAMPLE
+.\tools\kw-comment.ps1 -Issue 99 -BodyFile note.md
+
+#>
+[CmdletBinding()]
 param([Parameter(Mandatory)][int]$Issue, [Parameter(Mandatory)][string]$BodyFile)
 # Kolwen head: post one issue/PR comment by REST and read its length back.
 $ErrorActionPreference = 'Stop'

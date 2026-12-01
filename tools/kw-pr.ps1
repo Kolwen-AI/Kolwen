@@ -1,3 +1,24 @@
+<#
+.SYNOPSIS
+Opens a pull request from a branch with a body file, then reads the body back and compares it.
+
+.DESCRIPTION
+Creates the pull request with GITHUB_TOKEN, then reads it back with GITHUB_READ_TOKEN_KOLWEN_AI, and prints its number, head SHA, both body lengths and whether they match. Writes to GitHub: one POST. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Title
+The pull request title.
+
+.PARAMETER Head
+The head branch.
+
+.PARAMETER BodyFile
+The file whose text is the body.
+
+.EXAMPLE
+.\tools\kw-pr.ps1 -Title "Fix the rendered check" -Head kw289-cli -BodyFile body.md
+
+#>
+[CmdletBinding()]
 param([string]$Title, [string]$Head, [string]$BodyFile)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'github-token.ps1')
