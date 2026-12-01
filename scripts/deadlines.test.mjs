@@ -198,6 +198,8 @@ export function maskPs(src) {
     if (t.m === 'cmt') { if (ch === '\n') { stack.pop(); out += ch; } else out += ' '; continue; }
     if (t.m === 'blk') { if (ch === '#' && nx === '>') { stack.pop(); out += '  '; i += 1; } else out += blank(ch); continue; }
     if (t.m === 'hs') {
+      // kw290i (class ooo): a double-quoted here-string evaluates $( ) like a one-line double-quoted string, so $( opens code here too.
+      if (t.q === '"' && ch === '$' && nx === '(') { stack.push({ m: 'code', sub: true, depth: 0 }); out += '$('; i += 1; continue; }
       if (ch === t.q && nx === '@' && (i === 0 || src[i - 1] === '\n')) { stack.pop(); out += '  '; i += 1; } else out += blank(ch);
       continue;
     }
@@ -334,6 +336,9 @@ test('a PowerShell call name inside a quoted string is text, not a call; a real 
   assert.equal(calls('$x = "$(Invoke-RestMethod -Uri $u)"').filter(c => !c.ok).length, 1, 'a call inside $( ) in a double-quoted string is code, and needs its deadline');
   assert.equal(calls('$x = "say `"Invoke-RestMethod`" here"').length, 0, 'a backtick-escaped quote does not end the string');
   assert.equal(calls('<#\nInvoke-RestMethod -Uri $u\n#>\n$r = 1').length, 0, 'a name inside a block comment is text');
+  // kw290i (class ooo): a double-quoted here-string evaluates $( ) like a one-line double-quoted string, so a call inside it is code.
+  assert.equal(calls('$m = @"\nstatus: $(Invoke-RestMethod -Uri $u)\n"@\n').filter(c => !c.ok).length, 1, 'a call inside $( ) in a double-quoted here-string is code, and needs its deadline');
+  assert.equal(calls("$m = @'\nstatus: $(Invoke-RestMethod -Uri $u)\n'@\n").length, 0, 'a single-quoted here-string keeps $( ) as text');
 });
 
 test('every outbound call and child-process wait in the tracked tree carries a deadline, or is exempt by name', () => {
