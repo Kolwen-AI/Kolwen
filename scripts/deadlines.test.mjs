@@ -185,17 +185,60 @@ export function scanNode(file, src) {
   return calls;
 }
 
-// Every Invoke-RestMethod or Invoke-WebRequest call in one .ps1 file. Comments and function definitions are not calls.
+// PowerShell masking (kw290f, class mmm): a string literal or a comment is text, so its words are blanked and every line number is kept.
+// A $( ) subexpression inside a double-quoted string is code, so it stays. Here-strings and block comments are text too.
+export function maskPs(src) {
+  let out = '';
+  const stack = [{ m: 'code' }];
+  for (let i = 0; i < src.length; i += 1) {
+    const ch = src[i];
+    const nx = src[i + 1];
+    const t = stack[stack.length - 1];
+    const blank = c => (c === '\n' || c === '\r' || c === undefined ? (c ?? ' ') : ' ');
+    if (t.m === 'cmt') { if (ch === '\n') { stack.pop(); out += ch; } else out += ' '; continue; }
+    if (t.m === 'blk') { if (ch === '#' && nx === '>') { stack.pop(); out += '  '; i += 1; } else out += blank(ch); continue; }
+    if (t.m === 'hs') {
+      if (ch === t.q && nx === '@' && (i === 0 || src[i - 1] === '\n')) { stack.pop(); out += '  '; i += 1; } else out += blank(ch);
+      continue;
+    }
+    if (t.m === 'sq') {
+      if (ch === "'" && nx === "'") { out += ' ' + blank(nx); i += 1; continue; }
+      if (ch === "'") { stack.pop(); out += ' '; continue; }
+      out += blank(ch); continue;
+    }
+    if (t.m === 'dq') {
+      if (ch === '`') { out += ' ' + blank(nx); i += 1; continue; }
+      if (ch === '"' && nx === '"') { out += ' ' + blank(nx); i += 1; continue; }
+      if (ch === '"') { stack.pop(); out += ' '; continue; }
+      if (ch === '$' && nx === '(') { stack.push({ m: 'code', sub: true, depth: 0 }); out += '$('; i += 1; continue; }
+      out += blank(ch); continue;
+    }
+    // code
+    if (ch === '@' && (nx === "'" || nx === '"') && (src[i + 2] === '\r' || src[i + 2] === '\n')) { stack.push({ m: 'hs', q: nx }); out += '  '; i += 1; continue; }
+    if (ch === '<' && nx === '#') { stack.push({ m: 'blk' }); out += '  '; i += 1; continue; }
+    if (ch === "'") { stack.push({ m: 'sq' }); out += ' '; continue; }
+    if (ch === '"') { stack.push({ m: 'dq' }); out += ' '; continue; }
+    if (ch === '#') { stack.push({ m: 'cmt' }); out += ' '; continue; }
+    if (t.sub && ch === '(') { t.depth += 1; out += ch; continue; }
+    if (t.sub && ch === ')') { if (t.depth === 0) { stack.pop(); out += ' '; continue; } t.depth -= 1; out += ch; continue; }
+    out += ch;
+  }
+  return out;
+}
+
+// Every Invoke-RestMethod or Invoke-WebRequest call in one .ps1 file. Comments, quoted text and function definitions are not calls;
+// the call and its -TimeoutSec are read from the masked code, so a word inside a string never counts as either.
 export function scanPs(file, src) {
-  const lines = src.split(/\r?\n/);
+  const raw = src.split(/\r?\n/);
+  const masked = maskPs(src).split(/\r?\n/);
   const calls = [];
-  lines.forEach((raw, idx) => {
-    const t = raw.trim();
-    if (t.startsWith('#') || /^function\s+Invoke-/i.test(t)) return;
-    if (!/\bInvoke-(?:RestMethod|WebRequest)\b/i.test(raw)) return;
-    let stmt = raw;
-    for (let j = idx; j + 1 < lines.length && /[`|]\s*$/.test(lines[j]); j += 1) stmt += '\n' + lines[j + 1];
-    calls.push({ file, line: idx + 1, kind: 'ps', text: t, ok: /-TimeoutSec\b/i.test(stmt) });
+  raw.forEach((line, idx) => {
+    const code = masked[idx];
+    if (/^function\s+Invoke-/i.test(code.trim())) return;
+    if (!/\bInvoke-(?:RestMethod|WebRequest)\b/i.test(code)) return;
+    let stmt = code;
+    for (let j = idx; j + 1 < masked.length && /[`|]\s*$/.test(masked[j]); j += 1) stmt += '\n' + masked[j + 1];
+    calls.push({ file, line: idx + 1, kind: 'ps', text: line.trim(), ok: /-TimeoutSec\b/i.test(stmt) });
   });
   return calls;
 }
@@ -276,6 +319,21 @@ test('the witness flags each kind on a red fixture and passes the same kind writ
   assert.equal(scanNode('f.mjs', "execSync('x', { timeout: 0 });").filter(c => !c.ok).length, 1, 'timeout 0 is no clock');
   assert.equal(scanNode('f.mjs', 'const text = `${await fetch(url)}`;').filter(c => !c.ok).length, 1, 'a call inside a template interpolation is code');
   assert.equal(scanNode('f.mjs', 'const text = `fetch(url) is only words`;').length, 0, 'the words of a template are text');
+});
+
+// kw290f (class mmm): a PowerShell string literal is text. A cmdlet name or a -TimeoutSec inside one is not a call or a deadline; a call inside $( ) in a double-quoted string is code.
+test('a PowerShell call name inside a quoted string is text, not a call; a real call still needs its deadline', () => {
+  const calls = (src) => scanPs('f.ps1', src);
+  assert.equal(calls("$legOut.Add('function Invoke-WebRequest { throw ''x'' }')").length, 0, 'a stub inside a single-quoted string is not a call');
+  assert.equal(calls('$m = "Invoke-RestMethod -Uri x"').length, 0, 'a call name inside a double-quoted string is not a call');
+  assert.equal(calls("$s = 'it''s Invoke-RestMethod'; $r = Invoke-RestMethod -Uri $u").filter(c => !c.ok).length, 1, 'a doubled quote does not end the string: the real call after it is still a call with no deadline');
+  assert.equal(calls("$s = 'a Invoke-RestMethod '' b'").length, 0, 'a doubled quote inside a string keeps the string open: the name after it is still text');
+  assert.equal(calls("$s = '-TimeoutSec 5'; $r = Invoke-RestMethod -Uri $u").filter(c => !c.ok).length, 1, 'a -TimeoutSec inside a string is not the deadline of the real call');
+  assert.equal(calls('$r = Invoke-RestMethod -Uri "https://api.github.com/x"').filter(c => !c.ok).length, 1, 'a real call whose argument is a quoted URL is still a call, and still needs -TimeoutSec');
+  assert.equal(calls('$r = Invoke-RestMethod -Uri "https://api.github.com/x" -TimeoutSec 60').filter(c => !c.ok).length, 0, 'with its deadline, the same call passes');
+  assert.equal(calls('$x = "$(Invoke-RestMethod -Uri $u)"').filter(c => !c.ok).length, 1, 'a call inside $( ) in a double-quoted string is code, and needs its deadline');
+  assert.equal(calls('$x = "say `"Invoke-RestMethod`" here"').length, 0, 'a backtick-escaped quote does not end the string');
+  assert.equal(calls('<#\nInvoke-RestMethod -Uri $u\n#>\n$r = 1').length, 0, 'a name inside a block comment is text');
 });
 
 test('every outbound call and child-process wait in the tracked tree carries a deadline, or is exempt by name', () => {
