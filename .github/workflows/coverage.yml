@@ -29,11 +29,14 @@ name: Coverage
 #      .github/workflows/ci.yml instead, so the job runs. ci.yml stays the authority on WHICH
 #      tests must pass; this workflow only reports coverage.
 #   2. FILE LIST. The canon's runner discovers *.test.* files by glob on disk. This run takes
-#      the tracked test files (git ls-files) minus the heavy files, which get their own steps:
-#      the heavy steps are the measurement (see 3). A file this run cannot yet time is not
+#      the tracked test files (git ls-files) minus scripts/pattern-bounds.test.mjs, which gets its own step:
+#      the heavy steps are the measurement (see 3 and 4). A file this run cannot yet time is not
 #      dropped: it is named below and its own step times it.
-#   3. HEAVY FILE. scripts/pattern-bounds.test.mjs keeps its own step, so CI prints its time:
-#      7.1 s, 43 tests, on run 9ad455f (job 142440737842).
+#   3. HEAVY FILES. scripts/page-claims.test.mjs and scripts/pattern-bounds.test.mjs each keep
+#      their own step, so CI prints each time. The page-claims test starts child processes with
+#      NODE_V8_COVERAGE set to empty, so the figure does not count the code those children run; it
+#      counts the code of the test processes themselves. pattern-bounds: 7.1 s, 43 tests, on run
+#      9ad455f (job 142440737842).
 #   4. JOB CLOCK. The canon's 20 minutes was sized for the canon's runner, not this roster. The
 #      job clock is the sum of the step clocks, each with its reading: main 15 (619 s on run 9ad455f,
 #      658.8 s on 67d43fd; the slower is 1.37 times below 15); page-claims 25 (its own step, the
