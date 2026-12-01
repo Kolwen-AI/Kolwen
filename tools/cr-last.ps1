@@ -17,6 +17,8 @@ The commit SHA.
 #>
 [CmdletBinding()]
 param([Parameter(Mandatory)][int]$Pr, [Parameter(Mandatory)][string]$Sha)
+$ErrorActionPreference = 'Stop' # Stop: a failed request ends the run with a FAIL line, so no partial output reads as a result
+try {
 # The latest CodeRabbit comments on a PR (their text, markup stripped, first 4000 characters), then the CodeRabbit check run on a commit. Read only: GET.
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $t=Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI; $h=@{Authorization="Bearer $t";Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}
@@ -26,3 +28,4 @@ foreach($x in $c){ if($x.user.login -like 'coderabbit*'){ $b=($x.body -replace '
 $tc=Get-GitHubToken -Name GITHUB_TOKEN; $hc=@{Authorization="Bearer $tc";Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}
 $ck=Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/commits/$Sha/check-runs" -Headers $hc
 foreach($r in $ck.check_runs){ if($r.name -eq 'CodeRabbit'){ "CHECK: $($r.output.title) | $($r.output.summary)" } }
+} catch { Write-Output "FAIL cr-last: $($_.Exception.Message)"; exit 1 }

@@ -25,7 +25,7 @@ The file whose text is the squash commit message.
 param([Parameter(Mandatory)][int]$Pr, [Parameter(Mandatory)][string]$HeadPrefix, [Parameter(Mandatory)][string]$Title, [Parameter(Mandatory)][string]$MsgFile)
 # Kolwen head: squash-merge one PR by REST after checking open CodeQL alerts on its merge ref, that the head has not moved, and that every check run on the head SHA is green
 # (all-green success, no failing run). The check is Assert-GreenRuns in kw-check-runs.ps1; no flag or parameter bypasses it.
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop' # Stop: a failed read or a refused check ends the run; no merge follows an error
 . (Join-Path $PSScriptRoot 'kw-check-runs.ps1')
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $rt = Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI

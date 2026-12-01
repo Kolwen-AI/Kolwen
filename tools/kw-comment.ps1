@@ -18,7 +18,7 @@ The file whose text is the comment.
 [CmdletBinding()]
 param([Parameter(Mandatory)][int]$Issue, [Parameter(Mandatory)][string]$BodyFile)
 # Kolwen head: post one issue/PR comment by REST and read its length back.
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop' # Stop: a failed POST ends the run before the length is read back
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $t = Get-GitHubToken -Name GITHUB_TOKEN
 $h = @{ Authorization = "Bearer $t"; Accept = 'application/vnd.github+json' }

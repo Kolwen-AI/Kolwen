@@ -20,7 +20,7 @@ The file whose text is the body.
 #>
 [CmdletBinding()]
 param([string]$Title, [string]$Head, [string]$BodyFile)
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop' # Stop: a failed create ends the run; no PR number is printed from an error
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $tok = Get-GitHubToken -Name GITHUB_TOKEN
 $h = @{ Authorization = "Bearer $tok"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }

@@ -13,9 +13,9 @@ powershell -NoProfile -NonInteractive -File tools/cli-surface.test.ps1
 # one .PARAMETER per declared parameter, and one .EXAMPLE. The param block carries [CmdletBinding()]. A library dot-sourced by another tool follows the same shape.
 [CmdletBinding()]
 param()
-# Error mode, stated: Continue. Each native call is judged by its exit code. The child is started through System.Diagnostics.Process, so its stderr comes back whole:
-# PowerShell 5.1 would cut a child's multi-line error to its first line when the call is redirected in a script.
+# Error mode, stated: Continue. Each native call is judged by its exit code, and the child is started through System.Diagnostics.Process, so its stderr comes back whole.
 $ErrorActionPreference = 'Continue'
+# PowerShell 5.1 would cut a child's multi-line error to its first line when the call is redirected in a script.
 function Invoke-Refused([string]$File) {
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = 'powershell.exe'
@@ -59,6 +59,17 @@ foreach ($path in $names) {
     $flat = ($r.Err -replace '\s+', ' ')
     if ($r.Code -eq 0) { $why += 'an undeclared parameter was accepted (exit 0)' }
     elseif ($flat -notmatch "cannot be found that matches parameter name 'WitnessUndeclared'") { $why += 'refused, but not by the binding error' }
+  }
+  # Error mode (powershell/runtime.md section 1): the file sets $ErrorActionPreference to Stop or Continue, and a comment on that line or the line above names the mode and why.
+  $src = [System.IO.File]::ReadAllLines($path, [System.Text.Encoding]::UTF8)
+  $modeAt = -1; $mode = ''
+  for ($i = 0; $i -lt $src.Count; $i++) { if ($src[$i] -match '^\s*\$ErrorActionPreference\s*=\s*''(Stop|Continue)''') { $modeAt = $i; $mode = $Matches[1]; break } }
+  if ($modeAt -lt 0) { $why += 'no explicit $ErrorActionPreference (Stop or Continue)' }
+  else {
+    $note = ''
+    if ($src[$modeAt] -match '#(.*)$') { $note = $Matches[1] }
+    elseif ($modeAt -gt 0 -and $src[$modeAt - 1].TrimStart().StartsWith('#')) { $note = $src[$modeAt - 1].TrimStart().Substring(1) }
+    if ($note -cnotmatch $mode -or $note.Trim().Length -lt 20) { $why += "the error mode $mode has no comment on its line or the line above that names it and why" }
   }
   if ($why.Count -gt 0) { $fails++; foreach ($w in $why) { Write-Output "FAIL ${leaf}: $w" } }
   else { Write-Output "PASS ${leaf}: help, [CmdletBinding()], undeclared parameter refused before any work" }
