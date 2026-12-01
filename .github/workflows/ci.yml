@@ -225,7 +225,7 @@ jobs:
   windows-tools:
     name: windows tools (PowerShell 5.1)
     runs-on: windows-latest
-    timeout-minutes: 5 # both witnesses ran in about 1 s each under Windows PowerShell 5.1 on 2026-12-01 (5.1.26100); 5 min is the bound, not the estimate
+    timeout-minutes: 5 # the two stubbed witnesses ran in about 1 s each, and the surface witness in 17 s, on one local run under Windows PowerShell 5.1 (5.1.26100) on 2026-12-01; 5 min is the bound, not the estimate
     permissions:
       contents: read
     steps:
@@ -240,6 +240,9 @@ jobs:
       - name: kw-merge witness (recorded red head is refused)
         shell: powershell
         run: ./tools/kw-merge.test.ps1
+      - name: cli surface witness (help, CmdletBinding, undeclared parameter refused, every tools/*.ps1)
+        shell: powershell
+        run: ./tools/cli-surface.test.ps1
 
   # A single STABLE required-check context (job names drift; this does not).
   # Rulesets require `all-green`, never the per-job names.
