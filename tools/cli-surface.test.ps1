@@ -3,7 +3,7 @@
 Witness for the help and parameter surface of every tools/*.ps1: comment-based help, a declared [CmdletBinding()], and an undeclared parameter refused before any work.
 
 .DESCRIPTION
-Enumerates tools/*.ps1 from disk, so the witness checks every tool that exists and never a list kept by hand. Each file is checked three ways, and in a Stop tool each network call must also sit between its try and its catch. Its comment-based help must exist, with a synopsis and an example, and Get-Help must show that same synopsis. Its parse tree must declare [CmdletBinding()] on the param block. And a call with an undeclared parameter must exit non-zero with PowerShell's binding error. The third check runs only where the second passes: a script without [CmdletBinding()] accepts the undeclared parameter and runs its body, and that body may reach the network. These tools have no -Version switch because they have no version of their own.
+Enumerates tools/*.ps1 from disk, so the witness checks every tool that exists and never a list kept by hand. Each file is checked three ways, and in a Stop tool each network call must sit inside the body of a try statement, read from the parse tree: a request in any function, a one-line function included, must be inside a try too; a function named Invoke-RestMethod or Invoke-WebRequest is a test stub, not a call; a file that does not parse fails. Its comment-based help must exist, with a synopsis and an example, and Get-Help must show that same synopsis. Its parse tree must declare [CmdletBinding()] on the param block. And a call with an undeclared parameter must exit non-zero with PowerShell's binding error. The third check runs only where the second passes: a script without [CmdletBinding()] accepts the undeclared parameter and runs its body, and that body may reach the network. These tools have no -Version switch because they have no version of their own.
 
 .PARAMETER MutantChild
 A child run of this witness, started by the legs below with a mutant copy of the tools. It runs only the per-file checks and names the legs it skipped. Declared as an argument, so no environment variable can skip a leg.
@@ -40,6 +40,22 @@ catch { Write-Output "FAIL witness: cannot list $PSScriptRoot ($($_.Exception.Me
 # A floor: at least one tool besides this witness. A folder holding only the witness is not a pass.
 $self = Split-Path -Leaf $PSCommandPath
 if (@($names | Where-Object { (Split-Path -Leaf $_) -ne $self }).Count -eq 0) { Write-Output "FAIL witness: no tool other than $self found in $PSScriptRoot"; exit 1 }
+# The try rule's finder (kw291j): the line of every command named Invoke-RestMethod or Invoke-WebRequest that is not in the body of a try statement. A command inside a
+# function with one of those names is a stub, not a call. Comments and strings are not commands in the tree, so they are never read as calls.
+function Get-NetworkCallsOutsideTry($ast) {
+  $commands = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true)
+  foreach ($c in $commands) {
+    $name = $c.GetCommandName()
+    if ([string]::IsNullOrEmpty($name) -or $name -notmatch '^Invoke-(RestMethod|WebRequest)$') { continue }
+    $guarded = $false; $stub = $false; $child = $c; $node = $c.Parent
+    while ($null -ne $node) {
+      if ($node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -match '^Invoke-(RestMethod|WebRequest)$') { $stub = $true; break }
+      if ($node -is [System.Management.Automation.Language.TryStatementAst] -and $child.Extent.StartOffset -ge $node.Body.Extent.StartOffset -and $child.Extent.EndOffset -le $node.Body.Extent.EndOffset) { $guarded = $true; break }
+      $child = $node; $node = $node.Parent
+    }
+    if (-not $stub -and -not $guarded) { $c.Extent.StartLineNumber }
+  }
+}
 # A child run of this witness (a mutant copy, below) runs only the per-file checks: the legs below start processes of their own. The switch is declared, so only the legs' own child receives it.
 $isChild = [bool]$MutantChild
 $fails = 0
@@ -87,19 +103,10 @@ foreach ($path in $names) {
       if (-not $text.Contains('FAIL ' + [IO.Path]::GetFileNameWithoutExtension($leaf) + ':')) { $why += "a Stop tool that calls a network cmdlet prints no 'FAIL <name>:' line" }
     }
   }
-  # A network call must sit between the first try line and the last catch line of its body (kw291d, N3): one after the catch, or before the try, is outside the guard.
-  if ($mode -eq 'Stop' -and $src -join "`n" -match '(?m)^\s*try\s*\{') {
-    $tryAt = -1; $catchAt = -1
-    for ($i = 0; $i -lt $src.Count; $i++) {
-      if ($tryAt -lt 0 -and $src[$i] -match '^\s*try\s*\{') { $tryAt = $i }
-      if ($src[$i] -match '^\s*\}\s*catch\s*\{') { $catchAt = $i }
-    }
-    if ($tryAt -ge 0 -and $catchAt -ge 0) {
-      for ($i = 0; $i -lt $src.Count; $i++) {
-        $l = $src[$i]
-        if ($l -notmatch '^\s*#' -and $l -notmatch '^\s*function\s' -and $l -match '\bInvoke-(RestMethod|WebRequest)\b' -and ($i -lt $tryAt -or $i -gt $catchAt)) { $why += "a network call (line $($i + 1)) sits outside the try block"; break }
-      }
-    }
+  # The try rule, read from the parse tree (kw291j): in a Stop file every network command sits inside the body of a try statement. A file that does not parse fails.
+  if ($mode -eq 'Stop') {
+    if ($errs.Count -gt 0) { $why += 'the try rule cannot be read: the file does not parse' }
+    else { foreach ($line in @(Get-NetworkCallsOutsideTry $ast)) { $why += "a network call (line $line) sits outside the try block" } }
   }
   if ($why.Count -gt 0) { $fails++; foreach ($w in $why) { Write-Output "FAIL ${leaf}: $w" } }
   else { Write-Output "PASS ${leaf}: help, [CmdletBinding()], undeclared parameter refused before any work" }
@@ -182,6 +189,20 @@ if (-not $isChild) {
   if ($n3b.Code -eq 1 -and $n3b.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant: a request before the try fails the try check" }
   else { Write-Output "FAIL qa-body.ps1 mutant: a request before the try was not flagged as outside the try block (exit $($n3b.Code))"; $fails++ }
 
+  # Plants for the try rule (kw291j, F1 and F2): a request in a one-line function called after the catch (P5), a catch opened with code and a request after it (P8),
+  # and a cmdlet name in a string and in a trailing comment after the catch (P6, P7: text, not calls).
+  $p5 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('function Invoke-GitHub { Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1" }', 'Invoke-GitHub') }
+  if ($p5.Code -eq 1 -and $p5.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P5: a request in a one-line function called after the catch fails the try check" }
+  else { Write-Output "FAIL qa-body.ps1 mutant P5: a request in a one-line function called after the catch was not flagged (exit $($p5.Code))"; $fails++ }
+  $p8 = Invoke-MutantRun 'qa-body.ps1' { param($l) @(@($l) | ForEach-Object { if ($_ -match '^\} catch \{') { '"done" ' + $_ } else { $_ } }) + @('$z = Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1"') }
+  if ($p8.Code -eq 1 -and $p8.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P8: a request after a catch opened with code fails the try check" }
+  else { Write-Output "FAIL qa-body.ps1 mutant P8: a request after a catch opened with code was not flagged (exit $($p8.Code))"; $fails++ }
+  $p6 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$s = ''Invoke-RestMethod is text, not a call''') }
+  if ($p6.Code -eq 0 -and $p6.Out -notmatch 'sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P6: a cmdlet name in a string after the catch is not a call" }
+  else { Write-Output "FAIL qa-body.ps1 mutant P6: a cmdlet name in a string after the catch was read as a call (exit $($p6.Code))"; $fails++ }
+  $p7 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$s = 1 # Invoke-RestMethod named in a trailing comment') }
+  if ($p7.Code -eq 0 -and $p7.Out -notmatch 'sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P7: a cmdlet name in a trailing comment after the catch is not a call" }
+  else { Write-Output "FAIL qa-body.ps1 mutant P7: a cmdlet name in a trailing comment after the catch was read as a call (exit $($p7.Code))"; $fails++ }
   # N4 (kw291d): a child run names the legs it skipped. Run with the argument on unmodified tools: the summary must say so.
   $n4 = Invoke-MutantRun 'joblog.ps1' { param($l) $l }
   if ($n4.Out -match 'SKIPPED') { Write-Output "PASS child summary names the skipped legs" }
