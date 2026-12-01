@@ -3,7 +3,7 @@
 Witness for the help and parameter surface of every tools/*.ps1: comment-based help, a declared [CmdletBinding()], and an undeclared parameter refused before any work.
 
 .DESCRIPTION
-Enumerates tools/*.ps1 from disk, so the witness checks every tool that exists and never a list kept by hand. Each file is checked three ways, and in a Stop tool each network call must sit inside the body of a try statement, read from the parse tree: a request in any function, a one-line function included, must be inside a try too; a function named Invoke-RestMethod or Invoke-WebRequest is a test stub, not a call; a file that does not parse fails. Its comment-based help must exist, with a synopsis and an example, and Get-Help must show that same synopsis. Its parse tree must declare [CmdletBinding()] on the param block. And a call with an undeclared parameter must exit non-zero with PowerShell's binding error. The third check runs only where the second passes: a script without [CmdletBinding()] accepts the undeclared parameter and runs its body, and that body may reach the network. These tools have no -Version switch because they have no version of their own.
+Enumerates tools/*.ps1 from disk, so the witness checks every tool that exists and never a list kept by hand. Each file is checked three ways, and in a Stop tool each network call must sit inside the body of a try statement, read from the parse tree: a request in any function, a one-line function included, must be inside a try too; a function named Invoke-RestMethod or Invoke-WebRequest is a test stub, not a call; their aliases (irm, iwr, and on Windows PowerShell 5.1 curl and wget) and module-qualified names are the same calls; a file that does not parse fails. Its comment-based help must exist, with a synopsis and an example, and Get-Help must show that same synopsis. Its parse tree must declare [CmdletBinding()] on the param block. And a call with an undeclared parameter must exit non-zero with PowerShell's binding error. The third check runs only where the second passes: a script without [CmdletBinding()] accepts the undeclared parameter and runs its body, and that body may reach the network. These tools have no -Version switch because they have no version of their own.
 
 .PARAMETER MutantChild
 A child run of this witness, started by the legs below with a mutant copy of the tools. It runs only the per-file checks and names the legs it skipped. Declared as an argument, so no environment variable can skip a leg.
@@ -40,21 +40,28 @@ catch { Write-Output "FAIL witness: cannot list $PSScriptRoot ($($_.Exception.Me
 # A floor: at least one tool besides this witness. A folder holding only the witness is not a pass.
 $self = Split-Path -Leaf $PSCommandPath
 if (@($names | Where-Object { (Split-Path -Leaf $_) -ne $self }).Count -eq 0) { Write-Output "FAIL witness: no tool other than $self found in $PSScriptRoot"; exit 1 }
-# The try rule's finder (kw291j): the line of every command named Invoke-RestMethod or Invoke-WebRequest that is not in the body of a try statement. A command inside a
-# function with one of those names is a stub, not a call. Comments and strings are not commands in the tree, so they are never read as calls.
-function Get-NetworkCallsOutsideTry($ast) {
+# The network-command finder (kw291j, kw291l): every command in the tree whose name is Invoke-RestMethod or Invoke-WebRequest, or one of their aliases as the live
+# session defines them (Get-Alias, never a typed list), after a module qualifier is stripped. Each is reported with its line, whether it sits in the body of a try
+# statement, and whether it sits inside a function with one of the two full names (a test stub, not a call). Comments and strings are not commands in the tree.
+function Get-NetworkCommands($ast) {
+  $names = @('Invoke-RestMethod', 'Invoke-WebRequest') + @(Get-Alias -Definition 'Invoke-RestMethod', 'Invoke-WebRequest' | ForEach-Object { $_.Name })
   $commands = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true)
   foreach ($c in $commands) {
     $name = $c.GetCommandName()
-    if ([string]::IsNullOrEmpty($name) -or $name -notmatch '^Invoke-(RestMethod|WebRequest)$') { continue }
+    if ([string]::IsNullOrEmpty($name)) { continue }
+    if ($names -notcontains (($name -split '\\')[-1])) { continue }
     $guarded = $false; $stub = $false; $child = $c; $node = $c.Parent
     while ($null -ne $node) {
       if ($node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -match '^Invoke-(RestMethod|WebRequest)$') { $stub = $true; break }
       if ($node -is [System.Management.Automation.Language.TryStatementAst] -and $child.Extent.StartOffset -ge $node.Body.Extent.StartOffset -and $child.Extent.EndOffset -le $node.Body.Extent.EndOffset) { $guarded = $true; break }
       $child = $node; $node = $node.Parent
     }
-    if (-not $stub -and -not $guarded) { $c.Extent.StartLineNumber }
+    [pscustomobject]@{ Line = $c.Extent.StartLineNumber; Guarded = $guarded; Stub = $stub }
   }
+}
+# The lines of the network commands that sit outside a try body and are not stubs: what the try rule reports.
+function Get-NetworkCallsOutsideTry($ast) {
+  foreach ($x in @(Get-NetworkCommands $ast)) { if (-not $x.Stub -and -not $x.Guarded) { $x.Line } }
 }
 # A child run of this witness (a mutant copy, below) runs only the per-file checks: the legs below start processes of their own. The switch is declared, so only the legs' own child receives it.
 $isChild = [bool]$MutantChild
@@ -97,7 +104,7 @@ foreach ($path in $names) {
   # A Stop tool that calls a network cmdlet wraps its body in a try and prints a clean FAIL line (powershell/runtime.md section 1). Read from code, not from comments or function stubs.
   if ($mode -eq 'Stop') {
     $text = $src -join "`n"
-    $callsNetwork = @($src | Where-Object { $_ -notmatch '^\s*#' -and $_ -notmatch '^\s*function\s' -and $_ -match '\bInvoke-(RestMethod|WebRequest)\b' }).Count -gt 0
+    $callsNetwork = ($errs.Count -eq 0) -and (@(Get-NetworkCommands $ast | Where-Object { -not $_.Stub }).Count -gt 0)
     if ($callsNetwork) {
       if ($text -notmatch '(?m)^\s*try\s*\{') { $why += 'a Stop tool that calls Invoke-RestMethod or Invoke-WebRequest has no try block (each unit is wrapped, and prints a clean FAIL line)' }
       if (-not $text.Contains('FAIL ' + [IO.Path]::GetFileNameWithoutExtension($leaf) + ':')) { $why += "a Stop tool that calls a network cmdlet prints no 'FAIL <name>:' line" }
@@ -203,6 +210,17 @@ if (-not $isChild) {
   $p7 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$s = 1 # Invoke-RestMethod named in a trailing comment') }
   if ($p7.Code -eq 0 -and $p7.Out -notmatch 'sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P7: a cmdlet name in a trailing comment after the catch is not a call" }
   else { Write-Output "FAIL qa-body.ps1 mutant P7: a cmdlet name in a trailing comment after the catch was read as a call (exit $($p7.Code))"; $fails++ }
+  # Plants for the alias and qualified forms (kw291l, F3): an alias (irm) and a module-qualified name, after the catch, must each be flagged.
+  $p9 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$z = irm -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1"') }
+  if ($p9.Code -eq 1 -and $p9.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P9: an alias (irm) after the catch fails the try check" }
+  else { Write-Output "FAIL qa-body.ps1 mutant P9: an alias (irm) after the catch was not flagged (exit $($p9.Code))"; $fails++ }
+  $p10 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$z = Microsoft.PowerShell.Utility\Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1"') }
+  if ($p10.Code -eq 1 -and $p10.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P10: a module-qualified name after the catch fails the try check" }
+  else { Write-Output "FAIL qa-body.ps1 mutant P10: a module-qualified name after the catch was not flagged (exit $($p10.Code))"; $fails++ }
+  # CR-b2 (kw291l, F4): prose inside a block comment in a Stop file with no network call is text, so no 'prints no FAIL line' finding.
+  $crb2 = Invoke-MutantRun 'kw-merge.test.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { $o.Add($x); if ($x -match '^\$ErrorActionPreference') { $o.Add('<#'); $o.Add('Invoke-RestMethod is named here, in prose.'); $o.Add('#>') } }; $o.ToArray() }
+  if ($crb2.Out -notmatch "kw-merge\.test\.ps1: a Stop tool that calls a network cmdlet") { Write-Output "PASS kw-merge.test.ps1 mutant CR-b2: prose naming a cmdlet in a block comment is not a network call" }
+  else { Write-Output "FAIL kw-merge.test.ps1 mutant CR-b2: prose naming a cmdlet in a block comment was read as a network call (exit $($crb2.Code))"; $fails++ }
   # N4 (kw291d): a child run names the legs it skipped. Run with the argument on unmodified tools: the summary must say so.
   $n4 = Invoke-MutantRun 'joblog.ps1' { param($l) $l }
   if ($n4.Out -match 'SKIPPED') { Write-Output "PASS child summary names the skipped legs" }
