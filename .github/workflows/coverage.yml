@@ -1,0 +1,127 @@
+name: Coverage
+
+# REPORT-ONLY. Publishes one thing: a Cobertura line-coverage report that GitHub's
+# built-in code coverage renders on the pull request. It gates NOTHING -- no threshold, no
+# --test-coverage-* flag, and this workflow is never a required check (a coverage number
+# nothing enforces is a diagnostic; the retired 80% mandate is the standing proof that a
+# mandated number teaches agents mandates are decorative). Node's coverage flag is
+# Stability 1 EXPERIMENTAL, which is exactly why it must stay a report.
+#
+# Needs Code Quality enabled for THIS repository (Settings > Security > Code quality) --
+# that is a per-repository setting, not something a template can carry. Without it the
+# upload is expected to be refused (per the action's own README; not measured here).
+# fail-on-error is off, so a refusal shows as an ::error:: annotation in a green run
+# instead of a red one (a red run has to be fixed the next turn, and "coverage is not
+# switched on here yet" is not a defect in the code).
+#
+# Zero-dependency: the report comes from Node's own test runner (lcov reporter) and a
+# small converter that ships in this repo (.github/scripts/lcov-to-cobertura.mjs) -- no
+# npm install, no npx, no run-time fetch from another repo.
+#
+# cancel-in-progress: TRUE -- the upload is atomic per report: a killed run leaves the
+# PRIOR report standing (stale, never corrupt), the same class as codeql.yml. The
+# comparison baseline comes from the push-to-main run, so both triggers are needed.
+#
+# NAMED DIVERGENCES FROM THE CANON (templates/published-code/.github/workflows/coverage.yml,
+# blob c193fc16d05e), each with its reason where it lives:
+#   1. GATE. The canon gates every step on scripts/test.mjs, the runner this room does not
+#      have: its roster lives in ci.yml, enumerated and fail-loud. Gated here on
+#      .github/workflows/ci.yml instead, so the job runs. ci.yml stays the authority on WHICH
+#      tests must pass; this workflow only reports coverage.
+#   2. FILE LIST. The canon's runner discovers *.test.* files by glob on disk. This run takes
+#      the tracked test files (git ls-files) minus the heavy files, which get their own steps:
+#      the heavy steps are the measurement (see 3). A file this run cannot yet time is not
+#      dropped: it is named below and its own step times it.
+#   3. HEAVY FILES. scripts/page-claims.test.mjs is NOT in this run. In CI, on run 67d43fd, its
+#      coverage step printed no test and was stopped at its 15-minute clock. A local Windows run on
+#      Node 26.13.1 at dd0f838 (not CI) took its reader-shape group under --experimental-test-coverage
+#      to 243 s, with four of its seven child tests killed at 60 s; the same children finish in about
+#      5 s with the coverage flag off. Removing NODE_V8_COVERAGE, NODE_OPTIONS or NODE_TEST_CONTEXT
+#      from the child environment did not change that, so the channel is NOT FOUND. The file keeps
+#      running without coverage in ci.yml on every push (run cf9edd3: 506 s Node 22, 157 s Node 24,
+#      221 s Node 26). scripts/pattern-bounds.test.mjs keeps its own step, so CI prints its time:
+#      7.1 s, 43 tests, on run 9ad455f (job 142440737842).
+#   4. JOB CLOCK. The canon's 20 minutes was sized for the canon's runner, not this roster. The
+#      job clock is the sum of the step clocks, each with its reading on run 9ad455f (job
+#      142440737842; step seconds from the API): main 15 (619 s there, and 658.8 s on 67d43fd; the
+#      slower is 1.37 times below 15), pattern-bounds 2 (7 s there; 2 minutes is 17 times it, and a
+#      stall would show in minutes), merge and convert 1 each (0 s there): 19; plus 3 minutes for
+#      checkout, setup-node and the upload step (2 s, 1 s and 9 s there), which has no clock of its
+#      own: 22. The job took 643 s (10.7 min) on 9ad455f, run 46588665924. Re-size from the next run.
+#
+# Every step after the checkout is gated on .github/workflows/ci.yml existing (always true in
+# this repo; the canon's gate on scripts/test.mjs is named divergence 1).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: coverage (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 22 # divergence 4: the step clocks below (15 + 2 + 1 + 1 = 19) plus 3 minutes, not a coverage figure
+    permissions:
+      contents: read
+      code-quality: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # This job pushes nothing, so the workflow token has no business staying in .git/config for the
+          # rest of the job, readable by every later step (SKILL-REPO-PATTERN.md, Layer 5).
+          persist-credentials: false
+          # The PR HEAD commit, not the merge commit, so coverage line numbers map onto the diff.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Set up Node
+        if: hashFiles('.github/workflows/ci.yml') != ''
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      # Every tracked test file except the heavy ones, which have their own steps below.
+      # Node 24 runs them; the converter needs one lcov file, so all lcov parts are merged after.
+      - name: Run tests with coverage (all tracked tests but the heavy ones)
+        if: hashFiles('.github/workflows/ci.yml') != ''
+        timeout-minutes: 15
+        run: |
+          mkdir -p coverage
+          files=$(git ls-files '*.test.mjs' '*.test.cjs' '*.test.js' | grep -v -e '^scripts/page-claims.test.mjs$' -e '^scripts/pattern-bounds.test.mjs$')
+          node --test --test-timeout=900000 --experimental-test-coverage \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/main.lcov \
+            $files
+      - name: Run pattern-bounds with coverage (heavy; its own time is printed)
+        if: hashFiles('.github/workflows/ci.yml') != ''
+        timeout-minutes: 2 # divergence 4: 7 s measured on 9ad455f, not a coverage figure
+        run: |
+          mkdir -p coverage
+          node --test --test-timeout=900000 --experimental-test-coverage \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/pattern-bounds.lcov \
+            scripts/pattern-bounds.test.mjs
+      - name: Merge the lcov parts
+        if: hashFiles('.github/workflows/ci.yml') != ''
+        timeout-minutes: 1
+        run: cat coverage/*.lcov > coverage/lcov.info
+      - name: Convert lcov to Cobertura XML
+        if: hashFiles('.github/workflows/ci.yml') != ''
+        timeout-minutes: 1
+        run: node .github/scripts/lcov-to-cobertura.mjs coverage/lcov.info coverage/cobertura.xml
+      # A fork PR's token cannot write code-quality, so it is skipped there (the action would
+      # skip it too; guarding here avoids spinning the step up at all).
+      - name: Upload coverage report
+        if: hashFiles('.github/workflows/ci.yml') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/upload-code-coverage@2b21a77928be8d5168c2b9581a67f2adbebacc52 # v1.4.4
+        with:
+          file: coverage/cobertura.xml
+          language: JavaScript
+          label: code-coverage/node-test
+          fail-on-error: false
