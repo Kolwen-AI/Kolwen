@@ -17,6 +17,8 @@ The commit SHA.
 #>
 [CmdletBinding()]
 param([int]$Pr,[string]$Sha)
+$ErrorActionPreference = 'Stop' # Stop: a failed request ends the run with a FAIL line, so no partial output reads as a result
+try {
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $t=Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI; $h=@{Authorization="Bearer $t";Accept='application/vnd.github+json'}
 # check runs are readable only with GITHUB_TOKEN; GET only (main's rule, 2026-11-25)
@@ -27,3 +29,4 @@ $rv=Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://api.github.com/repos/K
 $rv | Where-Object { $_.user.login -like 'coderabbit*' } | ForEach-Object { "review $($_.id) $($_.state) on $($_.commit_id.Substring(0,7)): " + (([string]$_.body).Substring(0,[Math]::Min(160,([string]$_.body).Length)) -replace "`n",' ') }
 $cs=Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://api.github.com/repos/Kolwen-AI/Kolwen/issues/$Pr/comments"
 $cs | Where-Object { $_.user.login -like 'coderabbit*' } | ForEach-Object { $b=[string]$_.body; $m=[regex]::Matches($b,'(?i)(review limit reached|rate limit[^.\n]*|final_review_risk_coverage[^\n]{0,200}|Actionable comments posted: \d+|No actionable comments[^\n]*|skipped[^\n]{0,120})') ; "comment $($_.id): " + (($m | ForEach-Object { $_.Value }) -join ' | ') }
+} catch { Write-Output "FAIL cr-pr: $($_.Exception.Message)"; exit 1 }

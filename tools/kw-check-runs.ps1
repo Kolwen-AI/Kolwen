@@ -11,6 +11,7 @@ A library: dot-source it to define Assert-GreenRuns. It throws, naming each fail
 #>
 [CmdletBinding()]
 param()
+$ErrorActionPreference = 'Stop' # Stop: a library's throw is its contract; a dot-source sets this mode for the caller too, so it is stated here
 # The merge refusal's check, factored out so a test can feed it a recorded check-run list (REST shape: name, status, conclusion). Assert-GreenRuns throws,
 # naming each failing check, unless every run is completed, the check named all-green concluded success, and no run concluded a failure, cancelled, timed_out,
 # action_required or startup_failure. success, skipped and neutral are not failures. No parameter bypasses it.

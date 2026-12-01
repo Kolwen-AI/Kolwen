@@ -13,7 +13,7 @@ powershell -NoProfile -File tools\kw-merge.test.ps1
 param()
 # Tests for the merge refusal (kw-check-runs.ps1: Assert-GreenRuns) over hand-built check-run lists in the REST shape. No network, no merge.
 # Run: powershell -NoProfile -File kw-merge.test.ps1
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop' # Stop: a test that errors ends the run, so it cannot pass on an error
 . (Join-Path $PSScriptRoot 'kw-check-runs.ps1')
 $script:fails = 0
 function Run-Check([string]$name, [string]$conclusion = 'success', [string]$status = 'completed') {
