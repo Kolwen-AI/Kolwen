@@ -18,7 +18,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LIB = pathToFileURL(join(ROOT, 'scripts/lib/page-claims.mjs')).href;
 const lib = () => import(LIB); // dynamic, so a missing library fails the unit tests and not the gate tests
-const childEnv = dir => { const home = join(dir, '.sandbox-home'); mkdirSync(home, { recursive: true }); return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home }; };
+// NODE_V8_COVERAGE: '' says the child's own V8 coverage is off. Under the coverage runner the runner's value reaches a child whose env omits the name, and a child with block coverage on runs the linear scan about 25 times slower (a local Windows run, Node 26.14.0, 20,000 tags: 11.7 s under coverage against 0.44 s without it, the CPU profile 94% in scanStartTag).
+const childEnv = dir => { const home = join(dir, '.sandbox-home'); mkdirSync(home, { recursive: true }); return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home, NODE_V8_COVERAGE: '' }; };
 const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 
 // The tracked files of this tree in a throwaway repository (surface-check reads the tracked files with git).

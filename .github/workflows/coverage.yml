@@ -29,25 +29,23 @@ name: Coverage
 #      .github/workflows/ci.yml instead, so the job runs. ci.yml stays the authority on WHICH
 #      tests must pass; this workflow only reports coverage.
 #   2. FILE LIST. The canon's runner discovers *.test.* files by glob on disk. This run takes
-#      the tracked test files (git ls-files) minus the heavy files, which get their own steps:
-#      the heavy steps are the measurement (see 3). A file this run cannot yet time is not
+#      the tracked test files (git ls-files) minus the two heavy files, which get their own steps:
+#      the heavy steps are the measurement (see 3 and 4). A file this run cannot yet time is not
 #      dropped: it is named below and its own step times it.
-#   3. HEAVY FILES. scripts/page-claims.test.mjs is NOT in this run. In CI, on run 67d43fd, its
-#      coverage step printed no test and was stopped at its 15-minute clock. A local Windows run on
-#      Node 26.13.1 at dd0f838 (not CI) took its reader-shape group under --experimental-test-coverage
-#      to 243 s, with four of its seven child tests killed at 60 s; the same children finish in about
-#      5 s with the coverage flag off. Removing NODE_V8_COVERAGE, NODE_OPTIONS or NODE_TEST_CONTEXT
-#      from the child environment did not change that, so the channel is NOT FOUND. The file keeps
-#      running without coverage in ci.yml on every push (run cf9edd3: 506 s Node 22, 157 s Node 24,
-#      221 s Node 26). scripts/pattern-bounds.test.mjs keeps its own step, so CI prints its time:
-#      7.1 s, 43 tests, on run 9ad455f (job 142440737842).
+#   3. HEAVY FILES. scripts/page-claims.test.mjs and scripts/pattern-bounds.test.mjs each keep
+#      their own step, so CI prints each time. The page-claims test starts child processes with
+#      NODE_V8_COVERAGE set to empty, so the figure does not count the code those children run; it
+#      counts the code of the test processes themselves. pattern-bounds: 7.1 s, 43 tests, on run
+#      9ad455f (job 142440737842).
 #   4. JOB CLOCK. The canon's 20 minutes was sized for the canon's runner, not this roster. The
-#      job clock is the sum of the step clocks, each with its reading on run 9ad455f (job
-#      142440737842; step seconds from the API): main 15 (619 s there, and 658.8 s on 67d43fd; the
-#      slower is 1.37 times below 15), pattern-bounds 2 (7 s there; 2 minutes is 17 times it, and a
-#      stall would show in minutes), merge and convert 1 each (0 s there): 19; plus 3 minutes for
-#      checkout, setup-node and the upload step (2 s, 1 s and 9 s there), which has no clock of its
-#      own: 22. The job took 643 s (10.7 min) on 9ad455f, run 46588665924. Re-size from the next run.
+#      job clock is the sum of the step clocks, each with its reading and the factor it carries
+#      (clock divided by reading): main 15 (a reading of 658.8 s on 67d43fd, without page-claims,
+#      and 619 s on run 9ad455f; the factor is 1.37; run a81e0d7 read 766 s with page-claims still
+#      in the list, the duplicate this commit removes); page-claims 10 (296 s alone in its own step
+#      on run a81e0d7, job 143027292853; the factor is 2.03, 600 s over 296 s); pattern-bounds 2
+#      (7 s there and on 9ad455f; the factor is 17); merge and convert 1 each (0 s on run 9ad455f):
+#      15 + 10 + 2 + 1 + 1 = 29; plus 3 minutes for checkout, setup-node and the upload step (2 s,
+#      1 s and 9 s on run 9ad455f), which has no clock of its own: 32.
 #
 # Every step after the checkout is gated on .github/workflows/ci.yml existing (always true in
 # this repo; the canon's gate on scripts/test.mjs is named divergence 1).
@@ -69,7 +67,7 @@ jobs:
   coverage:
     name: coverage (report only)
     runs-on: ubuntu-latest
-    timeout-minutes: 22 # divergence 4: the step clocks below (15 + 2 + 1 + 1 = 19) plus 3 minutes, not a coverage figure
+    timeout-minutes: 32 # divergence 4: the step clocks below (15 + 10 + 2 + 1 + 1 = 29) plus 3 minutes, not a coverage figure
     permissions:
       contents: read
       code-quality: write
@@ -93,11 +91,20 @@ jobs:
         timeout-minutes: 15
         run: |
           mkdir -p coverage
-          files=$(git ls-files '*.test.mjs' '*.test.cjs' '*.test.js' | grep -v -e '^scripts/page-claims.test.mjs$' -e '^scripts/pattern-bounds.test.mjs$')
+          files=$(git ls-files '*.test.mjs' '*.test.cjs' '*.test.js' | grep -v -e '^scripts/pattern-bounds.test.mjs$' -e '^scripts/page-claims.test.mjs$')
           node --test --test-timeout=900000 --experimental-test-coverage \
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=lcov --test-reporter-destination=coverage/main.lcov \
             $files
+      - name: Run page-claims with coverage (heavy; its own time is printed)
+        if: hashFiles('.github/workflows/ci.yml') != ''
+        timeout-minutes: 10 # divergence 4: 296 s on CI run a81e0d7 (job 143027292853); 600 s is 2.03 times it
+        run: |
+          mkdir -p coverage
+          node --test --test-timeout=900000 --experimental-test-coverage \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/page-claims.lcov \
+            scripts/page-claims.test.mjs
       - name: Run pattern-bounds with coverage (heavy; its own time is printed)
         if: hashFiles('.github/workflows/ci.yml') != ''
         timeout-minutes: 2 # divergence 4: 7 s measured on 9ad455f, not a coverage figure
