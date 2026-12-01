@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+Reads the latest CodeRabbit Verify state on a pull request, and with -Press posts the verify request once.
+
+.DESCRIPTION
+By default the script reads the latest CodeRabbit Verify comment with GITHUB_READ_TOKEN_KOLWEN_AI and prints its terminal flag, its summary line and its id. With -Press it posts '@coderabbitai verify' once, with GITHUB_TOKEN. A read is GET only; a press is the one POST. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Pr
+The pull request number.
+
+.PARAMETER Press
+Post the verify request once. Without it the script only reads.
+
+.EXAMPLE
+.\tools\cr-verify.ps1 -Pr 213
+
+#>
+[CmdletBinding()]
 param([Parameter(Mandatory)][int]$Pr, [switch]$Press)
 # Read by default: GET only. It prints the latest CodeRabbit Verify comment's terminal flag and its bold summary line. -Press posts '@coderabbitai verify' once;
 # it is never a read. The read uses GITHUB_READ_TOKEN_KOLWEN_AI (reads on Kolwen-AI/*; the org refuses the older read token by its lifetime rule); only the press uses GITHUB_TOKEN.

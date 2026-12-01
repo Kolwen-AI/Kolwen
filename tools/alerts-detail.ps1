@@ -1,3 +1,18 @@
+<#
+.SYNOPSIS
+Prints each open code-scanning alert on a pull request merge ref, one line each.
+
+.DESCRIPTION
+Reads the open code-scanning alerts with GITHUB_READ_TOKEN_KOLWEN_AI and prints each alert number, rule, severity, location and message. Read only. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Pr
+The pull request number.
+
+.EXAMPLE
+.\tools\alerts-detail.ps1 -Pr 213
+
+#>
+[CmdletBinding()]
 param([int]$Pr)
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $t=Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI; $h=@{Authorization="Bearer $t";Accept='application/vnd.github+json';'X-GitHub-Api-Version'='2022-11-28'}

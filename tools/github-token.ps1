@@ -1,3 +1,16 @@
+<#
+.SYNOPSIS
+Reads a GitHub token by name, from the process environment first and then the Windows User environment.
+
+.DESCRIPTION
+A library: dot-source it to define Get-GitHubToken. It accepts only the three token names in use and throws, naming the variable, when neither scope holds it. It makes no request. This script has no -Version switch because it has no version of its own.
+
+.EXAMPLE
+. .\tools\github-token.ps1; Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI
+
+#>
+[CmdletBinding()]
+param()
 # Reads a GitHub token by name: the process environment first, then the Windows User environment. Throws, naming the variable, when neither has it.
 # Only these names are accepted: GITHUB_READ_TOKEN_KOLWEN_AI for reads on Kolwen-AI/* (the org refuses the older read token by its lifetime rule),
 # GITHUB_READ_TOKEN for reads on the other repositories, and GITHUB_TOKEN only where a tool writes, or reads check runs (GET only: no fine-grained token reads them).

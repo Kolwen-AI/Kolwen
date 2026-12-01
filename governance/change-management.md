@@ -12,7 +12,7 @@ A change reaches the public site through a fixed path, every step of which is ma
 
 1. The change is made and staged; the room's gates are run **after** staging, never before.
 2. CI runs the byte-identity check on generated assets, the published-claims check, the reply-language
-   harness, the clone battery and the house secret scan. `all-green` gates on all of them. The link checks run beside them as advisory checks that `all-green` does not gate.
+   harness, the clone battery and the house secret scan. The Node test suites run on Node 22, 24 and 26, and the PowerShell tool witnesses run on Windows in the `windows-tools` job. `all-green` gates on all of them. The link checks run beside them as advisory checks that `all-green` does not gate.
 3. CodeQL and Scorecard run on the same push. A coverage report runs on pull requests and pushes to `main` as well; it is report-only and gates nothing, and `all-green` does not include it.
 4. A reviewer inspects before the push, not after — a defect this room named in its own record and
    corrected. **One carve-out has no human reviewer in its path: a Dependabot bump.**

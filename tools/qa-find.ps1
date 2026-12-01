@@ -1,3 +1,18 @@
+<#
+.SYNOPSIS
+Lists the comments on a pull request that carry the CodeRabbit QA state or mention verify.
+
+.DESCRIPTION
+Reads the issue comments of a pull request with GITHUB_READ_TOKEN_KOLWEN_AI and prints the id, author, update time, QA state marker and scenarios summary of each match. GET only. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Pr
+The pull request number.
+
+.EXAMPLE
+.\tools\qa-find.ps1 -Pr 213
+
+#>
+[CmdletBinding()]
 param([int]$Pr)
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 $t=Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI; $h=@{Authorization="Bearer $t";Accept='application/vnd.github+json'}

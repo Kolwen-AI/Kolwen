@@ -1,3 +1,21 @@
+<#
+.SYNOPSIS
+Writes one issue or pull-request comment's body to a file, as UTF-8 without a byte-order mark.
+
+.DESCRIPTION
+Reads one comment with GITHUB_READ_TOKEN_KOLWEN_AI and writes its body to OutFile. GET only. The script stops before it writes if the request fails. This script has no -Version switch because it has no version of its own.
+
+.PARAMETER Id
+The comment id.
+
+.PARAMETER OutFile
+The file to write.
+
+.EXAMPLE
+.\tools\qa-body.ps1 -Id 1234567 -OutFile comment.md
+
+#>
+[CmdletBinding()]
 param([Parameter(Mandatory)][long]$Id, [Parameter(Mandatory)][string]$OutFile)
 # One issue or pull-request comment's body, written to OutFile as UTF-8 without a byte-order mark. Read only: GET.
 $ErrorActionPreference = 'Stop' # a failed request stops here, before OutFile is written
