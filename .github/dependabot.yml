@@ -43,7 +43,7 @@ updates:
     # filter, so it already covers this block with no edit.
     schedule:
       interval: daily
-    # A person approves every bump on this repository (card BB-584); the cooldown keeps a just-published version out for 7 days.
+    # Version updates only: a newly published npm version is held for 7 days before Dependabot opens its pull request.
     cooldown:
       default-days: 7
     commit-message:
