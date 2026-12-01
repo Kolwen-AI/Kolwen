@@ -3,7 +3,7 @@
 Squash-merges one pull request, and refuses when the head moved, a CodeQL alert is open, or a check run on the head is not green.
 
 .DESCRIPTION
-Reads the open CodeQL alerts on the merge ref, the head SHA and the check runs on that head, then squash-merges with GITHUB_TOKEN, using the commit title and the message from a file. Each refusal is a throw that names its reason, and no parameter bypasses the check. Writes to GitHub: one PUT on success. This script has no -Version switch because it has no version of its own.
+Reads the open CodeQL alerts on the merge ref and the head SHA with GITHUB_READ_TOKEN_KOLWEN_AI, and the check runs on that head with GITHUB_TOKEN (check runs are readable only with that token), then squash-merges with GITHUB_TOKEN, using the commit title and the message from a file. Each refusal is a throw that names its reason, and no parameter bypasses the check. Writes to GitHub: one PUT on success. This script has no -Version switch because it has no version of its own.
 
 .PARAMETER Pr
 The pull request number.
