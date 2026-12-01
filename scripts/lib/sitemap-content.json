@@ -51,12 +51,12 @@
   },
   "https://kolwen.com/changelog": {
     "page": "web/changelog.html",
-    "sha256": "39aafb91aa1e775b54af16a972fe8a4679bc0d36c7c40e1f0b6e03e86d6b947a",
+    "sha256": "94dccfb87e0788ed7bd8a2aa666fe2f3e516a667a27bceb7b7d145c1b1b4d642",
     "lastmod": "2026-12-01"
   },
   "https://kolwen.com/th/changelog": {
     "page": "web/th/changelog.html",
-    "sha256": "09d8377bbdf852149881eab03bea577eaddb8188e0e832ae169d182b9aff2c40",
+    "sha256": "fc18114dfa736459cff64a326e3aca8894d1fdbcb711bd0ca3a49b20127227e3",
     "lastmod": "2026-12-01"
   },
   "https://kolwen.com/accessibility": {

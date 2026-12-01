@@ -112,7 +112,7 @@ the pointer to it.
 
 ### Changed
 
-- The tools witness checks that each network call in a Stop tool sits inside its `try` block, and its child run takes a declared switch rather than an environment variable.
+- The tools witness checks that each network call in a Stop tool sits inside the body of a `try` that has a `catch`, and its child run takes a declared switch rather than an environment variable.
 - Every helper script under `tools/` states its error mode. A failed request prints a `FAIL <tool>: <message>` line and exits 1 (`rerequest` included); `jobdur` reports each failed run and exits 1 at the end. Before, several tools printed the error and exited 0.
 - **The test suites run on Node 22, 24 and 26 on Linux.** Five Node-suite jobs (`surface`, `rendered`, `reply-language`, `clone-test`, `secret-scan`) run once per Node line, and every leg must pass before the merge gate. Three PowerShell tool witnesses run on Windows, in the `windows-tools` job. The byte-identity check of the brand assets stays on one Node line.
 - **The helper scripts under `tools/` have comment-based help and refuse an unknown parameter.** `Get-Help` shows each script's help, and the Windows CI job checks every script for this shape.
