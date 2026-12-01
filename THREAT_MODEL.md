@@ -38,7 +38,7 @@ published from outside this tree, so its code is not here.
 | Page rendering | `scripts/legal-pages.mjs` | Renders all seven pages under `web/` from their sources (TERMS.md, PRIVACY.md, the clause file, CHANGELOG.md, `web-src/` and its language catalogue), and fails if a generated file is not the render of its source. |
 | Post-deploy check | `scripts/post-deploy-check.mjs` | Reads the live site's headers and pages after a deploy. |
 | Hooks | `.githooks/pre-commit`, `.githooks/pre-push` | Run the secret scan and the surface check. A clone enables them with `core.hooksPath`. |
-| CI | `.github/workflows/ci.yml` | Node tests, the surface check, the page render check, the page-weight budget, the rendered checks in a headless browser, the reply-language check, the decap battery, the secret scan, and a byte comparison of the regenerated brand images. |
+| CI | `.github/workflows/ci.yml` | Node tests on Node 22, 24 and 26 (the `surface`, `rendered`, `reply-language`, `clone-test` and `secret-scan` jobs), the PowerShell tool tests on Windows (the `windows-tools` job), the surface check, the page render check, the page-weight budget, the rendered checks in a headless browser, the reply-language check, the decap battery, the secret scan, and a byte comparison of the regenerated brand images. |
 | Code scanning | `.github/workflows/codeql.yml`, `.github/codeql/codeql-config.yml` | CodeQL on pushes, pull requests and a schedule. |
 | Scorecard | `.github/workflows/scorecard.yml` | OpenSSF Scorecard. |
 | Markdown lint | `.github/workflows/markdownlint.yml` | Lints the Markdown files. |
