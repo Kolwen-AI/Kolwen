@@ -225,6 +225,7 @@ the pointer to it.
 
 ### Added
 
+- A report-only coverage workflow publishes a line-coverage report on pull requests and pushes to `main`. It gates nothing and is not a required check.
 - `governance/incident-response.md` now holds the incident-response plan and the first drill
   design, both marked preliminary until counsel signs them; no drill has run yet.
 - The plan adds playbooks and drill scenarios for AI-enabled attacks, drawn from final published guidance only; it marks the rows that a newer ISO standard on AI security threats may change, and it stays preliminary.
