@@ -32,22 +32,19 @@ name: Coverage
 #      the tracked test files (git ls-files) minus the heavy files, which get their own steps:
 #      the heavy steps are the measurement (see 3). A file this run cannot yet time is not
 #      dropped: it is named below and its own step times it.
-#   3. HEAVY FILES. scripts/page-claims.test.mjs is NOT in this run. In CI, on run 67d43fd, its
-#      coverage step printed no test and was stopped at its 15-minute clock. A local Windows run on
-#      Node 26.13.1 at dd0f838 (not CI) took its reader-shape group under --experimental-test-coverage
-#      to 243 s, with four of its seven child tests killed at 60 s; the same children finish in about
-#      5 s with the coverage flag off. Removing NODE_V8_COVERAGE, NODE_OPTIONS or NODE_TEST_CONTEXT
-#      from the child environment did not change that, so the channel is NOT FOUND. The file keeps
-#      running without coverage in ci.yml on every push (run cf9edd3: 506 s Node 22, 157 s Node 24,
-#      221 s Node 26). scripts/pattern-bounds.test.mjs keeps its own step, so CI prints its time:
+#   3. HEAVY FILE. scripts/pattern-bounds.test.mjs keeps its own step, so CI prints its time:
 #      7.1 s, 43 tests, on run 9ad455f (job 142440737842).
 #   4. JOB CLOCK. The canon's 20 minutes was sized for the canon's runner, not this roster. The
-#      job clock is the sum of the step clocks, each with its reading on run 9ad455f (job
-#      142440737842; step seconds from the API): main 15 (619 s there, and 658.8 s on 67d43fd; the
-#      slower is 1.37 times below 15), pattern-bounds 2 (7 s there; 2 minutes is 17 times it, and a
-#      stall would show in minutes), merge and convert 1 each (0 s there): 19; plus 3 minutes for
-#      checkout, setup-node and the upload step (2 s, 1 s and 9 s there), which has no clock of its
-#      own: 22. The job took 643 s (10.7 min) on 9ad455f, run 46588665924. Re-size from the next run.
+#      job clock is the sum of the step clocks, each with its reading: main 15 (619 s on run 9ad455f,
+#      658.8 s on 67d43fd; the slower is 1.37 times below 15); page-claims 25 (its own step, the
+#      whole file under --experimental-test-coverage on a LOCAL Windows run, not CI: 890 s wall on
+#      Node 26.14.0 on the branch that adds this step, 65 of 65 passing; 25 minutes is 1.7 times it; CI runs of
+#      the same file WITHOUT coverage took 157 s Node 24, 221 s Node 26, 506 s Node 22 on run cf9edd3,
+#      so the runner is expected faster, not slower); pattern-bounds 2 (7 s on run 9ad455f; 2 minutes
+#      is 17 times it, and a stall would show in minutes); merge and convert 1 each (0 s on run
+#      9ad455f): 15 + 25 + 2 + 1 + 1 = 44; plus 3 minutes for checkout, setup-node and the upload
+#      step (2 s, 1 s and 9 s on run 9ad455f), which has no clock of its own: 47. Re-size from the
+#      first CI run of this step.
 #
 # Every step after the checkout is gated on .github/workflows/ci.yml existing (always true in
 # this repo; the canon's gate on scripts/test.mjs is named divergence 1).
@@ -69,7 +66,7 @@ jobs:
   coverage:
     name: coverage (report only)
     runs-on: ubuntu-latest
-    timeout-minutes: 22 # divergence 4: the step clocks below (15 + 2 + 1 + 1 = 19) plus 3 minutes, not a coverage figure
+    timeout-minutes: 47 # divergence 4: the step clocks below (15 + 25 + 2 + 1 + 1 = 44) plus 3 minutes, not a coverage figure
     permissions:
       contents: read
       code-quality: write
@@ -93,11 +90,20 @@ jobs:
         timeout-minutes: 15
         run: |
           mkdir -p coverage
-          files=$(git ls-files '*.test.mjs' '*.test.cjs' '*.test.js' | grep -v -e '^scripts/page-claims.test.mjs$' -e '^scripts/pattern-bounds.test.mjs$')
+          files=$(git ls-files '*.test.mjs' '*.test.cjs' '*.test.js' | grep -v -e '^scripts/pattern-bounds.test.mjs$')
           node --test --test-timeout=900000 --experimental-test-coverage \
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=lcov --test-reporter-destination=coverage/main.lcov \
             $files
+      - name: Run page-claims with coverage (heavy; its own time is printed)
+        if: hashFiles('.github/workflows/ci.yml') != ''
+        timeout-minutes: 25 # divergence 4: 890 s measured on a local Windows run (Node 26.14.0, not CI); 25 minutes is 1.7 times it
+        run: |
+          mkdir -p coverage
+          node --test --test-timeout=900000 --experimental-test-coverage \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/page-claims.lcov \
+            scripts/page-claims.test.mjs
       - name: Run pattern-bounds with coverage (heavy; its own time is printed)
         if: hashFiles('.github/workflows/ci.yml') != ''
         timeout-minutes: 2 # divergence 4: 7 s measured on 9ad455f, not a coverage figure
