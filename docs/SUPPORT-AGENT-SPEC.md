@@ -121,7 +121,7 @@ code has no counterpart. It does not borrow the serial: the body is random, neve
 **The body.** Each of the eight characters is one of the 32 symbols (the symbols 0 to 9, then ABCDEFGHJKMNPQRSTVWXYZ, Crockford's table, values 0 to 31 in that order), drawn from a
 cryptographically secure random source: five random bits give one symbol, and 32 divides 256, so the draw is uniform
 with no rejection step. A body already issued under either prefix is drawn again, never reused. Crockford's page accepts lowercase input and, at decode time only, reads `I` and `L` as `1`
-and `O` as `0`. Source: https://www.crockford.com/base32.html, read 2026-11-02.
+and `O` as `0`. Source: <https://www.crockford.com/base32.html>, read 2026-11-02.
 
 **The check character.** Read the eight body characters as one base-32 number N, the first character most
 significant. The check character is the symbol at position N mod 37 (counting from 0) in the 37-symbol set (
@@ -147,7 +147,7 @@ clause 5.4, approved 17 October 2017, read 2026-11-02.
 **Mail threading.** The case ID is in the subject of every mail about the case. Every mail about a case also carries a
 `Message-ID` header, and every reply carries `In-Reply-To` and `References`. This is a house requirement. RFC 5322
 section 3.6.4 says that a message SHOULD have a Message-ID field, and that reply messages SHOULD have In-Reply-To and
-References fields as appropriate (https://www.rfc-editor.org/rfc/rfc5322.txt, read 2026-11-02). The References field
+References fields as appropriate (<https://www.rfc-editor.org/rfc/rfc5322.txt>, read 2026-11-02). The References field
 holds the parent's References, then the parent's Message-ID. The subject ID is the fallback for routing and search. An inbound mail without that thread, from a verified contact with an open case, attaches to the open case only when it is about that matter; a mail about a different matter opens its own case under item 3's new-matter rule. When the mail's matter or its case is unclear, Kolwen asks the contact which matter it is about instead of guessing.
 
 **The page.** It is called "Case status" and sits at `kolwen.com/support/case`. It is not called "tracking", and it

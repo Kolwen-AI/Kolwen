@@ -50,7 +50,7 @@ warehouse; the runner lives here** (`scripts/decap-battery.mjs`).
 **Red-first, and the assert is the point:** a mocked WRONG CHIP that answers rungs past the
 labelled cutoff must FAIL, and a conforming chip must PASS. Measured:
 
-```
+```text
   wrong-chip adapter  -> measured 2026 vs label 2024: FAILED (correct)
   conforming adapter  -> measured 2024 vs label 2024: PASSED (correct)
 ```

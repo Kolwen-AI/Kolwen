@@ -115,7 +115,7 @@ here.
 ## Releasing
 
 Nothing has been released. When the first release lands, it follows the series release pattern:
-CHANGELOG entry, annotated tag, GitHub Release for stable tags only. A first public version that is a SemVer pre-release gets one Release marked pre-release, the launch form, as the series release pattern sets out: https://github.com/TheColliery/.github/blob/main/RELEASE-PATTERN.md
+CHANGELOG entry, annotated tag, GitHub Release for stable tags only. A first public version that is a SemVer pre-release gets one Release marked pre-release, the launch form, as the series release pattern sets out: <https://github.com/TheColliery/.github/blob/main/RELEASE-PATTERN.md>
 
 **A `py-v*` tag publishes to PyPI, so a tag here is an outward act—and the workflow enforces
 that it was an intentional one.** Only a SIGNED, ANNOTATED tag passes: a lightweight tag has no
@@ -129,7 +129,7 @@ automatically. The package is a name reservation: `npm/package.json` sets versio
 the owner's word, from `main` at the commit being released, after `node scripts/surface-check.mjs` passes.
 For `0.0.2`:
 
-```
+```sh
 git tag -s npm-v0.0.2 -m "npm-v0.0.2"
 git push origin npm-v0.0.2
 ```
@@ -167,13 +167,13 @@ queued, never cancelled: a publish killed midway cannot be retried at the same v
 
 **The manual publish is the fallback.** Use it only if the workflow cannot run, and only on the same word:
 
-```
+```sh
 cd npm
 npm publish --registry=https://registry.npmjs.org/ --provenance=false
 ```
 
 The `--registry` flag names the public registry for this command. npm's config page gives the `registry`
-default as "https://registry.npmjs.org/", described as "The base URL of the npm registry."
+default as "<https://registry.npmjs.org/>", described as "The base URL of the npm registry."
 
 - `npm publish` packs the folder that holds the `package.json`. npm's publish page (npm CLI v12, the
   current version on docs.npmjs.com) says it "figures out the files to be included and packs them into

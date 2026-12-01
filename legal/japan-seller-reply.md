@@ -20,7 +20,7 @@ Without delay, and early enough for the customer to decide before ordering. The 
 
 Japanese:
 
-```
+```text
 件名: 販売業者情報のご請求について
 
 お問い合わせいただいた販売業者の情報をお知らせいたします。
@@ -35,7 +35,7 @@ Japanese:
 
 English:
 
-```
+```text
 Subject: Seller information you requested
 
 Thank you for your request. The seller information you asked for is below.
