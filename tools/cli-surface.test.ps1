@@ -42,7 +42,7 @@ $self = Split-Path -Leaf $PSCommandPath
 if (@($names | Where-Object { (Split-Path -Leaf $_) -ne $self }).Count -eq 0) { Write-Output "FAIL witness: no tool other than $self found in $PSScriptRoot"; exit 1 }
 # The network-command finder (kw291j, kw291l): every command in the tree whose name is Invoke-RestMethod or Invoke-WebRequest, or one of their aliases as the live
 # session defines them (Get-Alias, never a typed list), after a module qualifier is stripped. Each is reported with its line, whether it sits in the body of a try
-# statement, and whether it sits inside a function with one of the two full names (a test stub, not a call). Comments and strings are not commands in the tree. The walk stops at the first function definition: a try outside that function does not guard a body that runs later (kw291m).
+# statement, and whether it sits inside a function with one of the two full names (a test stub, not a call). Comments and strings are not commands in the tree. The guard walk stops at the first function definition or script block written in place, since both run later than a try around them, and counts only a try that has a catch clause (kw291m, kw291n).
 function Get-NetworkCommands($ast) {
   $names = @('Invoke-RestMethod', 'Invoke-WebRequest') + @(Get-Alias -Definition 'Invoke-RestMethod', 'Invoke-WebRequest' | ForEach-Object { $_.Name })
   $commands = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true)
@@ -50,10 +50,15 @@ function Get-NetworkCommands($ast) {
     $name = $c.GetCommandName()
     if ([string]::IsNullOrEmpty($name)) { continue }
     if ($names -notcontains (($name -split '\\')[-1])) { continue }
-    $guarded = $false; $stub = $false; $child = $c; $node = $c.Parent
+    # Stub (kw291n): any ancestor function with one of the two full names. Its own walk, so no guard can end it early.
+    $stub = $false
+    for ($p = $c.Parent; $null -ne $p; $p = $p.Parent) { if ($p -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $p.Name -match '^Invoke-(RestMethod|WebRequest)$') { $stub = $true; break } }
+    # Guard (kw291n): the nearest try whose body holds the command AND which has a catch clause. A catchless try is passed and the walk goes on outward.
+    # The walk stops, unguarded, at a function definition or a script block written in place: both run later than the try that holds them.
+    $guarded = $false; $child = $c; $node = $c.Parent
     while ($null -ne $node) {
-      if ($node -is [System.Management.Automation.Language.FunctionDefinitionAst]) { if ($node.Name -match '^Invoke-(RestMethod|WebRequest)$') { $stub = $true }; break }
-      if ($node -is [System.Management.Automation.Language.TryStatementAst] -and $child.Extent.StartOffset -ge $node.Body.Extent.StartOffset -and $child.Extent.EndOffset -le $node.Body.Extent.EndOffset) { $guarded = $true; break }
+      if ($node -is [System.Management.Automation.Language.FunctionDefinitionAst] -or $node -is [System.Management.Automation.Language.ScriptBlockExpressionAst]) { break }
+      if ($node -is [System.Management.Automation.Language.TryStatementAst] -and @($node.CatchClauses).Count -gt 0 -and $child.Extent.StartOffset -ge $node.Body.Extent.StartOffset -and $child.Extent.EndOffset -le $node.Body.Extent.EndOffset) { $guarded = $true; break }
       $child = $node; $node = $node.Parent
     }
     [pscustomobject]@{ Line = $c.Extent.StartLineNumber; Guarded = $guarded; Stub = $stub }
@@ -106,7 +111,6 @@ foreach ($path in $names) {
     $text = $src -join "`n"
     $callsNetwork = ($errs.Count -eq 0) -and (@(Get-NetworkCommands $ast | Where-Object { -not $_.Stub }).Count -gt 0)
     if ($callsNetwork) {
-      if ($text -notmatch '(?m)^\s*try\s*\{') { $why += 'a Stop tool that calls Invoke-RestMethod or Invoke-WebRequest has no try block (each unit is wrapped, and prints a clean FAIL line)' }
       if (-not $text.Contains('FAIL ' + [IO.Path]::GetFileNameWithoutExtension($leaf) + ':')) { $why += "a Stop tool that calls a network cmdlet prints no 'FAIL <name>:' line" }
     }
   }
@@ -221,6 +225,22 @@ if (-not $isChild) {
   $p11 = Invoke-MutantRun 'qa-body.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { $o.Add($x); if ($x -match '^try \{') { $o.Add('function Invoke-GitHub { Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1" }') } }; $o.Add('Invoke-GitHub'); $o.ToArray() }
   if ($p11.Code -eq 1 -and $p11.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P11: a request in a function defined inside a try and called after it fails the try check" }
   else { Write-Output "FAIL qa-body.ps1 mutant P11: a request in a function defined inside a try and called after it was not flagged (exit $($p11.Code))"; $fails++ }
+  # kw291n (PR #243 review, fourth round): plants for findings (a), (b), (d) and (c). (a) a request in a script block written in a try and run after it; (b) a request in a try with no catch, after the catch;
+  # (d) a guarded try whose line does not start with try; (c) a try inside a stub function must not hide the stub from its own record (in-process: the text is parsed, never run).
+  $p12 = Invoke-MutantRun 'qa-body.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { $o.Add($x); if ($x -match '^try \{') { $o.Add('$sb = { Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1" }') } }; $o.Add('& $sb'); $o.ToArray() }
+  if ($p12.Code -eq 1 -and $p12.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant (a): a request in a script block stored in a try and run after it fails the try check" }
+  else { Write-Output "FAIL qa-body.ps1 mutant (a): a request in a script block stored in a try and run after it was not flagged (exit $($p12.Code))"; $fails++ }
+  $p13 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('try { $z = Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1" } finally { }') }
+  if ($p13.Code -eq 1 -and $p13.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant (b): a request in a try with no catch fails the try check" }
+  else { Write-Output "FAIL qa-body.ps1 mutant (b): a request in a try with no catch was not flagged (exit $($p13.Code))"; $fails++ }
+  $p14 = Invoke-MutantRun 'qa-body.ps1' { param($l) @(@($l) | ForEach-Object { if ($_ -match '^try \{') { '$null = 0; ' + $_ } else { $_ } }) }
+  if ($p14.Code -eq 0 -and $p14.Out -notmatch 'has no try block') { Write-Output "PASS qa-body.ps1 mutant (d): a guarded try that does not start its line passes" }
+  else { Write-Output "FAIL qa-body.ps1 mutant (d): a guarded try that does not start its line was rejected (exit $($p14.Code))"; $fails++ }
+  $tkC = $null; $erC = $null
+  $astC = [System.Management.Automation.Language.Parser]::ParseInput('function Invoke-WebRequest { try { Invoke-RestMethod -TimeoutSec 1 "https://example.invalid/x" } catch { } }', [ref]$tkC, [ref]$erC)
+  $recC = @(Get-NetworkCommands $astC)
+  if ($recC.Count -eq 1 -and $recC[0].Stub -and $recC[0].Guarded) { Write-Output "PASS in-process (c): a try inside a stub function leaves the stub flag set" }
+  else { Write-Output "FAIL in-process (c): a try inside a stub function hid the stub (records $($recC.Count), stub $(@($recC | ForEach-Object { $_.Stub }) -join ','))"; $fails++ }
   # CR-b2 (kw291l, F4): prose inside a block comment in a Stop file with no network call is text, so no 'prints no FAIL line' finding.
   $crb2 = Invoke-MutantRun 'kw-merge.test.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { $o.Add($x); if ($x -match '^\$ErrorActionPreference') { $o.Add('<#'); $o.Add('Invoke-RestMethod is named here, in prose.'); $o.Add('#>') } }; $o.ToArray() }
   if ($crb2.Out -notmatch "kw-merge\.test\.ps1: a Stop tool that calls a network cmdlet") { Write-Output "PASS kw-merge.test.ps1 mutant CR-b2: prose naming a cmdlet in a block comment is not a network call" }
