@@ -13,7 +13,7 @@ powershell -NoProfile -File tools\cr-verify.test.ps1
 param()
 # Witness for the Verify read path: Invoke-RestMethod and Invoke-WebRequest are stubs that record each call's method (no network, no comment).
 # The read run must record only GET; the press run (-Press) must record exactly one POST. Run: powershell -NoProfile -File cr-verify.test.ps1
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop' # Stop: a test that errors ends the run, so it cannot pass on an error
 $global:kwCalls = @()
 $global:kwFixture = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot 'cr-verify.fixture.json') | ConvertFrom-Json
 function Invoke-RestMethod {

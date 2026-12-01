@@ -19,7 +19,8 @@ Post the verify request once. Without it the script only reads.
 param([Parameter(Mandatory)][int]$Pr, [switch]$Press)
 # Read by default: GET only. It prints the latest CodeRabbit Verify comment's terminal flag and its bold summary line. -Press posts '@coderabbitai verify' once;
 # it is never a read. The read uses GITHUB_READ_TOKEN_KOLWEN_AI (reads on Kolwen-AI/*; the org refuses the older read token by its lifetime rule); only the press uses GITHUB_TOKEN.
-$ErrorActionPreference = 'Stop'
+$ErrorActionPreference = 'Stop' # Stop: a failed read or press ends the run, so no stale verdict prints as current
+try {
 . (Join-Path $PSScriptRoot 'github-token.ps1')
 if (-not $Press) {
   $rt = Get-GitHubToken -Name GITHUB_READ_TOKEN_KOLWEN_AI
@@ -39,3 +40,4 @@ $h = @{ Authorization = "Bearer $t"; Accept = 'application/vnd.github+json'; 'X-
 $p = @{ body = '@coderabbitai verify' } | ConvertTo-Json -Compress
 $r = Invoke-RestMethod -Method Post -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/issues/$Pr/comments" -Headers $h -Body ([System.Text.Encoding]::UTF8.GetBytes($p)) -ContentType 'application/json; charset=utf-8'
 "posted $($r.id) $($r.created_at)"
+} catch { Write-Output "FAIL cr-verify: $($_.Exception.Message)"; exit 1 }

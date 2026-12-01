@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- Every helper script under `tools/` states its error mode. A failed request prints a `FAIL <tool>: <message>` line and exits 1 (`rerequest` included); `jobdur` reports each failed run and exits 1 at the end. Before, several tools printed the error and exited 0.
 - **The test suites run on Node 22, 24 and 26 on Linux.** Five Node-suite jobs (`surface`, `rendered`, `reply-language`, `clone-test`, `secret-scan`) run once per Node line, and every leg must pass before the merge gate. Three PowerShell tool witnesses run on Windows, in the `windows-tools` job. The byte-identity check of the brand assets stays on one Node line.
 - **The helper scripts under `tools/` have comment-based help and refuse an unknown parameter.** `Get-Help` shows each script's help, and the Windows CI job checks every script for this shape.
 - **The repository moved to the Kolwen-AI organisation.** Its links, badges and package metadata now name `Kolwen-AI/Kolwen`; the published packages keep the old links until the next publish.
@@ -235,9 +236,9 @@ the pointer to it.
 - The home page shows four small decorative icons: beside the main heading, at the start of the "in development" line in place of its dot, at the "Official channels" heading and at the impersonator warning. They are inline SVG, hidden from screen readers and coloured by two class rules with no inline style; the content security policy changes only in the hash of the home page's style block.
 - An hourly workflow probes the public pages, a missing path and `/status.json` from GitHub's runners, and records each answer (time, URL, status or error class, latency) in the repository's public run history. It records no request content and computes no uptime figure; a down page is recorded, not failed.
 - The incident-response plan adds a playbook for a tampered build of Kolwen's own product reaching users, with the Cyber Resilience Act's reporting clocks marked for counsel, and the access-control record states the CI rules for jobs that hold a publish credential and the plan for customer keys; the playbook stays preliminary until counsel signs.
-- Health checks of the site's six sitemap pages every 15 minutes, with alert mail to the maintainer
+- Health checks of the site's fourteen sitemap pages every 15 minutes, with alert mail to the maintainer
   that stays switched off until a verified address is set; visitor requests are not logged.
-- `web/status.html`, a status page that shows the last health check of the six sitemap pages, read
+- `web/status.html`, a status page that shows the last health check of the fourteen sitemap pages, read
   from `/status.json`. It is generated from `web-src/pages/status.html` like the other site pages,
   and it is not yet announced: it has no link and is not in the sitemap. Until a
   state store is bound it says that no stored check result is available yet. Its reading is part of the one inline

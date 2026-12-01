@@ -17,10 +17,7 @@
 - Automated merges are restricted to the maintainer's own bot and only after CI is green
   (`dependabot-auto-merge.yml`).
 
-**Stated honestly:** the repository owner's role can bypass the branch rulesets, and every push in
-this room's history shows that bypass in its output. That is the current, deliberate arrangement
-for a solo-maintained repository, not an oversight — and it is exactly the kind of fact an audit
-would ask about, so it is written down rather than left to be discovered.
+**Stated plainly:** the branch rulesets of this repository give no bypass to the repository's own role. The default-branch ruleset (`main-guard`) and the Dependabot auto-merge gate (`dependabot-auto-merge-gate`) have empty bypass lists. A temporary test ruleset lets organisation admins and one app integration bypass its one pull-request rule. The tag ruleset release-tag-creators lets organisation admins and one team create tags; tag-immutable has no bypass. The organisation has one admin, the repository's maintainer, so every organisation-admin bypass above is the maintainer's bypass. Read at the remote on 2026-12-01.
 
 ## Planned
 
