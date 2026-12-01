@@ -30,8 +30,13 @@ function Invoke-Refused([string]$File) {
   $p.WaitForExit()
   return [pscustomobject]@{ Code = $p.ExitCode; Err = $err }
 }
-$names = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File | ForEach-Object { $_.FullName })
+# The enumeration fails loud: a listing that errors must not read as a short list that passes.
+try { $names = @(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' -File -ErrorAction Stop | ForEach-Object { $_.FullName }) }
+catch { Write-Output "FAIL witness: cannot list $PSScriptRoot ($($_.Exception.Message))"; exit 1 }
 [Array]::Sort($names, [StringComparer]::Ordinal)
+# A floor: at least one tool besides this witness. A folder holding only the witness is not a pass.
+$self = Split-Path -Leaf $PSCommandPath
+if (@($names | Where-Object { (Split-Path -Leaf $_) -ne $self }).Count -eq 0) { Write-Output "FAIL witness: no tool other than $self found in $PSScriptRoot"; exit 1 }
 $fails = 0
 foreach ($path in $names) {
   $leaf = Split-Path -Leaf $path
