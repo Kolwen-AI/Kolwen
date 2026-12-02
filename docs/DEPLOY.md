@@ -46,7 +46,7 @@ A push is not finished until both have answered. Read the verdict; do not assume
 ## Previews: a pull request can get a URL
 
 Previews are served on `previews.kolwen.com`, the preview hostname attached to this Worker
-through the Cloudflare API on 2026-11-21 (the owner signed card BB-535; main pressed it). A preview is a copy of the site built
+through the Cloudflare API on 2026-11-21 (approved by the owner). A preview is a copy of the site built
 from the branch, and its URL is a name under that host. A pull request gets a preview URL only when
 its Workers Builds build runs with that host attached; the build's comment on the pull request names
 the exact URL. Until the host was attached, a pull request had no preview URL. The workers.dev
@@ -159,12 +159,12 @@ Wrangler version set in `package.json`. Whether its build runs an install step o
 with a devDependency and no build script is not documented there, so it is read from the first
 pull request's `Workers Builds: kolwen` check rather than assumed.
 
-**How the pin moves.** `.github/dependabot.yml` has an `npm` entry that checks daily. Dependabot
-opens a pull request that edits `package.json` and the lockfile, and CI runs on it. A patch or
-minor bump then auto-merges once the required checks are green, through the existing
-`dependabot-auto-merge.yml`, which gates on the author being `dependabot[bot]` and on the update being
-a patch or a minor one, and has no filter by package ecosystem. **A major bump waits for the
-owner**, and the pull request is assigned to the maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
+**How the pin moves.** `.github/dependabot.yml` has an `npm` entry that checks daily, and a new
+version is held for seven days before Dependabot opens a pull request for it. The hold covers version
+updates only; a security update is not held back. Dependabot opens a pull request that
+edits `package.json` and the lockfile, and CI runs on it. No workflow merges it: **the maintainer
+reviews and merges every bump**, patch, minor or major alike, and the pull request is assigned to the
+maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
 
 **A bump deploys without `deploy-check`.** Every push to `main` deploys, but `deploy-check` runs
 only on a push touching `web/`, `wrangler.jsonc` or the checker, and a bump touches none of them.

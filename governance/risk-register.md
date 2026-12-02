@@ -16,7 +16,7 @@
 | An unauthorised package release | only a signed annotated tag can publish | `.github/workflows/publish-pypi.yml` |
 | A stored publishing credential leaks | there is none — OIDC Trusted Publishing | same workflow |
 | A secret is committed | scanned and blocked at push | GitHub secret scanning, push protection |
-| A dependency carries a known vulnerability | watched, patched, CI-gated auto-merge | Dependabot |
+| A dependency carries a known vulnerability | watched and patched; the maintainer reviews and merges each bump | Dependabot |
 | A code defect reaches main | CodeQL and OpenSSF Scorecard on every push | `.github/workflows/` |
 | History is rewritten or a tag altered | rulesets forbid it | `main-guard`, `tag-immutable` |
 | Private material leaks into the public repo | the kitchen rule, machine-checked | `surface-check.mjs` |

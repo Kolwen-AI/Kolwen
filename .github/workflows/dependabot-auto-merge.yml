@@ -1,53 +1,33 @@
 name: Dependabot auto-merge
 
-# Diverges from the flock template deliberately: this repo's branch ruleset is named
-# `dependabot-auto-merge-gate`, not the template's `main-guard`, and it carries required status
-# checks the template deliberately omits. Why, in the header comment below.
-
-# Auto-merge Dependabot PATCH/MINOR bumps AFTER the required checks pass, for the
-# maintainer's bot ONLY. A ruleset on `main` (require all-green + analyze, bypass
-# the owner) makes `--auto` WAIT for CI+CodeQL — without it `--auto` would merge
-# immediately, so the ruleset is load-bearing, not optional. A red check leaves the
-# PR open (the dependabot.yml `assignees` then notifies the maintainer). MAJOR bumps
-# are never auto-merged (a human reviews the breaking change). Only `dependabot[bot]`
-# reaches the merge step, so a human-opened PR never auto-merges.
+# Named divergence from the flock template (templates/published-code/.github/workflows/dependabot-auto-merge.yml):
+# this repository has NO workflow that merges a Dependabot pull request. Every bump, patch, minor
+# and major alike, waits for the maintainer's own review and merge. The template enables auto-merge
+# for patch and minor bumps; this file does not, on the maintainer's decision.
+# The job below only reads the bump's metadata and merges nothing. It keeps its id so the check's
+# name does not change for any rule that names it. The metadata step's outputs are read by no
+# later step, so the job currently does nothing a reader needs beyond the check's green or red.
 on: pull_request
 
-# Minimal top-level token (Scorecard Token-Permissions best practice); only the
-# merge job escalates to the write scopes `gh pr merge` needs.
-# cancel-in-progress: TRUE -- enabling auto-merge is idempotent, so a superseded run leaves nothing
-# half-done: the next push to the same PR re-enables it (the org canon, SKILL-REPO-PATTERN.md
-# `concurrency:`).
+# Read-only token: the job reads the pull request's metadata and writes nothing.
+permissions:
+  contents: read
+  pull-requests: read
+
 # Per-PR grouping, never per-ref: two different Dependabot PRs must not serialise behind each
-# other.
+# other. cancel-in-progress is safe because the job writes nothing: a superseded run leaves no state.
 concurrency:
   group: dependabot-auto-merge-${{ github.event.pull_request.number }}
   cancel-in-progress: true
-
-permissions:
-  contents: read
 
 jobs:
   auto-merge:
     if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5 # LWK-216: max 8 s over 5 runs
-    permissions:
-      contents: write
-      pull-requests: write
+    timeout-minutes: 5 # a read-only metadata fetch; the bound is a deadline, not an expected time
     steps:
       - name: Fetch Dependabot metadata
         id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      # Patch + minor auto-merge, an ALLOWLIST (an empty or new update-type waits for a human too, like a major bump).
-      - name: Enable auto-merge (patch/minor)
-        if: ${{ steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor' }}
-        env:
-          # Through the environment, not interpolated into the shell string — the same pattern
-          # publish-pypi.yml uses. html_url is GitHub-generated and not attacker-controllable,
-          # so this is not a live injection; it makes SECURITY.md's claim unarguable.
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr merge --squash --auto "$PR_URL"

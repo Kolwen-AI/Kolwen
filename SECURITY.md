@@ -96,10 +96,10 @@ checkable rather than asserted:
 - **No `pull_request_target`, no `workflow_run`**, and no attacker-controllable context
   interpolated into a shell command.
 - **Secret scanning and push protection are enabled on this repository.** The house secret scan (`scripts/secret-gate.mjs`) also runs in CI and, in a clone that enabled `core.hooksPath`, before each commit and push; it catches a provider-shaped token, a private-key header and a high-entropy value that holds a letter and a digit and is not hex-only, assigned to a secret-like name such as `secret`, `token`, `password` or `api_key`, and it does not catch a credential in the user-info part of a URL or connection string (scheme://user:pass@host) unless the credential is provider-shaped, or an HTTP authentication header whose value is a scheme and a token unless that token is provider-shaped (the full rules and limits are in `scripts/lib/secret-scan.mjs` and `scripts/secret-gate.mjs`: their headers, the generic rule's name list and the binary-file rule, and the wide-text rule with its 8 MiB decode bound, past which a UTF-16 or UTF-32 file is refused by name, `wide-text-too-large-to-decode`, until its fingerprint is acknowledged). `git push --no-verify` bypasses the hooks.
-- CodeQL, OpenSSF Scorecard and Dependabot run here. A ruleset on `main` requires the
-  `all-green` and `analyze (javascript)` checks and blocks deletion and force-push—**and the
-  maintainer's admin role can bypass it, and does**, because this is a one-person repository
-  that pushes directly. The ruleset's real job is gating Dependabot's automatic merges. The link checks (`link-check`, and `front-door-links` when a front door or its script changes) also run on pull requests, as advisory checks and not required ones.
+- CodeQL, OpenSSF Scorecard and Dependabot run here. The ruleset `dependabot-auto-merge-gate` on `main`
+  requires the `all-green` and `analyze (javascript)` checks, and `main-guard` blocks deletion and
+  force-push. Neither gives the repository's own role a bypass (`governance/access-control.md`). No
+  workflow merges a Dependabot pull request; the maintainer reviews and merges each one. The link checks (`link-check`, and `front-door-links` when a front door or its script changes) also run on pull requests, as advisory checks and not required ones.
 
 ## Independent Scanning—NVIDIA SkillSpector
 
