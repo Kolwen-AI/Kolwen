@@ -47,7 +47,7 @@ published from outside this tree, so its code is not here.
 | Live check | `.github/workflows/deploy-check.yml` | Runs `post-deploy-check.mjs` against the live site when a push to `main` changes `web/`, `wrangler.jsonc` or the check itself, and on demand. |
 | Dependency updates | `.github/dependabot.yml`, `.github/workflows/dependabot-auto-merge.yml` | Version updates. No workflow merges a Dependabot bump; the maintainer reviews and merges each one. |
 | Publishing | `.github/workflows/publish-pypi.yml`, `py/pyproject.toml` | Publishes the Python package on a `py-v*` tag or a manual run, with OIDC trusted publishing. No API token is stored. |
-| Build pins | `package.json`, `package-lock.json`, `py/requirements-build.in`, `py/requirements-build.txt` | Wrangler on the npm side, with one `overrides` entry, `ws` held at 8.23.0 under `miniflare`; hatchling, hash-pinned, on the Python side. |
+| Build pins | `package.json`, `package-lock.json`, `py/requirements-build.in`, `py/requirements-build.txt` | Wrangler on the npm side, with one flat `overrides` entry, `"ws": "8.23.0"`, for every dependent of `ws` (in the lockfile, `miniflare`); hatchling, hash-pinned, on the Python side. |
 | Brand images | `brand/make-brand.mjs` | Regenerates the brand images that `web/` serves. |
 
 **Not in this repository, or not shipped:**

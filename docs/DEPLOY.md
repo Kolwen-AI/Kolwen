@@ -171,7 +171,7 @@ only on a push touching `web/`, `wrangler.jsonc` or the checker, and a bump touc
 
 ### Dependency overrides
 
-`package.json` has one `overrides` entry today: `ws` 8.23.0, scoped to `miniflare`, for GHSA-37g9-w4hg-h9qr, which `ws` 8.21.0 carries. `miniflare` pins `ws` 8.21.0 exactly, so the entry comes out once a Wrangler release moves that pin. The `undici` override came out with Wrangler 4.156.0, because
+`package.json` has one `overrides` entry today, the flat key `"ws": "8.23.0"`, for GHSA-37g9-w4hg-h9qr, which `ws` 8.21.0 carries. A flat key holds `ws` at 8.23.0 for every package that depends on it. In the lockfile that is `miniflare`, which pins `ws` 8.21.0 exactly, so the entry comes out once `miniflare` pins 8.23.0 or later. `scripts/override-watch.test.mjs` reads that pin and fails then. The `undici` override came out with Wrangler 4.156.0, because
 `miniflare` now declares `undici` 7.30.1 itself. The package reaches the Worker's build tooling
 only through Wrangler's `miniflare`, and it is a development dependency: the deployed code is static
 assets and `worker/index.mjs`, which imports nothing from the package, so nothing it deploys loads it.
