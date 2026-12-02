@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-Squash-merges one pull request, and refuses when the head moved, a CodeQL alert is open, or a check run on the head is not green.
+Squash-merges one pull request, and refuses when the pull request is by dependabot[bot], the head moved, a CodeQL alert is open, or a check run on the head is not green.
 
 .DESCRIPTION
-Reads the open CodeQL alerts on the merge ref and the head SHA with GITHUB_READ_TOKEN_KOLWEN_AI, and the check runs on that head with GITHUB_TOKEN (check runs are readable only with that token), then squash-merges with GITHUB_TOKEN, using the commit title and the message from a file. Each refusal is a throw that names its reason, and no parameter bypasses the check. Writes to GitHub: one PUT on success. This script has no -Version switch because it has no version of its own.
+Reads the open CodeQL alerts on the merge ref and the head SHA with GITHUB_READ_TOKEN_KOLWEN_AI, and the check runs on that head with GITHUB_TOKEN (check runs are readable only with that token), then squash-merges with GITHUB_TOKEN, using the commit title and the message from a file. The author is read from the pull request (user.login): a pull request by dependabot[bot] is refused, because every Dependabot bump waits for the maintainer's own merge, and a pull request whose author login cannot be read is refused too (the check fails closed). Each refusal is a throw that names its reason, and no parameter bypasses the check. Writes to GitHub: one PUT on success. This script has no -Version switch because it has no version of its own.
 
 .PARAMETER Pr
 The pull request number.
@@ -39,6 +39,7 @@ $a = @((Invoke-WebRequest -TimeoutSec 60 -UseBasicParsing -Uri "https://api.gith
 if ($a.Count -ne 0) { throw 'CodeQL alerts open' }
 $msg = [string](Get-Content -Raw -Encoding UTF8 $MsgFile)
 $p = Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/pulls/$Pr" -Headers $hr
+Assert-HumanAuthor -Pull $p
 if (-not $p.head.sha.StartsWith($HeadPrefix)) { throw "head moved: $($p.head.sha)" }
 $runs = @((Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/commits/$($p.head.sha)/check-runs?per_page=100" -Headers $h).check_runs)
 Assert-GreenRuns -Runs $runs

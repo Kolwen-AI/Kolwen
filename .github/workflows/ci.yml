@@ -109,7 +109,14 @@ jobs:
       matrix:
         node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # run cf9edd3 (one run): the job took 345 s on 22, 498 s on 24 and 389 s on 26. Clocks: 10 s setup + 55 s check + 600 s test = 665 s, inside 900 s
+    # Clocks sized 2026-12-02 from 60 completed ci.yml runs of Kolwen-AI/Kolwen (main and pull requests) on GitHub-hosted ubuntu-latest runners: 121 rendered jobs with a node suffix, node 22 n 40, node 24 n 40, node 26 n 41 (17 older runs carry no node suffix and are not counted). Re-derive: list the completed runs (GET /repos/Kolwen-AI/Kolwen/actions/workflows/ci.yml/runs?status=completed&per_page=60), read each run's jobs (GET /actions/runs/<id>/jobs), keep the jobs named rendered; a job's or a step's seconds are its completed_at minus started_at.
+    # Job seconds, min / median / max: node 22 340 / 427.5 / 527, node 24 355 / 435.5 / 533, node 26 336 / 410 / 531.
+    # Check step (rendered-check.mjs), all nodes: min 34, median about 50, max 75 s. Test step (rendered-check.test.mjs), all nodes: min 277, median 368, max 469 s (per node medians 367, 382 and 359).
+    # The slow run this sizes for: run 46816558397 on main at 3561108, node 24, job 143239526997. The old 15-minute clock cancelled it at 916 s; its check took 203 s (4.2 times the node 24 median of 48 s) and its test was still running at 691 s.
+    # Factor F = 4, applied to each step's slowest reading and assuming one runner speed for every step. The red's check (203 s) is 3.3 times node 24's slowest check read (61 s) and 2.7 times the slowest read over all nodes (75 s); F = 4 covers it with a margin on either. The test step's slowdown is assumed, not measured.
+    # Check: 4 x 75 = 300 s, clock 360 s. Test: 4 x 469 = 1876 s, clock 2100 s. Setup, checkout and post steps, job minus check minus test over the 121 readings: max 19 s, so 4 x 19 = 76 s, budget 120 s. Job: 120 + 360 + 2100 = 2580 s, clock 2700 s.
+    # A hung step stops on its own clock first: the check at 6 minutes, the test at 35 minutes (its per-test clock fires at 31 min 40 s, see the test step), the job at 45 minutes.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -126,9 +133,12 @@ jobs:
       # header's items sit on at most two rows and each link's visible text is in its accessible name (header). Tab visits the skip link, the mark, Pricing and the two language buttons
       # in that order, and a language button switches with Space and with Enter without moving the page (keys).
       - run: node --max-old-space-size=1024 scripts/rendered-check.mjs
+        timeout-minutes: 6 # check clock: 4 x 75 s (slowest check read) = 300 s; the red's 203 s fits; see the job comment
       # The checks' own tests: each defect planted in a copy of web/ (a 400 px element, a clipped box, an unhashed inline style, faint text, a tight line height) must be found.
-      # Run cf9edd3: 284 s on 22, 433 s on 24 and 341 s on 26, against the 600000 ms clock. 600000 ms is 1.39 times the 433 s figure.
-      - run: node --max-old-space-size=1024 --test --test-timeout=600000 scripts/rendered-check.test.mjs
+      # Test clock. The step's slowest reads are 461 s (node 22), 469 s (node 24) and 468 s (node 26), over 104 tests. The per-test clock was 600000 ms; at factor 4 a single test that is most of the step reaches 4 x 469 = 1876 s, so 600000 ms would cut it and report a failure on a slow runner. It is raised to 1900000 ms, which is above that worst case. The readings are step totals, not per-test figures, so this bound is the step's maximum, not a measured per-test one.
+      # The step clock (35 min = 2100 s) sits above the per-test clock, so a stuck test is cut by its own clock first.
+      - run: node --max-old-space-size=1024 --test --test-timeout=1900000 scripts/rendered-check.test.mjs
+        timeout-minutes: 35 # test clock: 4 x 469 s = 1876 s, see the job comment
   reply-language:
     name: reply language (LWK-131, node ${{ matrix.node }})
     strategy:
