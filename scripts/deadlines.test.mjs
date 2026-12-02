@@ -2,8 +2,13 @@
 // deadline set in code (the house deadline rule: a deadline set in code, never the library default).
 // Node: fetch needs a signal; execSync, execFileSync and spawnSync need a timeout; an async child (spawn, exec, execFile)
 // needs a timeout or a kill timer named in EXEMPT. PowerShell: Invoke-RestMethod and Invoke-WebRequest need -TimeoutSec, and so do
-// their Windows PowerShell 5.1 aliases irm and iwr, and curl and wget, which 5.1 defines as aliases of Invoke-WebRequest (an alias
-// wins over a program of the same name, so a bare curl or wget is that call; a module qualifier is stripped first).
+// their Windows PowerShell 5.1 aliases irm, iwr, curl and wget (5.1 defines curl and wget as aliases of Invoke-WebRequest, and an alias
+// wins over a program of the same name). A name is a call only at a COMMAND position: the start of a statement or pipeline element,
+// after the operators & and . (dot), after = or (, or after a block's { (not ${ or @{). A name after a command or a parameter (Get-Alias curl)
+// is an argument. A deadline is -TimeoutSec in the same statement or pipeline element as its call (split at ; | and a line break not
+// continued by a backtick), so a second request's deadline does not clear the first. A module qualifier (Microsoft.PowerShell.Utility\irm)
+// is part of the same name. PowerShell limits, stated: a command name quoted or built at run time (& 'irm', & $cmd) is not read; a
+// splatted deadline (irm @p, with -TimeoutSec inside @p) is a false red; a name written as a hashtable value (@{ a = curl }) is read as a call, a false red.
 // READ: .mjs/.js/.cjs files (fetch; execSync, execFileSync, spawnSync; spawn, exec, execFile), .ps1 files (Invoke-RestMethod,
 // Invoke-WebRequest and the aliases above), and the command of a workflow run line (a node --test at a command position). NOT READ: Python (subprocess), curl and
 // other shell inside workflow steps, curl.exe and wget.exe run by name (native programs, not the alias), and every other language. The known sites outside the read set carry their deadlines in place:
@@ -233,22 +238,39 @@ export function maskPs(src) {
 // A PowerShell command name that is one of the two cmdlets or one of their 5.1 aliases (see the header). The lookbehind keeps out a
 // variable ($irm), a switch (-irm), a dotted or native name (curl.exe), and a definition (function irm); the optional qualifier
 // (Microsoft.PowerShell.Utility\) is part of the same command.
-const PS_CALL = /(?<!\bfunction\s+)(?<![\w$.\-:])(?:[\w.]+\\)?(Invoke-RestMethod|Invoke-WebRequest|irm|iwr|curl|wget)(?![\w.\-])/i;
+// A call is a name at a COMMAND position: the start of a statement or pipeline element, or right after the call operators & and .,
+// after = (an assignment), or after ( or a block's {. A ${ or @{ opens a variable or a hashtable, not a block, so a name there is not read.
+// The lookahead keeps out a key (curl = 1) and a longer word (curl.exe). A name after a command or a parameter (Get-Alias curl) is an argument.
+const PS_CALL = /(?:^\s*|&\s*|(?:^|\s)\.\s+|=\s*|\(\s*|(?<![$@])\{\s*)((?:[\w.]+\\)?)(Invoke-RestMethod|Invoke-WebRequest|irm|iwr|curl|wget)(?![\w.\-])(?!\s*=(?!=))/gi;
 
-// Every call of those names in one .ps1 file. Comments, quoted text and function definitions are not calls;
-// the call and its -TimeoutSec are read from the masked code, so a word inside a string never counts as either.
+// The statements and pipeline elements of masked code: a ; or a | or an unescaped line break ends one. A deadline is judged within its own element,
+// so a second request's -TimeoutSec does not clear the first. A backtick at a line end continues the element.
+function psElements(masked) {
+  const out = [];
+  let start = 0;
+  for (let i = 0; i < masked.length; i += 1) {
+    const ch = masked[i];
+    const lineBreak = ch === '\n' && masked[i - 1] !== '`' && !(masked[i - 1] === '\r' && masked[i - 2] === '`');
+    if (ch === ';' || ch === '|' || lineBreak) { out.push({ start, text: masked.slice(start, i) }); start = i + 1; }
+  }
+  out.push({ start, text: masked.slice(start) });
+  return out;
+}
+
+// Every call of those names in one .ps1 file. Comments, quoted text and variables are not calls, and a deadline is -TimeoutSec in the same element.
+// The call's line is read from the masked code, which keeps every line break, so a word inside a string never counts as either.
 export function scanPs(file, src) {
   const raw = src.split(/\r?\n/);
-  const masked = maskPs(src).split(/\r?\n/);
+  const masked = maskPs(src);
   const calls = [];
-  raw.forEach((line, idx) => {
-    const code = masked[idx];
-    if (/^function\s+Invoke-/i.test(code.trim())) return;
-    if (!PS_CALL.test(code)) return;
-    let stmt = code;
-    for (let j = idx; j + 1 < masked.length && /[`|]\s*$/.test(masked[j]); j += 1) stmt += '\n' + masked[j + 1];
-    calls.push({ file, line: idx + 1, kind: 'ps', text: line.trim(), ok: /-TimeoutSec\b/i.test(stmt) });
-  });
+  for (const el of psElements(masked)) {
+    const ok = /-TimeoutSec\b/i.test(el.text);
+    for (const m of el.text.matchAll(PS_CALL)) {
+      const nameAt = el.start + m.index + m[0].length - m[2].length;
+      const line = (masked.slice(0, nameAt).match(/\n/g) || []).length + 1;
+      calls.push({ file, line, kind: 'ps', text: raw[line - 1].trim(), ok });
+    }
+  }
   return calls;
 }
 
@@ -330,6 +352,27 @@ test('the witness flags each kind on a red fixture and passes the same kind writ
   assert.equal(scanPs('f.ps1', 'wget.exe -O out.txt $u').length, 0, 'wget.exe names the native program, not the alias');
   assert.equal(scanPs('f.ps1', 'function irm { }').length, 0, 'a function named like an alias is a definition, not a call');
   assert.equal(scanPs('f.ps1', 'Write-Output "irm -Uri x"; # curl -Uri y').length, 0, 'an alias inside a string or a comment is text');
+});
+
+// RED-first (bounce 1 on PR #247, class ffff): a deadline is judged within its own statement, and a name is a call only at a command position.
+test('a PowerShell call is judged by its own statement, and a name is a call only at a command position', () => {
+  const bad = src => scanPs('f.ps1', src).filter(c => !c.ok).length;
+  const all = src => scanPs('f.ps1', src).length;
+  // F2: the second request's deadline does not clear the first request on the same line.
+  assert.equal(bad('$a = irm -Uri $u; $b = irm -Uri $v -TimeoutSec 5'), 1, 'two requests on one line: the first has no deadline of its own');
+  assert.equal(bad('$a = irm -Uri $u -TimeoutSec 5; $b = iwr -Uri $v -TimeoutSec 5'), 0, 'two requests, each with its own deadline, pass');
+  // F1: a name that is an argument, a key or a braced variable is not a command.
+  assert.equal(all('Get-Command -Name irm'), 0, 'a name passed as a parameter value is an argument');
+  assert.equal(all('Get-Alias curl'), 0, 'a name passed as an argument is not a command');
+  assert.equal(all('$h = @{ curl = 1 }'), 0, 'a hashtable key named like an alias is not a command');
+  assert.equal(all('Set-Alias irm Foo'), 0, 'a name that sets an alias is an argument');
+  assert.equal(all('Write-Output curl'), 0, 'a name written after a command is an argument');
+  assert.equal(all('${irm} = 1'), 0, 'a braced variable named like an alias is not a call');
+  // Pins that keep their verdict.
+  assert.equal(bad('$p = @{ Uri = $u; TimeoutSec = 60 }\nirm @p'), 1, 'a splatted deadline is not read: a false red, stated in the header');
+  assert.equal(bad('irm -Uri ($u) -TimeoutSec 60'), 0, 'a parenthesised argument does not end the statement');
+  assert.equal(bad('$r = (irm -Uri $u)'), 1, 'a call after ( is a command: no deadline, so flagged');
+  assert.equal(all('& "irm" -Uri $u'), 0, 'a quoted command name is a string, not read: a stated limit');
   assert.equal(scanYml('w.yml', '      - run: node --test scripts/a.test.mjs').filter(c => !c.ok).length, 1, 'node --test with no --test-timeout');
   assert.equal(scanYml('w.yml', '      - run: node --test --test-timeout=300000 scripts/a.test.mjs').filter(c => !c.ok).length, 0, 'with --test-timeout');
   // RED-first for the review's findings: options before --test are still a run; a quoted word is data; a key in a payload is not the option.
