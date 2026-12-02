@@ -51,6 +51,18 @@ try {
   Assert-HumanAuthor -Pull (Test-PullBy 'some-maintainer')
   Write-Output 'PASS a pull request by a person passes through'
 } catch { Write-Output "FAIL a pull request by a person was refused: $($_.Exception.Message)"; $script:fails++ }
+# The author check fails closed: a pull request whose author cannot be read is refused, naming the missing login, and the Dependabot refusal holds in any letter case.
+function Expect-AuthorRefused([string]$label, $pull, [string]$mustName) {
+  try { Assert-HumanAuthor -Pull $pull; Write-Output "FAIL ${label}: passed through"; $script:fails++ }
+  catch {
+    if ($_.Exception.Message.Contains($mustName)) { Write-Output "PASS ${label}: refused, naming '$mustName'" }
+    else { Write-Output "FAIL ${label}: refused without naming '$mustName': $($_.Exception.Message)"; $script:fails++ }
+  }
+}
+Expect-AuthorRefused 'a pull request with no user object is refused' ([pscustomobject]@{ number = 247 }) 'has no author login'
+Expect-AuthorRefused 'a pull request whose user is null is refused' ([pscustomobject]@{ number = 247; user = $null }) 'has no author login'
+Expect-AuthorRefused 'a pull request with an empty login is refused' (Test-PullBy '') 'has no author login'
+Expect-AuthorRefused 'Dependabot[bot] in capitals is refused' (Test-PullBy 'Dependabot[bot]') 'dependabot[bot]'
 $errs = $null; $tokens = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'kw-merge.ps1'), [ref]$tokens, [ref]$errs)
 $commands = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true))

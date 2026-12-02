@@ -3,7 +3,7 @@
 Defines Assert-GreenRuns and Assert-HumanAuthor, the checks the merge refusal applies to a commit's check runs and to a pull request's author.
 
 .DESCRIPTION
-A library: dot-source it to define Assert-GreenRuns and Assert-HumanAuthor. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot]: every Dependabot bump waits for the maintainer's own merge. No parameter bypasses either check. This script has no -Version switch because it has no version of its own.
+A library: dot-source it to define Assert-GreenRuns and Assert-HumanAuthor. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot] (every Dependabot bump waits for the maintainer's own merge), and for a pull request whose author login cannot be read (it fails closed). No parameter bypasses either check. This script has no -Version switch because it has no version of its own.
 
 .EXAMPLE
 . .\tools\kw-check-runs.ps1; Assert-GreenRuns -Runs $runs
@@ -26,8 +26,11 @@ function Assert-GreenRuns {
   if ($reasons.Count -gt 0) { throw ('merge refused, check runs on this commit: ' + ($reasons -join '; ')) }
 }
 # The author check: a pull request by Dependabot waits for the maintainer's own merge, so every bump is read and merged by a person. The login is read from the pull
-# request object the merge script already fetched (user.login). No parameter bypasses it.
+# request object the merge script already fetched (user.login). It fails closed: a pull request whose author cannot be read is refused, never passed. No parameter bypasses it.
 function Assert-HumanAuthor {
   param([Parameter(Mandatory)][object]$Pull)
-  if ([string]$Pull.user.login -eq 'dependabot[bot]') { throw "merge refused, pull request #$($Pull.number) is by dependabot[bot]: every Dependabot bump waits for the maintainer's own merge" }
+  $user = if ($null -ne $Pull) { $Pull.user } else { $null }
+  $login = if ($null -ne $user) { [string]$user.login } else { '' }
+  if ([string]::IsNullOrWhiteSpace($login)) { throw "merge refused, pull request #$($Pull.number) has no author login, so its author cannot be checked" }
+  if ($login -eq 'dependabot[bot]') { throw "merge refused, pull request #$($Pull.number) is by dependabot[bot]: every Dependabot bump waits for the maintainer's own merge" }
 }
