@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-Defines Assert-GreenRuns, the check the merge refusal applies to the check runs on a commit.
+Defines Assert-GreenRuns and Assert-HumanAuthor, the checks the merge refusal applies to a commit's check runs and to a pull request's author.
 
 .DESCRIPTION
-A library: dot-source it to define Assert-GreenRuns. It throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. No parameter bypasses it. This script has no -Version switch because it has no version of its own.
+A library: dot-source it to define Assert-GreenRuns and Assert-HumanAuthor. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot]: every Dependabot bump waits for the maintainer's own merge. No parameter bypasses either check. This script has no -Version switch because it has no version of its own.
 
 .EXAMPLE
 . .\tools\kw-check-runs.ps1; Assert-GreenRuns -Runs $runs
@@ -24,4 +24,10 @@ function Assert-GreenRuns {
   if ($gate.Count -eq 0) { $reasons += 'all-green missing' }
   elseif ($gate[0].conclusion -ne 'success' -and $reasons -notcontains "all-green $($gate[0].conclusion)") { $reasons += "all-green $($gate[0].conclusion)" }
   if ($reasons.Count -gt 0) { throw ('merge refused, check runs on this commit: ' + ($reasons -join '; ')) }
+}
+# The author check: a pull request by Dependabot waits for the maintainer's own merge, so every bump is read and merged by a person. The login is read from the pull
+# request object the merge script already fetched (user.login). No parameter bypasses it.
+function Assert-HumanAuthor {
+  param([Parameter(Mandatory)][object]$Pull)
+  if ([string]$Pull.user.login -eq 'dependabot[bot]') { throw "merge refused, pull request #$($Pull.number) is by dependabot[bot]: every Dependabot bump waits for the maintainer's own merge" }
 }
