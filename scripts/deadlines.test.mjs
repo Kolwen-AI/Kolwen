@@ -335,7 +335,7 @@ test('the witness flags each kind on a red fixture and passes the same kind writ
   assert.equal(scanPs('f.ps1', '$r = Invoke-RestMethod -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'with -TimeoutSec');
   assert.equal(scanPs('f.ps1', '$r = Invoke-WebRequest `\n  -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'the deadline on a continuation line');
   assert.equal(scanPs('f.ps1', 'function Invoke-RestMethod { }').length, 0, 'a function definition is not a call');
-  // RED-first for LWK4-079 (2): the Windows PowerShell 5.1 aliases of the two cmdlets are the same calls, module-qualified or not.
+  // RED-first: the Windows PowerShell 5.1 aliases of the two cmdlets are the same calls, module-qualified or not.
   assert.equal(scanPs('f.ps1', '$r = irm -Uri $u').filter(c => !c.ok).length, 1, 'irm with no -TimeoutSec');
   assert.equal(scanPs('f.ps1', '$r = irm -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'irm with -TimeoutSec');
   assert.equal(scanPs('f.ps1', '$r = iwr -Uri $u').filter(c => !c.ok).length, 1, 'iwr with no -TimeoutSec');
@@ -354,7 +354,7 @@ test('the witness flags each kind on a red fixture and passes the same kind writ
   assert.equal(scanPs('f.ps1', 'Write-Output "irm -Uri x"; # curl -Uri y').length, 0, 'an alias inside a string or a comment is text');
 });
 
-// RED-first (bounce 1 on PR #247, class ffff): a deadline is judged within its own statement, and a name is a call only at a command position.
+// RED-first: a deadline is judged within its own statement, and a name is a call only at a command position.
 test('a PowerShell call is judged by its own statement, and a name is a call only at a command position', () => {
   const bad = src => scanPs('f.ps1', src).filter(c => !c.ok).length;
   const all = src => scanPs('f.ps1', src).length;
