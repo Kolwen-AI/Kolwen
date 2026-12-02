@@ -1,10 +1,12 @@
 // Witness for the deadline rule: every outbound call and every child-process wait in a tracked script carries a
 // deadline set in code (the house deadline rule: a deadline set in code, never the library default).
 // Node: fetch needs a signal; execSync, execFileSync and spawnSync need a timeout; an async child (spawn, exec, execFile)
-// needs a timeout or a kill timer named in EXEMPT. PowerShell: Invoke-RestMethod and Invoke-WebRequest need -TimeoutSec.
+// needs a timeout or a kill timer named in EXEMPT. PowerShell: Invoke-RestMethod and Invoke-WebRequest need -TimeoutSec, and so do
+// their Windows PowerShell 5.1 aliases irm and iwr, and curl and wget, which 5.1 defines as aliases of Invoke-WebRequest (an alias
+// wins over a program of the same name, so a bare curl or wget is that call; a module qualifier is stripped first).
 // READ: .mjs/.js/.cjs files (fetch; execSync, execFileSync, spawnSync; spawn, exec, execFile), .ps1 files (Invoke-RestMethod,
-// Invoke-WebRequest), and the command of a workflow run line (a node --test at a command position). NOT READ: Python (subprocess), curl and
-// other shell inside workflow steps, and every other language. The known sites outside the read set carry their deadlines in place:
+// Invoke-WebRequest and the aliases above), and the command of a workflow run line (a node --test at a command position). NOT READ: Python (subprocess), curl and
+// other shell inside workflow steps, curl.exe and wget.exe run by name (native programs, not the alias), and every other language. The known sites outside the read set carry their deadlines in place:
 // tools/step-zero/test_measure.py (subprocess.run, timeout=60) and .github/workflows/publish-npm.yml, publish-pypi.yml (curl --max-time 60).
 // NOT READ, so a pass is not read as more than this: a quoted YAML run scalar (`run: "node --test x"`); quotes when a line is split at && || ;
 // (a false red only); a command behind a prefix (`VAR=1 node`, `env`, `timeout`, `xvfb-run`); and inside maskCode, a nested template brace and a
@@ -228,7 +230,12 @@ export function maskPs(src) {
   return out;
 }
 
-// Every Invoke-RestMethod or Invoke-WebRequest call in one .ps1 file. Comments, quoted text and function definitions are not calls;
+// A PowerShell command name that is one of the two cmdlets or one of their 5.1 aliases (see the header). The lookbehind keeps out a
+// variable ($irm), a switch (-irm), a dotted or native name (curl.exe), and a definition (function irm); the optional qualifier
+// (Microsoft.PowerShell.Utility\) is part of the same command.
+const PS_CALL = /(?<!\bfunction\s+)(?<![\w$.\-:])(?:[\w.]+\\)?(Invoke-RestMethod|Invoke-WebRequest|irm|iwr|curl|wget)(?![\w.\-])/i;
+
+// Every call of those names in one .ps1 file. Comments, quoted text and function definitions are not calls;
 // the call and its -TimeoutSec are read from the masked code, so a word inside a string never counts as either.
 export function scanPs(file, src) {
   const raw = src.split(/\r?\n/);
@@ -237,7 +244,7 @@ export function scanPs(file, src) {
   raw.forEach((line, idx) => {
     const code = masked[idx];
     if (/^function\s+Invoke-/i.test(code.trim())) return;
-    if (!/\bInvoke-(?:RestMethod|WebRequest)\b/i.test(code)) return;
+    if (!PS_CALL.test(code)) return;
     let stmt = code;
     for (let j = idx; j + 1 < masked.length && /[`|]\s*$/.test(masked[j]); j += 1) stmt += '\n' + masked[j + 1];
     calls.push({ file, line: idx + 1, kind: 'ps', text: line.trim(), ok: /-TimeoutSec\b/i.test(stmt) });
@@ -306,6 +313,23 @@ test('the witness flags each kind on a red fixture and passes the same kind writ
   assert.equal(scanPs('f.ps1', '$r = Invoke-RestMethod -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'with -TimeoutSec');
   assert.equal(scanPs('f.ps1', '$r = Invoke-WebRequest `\n  -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'the deadline on a continuation line');
   assert.equal(scanPs('f.ps1', 'function Invoke-RestMethod { }').length, 0, 'a function definition is not a call');
+  // RED-first for LWK4-079 (2): the Windows PowerShell 5.1 aliases of the two cmdlets are the same calls, module-qualified or not.
+  assert.equal(scanPs('f.ps1', '$r = irm -Uri $u').filter(c => !c.ok).length, 1, 'irm with no -TimeoutSec');
+  assert.equal(scanPs('f.ps1', '$r = irm -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'irm with -TimeoutSec');
+  assert.equal(scanPs('f.ps1', '$r = iwr -Uri $u').filter(c => !c.ok).length, 1, 'iwr with no -TimeoutSec');
+  assert.equal(scanPs('f.ps1', '$r = iwr -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'iwr with -TimeoutSec');
+  assert.equal(scanPs('f.ps1', '$r = curl -Uri $u').filter(c => !c.ok).length, 1, 'curl (an alias of Invoke-WebRequest on 5.1) with no -TimeoutSec');
+  assert.equal(scanPs('f.ps1', '$r = curl -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'curl with -TimeoutSec');
+  assert.equal(scanPs('f.ps1', '$r = wget -Uri $u').filter(c => !c.ok).length, 1, 'wget (an alias of Invoke-WebRequest on 5.1) with no -TimeoutSec');
+  assert.equal(scanPs('f.ps1', '$r = wget -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'wget with -TimeoutSec');
+  assert.equal(scanPs('f.ps1', '$r = Microsoft.PowerShell.Utility\\irm -Uri $u').filter(c => !c.ok).length, 1, 'a module-qualified alias with no -TimeoutSec');
+  assert.equal(scanPs('f.ps1', '$r = Microsoft.PowerShell.Utility\\Invoke-WebRequest -Uri $u').filter(c => !c.ok).length, 1, 'a module-qualified full name with no -TimeoutSec');
+  assert.equal(scanPs('f.ps1', '$r = irm `\n  -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'an alias with its deadline on a continuation line');
+  assert.equal(scanPs('f.ps1', '$irm = 1; $curl = 2; $x = $wget').length, 0, 'a variable named like an alias is not a call');
+  assert.equal(scanPs('f.ps1', '& curl.exe -s $u').length, 0, 'curl.exe names the native program, not the alias');
+  assert.equal(scanPs('f.ps1', 'wget.exe -O out.txt $u').length, 0, 'wget.exe names the native program, not the alias');
+  assert.equal(scanPs('f.ps1', 'function irm { }').length, 0, 'a function named like an alias is a definition, not a call');
+  assert.equal(scanPs('f.ps1', 'Write-Output "irm -Uri x"; # curl -Uri y').length, 0, 'an alias inside a string or a comment is text');
   assert.equal(scanYml('w.yml', '      - run: node --test scripts/a.test.mjs').filter(c => !c.ok).length, 1, 'node --test with no --test-timeout');
   assert.equal(scanYml('w.yml', '      - run: node --test --test-timeout=300000 scripts/a.test.mjs').filter(c => !c.ok).length, 0, 'with --test-timeout');
   // RED-first for the review's findings: options before --test are still a run; a quoted word is data; a key in a payload is not the option.
