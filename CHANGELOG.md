@@ -200,7 +200,7 @@ the pointer to it.
   unchanged, and 72 hours returns only if counsel reads the Office's notice as binding providers.
 
 - `wrangler.jsonc` sets `upload_source_maps: true`, so a source map that cannot be resolved fails the upload instead of being skipped. `surface-check` holds that key at the top level of the file.
-- The Dependabot auto-merge step was limited to patch and minor bumps by an allowlist. A later change in this unreleased version removed the automatic merge, so no workflow merges a Dependabot bump now (see the Changed entry at the top of this section).
+- The Dependabot auto-merge step was limited to patch and minor bumps by an allowlist. A later change in this unreleased version removed the automatic merge, so no workflow merges a Dependabot bump now (see the first Changed entry of this version).
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 
@@ -451,10 +451,11 @@ the pointer to it.
   `workers_dev` change under Changed). Checked by a local
   re-implementation of Cloudflare's documented matching, not against a live preview.
 - Wrangler is pinned as a devDependency in a new `package.json` and `package-lock.json`, at
-  4.136.3 exactly. Dependabot's new `npm` entry checks daily, and a new version is held seven days
-  before it opens a pull request. Dependabot has opened npm pull requests since 2026-09-28. The
-  automatic merge of patch and minor bumps that this entry first described was removed later in this
-  unreleased version (see the Changed entry at the top of this section).
+  4.136.3 exactly. Dependabot's new `npm` entry checks daily. A new version is held seven days before
+  Dependabot opens a pull request for it; the hold covers version updates only, and a security update
+  is not held back. Dependabot has opened npm pull requests since 2026-09-28. The automatic merge of
+  patch and minor bumps that this entry first described was removed later in this unreleased version
+  (see the first Changed entry of this version).
 - A real 404 page, in both languages. An address with no page behind it now answers HTTP 404;
   it used to answer 200 with the home page, so crawlers indexed pages that do not exist.
 - Cache-Control headers for the static assets. The page itself stays on must-revalidate, because

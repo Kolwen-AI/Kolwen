@@ -160,7 +160,8 @@ with a devDependency and no build script is not documented there, so it is read 
 pull request's `Workers Builds: kolwen` check rather than assumed.
 
 **How the pin moves.** `.github/dependabot.yml` has an `npm` entry that checks daily, and a new
-version is held for seven days before it opens a pull request. Dependabot opens a pull request that
+version is held for seven days before Dependabot opens a pull request for it. The hold covers version
+updates only; a security update is not held back. Dependabot opens a pull request that
 edits `package.json` and the lockfile, and CI runs on it. No workflow merges it: **the maintainer
 reviews and merges every bump**, patch, minor or major alike, and the pull request is assigned to the
 maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
