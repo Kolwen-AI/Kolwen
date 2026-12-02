@@ -3,7 +3,7 @@
 Witness for the help and parameter surface of every tools/*.ps1: comment-based help, a declared [CmdletBinding()], and an undeclared parameter refused before any work.
 
 .DESCRIPTION
-Enumerates tools/*.ps1 from disk, so the witness checks every tool that exists and never a list kept by hand. Each file is checked three ways, and in a Stop tool each network call must sit inside the body of a try statement that has a catch clause, read from the parse tree: a request in any function, a one-line function included, must be inside a try too; a function named Invoke-RestMethod or Invoke-WebRequest is a test stub, not a call; their aliases (irm, iwr, and on Windows PowerShell 5.1 curl and wget) and module-qualified names are the same calls; a file that does not parse fails. Its comment-based help must exist, with a synopsis and an example, and Get-Help must show that same synopsis. Its parse tree must declare [CmdletBinding()] on the param block. And a call with an undeclared parameter must exit non-zero with PowerShell's binding error. The third check runs only where the second passes: a script without [CmdletBinding()] accepts the undeclared parameter and runs its body, and that body may reach the network. These tools have no -Version switch because they have no version of their own.
+Enumerates tools/*.ps1 from disk, so the witness checks every tool that exists and never a list kept by hand. Each file is checked three ways, and in a Stop tool each network call must sit inside the body of a try statement that has a catch clause, read from the parse tree: a request in any function, a one-line function included, must sit inside a try that is inside that function; a request in a script block written in place ({ ... }, such as a ForEach-Object block or & { ... }) must sit inside a try, with a catch, that is inside that block, even when an outer try would catch it; a function named Invoke-RestMethod or Invoke-WebRequest is a test stub, not a call; their aliases (irm, iwr, and on Windows PowerShell 5.1 curl and wget) and module-qualified names are the same calls; a file that does not parse fails. Every network call outside a test stub, in any mode, carries -TimeoutSec on its own command, bound the way Windows PowerShell 5.1 binds a parameter name; a splatted call has no such element and is reported, a stated false red. Its comment-based help must exist, with a synopsis and an example, and Get-Help must show that same synopsis. Its parse tree must declare [CmdletBinding()] on the param block. And a call with an undeclared parameter must exit non-zero with PowerShell's binding error. The third check runs only where the second passes: a script without [CmdletBinding()] accepts the undeclared parameter and runs its body, and that body may reach the network. These tools have no -Version switch because they have no version of their own.
 
 .PARAMETER MutantChild
 A child run of this witness, started by the legs below with a mutant copy of the tools. It runs only the per-file checks and names the legs it skipped. Declared as an argument, so no environment variable can skip a leg.
@@ -49,7 +49,8 @@ function Get-NetworkCommands($ast) {
   foreach ($c in $commands) {
     $name = $c.GetCommandName()
     if ([string]::IsNullOrEmpty($name)) { continue }
-    if ($names -notcontains (($name -split '\\')[-1])) { continue }
+    $short = ($name -split '\\')[-1]
+    if ($names -notcontains $short) { continue }
     # Stub (kw291n): any ancestor function with one of the two full names. Its own walk, so no guard can end it early.
     $stub = $false
     for ($p = $c.Parent; $null -ne $p; $p = $p.Parent) { if ($p -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $p.Name -match '^Invoke-(RestMethod|WebRequest)$') { $stub = $true; break } }
@@ -61,8 +62,45 @@ function Get-NetworkCommands($ast) {
       if ($node -is [System.Management.Automation.Language.TryStatementAst] -and @($node.CatchClauses).Count -gt 0 -and $child.Extent.StartOffset -ge $node.Body.Extent.StartOffset -and $child.Extent.EndOffset -le $node.Body.Extent.EndOffset) { $guarded = $true; break }
       $child = $node; $node = $node.Parent
     }
-    [pscustomobject]@{ Line = $c.Extent.StartLineNumber; Guarded = $guarded; Stub = $stub }
+    [pscustomobject]@{ Line = $c.Extent.StartLineNumber; Guarded = $guarded; Stub = $stub; Deadline = (Test-NetworkDeadline $c $short) }
   }
+}
+# The deadline rule: a network call carries -TimeoutSec on its own CommandAst, and the parameter name is bound the way Windows PowerShell 5.1 binds it:
+# case-insensitive, and a prefix counts only when it names exactly one parameter of the resolved cmdlet (measured on 5.1.26100.10068: -T is ambiguous between
+# TimeoutSec and TransferEncoding; -Ti, -Time, -Timeout and -timeoutsec bind TimeoutSec). A splatted call has no such element, so it reads as no deadline (a stated false red).
+function Test-NetworkDeadline($cmd, [string]$short) {
+  try {
+    $info = Get-Command -Name $short -ErrorAction Stop
+    if ($info.CommandType -eq 'Alias') { $info = $info.ResolvedCommand }
+  }
+  catch { return $false }
+  $elements = @($cmd.CommandElements)
+  for ($i = 0; $i -lt $elements.Count; $i++) {
+    $e = $elements[$i]
+    if ($e -isnot [System.Management.Automation.Language.CommandParameterAst]) { continue }
+    $owners = @{}
+    foreach ($p in $info.Parameters.Values) {
+      foreach ($n in @(@($p.Name) + @($p.Aliases))) {
+        if ($n.StartsWith($e.ParameterName, [StringComparison]::OrdinalIgnoreCase)) { $owners[$p.Name] = $true }
+      }
+    }
+    if ($owners.Count -eq 1 -and $owners.ContainsKey('TimeoutSec')) {
+      # The value is the argument after a colon (-TimeoutSec:0), or the element after the name (-TimeoutSec 0).
+      $value = if ($null -ne $e.Argument) { $e.Argument } elseif ($i + 1 -lt $elements.Count) { $elements[$i + 1] } else { $null }
+      return (Test-DeadlineValue $value)
+    }
+  }
+  return $false
+}
+# The value of -TimeoutSec, where it is a literal. The house reads the default of these cmdlets' TimeoutSec, 0, as no time-out (powershell/runtime.md section 1).
+# A literal that is not a number of at least 1 (0, a negative, a word, a bare name with no value) is
+# no deadline. A variable, a parenthesised expression or a splat is not read here, so its value is accepted: a stated limit.
+function Test-DeadlineValue($value) {
+  if ($null -eq $value -or $value -is [System.Management.Automation.Language.CommandParameterAst]) { return $false }
+  if (-not ($value -is [System.Management.Automation.Language.ConstantExpressionAst] -or $value -is [System.Management.Automation.Language.StringConstantExpressionAst])) { return $true }
+  $number = 0.0
+  if (-not [double]::TryParse([string]$value.Value, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$number)) { return $false }
+  return ($number -ge 1)
 }
 # The lines of the network commands that sit outside a try body and are not stubs: what the try rule reports.
 function Get-NetworkCallsOutsideTry($ast) {
@@ -118,6 +156,10 @@ foreach ($path in $names) {
   if ($mode -eq 'Stop') {
     if ($errs.Count -gt 0) { $why += 'the try rule cannot be read: the file does not parse' }
     else { foreach ($line in @(Get-NetworkCallsOutsideTry $ast)) { $why += "a network call (line $line) sits outside the try block" } }
+  }
+  # The deadline rule, in every mode: each network call outside a test stub carries -TimeoutSec on its own command. A file that does not parse is named above.
+  if ($errs.Count -eq 0) {
+    foreach ($x in @(Get-NetworkCommands $ast | Where-Object { -not $_.Stub -and -not $_.Deadline })) { $why += "a network call (line $($x.Line)) has no -TimeoutSec" }
   }
   if ($why.Count -gt 0) { $fails++; foreach ($w in $why) { Write-Output "FAIL ${leaf}: $w" } }
   else { Write-Output "PASS ${leaf}: help, [CmdletBinding()], undeclared parameter refused before any work" }
@@ -245,6 +287,50 @@ if (-not $isChild) {
   $crb2 = Invoke-MutantRun 'kw-merge.test.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { $o.Add($x); if ($x -match '^\$ErrorActionPreference') { $o.Add('<#'); $o.Add('Invoke-RestMethod is named here, in prose.'); $o.Add('#>') } }; $o.ToArray() }
   if ($crb2.Out -notmatch "kw-merge\.test\.ps1: a Stop tool that calls a network cmdlet") { Write-Output "PASS kw-merge.test.ps1 mutant CR-b2: prose naming a cmdlet in a block comment is not a network call" }
   else { Write-Output "FAIL kw-merge.test.ps1 mutant CR-b2: prose naming a cmdlet in a block comment was read as a network call (exit $($crb2.Code))"; $fails++ }
+  # The deadline rule, read from the parse tree. A plant appends one line to qa-body.ps1 (a Stop tool; each call is wrapped in try, so only the deadline rule speaks).
+  # A flagged plant expects the deadline finding on the appended line; a pass plant expects no deadline finding anywhere in the mutant's output.
+  function Invoke-DeadlinePlant([string]$Label, [string]$Line, [bool]$Flag) {
+    $at = @([System.IO.File]::ReadAllLines((Join-Path $PSScriptRoot 'qa-body.ps1'), [System.Text.Encoding]::UTF8)).Count + 1
+    $run = Invoke-MutantRun 'qa-body.ps1' ({ param($l) @($l) + @($Line) }.GetNewClosure())
+    if ($Flag) {
+      if ($run.Out -match ('FAIL qa-body\.ps1: a network call \(line ' + $at + '\) has no -TimeoutSec')) { Write-Output "PASS qa-body.ps1 deadline plant ${Label}: flagged on its line" }
+      else { Write-Output "FAIL qa-body.ps1 deadline plant ${Label}: not flagged on line $at (exit $($run.Code))"; $script:fails++ }
+    }
+    else {
+      if ($run.Out -notmatch 'has no -TimeoutSec') { Write-Output "PASS qa-body.ps1 deadline plant ${Label}: not flagged" }
+      else { Write-Output "FAIL qa-body.ps1 deadline plant ${Label}: flagged, and it has a deadline or is not a call (exit $($run.Code))"; $script:fails++ }
+    }
+  }
+  Invoke-DeadlinePlant 'D1 two calls on one line in a try body, only the second has a deadline' 'try { $a = irm -Uri $u; $b = irm -Uri $v -TimeoutSec 5 } catch { }' $true
+  Invoke-DeadlinePlant 'D2 two calls on one line in a function body, only the second has a deadline' 'function Get-DeadlineX { $a = irm -Uri $u; $b = irm -Uri $v -TimeoutSec 5 }' $true
+  Invoke-DeadlinePlant 'D3 two calls on one line in a foreach body, only the second has a deadline' 'try { foreach ($x in @(1)) { $a = irm -Uri $u; $b = irm -Uri $v -TimeoutSec 5 } } catch { }' $true
+  Invoke-DeadlinePlant 'D4 a pipeline, the request before the ForEach-Object block has no deadline' 'try { irm -Uri $u | ForEach-Object { irm -Uri $v -TimeoutSec 5 } } catch { }' $true
+  Invoke-DeadlinePlant 'D5 two calls in a one-line if block, only the second has a deadline' 'try { if ($true) { $a = irm -Uri $u; $b = irm -Uri $v -TimeoutSec 5 } } catch { }' $true
+  Invoke-DeadlinePlant 'D6 a request in a foreach collection, no deadline' 'try { foreach ($x in irm -Uri $u) { } } catch { }' $true
+  Invoke-DeadlinePlant 'D7 a request after return, no deadline' 'function Get-DeadlineR { try { return irm -Uri $u } catch { } }' $true
+  Invoke-DeadlinePlant 'D8 a request after throw, no deadline' 'try { throw irm -Uri $u } catch { }' $true
+  Invoke-DeadlinePlant 'D9 a request after exit, no deadline' 'try { exit irm -Uri $u } catch { }' $true
+  Invoke-DeadlinePlant 'D10 the alias irm, no deadline' 'try { $z = irm -Uri $u } catch { }' $true
+  Invoke-DeadlinePlant 'D11 the alias iwr, no deadline' 'try { $z = iwr -Uri $u } catch { }' $true
+  Invoke-DeadlinePlant 'D12 the alias curl, no deadline' 'try { $z = curl -Uri $u } catch { }' $true
+  Invoke-DeadlinePlant 'D13 a module-qualified irm, no deadline' 'try { $z = Microsoft.PowerShell.Utility\irm -Uri $u } catch { }' $true
+  Invoke-DeadlinePlant 'D14 the full name Invoke-WebRequest, no deadline' 'try { $z = Invoke-WebRequest -Uri $u } catch { }' $true
+  Invoke-DeadlinePlant 'D15 a splatted call with no explicit deadline (a stated false red)' 'try { $z = irm @p } catch { }' $true
+  # N2: a literal 0 is the default of the 5.1 cmdlets, which means no time-out, so it is no deadline; a literal below 1 is the same; a variable is accepted (a stated limit).
+  Invoke-DeadlinePlant 'N2a -TimeoutSec 0 is no deadline' 'try { $z = irm -Uri $u -TimeoutSec 0 } catch { }' $true
+  Invoke-DeadlinePlant 'N2b -TimeoutSec:0 is no deadline' 'try { $z = irm -Uri $u -TimeoutSec:0 } catch { }' $true
+  Invoke-DeadlinePlant 'N2c -TimeoutSec -1 is no deadline' 'try { $z = irm -Uri $u -TimeoutSec -1 } catch { }' $true
+  Invoke-DeadlinePlant 'N2d the alias iwr with -TimeoutSec 0 is no deadline' 'try { $z = iwr -Uri $u -TimeoutSec 0 } catch { }' $true
+  Invoke-DeadlinePlant 'N2e -TimeoutSec with a variable is accepted (a stated limit)' 'try { $z = irm -Uri $u -TimeoutSec $t } catch { }' $false
+  Invoke-DeadlinePlant 'P1 a call with -TimeoutSec' 'try { $z = irm -Uri $u -TimeoutSec 5 } catch { }' $false
+  Invoke-DeadlinePlant 'P2 an abbreviated -Time for -TimeoutSec' 'try { $z = irm -Uri $u -Time 5 } catch { }' $false
+  Invoke-DeadlinePlant 'P3 -TimeoutSec after an inline hashtable with a semicolon' 'try { $z = Invoke-RestMethod -Uri $u -Headers @{ a = 1; b = 2 } -TimeoutSec 60 } catch { }' $false
+  Invoke-DeadlinePlant 'P4 -TimeoutSec after a script-block argument' 'try { $z = Invoke-RestMethod -Uri $u -Body { $a; $b } -TimeoutSec 60 } catch { }' $false
+  Invoke-DeadlinePlant 'P5 a call name in a string is not a call' '$s = ''irm -Uri $u'''  $false
+  Invoke-DeadlinePlant 'P6 a call name in a comment is not a call' '$s = 1 # irm -Uri $u' $false
+  Invoke-DeadlinePlant 'P7 Get-Alias naming irm is not a call to irm' '$s = Get-Alias irm' $false
+  Invoke-DeadlinePlant 'P8 a variable named $irm is not a call' '$irm = 1' $false
+  Invoke-DeadlinePlant 'P9 curl.exe run by name is a native program, not the alias' '$s = curl.exe -s $u' $false
   # N4 (kw291d): a child run names the legs it skipped. Run with the argument on unmodified tools: the summary must say so.
   $n4 = Invoke-MutantRun 'joblog.ps1' { param($l) $l }
   if ($n4.Out -match 'SKIPPED') { Write-Output "PASS child summary names the skipped legs" }

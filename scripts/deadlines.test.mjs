@@ -1,11 +1,14 @@
-// Witness for the deadline rule: every outbound call and every child-process wait in a tracked script carries a
+// Witness for the deadline rule in the tracked Node scripts: every outbound call and every child-process wait in a .mjs, .js or .cjs file,
+// and each node --test line of a workflow, carries a
 // deadline set in code (the house deadline rule: a deadline set in code, never the library default).
 // Node: fetch needs a signal; execSync, execFileSync and spawnSync need a timeout; an async child (spawn, exec, execFile)
-// needs a timeout or a kill timer named in EXEMPT. PowerShell: Invoke-RestMethod and Invoke-WebRequest need -TimeoutSec.
-// READ: .mjs/.js/.cjs files (fetch; execSync, execFileSync, spawnSync; spawn, exec, execFile), .ps1 files (Invoke-RestMethod,
-// Invoke-WebRequest), and the command of a workflow run line (a node --test at a command position). NOT READ: Python (subprocess), curl and
-// other shell inside workflow steps, and every other language. The known sites outside the read set carry their deadlines in place:
-// tools/step-zero/test_measure.py (subprocess.run, timeout=60) and .github/workflows/publish-npm.yml, publish-pypi.yml (curl --max-time 60).
+// needs a timeout or a kill timer named in EXEMPT. The PowerShell half (Invoke-RestMethod, Invoke-WebRequest and their Windows PowerShell 5.1
+// aliases, which need -TimeoutSec) is NOT read here: a .ps1 file is read by the tools witness, tools/cli-surface.test.ps1, by its parse tree,
+// so this file never reads one.
+// READ: .mjs/.js/.cjs files (fetch; execSync, execFileSync, spawnSync; spawn, exec, execFile), and the command of a workflow run line (a node --test
+// at a command position). NOT READ: Python (subprocess), curl and other shell inside workflow steps, and every other language. The known sites outside
+// the read set carry their deadlines in place: tools/step-zero/test_measure.py (subprocess.run, timeout=60) and .github/workflows/publish-npm.yml,
+// publish-pypi.yml (curl --max-time 60).
 // NOT READ, so a pass is not read as more than this: a quoted YAML run scalar (`run: "node --test x"`); quotes when a line is split at && || ;
 // (a false red only); a command behind a prefix (`VAR=1 node`, `env`, `timeout`, `xvfb-run`); and inside maskCode, a nested template brace and a
 // regex literal holding a backtick.
@@ -185,66 +188,6 @@ export function scanNode(file, src) {
   return calls;
 }
 
-// PowerShell masking (kw290f, class mmm): a string literal or a comment is text, so its words are blanked and every line number is kept.
-// A $( ) subexpression inside a double-quoted string is code, so it stays. Here-strings and block comments are text too.
-export function maskPs(src) {
-  let out = '';
-  const stack = [{ m: 'code' }];
-  for (let i = 0; i < src.length; i += 1) {
-    const ch = src[i];
-    const nx = src[i + 1];
-    const t = stack[stack.length - 1];
-    const blank = c => (c === '\n' || c === '\r' || c === undefined ? (c ?? ' ') : ' ');
-    if (t.m === 'cmt') { if (ch === '\n') { stack.pop(); out += ch; } else out += ' '; continue; }
-    if (t.m === 'blk') { if (ch === '#' && nx === '>') { stack.pop(); out += '  '; i += 1; } else out += blank(ch); continue; }
-    if (t.m === 'hs') {
-      // kw290i (class ooo): a double-quoted here-string evaluates $( ) like a one-line double-quoted string, so $( opens code here too.
-      if (t.q === '"' && ch === '$' && nx === '(') { stack.push({ m: 'code', sub: true, depth: 0 }); out += '$('; i += 1; continue; }
-      if (ch === t.q && nx === '@' && (i === 0 || src[i - 1] === '\n')) { stack.pop(); out += '  '; i += 1; } else out += blank(ch);
-      continue;
-    }
-    if (t.m === 'sq') {
-      if (ch === "'" && nx === "'") { out += ' ' + blank(nx); i += 1; continue; }
-      if (ch === "'") { stack.pop(); out += ' '; continue; }
-      out += blank(ch); continue;
-    }
-    if (t.m === 'dq') {
-      if (ch === '`') { out += ' ' + blank(nx); i += 1; continue; }
-      if (ch === '"' && nx === '"') { out += ' ' + blank(nx); i += 1; continue; }
-      if (ch === '"') { stack.pop(); out += ' '; continue; }
-      if (ch === '$' && nx === '(') { stack.push({ m: 'code', sub: true, depth: 0 }); out += '$('; i += 1; continue; }
-      out += blank(ch); continue;
-    }
-    // code
-    if (ch === '@' && (nx === "'" || nx === '"') && (src[i + 2] === '\r' || src[i + 2] === '\n')) { stack.push({ m: 'hs', q: nx }); out += '  '; i += 1; continue; }
-    if (ch === '<' && nx === '#') { stack.push({ m: 'blk' }); out += '  '; i += 1; continue; }
-    if (ch === "'") { stack.push({ m: 'sq' }); out += ' '; continue; }
-    if (ch === '"') { stack.push({ m: 'dq' }); out += ' '; continue; }
-    if (ch === '#') { stack.push({ m: 'cmt' }); out += ' '; continue; }
-    if (t.sub && ch === '(') { t.depth += 1; out += ch; continue; }
-    if (t.sub && ch === ')') { if (t.depth === 0) { stack.pop(); out += ' '; continue; } t.depth -= 1; out += ch; continue; }
-    out += ch;
-  }
-  return out;
-}
-
-// Every Invoke-RestMethod or Invoke-WebRequest call in one .ps1 file. Comments, quoted text and function definitions are not calls;
-// the call and its -TimeoutSec are read from the masked code, so a word inside a string never counts as either.
-export function scanPs(file, src) {
-  const raw = src.split(/\r?\n/);
-  const masked = maskPs(src).split(/\r?\n/);
-  const calls = [];
-  raw.forEach((line, idx) => {
-    const code = masked[idx];
-    if (/^function\s+Invoke-/i.test(code.trim())) return;
-    if (!/\bInvoke-(?:RestMethod|WebRequest)\b/i.test(code)) return;
-    let stmt = code;
-    for (let j = idx; j + 1 < masked.length && /[`|]\s*$/.test(masked[j]); j += 1) stmt += '\n' + masked[j + 1];
-    calls.push({ file, line: idx + 1, kind: 'ps', text: line.trim(), ok: /-TimeoutSec\b/i.test(stmt) });
-  });
-  return calls;
-}
-
 // A shell comment ends the command text: a # that starts a word, outside quotes, cuts the rest of the segment.
 function stripComment(s) {
   let quote = null;
@@ -283,7 +226,6 @@ function treeCalls() {
   for (const f of trackedFiles()) {
     if (EXCLUDED.has(f)) continue;
     if (/\.(?:mjs|js|cjs)$/.test(f)) calls.push(...scanNode(f, readFileSync(join(ROOT, f), 'utf8')));
-    else if (/\.ps1$/.test(f)) calls.push(...scanPs(f, readFileSync(join(ROOT, f), 'utf8')));
     else if (/^\.github\/workflows\/[^/]+\.ya?ml$/.test(f)) calls.push(...scanYml(f, readFileSync(join(ROOT, f), 'utf8')));
   }
   return calls;
@@ -302,10 +244,10 @@ test('the witness flags each kind on a red fixture and passes the same kind writ
   assert.equal(scanNode('f.mjs', 'const s = "fetch(url)";').length, 0, 'a call written inside a string is not a call');
   assert.equal(scanNode('f.mjs', '// fetch(url)').length, 0, 'a call written in a comment is not a call');
   assert.equal(scanNode('f.mjs', 'await worker.fetch(request, env);').length, 0, 'a member call is not the global fetch');
-  assert.equal(scanPs('f.ps1', '$r = Invoke-RestMethod -Uri $u').filter(c => !c.ok).length, 1, 'Invoke-RestMethod with no -TimeoutSec');
-  assert.equal(scanPs('f.ps1', '$r = Invoke-RestMethod -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'with -TimeoutSec');
-  assert.equal(scanPs('f.ps1', '$r = Invoke-WebRequest `\n  -Uri $u -TimeoutSec 60').filter(c => !c.ok).length, 0, 'the deadline on a continuation line');
-  assert.equal(scanPs('f.ps1', 'function Invoke-RestMethod { }').length, 0, 'a function definition is not a call');
+});
+
+// The workflow and Node readers: a run line is judged at its command position, and an option counts only at its own level.
+test('a node --test line and a Node call are judged by their command, and an option counts only at its own level', () => {
   assert.equal(scanYml('w.yml', '      - run: node --test scripts/a.test.mjs').filter(c => !c.ok).length, 1, 'node --test with no --test-timeout');
   assert.equal(scanYml('w.yml', '      - run: node --test --test-timeout=300000 scripts/a.test.mjs').filter(c => !c.ok).length, 0, 'with --test-timeout');
   // RED-first for the review's findings: options before --test are still a run; a quoted word is data; a key in a payload is not the option.
@@ -313,7 +255,7 @@ test('the witness flags each kind on a red fixture and passes the same kind writ
   assert.equal(scanYml('w.yml', '      - run: npm ci && node --test scripts/a.test.mjs').filter(c => !c.ok).length, 1, 'a run inside a shell chain');
   assert.equal(scanYml('w.yml', "      roster=$(grep -F 'x' ci.yml | sed -e 's/.*- run: node --test //')").length, 0, 'a sed pattern that quotes node --test is data');
   assert.equal(scanYml('w.yml', '        node --test --experimental-test-coverage --test-timeout=300000 \\').filter(c => !c.ok).length, 0, 'a run block line with its timeout');
-  // RED-first for CodeRabbit 4736630180: an option that sits in a shell comment is no option; a real option followed by a comment still is.
+  // RED-first: an option that sits in a shell comment is no option; a real option followed by a comment still is.
   assert.equal(scanYml('w.yml', '      - run: node --test scripts/a.test.mjs # --test-timeout=1').filter(c => !c.ok).length, 1, 'a timeout inside a shell comment is not the option');
   assert.equal(scanYml('w.yml', '      - run: node --test --test-timeout=300000 scripts/a.test.mjs # the roster').filter(c => !c.ok).length, 0, 'a real timeout before a comment');
   assert.equal(scanNode('f.mjs', 'await fetch(url, { body: JSON.stringify({ signal: true }) });').filter(c => !c.ok).length, 1, 'a signal key in a payload is not the option');
@@ -323,25 +265,7 @@ test('the witness flags each kind on a red fixture and passes the same kind writ
   assert.equal(scanNode('f.mjs', 'const text = `fetch(url) is only words`;').length, 0, 'the words of a template are text');
 });
 
-// kw290f (class mmm): a PowerShell string literal is text. A cmdlet name or a -TimeoutSec inside one is not a call or a deadline; a call inside $( ) in a double-quoted string is code.
-test('a PowerShell call name inside a quoted string is text, not a call; a real call still needs its deadline', () => {
-  const calls = (src) => scanPs('f.ps1', src);
-  assert.equal(calls("$legOut.Add('function Invoke-WebRequest { throw ''x'' }')").length, 0, 'a stub inside a single-quoted string is not a call');
-  assert.equal(calls('$m = "Invoke-RestMethod -Uri x"').length, 0, 'a call name inside a double-quoted string is not a call');
-  assert.equal(calls("$s = 'it''s Invoke-RestMethod'; $r = Invoke-RestMethod -Uri $u").filter(c => !c.ok).length, 1, 'a doubled quote does not end the string: the real call after it is still a call with no deadline');
-  assert.equal(calls("$s = 'a Invoke-RestMethod '' b'").length, 0, 'a doubled quote inside a string keeps the string open: the name after it is still text');
-  assert.equal(calls("$s = '-TimeoutSec 5'; $r = Invoke-RestMethod -Uri $u").filter(c => !c.ok).length, 1, 'a -TimeoutSec inside a string is not the deadline of the real call');
-  assert.equal(calls('$r = Invoke-RestMethod -Uri "https://api.github.com/x"').filter(c => !c.ok).length, 1, 'a real call whose argument is a quoted URL is still a call, and still needs -TimeoutSec');
-  assert.equal(calls('$r = Invoke-RestMethod -Uri "https://api.github.com/x" -TimeoutSec 60').filter(c => !c.ok).length, 0, 'with its deadline, the same call passes');
-  assert.equal(calls('$x = "$(Invoke-RestMethod -Uri $u)"').filter(c => !c.ok).length, 1, 'a call inside $( ) in a double-quoted string is code, and needs its deadline');
-  assert.equal(calls('$x = "say `"Invoke-RestMethod`" here"').length, 0, 'a backtick-escaped quote does not end the string');
-  assert.equal(calls('<#\nInvoke-RestMethod -Uri $u\n#>\n$r = 1').length, 0, 'a name inside a block comment is text');
-  // kw290i (class ooo): a double-quoted here-string evaluates $( ) like a one-line double-quoted string, so a call inside it is code.
-  assert.equal(calls('$m = @"\nstatus: $(Invoke-RestMethod -Uri $u)\n"@\n').filter(c => !c.ok).length, 1, 'a call inside $( ) in a double-quoted here-string is code, and needs its deadline');
-  assert.equal(calls("$m = @'\nstatus: $(Invoke-RestMethod -Uri $u)\n'@\n").length, 0, 'a single-quoted here-string keeps $( ) as text');
-});
-
-test('every outbound call and child-process wait in the tracked tree carries a deadline, or is exempt by name', () => {
+test('every outbound call and child-process wait in the tracked Node scripts carries a deadline, or is exempt by name', () => {
   const missing = treeCalls().filter(c => !c.ok && !exemptionFor(c));
   assert.equal(missing.length, 0,
     `${missing.length} call(s) with no deadline:\n${missing.map(c => `  ${c.file}:${c.line} [${c.kind}] ${c.text}`).join('\n')}`);
@@ -359,7 +283,7 @@ test('each exemption is still in the file it names, with its proof text, and sta
 
 test('each kind is found in the real tree, so no check passes on nothing (non-vacuity per kind)', () => {
   const calls = treeCalls();
-  for (const kind of ['fetch', 'exec', 'spawn', 'ps', 'yml']) {
+  for (const kind of ['fetch', 'exec', 'spawn', 'yml']) {
     assert.ok(calls.some(c => c.kind === kind), `no ${kind} call found in the tree: that check would pass on nothing`);
   }
 });
