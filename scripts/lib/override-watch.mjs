@@ -3,7 +3,7 @@
 // This reads each override's dependent pin from the lockfile and reports every override the dependent already meets or passes. A pin that is not an exact
 // x.y.z version is reported as unread, never as clear: a range cannot be judged, so a person reads it. So is an override whose dependent is missing from the
 // lockfile, or does not name the package: nothing then says what the dependent declares, and an unread override is never a clear one.
-// The dependent is the package the overrides work around (miniflare, the pin Wrangler resolves; docs/DEPLOY.md keeps the table).
+// The dependent is the package the overrides work around (miniflare, the pin Wrangler resolves; docs/DEPLOY.md, "Dependency overrides", names each entry and its reason).
 export const DEPENDENT = 'node_modules/miniflare';
 
 const EXACT = /^(\d+)\.(\d+)\.(\d+)$/;
