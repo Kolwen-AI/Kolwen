@@ -113,7 +113,7 @@ the pointer to it.
 ### Changed
 
 - No workflow merges a Dependabot pull request. The Dependabot auto-merge workflow no longer enables auto-merge for patch or minor bumps, so every bump, major included, waits for the maintainer's review and merge. Its check keeps its name and only reads the bump's metadata.
-- The tools witness checks that each network call in a Stop tool sits inside the body of a `try` that has a `catch`, and its child run takes a declared switch rather than an environment variable.
+- The tools witness checks that each network call in a Stop tool sits inside the body of a `try` that has a `catch`; a call inside a function or a script block written in place needs its own such `try`, inside that function or block, and its child run takes a declared switch rather than an environment variable.
 - Dependabot holds a new npm version for seven days after it is published before it opens a pull request. The hold covers version updates only; GitHub does not hold back a security update.
 - Every helper script under `tools/` states its error mode. A failed request prints a `FAIL <tool>: <message>` line and exits 1 (`rerequest` included); `jobdur` reports each failed run and exits 1 at the end. Before, several tools printed the error and exited 0.
 - **The test suites run on Node 22, 24 and 26 on Linux.** Five Node-suite jobs (`surface`, `rendered`, `reply-language`, `clone-test`, `secret-scan`) run once per Node line, and every leg must pass before the merge gate. Three PowerShell tool witnesses run on Windows, in the `windows-tools` job. The byte-identity check of the brand assets stays on one Node line.
@@ -206,7 +206,8 @@ the pointer to it.
 
 ### Fixed
 
-- Every outbound call and every child-process wait made by the repository's Node scripts and tools now has a deadline, so a stalled request ends its check with an error instead of hanging it.
+- Every outbound call and child-process wait that the repository's deadline scanner reads now has a deadline, so a stalled request ends its check with an error instead of hanging it. The scanner reads Node's `fetch` and child-process waits, the PowerShell requests `Invoke-RestMethod` and `Invoke-WebRequest` with their 5.1 aliases, and the `node --test` lines of the workflows; it does not read Python, shell steps in workflows, or `curl.exe` and `wget.exe` run by name. The known sites among those carry their deadlines in place.
+- The deadline scanner also reads the Windows PowerShell 5.1 aliases `irm`, `iwr`, `curl` and `wget` as the two request cmdlets, each of which needs `-TimeoutSec`.
 - The empty `catch` blocks in the checks now say why they are empty.
 - Rules 13, 16 and 17 read the bodies of comments, `<script>`, `<style>`, `<title>`, `<textarea>` and the other raw-text and RCDATA elements as text, not as markup, through one shared reader. A tag written inside one of them is no longer read as an element or a control. This closes two fail-opens: rule 17 could miss a buy control written after an `<a>` inside such a body, and rule 13 could hash the wrong body after a `<script>` or `<style>` opener inside such data. The check for plan wording, which reads visible text, now also skips comment bodies; script and style bodies were already skipped.
 - The robots `noindex` check decodes numeric character references of any length in the `content` value before it looks for `noindex`, leading zeros included, so `&#110;oindex` is read as `noindex` however many zeros the reference carries.
