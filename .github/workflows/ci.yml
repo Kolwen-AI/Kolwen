@@ -225,7 +225,7 @@ jobs:
   windows-tools:
     name: windows tools (PowerShell 5.1)
     runs-on: windows-latest
-    timeout-minutes: 5 # the two stubbed witnesses (cr-verify, kw-merge) ran in about 1 s each, and the CLI surface witness in 17 s, on one local run under Windows PowerShell 5.1 (5.1.26100) on 2026-12-01; 5 min is the bound, not the estimate
+    timeout-minutes: 30 # the CLI surface witness, the longest step here, was cancelled at this job's old 5-minute clock on CI (run of 88e7fcb, job 143207467606) after 294 s, still running. Local readings of the whole witness under Windows PowerShell 5.1 (5.1.26100.10068) on Windows 11 Pro 10.0.26300, this machine: 769.9 s on 2026-12-02 (red phase, 4 plants failing), 626.4 s on 2026-12-02 (green) and 711 s on 2026-12-02 (final). 30 min is about 2.3 times the slowest reading, for runner variance. Re-size from the first green CI run.
     permissions:
       contents: read
     steps:
@@ -242,6 +242,7 @@ jobs:
         run: ./tools/kw-merge.test.ps1
       - name: cli surface witness (help, CmdletBinding, undeclared parameter refused, every tools/*.ps1)
         shell: powershell
+        timeout-minutes: 25
         run: ./tools/cli-surface.test.ps1
 
   # A single STABLE required-check context (job names drift; this does not).

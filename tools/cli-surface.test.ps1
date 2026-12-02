@@ -74,7 +74,9 @@ function Test-NetworkDeadline($cmd, [string]$short) {
     if ($info.CommandType -eq 'Alias') { $info = $info.ResolvedCommand }
   }
   catch { return $false }
-  foreach ($e in @($cmd.CommandElements)) {
+  $elements = @($cmd.CommandElements)
+  for ($i = 0; $i -lt $elements.Count; $i++) {
+    $e = $elements[$i]
     if ($e -isnot [System.Management.Automation.Language.CommandParameterAst]) { continue }
     $owners = @{}
     foreach ($p in $info.Parameters.Values) {
@@ -82,9 +84,23 @@ function Test-NetworkDeadline($cmd, [string]$short) {
         if ($n.StartsWith($e.ParameterName, [StringComparison]::OrdinalIgnoreCase)) { $owners[$p.Name] = $true }
       }
     }
-    if ($owners.Count -eq 1 -and $owners.ContainsKey('TimeoutSec')) { return $true }
+    if ($owners.Count -eq 1 -and $owners.ContainsKey('TimeoutSec')) {
+      # The value is the argument after a colon (-TimeoutSec:0), or the element after the name (-TimeoutSec 0).
+      $value = if ($null -ne $e.Argument) { $e.Argument } elseif ($i + 1 -lt $elements.Count) { $elements[$i + 1] } else { $null }
+      return (Test-DeadlineValue $value)
+    }
   }
   return $false
+}
+# The value of -TimeoutSec, where it is a literal. The house reads the default of these cmdlets' TimeoutSec, 0, as no time-out (powershell/runtime.md section 1).
+# A literal that is not a number of at least 1 (0, a negative, a word, a bare name with no value) is
+# no deadline. A variable, a parenthesised expression or a splat is not read here, so its value is accepted: a stated limit.
+function Test-DeadlineValue($value) {
+  if ($null -eq $value -or $value -is [System.Management.Automation.Language.CommandParameterAst]) { return $false }
+  if (-not ($value -is [System.Management.Automation.Language.ConstantExpressionAst] -or $value -is [System.Management.Automation.Language.StringConstantExpressionAst])) { return $true }
+  $number = 0.0
+  if (-not [double]::TryParse([string]$value.Value, [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$number)) { return $false }
+  return ($number -ge 1)
 }
 # The lines of the network commands that sit outside a try body and are not stubs: what the try rule reports.
 function Get-NetworkCallsOutsideTry($ast) {
@@ -300,6 +316,12 @@ if (-not $isChild) {
   Invoke-DeadlinePlant 'D13 a module-qualified irm, no deadline' 'try { $z = Microsoft.PowerShell.Utility\irm -Uri $u } catch { }' $true
   Invoke-DeadlinePlant 'D14 the full name Invoke-WebRequest, no deadline' 'try { $z = Invoke-WebRequest -Uri $u } catch { }' $true
   Invoke-DeadlinePlant 'D15 a splatted call with no explicit deadline (a stated false red)' 'try { $z = irm @p } catch { }' $true
+  # N2: a literal 0 is the default of the 5.1 cmdlets, which means no time-out, so it is no deadline; a literal below 1 is the same; a variable is accepted (a stated limit).
+  Invoke-DeadlinePlant 'N2a -TimeoutSec 0 is no deadline' 'try { $z = irm -Uri $u -TimeoutSec 0 } catch { }' $true
+  Invoke-DeadlinePlant 'N2b -TimeoutSec:0 is no deadline' 'try { $z = irm -Uri $u -TimeoutSec:0 } catch { }' $true
+  Invoke-DeadlinePlant 'N2c -TimeoutSec -1 is no deadline' 'try { $z = irm -Uri $u -TimeoutSec -1 } catch { }' $true
+  Invoke-DeadlinePlant 'N2d the alias iwr with -TimeoutSec 0 is no deadline' 'try { $z = iwr -Uri $u -TimeoutSec 0 } catch { }' $true
+  Invoke-DeadlinePlant 'N2e -TimeoutSec with a variable is accepted (a stated limit)' 'try { $z = irm -Uri $u -TimeoutSec $t } catch { }' $false
   Invoke-DeadlinePlant 'P1 a call with -TimeoutSec' 'try { $z = irm -Uri $u -TimeoutSec 5 } catch { }' $false
   Invoke-DeadlinePlant 'P2 an abbreviated -Time for -TimeoutSec' 'try { $z = irm -Uri $u -Time 5 } catch { }' $false
   Invoke-DeadlinePlant 'P3 -TimeoutSec after an inline hashtable with a semicolon' 'try { $z = Invoke-RestMethod -Uri $u -Headers @{ a = 1; b = 2 } -TimeoutSec 60 } catch { }' $false
