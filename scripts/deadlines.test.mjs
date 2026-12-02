@@ -4,11 +4,15 @@
 // needs a timeout or a kill timer named in EXEMPT. PowerShell: Invoke-RestMethod and Invoke-WebRequest need -TimeoutSec, and so do
 // their Windows PowerShell 5.1 aliases irm, iwr, curl and wget (5.1 defines curl and wget as aliases of Invoke-WebRequest, and an alias
 // wins over a program of the same name). A name is a call only at a COMMAND position: the start of a statement or pipeline element,
-// after the operators & and . (dot), after = or (, or after a block's { (not ${ or @{). A name after a command or a parameter (Get-Alias curl)
-// is an argument. A deadline is -TimeoutSec in the same statement or pipeline element as its call (split at ; | and a line break not
-// continued by a backtick), so a second request's deadline does not clear the first. A module qualifier (Microsoft.PowerShell.Utility\irm)
-// is part of the same name. PowerShell limits, stated: a command name quoted or built at run time (& 'irm', & $cmd) is not read; a
-// splatted deadline (irm @p, with -TimeoutSec inside @p) is a false red; a name written as a hashtable value (@{ a = curl }) is read as a call, a false red.
+// after the operators & and . (dot), after = or (, after a block's { (not ${ or @{), or after the words return, throw and exit, which take a
+// pipeline in 5.1 (checked with the 5.1 parser: the word after them is a command). A name after a command or a parameter (Get-Alias curl)
+// is an argument. A deadline is -TimeoutSec in the same element as its call. An element ends at a line break not continued by a backtick,
+// and at ; or | outside ( ), { } and @{ } (so a ; inside a hashtable or a script block does not split it). A second request's deadline does
+// not clear the first. A module qualifier (Microsoft.PowerShell.Utility\irm) is part of the same name.
+// PowerShell limits, stated: a command name quoted or built at run time (& 'irm', & $cmd) is not read; break and continue take a label, not a
+// pipeline, so the word after them is not read; a splatted deadline (irm @p, with -TimeoutSec inside @p) is a false red; a line break inside
+// a multi-line argument ends the element, so a deadline on a later line of that argument is a false red; a name as a hashtable value
+// (@{ a = curl }) is read as a call, since its value runs.
 // READ: .mjs/.js/.cjs files (fetch; execSync, execFileSync, spawnSync; spawn, exec, execFile), .ps1 files (Invoke-RestMethod,
 // Invoke-WebRequest and the aliases above), and the command of a workflow run line (a node --test at a command position). NOT READ: Python (subprocess), curl and
 // other shell inside workflow steps, curl.exe and wget.exe run by name (native programs, not the alias), and every other language. The known sites outside the read set carry their deadlines in place:
@@ -239,19 +243,25 @@ export function maskPs(src) {
 // variable ($irm), a switch (-irm), a dotted or native name (curl.exe), and a definition (function irm); the optional qualifier
 // (Microsoft.PowerShell.Utility\) is part of the same command.
 // A call is a name at a COMMAND position: the start of a statement or pipeline element, or right after the call operators & and .,
-// after = (an assignment), or after ( or a block's {. A ${ or @{ opens a variable or a hashtable, not a block, so a name there is not read.
+// after = (an assignment), after ( or a block's {, or after return, throw or exit (each takes a pipeline; checked with the 5.1 parser).
+// A ${ or @{ opens a variable or a hashtable, not a block, so a name there is not read.
 // The lookahead keeps out a key (curl = 1) and a longer word (curl.exe). A name after a command or a parameter (Get-Alias curl) is an argument.
-const PS_CALL = /(?:^\s*|&\s*|(?:^|\s)\.\s+|=\s*|\(\s*|(?<![$@])\{\s*)((?:[\w.]+\\)?)(Invoke-RestMethod|Invoke-WebRequest|irm|iwr|curl|wget)(?![\w.\-])(?!\s*=(?!=))/gi;
+const PS_CALL = /(?:^\s*|&\s*|(?:^|\s)\.\s+|=\s*|\(\s*|(?<![$@])\{\s*|(?<![\w$.\-])(?:return|throw|exit)\s+)((?:[\w.]+\\)?)(Invoke-RestMethod|Invoke-WebRequest|irm|iwr|curl|wget)(?![\w.\-])(?!\s*=(?!=))/gi;
 
-// The statements and pipeline elements of masked code: a ; or a | or an unescaped line break ends one. A deadline is judged within its own element,
+// The statements and pipeline elements of masked code. An unescaped line break always ends one; a ; or a | ends one only outside ( ), { } and
+// @{ } (depth zero), so a ; inside a call's own hashtable or script block does not split it. A deadline is judged within its own element,
 // so a second request's -TimeoutSec does not clear the first. A backtick at a line end continues the element.
 function psElements(masked) {
   const out = [];
   let start = 0;
+  let depth = 0;
   for (let i = 0; i < masked.length; i += 1) {
     const ch = masked[i];
+    if (ch === '(' || ch === '{') depth += 1;
+    else if ((ch === ')' || ch === '}') && depth > 0) depth -= 1;
     const lineBreak = ch === '\n' && masked[i - 1] !== '`' && !(masked[i - 1] === '\r' && masked[i - 2] === '`');
-    if (ch === ';' || ch === '|' || lineBreak) { out.push({ start, text: masked.slice(start, i) }); start = i + 1; }
+    const separator = depth === 0 && (ch === ';' || ch === '|');
+    if (separator || lineBreak) { out.push({ start, text: masked.slice(start, i) }); start = i + 1; }
   }
   out.push({ start, text: masked.slice(start) });
   return out;
@@ -373,6 +383,24 @@ test('a PowerShell call is judged by its own statement, and a name is a call onl
   assert.equal(bad('irm -Uri ($u) -TimeoutSec 60'), 0, 'a parenthesised argument does not end the statement');
   assert.equal(bad('$r = (irm -Uri $u)'), 1, 'a call after ( is a command: no deadline, so flagged');
   assert.equal(all('& "irm" -Uri $u'), 0, 'a quoted command name is a string, not read: a stated limit');
+  // F3: return, throw and exit take a pipeline, so the word after them is a command (checked with the 5.1 parser).
+  assert.equal(bad('return irm -Uri $u'), 1, 'return takes a pipeline: the call after it is read');
+  assert.equal(bad('function Get-X { return Invoke-RestMethod -Uri $u }'), 1, 'a full name after return in a function is read');
+  assert.equal(bad('throw irm -Uri $u'), 1, 'throw takes a pipeline: the call after it is read');
+  assert.equal(bad('exit iwr -Uri $u'), 1, 'exit takes a pipeline: the call after it is read');
+  assert.equal(bad('RETURN irm -Uri $u'), 1, 'the keyword is case-insensitive');
+  assert.equal(all('returned irm -Uri $u'), 0, 'a word that only begins with return is not the keyword');
+  assert.equal(all('$return = 1; Write-Output exit'), 0, 'return and exit as a variable name or an argument are not keywords');
+  assert.equal(bad('return irm -Uri $u -TimeoutSec 60'), 0, 'return with its deadline passes');
+  // break and continue take a label, not a pipeline: the word after them is not a command.
+  assert.equal(all('break irm -Uri $u'), 0, 'break takes a label, so the word after it is not read');
+  assert.equal(all('continue irm -Uri $u'), 0, 'continue takes a label, so the word after it is not read');
+  // N1: a ; inside a call's own hashtable or script block does not end its element.
+  assert.equal(bad('$r = irm -Uri $u -Headers @{ a = 1; b = 2 } -TimeoutSec 60'), 0, 'a ; inside a hashtable does not split the call from its deadline');
+  assert.equal(bad('$r = irm -Uri $u -Filter { $a; $b } -TimeoutSec 60'), 0, 'a ; inside a script block does not split the call from its deadline');
+  assert.equal(bad('$a = irm -Uri $u -Headers @{ x = 1 }; $b = irm -Uri $v -TimeoutSec 5'), 1, 'a ; at depth zero still splits: the first call has no deadline');
+  // A name as a hashtable value runs, so it is read as a call (the header says so).
+  assert.equal(all('$h = @{ a = curl }'), 1, 'a name as a hashtable value runs, so it is a call');
   assert.equal(scanYml('w.yml', '      - run: node --test scripts/a.test.mjs').filter(c => !c.ok).length, 1, 'node --test with no --test-timeout');
   assert.equal(scanYml('w.yml', '      - run: node --test --test-timeout=300000 scripts/a.test.mjs').filter(c => !c.ok).length, 0, 'with --test-timeout');
   // RED-first for the review's findings: options before --test are still a run; a quoted word is data; a key in a payload is not the option.
