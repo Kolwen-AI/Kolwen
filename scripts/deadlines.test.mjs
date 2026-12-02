@@ -1,4 +1,5 @@
-// Witness for the deadline rule: every outbound call and every child-process wait in a tracked script carries a
+// Witness for the deadline rule in the tracked Node scripts: every outbound call and every child-process wait in a .mjs, .js or .cjs file,
+// and each node --test line of a workflow, carries a
 // deadline set in code (the house deadline rule: a deadline set in code, never the library default).
 // Node: fetch needs a signal; execSync, execFileSync and spawnSync need a timeout; an async child (spawn, exec, execFile)
 // needs a timeout or a kill timer named in EXEMPT. The PowerShell half (Invoke-RestMethod, Invoke-WebRequest and their Windows PowerShell 5.1
@@ -254,7 +255,7 @@ test('a node --test line and a Node call are judged by their command, and an opt
   assert.equal(scanYml('w.yml', '      - run: npm ci && node --test scripts/a.test.mjs').filter(c => !c.ok).length, 1, 'a run inside a shell chain');
   assert.equal(scanYml('w.yml', "      roster=$(grep -F 'x' ci.yml | sed -e 's/.*- run: node --test //')").length, 0, 'a sed pattern that quotes node --test is data');
   assert.equal(scanYml('w.yml', '        node --test --experimental-test-coverage --test-timeout=300000 \\').filter(c => !c.ok).length, 0, 'a run block line with its timeout');
-  // RED-first for CodeRabbit 4736630180: an option that sits in a shell comment is no option; a real option followed by a comment still is.
+  // RED-first: an option that sits in a shell comment is no option; a real option followed by a comment still is.
   assert.equal(scanYml('w.yml', '      - run: node --test scripts/a.test.mjs # --test-timeout=1').filter(c => !c.ok).length, 1, 'a timeout inside a shell comment is not the option');
   assert.equal(scanYml('w.yml', '      - run: node --test --test-timeout=300000 scripts/a.test.mjs # the roster').filter(c => !c.ok).length, 0, 'a real timeout before a comment');
   assert.equal(scanNode('f.mjs', 'await fetch(url, { body: JSON.stringify({ signal: true }) });').filter(c => !c.ok).length, 1, 'a signal key in a payload is not the option');
@@ -264,7 +265,7 @@ test('a node --test line and a Node call are judged by their command, and an opt
   assert.equal(scanNode('f.mjs', 'const text = `fetch(url) is only words`;').length, 0, 'the words of a template are text');
 });
 
-test('every outbound call and child-process wait in the tracked tree carries a deadline, or is exempt by name', () => {
+test('every outbound call and child-process wait in the tracked Node scripts carries a deadline, or is exempt by name', () => {
   const missing = treeCalls().filter(c => !c.ok && !exemptionFor(c));
   assert.equal(missing.length, 0,
     `${missing.length} call(s) with no deadline:\n${missing.map(c => `  ${c.file}:${c.line} [${c.kind}] ${c.text}`).join('\n')}`);
