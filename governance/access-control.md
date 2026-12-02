@@ -17,7 +17,7 @@
 - No workflow merges a Dependabot pull request: `dependabot-auto-merge.yml` merges nothing, and each
   bump waits for the maintainer's review and merge.
 
-**Stated plainly:** the branch rulesets of this repository give no bypass to the repository's own role. The default-branch ruleset (`main-guard`) and the Dependabot ruleset (`dependabot-auto-merge-gate`) have empty bypass lists. A temporary test ruleset lets organisation admins and one app integration bypass its one pull-request rule. The tag ruleset release-tag-creators lets organisation admins and one team create tags; tag-immutable has no bypass. The organisation has one admin, the repository's maintainer, so every organisation-admin bypass above is the maintainer's bypass. Read at the remote on 2026-12-01.
+**Stated plainly:** the branch rulesets of this repository, `dependabot-auto-merge-gate` and `main-guard`, both on the default branch, give no bypass to any actor, and neither gives the repository's own role a bypass. The tag ruleset `release-tag-creators` (npm and py release tags) lets organisation admins and one team create those tags; `tag-immutable` has no bypass. The organisation has one admin, the repository's maintainer, so the organisation-admin bypass on `release-tag-creators` is the maintainer's bypass. Read at the remote on 2026-12-02.
 
 ## Planned
 

@@ -73,8 +73,8 @@ the pointer to it.
   `governance/retention-deletion.md`, now carry one bracketed `[N days]`: no period has been
   chosen, and none is stated as fact.
 - **`governance/change-management.md` said a reviewer inspects every change before it is pushed.**
-  Dependabot patch and minor bumps auto-merge after the required checks pass; the exception and its
-  conditions are now written into that item.
+  Dependabot bumps are merged by no workflow, and the item says so. (An earlier change in this unreleased
+  version described a patch and minor auto-merge; the automatic merge was removed later in the same version.)
 - **`docs/DEPLOY.md` still described unmatched paths answering 200 with the home page.** They have
   answered 404 since the 404 page shipped.
 - **`docs/REPLY-LANGUAGE.md` said its scan proves no hard-coded single-language reply template
@@ -200,7 +200,7 @@ the pointer to it.
   unchanged, and 72 hours returns only if counsel reads the Office's notice as binding providers.
 
 - `wrangler.jsonc` sets `upload_source_maps: true`, so a source map that cannot be resolved fails the upload instead of being skipped. `surface-check` holds that key at the top level of the file.
-- The Dependabot auto-merge step merges only a patch or a minor bump, by an allowlist of those two update types. An update of any other type, including a major bump, waits for a person.
+- The Dependabot auto-merge step was limited to patch and minor bumps by an allowlist. A later change in this unreleased version removed the automatic merge, so no workflow merges a Dependabot bump now (see the Changed entry at the top of this section).
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 
@@ -451,9 +451,10 @@ the pointer to it.
   `workers_dev` change under Changed). Checked by a local
   re-implementation of Cloudflare's documented matching, not against a live preview.
 - Wrangler is pinned as a devDependency in a new `package.json` and `package-lock.json`, at
-  4.136.3 exactly. Dependabot's new `npm` entry checks daily; a patch or minor bump auto-merges
-  once CI is green, through the existing `dependabot-auto-merge.yml`, and a major bump waits for
-  the owner. Dependabot has opened npm pull requests since 2026-09-28.
+  4.136.3 exactly. Dependabot's new `npm` entry checks daily, and a new version is held seven days
+  before it opens a pull request. Dependabot has opened npm pull requests since 2026-09-28. The
+  automatic merge of patch and minor bumps that this entry first described was removed later in this
+  unreleased version (see the Changed entry at the top of this section).
 - A real 404 page, in both languages. An address with no page behind it now answers HTTP 404;
   it used to answer 200 with the home page, so crawlers indexed pages that do not exist.
 - Cache-Control headers for the static assets. The page itself stays on must-revalidate, because
