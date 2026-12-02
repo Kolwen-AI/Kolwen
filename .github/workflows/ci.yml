@@ -109,12 +109,12 @@ jobs:
       matrix:
         node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
     runs-on: ubuntu-latest
-    # Clocks sized 2026-12-02 from 60 completed ci.yml runs of Kolwen-AI/Kolwen (main and pull requests): 121 rendered jobs with a node suffix, node 22 n 40, node 24 n 40, node 26 n 41 (17 older runs carry no node suffix and are not counted).
+    # Clocks sized 2026-12-02 from 60 completed ci.yml runs of Kolwen-AI/Kolwen (main and pull requests) on GitHub-hosted ubuntu-latest runners: 121 rendered jobs with a node suffix, node 22 n 40, node 24 n 40, node 26 n 41 (17 older runs carry no node suffix and are not counted). Re-derive: list the completed runs (GET /repos/Kolwen-AI/Kolwen/actions/workflows/ci.yml/runs?status=completed&per_page=60), read each run's jobs (GET /actions/runs/<id>/jobs), keep the jobs named rendered; a job's or a step's seconds are its completed_at minus started_at.
     # Job seconds, min / median / max: node 22 340 / 427.5 / 527, node 24 355 / 435.5 / 533, node 26 336 / 410 / 531.
-    # Check step (rendered-check.mjs), all nodes: min 34, median about 50, max 75 s. Test step (rendered-check.test.mjs), all nodes: min 277, median about 360, max 469 s.
+    # Check step (rendered-check.mjs), all nodes: min 34, median about 50, max 75 s. Test step (rendered-check.test.mjs), all nodes: min 277, median 368, max 469 s (per node medians 367, 382 and 359).
     # The slow run this sizes for: run 46816558397 on main at 3561108, node 24, job 143239526997. The old 15-minute clock cancelled it at 916 s; its check took 203 s (4.2 times the node 24 median of 48 s) and its test was still running at 691 s.
-    # Factor F = 4, applied to each step's slowest reading and assuming one runner speed for every step. The red sits at 3.3 times the slowest check read, so F = 4 covers it with a margin; the test step's slowdown is assumed, not measured.
-    # Check: 4 x 75 = 300 s, clock 360 s. Test: 4 x 469 = 1876 s, clock 2100 s. Setup and checkout: 4 x 16 s = 64 s, budget 120 s. Job: 120 + 360 + 2100 + post (about 10 s) = 2590 s, clock 2700 s.
+    # Factor F = 4, applied to each step's slowest reading and assuming one runner speed for every step. The red's check (203 s) is 3.3 times node 24's slowest check read (61 s) and 2.7 times the slowest read over all nodes (75 s); F = 4 covers it with a margin on either. The test step's slowdown is assumed, not measured.
+    # Check: 4 x 75 = 300 s, clock 360 s. Test: 4 x 469 = 1876 s, clock 2100 s. Setup, checkout and post steps, job minus check minus test over the 121 readings: max 19 s, so 4 x 19 = 76 s, budget 120 s. Job: 120 + 360 + 2100 = 2580 s, clock 2700 s.
     # A hung step stops on its own clock first: the check at 6 minutes, the test at 35 minutes (its per-test clock fires at 31 min 40 s, see the test step), the job at 45 minutes.
     timeout-minutes: 45
     steps:
