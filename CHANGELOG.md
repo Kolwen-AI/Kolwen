@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- No workflow merges a Dependabot pull request. The Dependabot auto-merge workflow no longer enables auto-merge for patch or minor bumps, so every bump, major included, waits for the maintainer's review and merge. Its check keeps its name and only reads the bump's metadata.
 - The tools witness checks that each network call in a Stop tool sits inside the body of a `try` that has a `catch`, and its child run takes a declared switch rather than an environment variable.
 - Dependabot holds a new npm version for seven days after it is published before it opens a pull request. The hold covers version updates only; GitHub does not hold back a security update.
 - Every helper script under `tools/` states its error mode. A failed request prints a `FAIL <tool>: <message>` line and exits 1 (`rerequest` included); `jobdur` reports each failed run and exits 1 at the end. Before, several tools printed the error and exited 0.

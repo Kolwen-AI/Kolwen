@@ -15,11 +15,8 @@ A change reaches the public site through a fixed path, every step of which is ma
    harness, the clone battery and the house secret scan. The Node test suites run on Node 22, 24 and 26, and the PowerShell tool witnesses run on Windows in the `windows-tools` job. `all-green` gates on all of them. The link checks run beside them as advisory checks that `all-green` does not gate.
 3. CodeQL and Scorecard run on the same push. A coverage report runs on pull requests and pushes to `main` as well; it is report-only and gates nothing, and `all-green` does not include it.
 4. A reviewer inspects before the push, not after — a defect this room named in its own record and
-   corrected. **One carve-out has no human reviewer in its path: a Dependabot bump.**
-   `.github/workflows/dependabot-auto-merge.yml` enables auto-merge under four conditions: the pull
-   request's author is `dependabot[bot]` and no one else; the bump is patch or minor; the merge
-   waits until the required status checks pass (listed in `access-control.md`); and a major bump
-   and every human-authored pull request still wait for a human.
+   corrected. No workflow merges a Dependabot bump: `.github/workflows/dependabot-auto-merge.yml`
+   merges nothing, and the maintainer reviews and merges every bump, patch, minor and major alike.
 5. Cloudflare Workers Builds deploys, and `post-deploy-check.mjs` verifies the live bytes.
 6. A package release additionally requires a signed annotated tag.
 
