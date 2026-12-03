@@ -179,11 +179,11 @@ An override is added only for an advisory the pinned tree cannot yet fix, and it
 
 `scripts/override-watch.test.mjs` runs in CI and fails it once a dependent's pin in `package-lock.json` meets an override, because that override is then due to come out.
 
-The override reaches an `npm ci` install, which reads the lockfile: the CI job `lockfile-install` runs one on each push to `main` (a `.gitignore`-only push excepted) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below), which installs its own tree and still loads `ws` 8.21.0 until a Wrangler release moves `miniflare`'s pin.
+The override reaches an `npm ci` install, which reads the lockfile: the CI job `lockfile-install` runs one, on Linux, on each push to `main` (a `.gitignore`-only push excepted) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below), which installs its own tree and still loads `ws` 8.21.0 until a Wrangler release moves `miniflare`'s pin.
 
 ## Local: only for dev and dry runs, and only pinned
 
-The local start installs nothing into `node_modules/`, which is gitignored; the CI job `lockfile-install` runs `npm ci --ignore-scripts` on its own runner and keeps nothing. Tools are fetched for the length of one
+The local start installs nothing into `node_modules/`, which is gitignored; the CI job `lockfile-install` runs `npm ci --ignore-scripts` on its own Linux runner and keeps nothing. Tools are fetched for the length of one
 command and leave nothing behind to go stale. Take the version from `package.json`, so no second copy of
 the number exists to drift:
 
