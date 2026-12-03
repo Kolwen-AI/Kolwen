@@ -5,10 +5,20 @@ on:
     branches: [main]
     paths:
       - '**.md'
+      - '.markdownlint.json'
+      - '.markdownlint-cli2.jsonc'
+      - '**/.markdownlint.json'
+      - '**/.markdownlint-cli2.jsonc'
+      - '.github/workflows/markdownlint.yml'
   pull_request:
     branches: [main]
     paths:
       - '**.md'
+      - '.markdownlint.json'
+      - '.markdownlint-cli2.jsonc'
+      - '**/.markdownlint.json'
+      - '**/.markdownlint-cli2.jsonc'
+      - '.github/workflows/markdownlint.yml'
 
 permissions:
   contents: read
