@@ -1,6 +1,6 @@
 # CodeRabbit configuration for Kolwen, the public product face of the TheColliery organization.
 #
-# It is the published-code kind of the organization canon (templates/published-code/.coderabbit.yaml, blob 53debda6)
+# It is the published-code kind of the organization canon (templates/published-code/.coderabbit.yaml, blob 36587d0b at d0a640ae, the blob the port read)
 # with that kind's hooks block removed: Kolwen ships no agent-platform hooks (.githooks/ holds git gate hooks, which that
 # block does not restate), and with Kolwen's own path_filters and path_instructions added after the canon's blocks.
 #
