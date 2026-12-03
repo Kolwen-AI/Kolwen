@@ -1218,7 +1218,8 @@ test('a replace ref that changes a commit\'s parent cannot hide it from rev-list
   inTemp((root) => {
     const d = repoIn(root, 'par');
     const base = commitIn(d, { 'a.txt': 'hello\n' }, 'base');
-    const key = commitIn(d, { 'k.txt': `aws = ${SAMPLES['aws-access-key-id']}\n` }, 'key');
+    // The unused binding is dropped ahead of the canon (2026-12-04); the commit is kept, since the chain needs it. Re-take the canon's blob when it carries the same fix.
+    commitIn(d, { 'k.txt': `aws = ${SAMPLES['aws-access-key-id']}\n` }, 'key');
     const top = commitIn(d, { 'other.txt': 'y\n' }, 'clean on top');
     const topTree = run(d, ['rev-parse', `${top}^{tree}`]).trim();
     const skip = run(d, ['commit-tree', topTree, '-p', base, '-m', 'clean on top']).trim();
