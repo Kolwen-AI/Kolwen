@@ -171,6 +171,21 @@ const OLD_extractLinks = (text) => {
   return out;
 };
 const simplify = (links) => links.map((l) => [l.url, l.line]);
+// The two readers agree on every address with no ')' inside it. Where an address holds balanced parentheses (a shields.io badge whose label is "validated_(plugin_folder_...)") the old alternation stops at the first ')', while the
+// one-pass reader balances them (tested by name elsewhere). A file in a room's own tree can hold such an address, so the tree-wide comparison allows exactly that difference and nothing else: same count, same line, and an unequal
+// url only when the old one holds a '(' and is the one-pass url cut at its first ')'. A url with no ')' has no cut.
+const cutAsOld = (url) => { const close = url.indexOf(')'); return close === -1 ? null : url.slice(0, close); };
+const sameLinks = (mine, old) => mine.length === old.length && mine.every(([url, line], i) => line === old[i][1] && (url === old[i][0] || (old[i][0].includes('(') && old[i][0] === cutAsOld(url))));
+const readersAgree = (text) => sameLinks(simplify(extractLinks(text)), simplify(OLD_extractLinks(text)));
+
+// The files the tree-wide comparison reads: what git tracks, so the verdict is the same on every box. A walk of the disk reads every ignored scratch file too (CoalWash: 2,018 markdown files on disk, 19 tracked), and a clone
+// of the same commit then passes on one machine and fails on another. The stated fallback: where the root is no git tree, or git is absent or answers an error, walk the disk (no dot folder, no node_modules). Git's search upward stops at the root's parent (GIT_CEILING_DIRECTORIES), so a root with no .git of its own is not read from the tree around it.
+const walkMarkdown = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.name.startsWith('.') || e.name === 'node_modules' ? [] : e.isDirectory() ? walkMarkdown(path.join(dir, e.name)) : e.name.endsWith('.md') ? [path.join(dir, e.name)] : []));
+const markdownToRead = (root) => {
+  const r = spawnSync('git', ['-C', root, 'ls-files', '-z', '--', '*.md'], { encoding: 'utf8', timeout: 30000, env: childEnv({ GIT_CEILING_DIRECTORIES: path.dirname(root) }) });
+  if (r.error || r.status !== 0) return { source: 'walk', files: walkMarkdown(root) };
+  return { source: 'git', files: r.stdout.split('\0').filter(Boolean).map((f) => path.join(root, f)).filter((f) => fs.existsSync(f)) };
+};
 
 test('the link reader does linear work on the repeated <https:// shapes: steps per character stay bounded, and doubling the text at most doubles the steps -- RED before 29e (b)', () => {
   const shapes = { repeatedAutolink: (n) => '<https://x'.repeat(n), openAutolink: (n) => '<https://' + 'a'.repeat(n) };
@@ -199,12 +214,11 @@ test('positive control: a counted stand-in that rescans from every < is quadrati
 
 test('the one-pass reader returns the same links as the old alternation on every markdown file in this tree and on 3000 seeded texts -- the differential for 29e (b)', () => {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const md = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.name.startsWith('.') || e.name === 'node_modules' ? [] : e.isDirectory() ? md(path.join(dir, e.name)) : e.name.endsWith('.md') ? [path.join(dir, e.name)] : []));
-  const files = md(root);
+  const { files } = markdownToRead(root);
   assert.ok(files.length > 0, 'the walk found the markdown');
   for (const f of files) {
     const text = fs.readFileSync(f, 'utf8');
-    assert.deepEqual(simplify(extractLinks(text)), simplify(OLD_extractLinks(text)), f);
+    assert.ok(readersAgree(text), f);
   }
   let seed = 7;
   const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed / 4294967296; };
@@ -215,6 +229,59 @@ test('the one-pass reader returns the same links as the old alternation on every
     for (let j = 0; j < n; j++) s += pieces[Math.floor(rnd() * pieces.length)];
     assert.deepEqual(simplify(extractLinks(s)), simplify(OLD_extractLinks(s)), JSON.stringify(s));
   }
+});
+
+// The allowance has rows that must be FALSE: with only true rows asserted, four mutants of the function all survived.
+test('the allowance of the tree-wide comparison refuses a real disagreement: a link more on one side, equal urls on different lines, an unequal url that is no prefix, a prefix whose longer url holds no parenthesis', () => {
+  const a = 'https://ex.test/a';
+  assert.equal(sameLinks([[a, 1]], [[a, 1]]), true, 'the control: one equal link');
+  assert.equal(sameLinks([[a, 1], [a + '2', 2]], [[a, 1]]), false, 'a link more on one side');
+  assert.equal(sameLinks([[a, 1]], [[a, 1], [a + '2', 2]]), false, 'a link more on the other side');
+  assert.equal(sameLinks([[a, 1]], [[a, 2]]), false, 'equal urls on different lines');
+  assert.equal(sameLinks([['https://ex.test/b(c)d', 1]], [[a, 1]]), false, 'an unequal url that is not a prefix');
+  assert.equal(sameLinks([[a + 'x', 1]], [[a, 1]]), false, 'a prefix whose longer url holds no parenthesis');
+  assert.equal(sameLinks([[a + '(b)c', 1]], [[a + '(b', 1]]), true, 'the one allowed difference: the old reader stops at the first closing parenthesis');
+  assert.equal(sameLinks([[a + '(b(c))d', 1]], [[a + '(b(c', 1]]), true, 'the same with nested parentheses');
+  assert.equal(sameLinks([[a + '(b)c', 1]], [[a, 1]]), false, 'a prefix shorter than that cut');
+  assert.equal(sameLinks([[a + '(bc', 1]], [[a + '(b', 1]]), false, 'a url with an opening parenthesis and no closing one has no cut');
+  assert.equal(sameLinks([[a + ')b', 1]], [[a, 1]]), false, 'a cut with no opening parenthesis before it');
+});
+
+// The tree-wide leg reads what git tracks (so a box's ignored scratch files do not change the verdict) and walks the disk only where the root is no git tree.
+const GIT_PROBE = spawnSync('git', ['--version'], { encoding: 'utf8', timeout: 10000, env: childEnv() });
+test('the tree-wide leg reads the tracked markdown files only, and falls back to a walk of the disk where the root is no git tree', { skip: GIT_PROBE.status !== 0 && 'no git on this machine' }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fdl-md-'));
+  try {
+    fs.writeFileSync(path.join(dir, 'tracked.md'), '[x](https://ex.test/a)\n');
+    fs.writeFileSync(path.join(dir, 'ignored.md'), '[x](https://ex.test/b)\n');
+    fs.writeFileSync(path.join(dir, '.gitignore'), 'ignored.md\n');
+    const names = (r) => r.files.map((f) => path.basename(f)).sort();
+    const noTree = markdownToRead(dir);
+    assert.equal(noTree.source, 'walk', 'no git tree: the fallback');
+    assert.deepEqual(names(noTree), ['ignored.md', 'tracked.md'], 'the walk reads both');
+    const git = (...args) => spawnSync('git', ['-C', dir, ...args], { encoding: 'utf8', timeout: 30000, env: childEnv() });
+    assert.equal(git('init', '-q').status, 0);
+    assert.equal(git('add', '--', 'tracked.md', '.gitignore').status, 0);
+    const tree = markdownToRead(dir);
+    assert.equal(tree.source, 'git', 'a git tree: the tracked list');
+    assert.deepEqual(names(tree), ['tracked.md'], 'the ignored file is not read');
+    fs.rmSync(path.join(dir, 'tracked.md'));
+    assert.deepEqual(markdownToRead(dir).files, [], 'a tracked file deleted from the disk is not read');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+// A root that holds no .git of its own but sits INSIDE another git tree (a temp folder under a home folder kept in git; a copy of a room put untracked inside another checkout) is not a git tree for this leg: git's search upward
+// stops at the root's parent (GIT_CEILING_DIRECTORIES, as the gate's test does), so the leg walks the disk there and reads the root's own markdown, not the outer tree's tracked list.
+test('a root with no .git that sits inside another git tree is walked, not read from the outer tree (the ceiling stops git\'s search at the root\'s parent) -- RED before 2026-12-03', { skip: GIT_PROBE.status !== 0 && 'no git on this machine' }, () => {
+  const outer = fs.mkdtempSync(path.join(os.tmpdir(), 'fdl-outer-'));
+  try {
+    assert.equal(spawnSync('git', ['-C', outer, 'init', '-q'], { encoding: 'utf8', timeout: 30000, env: childEnv() }).status, 0);
+    const inner = path.join(outer, 'inner'); fs.mkdirSync(inner);
+    fs.writeFileSync(path.join(inner, 'a.md'), '[x](https://ex.test/a)\n');
+    const r = markdownToRead(inner);
+    assert.equal(r.source, 'walk', 'the outer tree is not this root\'s tree');
+    assert.deepEqual(r.files.map((f) => path.basename(f)), ['a.md'], 'the root\'s own markdown is read');
+  } finally { fs.rmSync(outer, { recursive: true, force: true }); }
 });
 
 // ---- 2026-11-03a: the redirect chain honours the skip list, a control character never reaches a FAIL line raw, and a named file is read only as a
