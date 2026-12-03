@@ -5,8 +5,8 @@ name: CI
 # `assets` (regenerate every brand file, fail on any byte difference), `surface` (the room's
 # published-claim laws), `reply-language` (the reply-language harness proving it detects the failure, then
 # a tree scan), `clone-test` (the decap battery's label source of truth and its self-test),
-# `secret-scan` (the house scanner's own tests, then the scan), `rendered` (the 320 px reflow and 200% text checks in a real headless browser)
-# and `windows-tools` (three PowerShell 5.1 witnesses, run on Windows: cr-verify, kw-merge and the CLI surface witness). `all-green` needs all seven and is the stable required context either way.
+# `secret-scan` (the house scanner's own tests, then the scan), `rendered` (the 320 px reflow and 200% text checks in a real headless browser),
+# `windows-tools` (three PowerShell 5.1 witnesses, run on Windows: cr-verify, kw-merge and the CLI surface witness) and `lockfile-install` (`npm ci --ignore-scripts`, proving the lock installs). `all-green` needs all eight and is the stable required context either way.
 
 on:
   push:
@@ -255,11 +255,44 @@ jobs:
         timeout-minutes: 25
         run: ./tools/cli-surface.test.ps1
 
+  # The lockfile install. A change to package.json or package-lock.json is proven here by an install on the runner, not by a reading
+  # of the two files. `npm ci` first checks that the locked packages satisfy package.json's dependencies and overrides, and stops before it fetches
+  # anything when they do not. It does not compare the lock's own root record with package.json (seen twice, locally). Then it installs exactly
+  # the versions the lock names, each tarball checked against the integrity the lock records. `--ignore-scripts`: no install
+  # script runs on the runner, so a package's postinstall step fetches and builds nothing here.
+  # Its own job, not a step of `assets`: a different claim, its own clock, and `all-green` gates it through `needs`.
+  # One Node major, 24, the same as `assets`, the room's other single-Node job. This step proves the lock, not a runtime, so the Node
+  # matrix of the suites does not multiply it; 24 is an LTS line in Maintenance, which the Node matrix rule (node/runtime.md section 6) admits.
+  lockfile-install:
+    name: lockfile install (npm ci --ignore-scripts, node 24)
+    runs-on: ubuntu-latest
+    # Bounds, set before any run: checkout and setup-node take about 20 s (the other single-step-pair jobs read 9 to 11 s for the same two steps).
+    # The install downloads every tarball the runner's platform (Linux x64) needs from package-lock.json, and a cold cache is the slow case; the
+    # step's own bound is 10 minutes, and the job's 15 minutes is that plus 5 for the rest.
+    # Reading so far: one run, job 143920198018 (run 47008579997, pull request, head 3d93ba5): the job 24 s, the npm ci step 4 s.
+    # Re-size after 11 successful runs, stating the slowest of those 11 for each figure, as the other single-Node jobs of this file are recorded.
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      # Install from the lock as it is committed: no `npm install`, which may rewrite the lock. A lock whose locked packages do not satisfy
+      # package.json fails here with npm's own sync message, before any download; a stale root record alone does not fail it. Only the runner's
+      # platform's optional packages are fetched, so the other platforms' tarballs are not integrity-checked here.
+      - name: npm ci (lockfile install, no install scripts)
+        timeout-minutes: 10 # first bound; see the job comment
+        run: npm ci --ignore-scripts
+
   # A single STABLE required-check context (job names drift; this does not).
   # Rulesets require `all-green`, never the per-job names.
   all-green:
     name: all-green
-    needs: [assets, surface, rendered, reply-language, clone-test, secret-scan, windows-tools]
+    needs: [assets, surface, rendered, reply-language, clone-test, secret-scan, windows-tools, lockfile-install]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5 # LWK-216: max 5 s over 11 runs

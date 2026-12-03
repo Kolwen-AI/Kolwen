@@ -172,18 +172,18 @@ only on a push touching `web/`, `wrangler.jsonc` or the checker, and a bump touc
 ### Dependency overrides
 
 `package.json` has one `overrides` entry today, the flat key `"ws": "8.23.0"`, for GHSA-37g9-w4hg-h9qr, which `ws` 8.21.0 carries. A flat key holds `ws` at 8.23.0 for every package that depends on it. In the lockfile that is `miniflare`, which pins `ws` 8.21.0 exactly, so the entry comes out once `miniflare` pins 8.23.0 or later. `scripts/override-watch.test.mjs` reads that pin and fails then. The `undici` override came out with Wrangler 4.156.0, because
-`miniflare` now declares `undici` 7.30.1 itself. The `ws` and `undici` packages reach the Worker's build tooling
-only through Wrangler's own dependencies (`ws` through `miniflare`; `undici` through `miniflare` and `@cloudflare/workers-utils`), and both are development dependencies: the deployed code is static
+`miniflare` then declared `undici` 7.30.1 itself. In the locked tree the packages that declare `undici` are `wrangler`, `miniflare` and `@cloudflare/workers-utils`, each at 7.30.2, and the installed `undici` is 7.30.2. The `ws` and `undici` packages reach the Worker's build tooling
+only through Wrangler's own dependencies (`ws` through `miniflare`; `undici` through `wrangler`, `miniflare` and `@cloudflare/workers-utils`), and both are development dependencies: the deployed code is static
 assets and `worker/index.mjs`, which imports nothing from either, so nothing it deploys loads them.
 An override is added only for an advisory the pinned tree cannot yet fix, and it comes out once the pin it works around is fixed.
 
 `scripts/override-watch.test.mjs` runs in CI and fails it once a dependent's pin in `package-lock.json` meets an override, because that override is then due to come out.
 
-The override reaches an `npm ci` install, which reads the lockfile, and the dependency scans that read the lockfile: Dependabot, and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below), which installs its own tree and still loads `ws` 8.21.0 until a Wrangler release moves `miniflare`'s pin.
+The override reaches an `npm ci` install, which reads the lockfile: the CI job `lockfile-install` runs one, on Linux, on each push to `main` (a `.gitignore`-only push excepted) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below). When no matching Wrangler is installed, which the documented local flow leaves true, that run installs its own tree and still loads `ws` 8.21.0 until a Wrangler release moves `miniflare`'s pin.
 
 ## Local: only for dev and dry runs, and only pinned
 
-Nothing here installs `node_modules/`, which is gitignored. Tools are fetched for the length of one
+The local start installs nothing into `node_modules/`, which is gitignored; the CI job `lockfile-install` runs `npm ci --ignore-scripts` on its own Linux runner and keeps nothing. Tools are fetched for the length of one
 command and leave nothing behind to go stale. Take the version from `package.json`, so no second copy of
 the number exists to drift:
 
@@ -200,7 +200,7 @@ day it runs, so two people on the same task get two different tools and neither 
 other.
 
 An `overrides` entry in `package.json`, when one is present, applies to an `npm ci` install, which reads the lockfile.
-It does not reach an `npx wrangler@<version>` run, which installs its own tree.
+It does not reach an `npx wrangler@<version>` run that installs its own tree. When a matching Wrangler is already installed, locally or globally, `npx` uses that copy.
 
 **`wrangler deploy` from a laptop is not the production path** and should not be used as one. It
 uploads `web/` as it sits on disk, untracked files included, where Workers Builds deploys from a
