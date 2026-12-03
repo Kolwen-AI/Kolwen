@@ -206,6 +206,8 @@ the pointer to it.
 
 - CI installs the committed lockfile with `npm ci --ignore-scripts` on Node 24, on Linux, in a job of its own (`lockfile-install`) that `all-green` gates. The install proves that the locked packages satisfy `package.json`'s dependencies and overrides, and that each tarball npm installs matches the integrity the lock records. An optional package whose install fails is skipped, not failed, so the job does not prove that every optional package installed. It does not compare the lock's root record with `package.json`, and no install script runs.
 
+- The secret scanner and its tests, the push gate's bare-URL remote handling, the markdownlint trigger paths and the CodeRabbit code-guidelines comment are taken from the organization canon (`TheColliery/.github`, `templates/published-code`, `d0a640ae`), except one unused binding dropped from the scanner's test file, a named divergence. The front-door test takes the canon's cases that this room's reader meets, not all of them.
+
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 
 ### Fixed

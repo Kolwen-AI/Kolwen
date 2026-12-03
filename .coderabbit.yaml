@@ -1,6 +1,6 @@
 # CodeRabbit configuration for Kolwen, the public product face of the TheColliery organization.
 #
-# It is the published-code kind of the organization canon (templates/published-code/.coderabbit.yaml, blob 53debda6)
+# It is the published-code kind of the organization canon (templates/published-code/.coderabbit.yaml, blob 36587d0b at d0a640ae, the blob the port read)
 # with that kind's hooks block removed: Kolwen ships no agent-platform hooks (.githooks/ holds git gate hooks, which that
 # block does not restate), and with Kolwen's own path_filters and path_instructions added after the canon's blocks.
 #
@@ -44,11 +44,12 @@ knowledge_base:
   learnings:
     scope: local
     approval_delay: 30
-  # Code guidelines off, on the owner's law of 2026-10-08 (the same law as above): since 2026-10-05 CodeRabbit
-  # reads a SKILL.md at skills/<name>/ in the repository root as an Agent Skill code guideline, and CLAUDE.md, AGENTS.md
-  # and the rules folder of an agent as agent rule files, so the product under review becomes the reviewer's own rule.
-  # filePatterns can only add patterns, never drop a default, so this switch is the only way to stop it
-  # (docs.coderabbit.ai/knowledge-base/code-guidelines, read 2026-10-21).
+  # Code guidelines off, on the owner's law of 2026-10-08 (the same law as above): CodeRabbit reads a repository's agent files as code
+  # guidelines, so the product under review can become the reviewer's own rule. The vendor's page (docs.coderabbit.ai/knowledge-base/
+  # code-guidelines, read 2026-12-02, the organization canon's reading): a SKILL.md in its own folder under .agents, .claude, .codex, .cursor,
+  # .gemini or .github skills/ at the repository root is read with no configuration; a plain skills/<name>/SKILL.md is not, until an AGENTS.md
+  # links it or filePatterns names it. filePatterns adds to the defaults and never replaces them (an empty list keeps them), so this switch is
+  # the only way to stop them.
   code_guidelines:
     enabled: false
 reviews:

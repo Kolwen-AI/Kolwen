@@ -5,10 +5,20 @@ on:
     branches: [main]
     paths:
       - '**.md'
+      - '.markdownlint.json'
+      - '.markdownlint-cli2.jsonc'
+      - '**/.markdownlint.json'
+      - '**/.markdownlint-cli2.jsonc'
+      - '.github/workflows/markdownlint.yml'
   pull_request:
     branches: [main]
     paths:
       - '**.md'
+      - '.markdownlint.json'
+      - '.markdownlint-cli2.jsonc'
+      - '**/.markdownlint.json'
+      - '**/.markdownlint-cli2.jsonc'
+      - '.github/workflows/markdownlint.yml'
 
 permissions:
   contents: read
@@ -28,6 +38,9 @@ jobs:
         with:
           persist-credentials: false  # LWK-168: read-only lint, no git operation needs the token
       - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        # The organization canon blocks since 2026-12-01 and has no continue-on-error. This room stays report-only, a named divergence: its findings
+        # (10 on the last run) sit in the legal sources (TERMS.md, PRIVACY.md, legal/thai-7day-clause.md), whose edits pass
+        # counsel. The cleanup belongs to the room's legal-text unit, and the line goes when that unit clears them.
         continue-on-error: true  # report-only: a focused markdownlint cleanup is a separate pass
         with:
           globs: '**/*.md'
