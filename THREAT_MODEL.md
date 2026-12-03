@@ -34,7 +34,7 @@ published from outside this tree, so its code is not here.
 | Response headers and CSP | `web/_headers` | One `/*` rule carries the Content-Security-Policy, Referrer-Policy, Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy and Permissions-Policy. A rule for preview hosts sets `X-Robots-Tag: noindex` on the static assets; the Worker's own responses on those hosts get it from `secured()`, not from this file. Other rules set cache lifetimes. |
 | Redirects | `web/_redirects` | Moves old paths to current pages. |
 | Published-claim checks | `scripts/surface-check.mjs` | The numbered rules are the list of record for what the tree may claim. It runs in CI, whose `all-green` job is a required status check on `main` (a GitHub rule, outside this tree). |
-| Secret scan | `scripts/secret-gate.mjs`, `scripts/lib/secret-scan.mjs` | Scans the tree, and with `--pre-push` the added lines, messages and tags of the commits being pushed. |
+| Secret scan | `scripts/secret-gate.mjs`, `scripts/lib/secret-scan.mjs` | Scans the tree, and with `--pre-push` the added lines, messages and tags of the commits being pushed. A push to a bare URL, with no remote name, is read whole. |
 | Page rendering | `scripts/legal-pages.mjs` | Renders all seven pages under `web/` from their sources (TERMS.md, PRIVACY.md, the clause file, CHANGELOG.md, `web-src/` and its language catalogue), and fails if a generated file is not the render of its source. |
 | Post-deploy check | `scripts/post-deploy-check.mjs` | Reads the live site's headers and pages after a deploy. |
 | Hooks | `.githooks/pre-commit`, `.githooks/pre-push` | Run the secret scan and the surface check. A clone enables them with `core.hooksPath`. |
