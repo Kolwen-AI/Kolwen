@@ -204,7 +204,7 @@ the pointer to it.
 - `wrangler.jsonc` sets `upload_source_maps: true`, so a source map that cannot be resolved fails the upload instead of being skipped. `surface-check` holds that key at the top level of the file.
 - The Dependabot auto-merge step was limited to patch and minor bumps by an allowlist. A later change in this unreleased version removed the automatic merge, so no workflow merges a Dependabot bump now (see the first Changed entry of this version).
 
-- CI installs the committed lockfile with `npm ci --ignore-scripts` on Node 24, on Linux, in a job of its own (`lockfile-install`) that `all-green` gates. The install proves that the locked packages satisfy `package.json`'s dependencies and overrides, and that each tarball it fetches matches the integrity the lock records. It does not compare the lock's root record with `package.json`, and no install script runs.
+- CI installs the committed lockfile with `npm ci --ignore-scripts` on Node 24, on Linux, in a job of its own (`lockfile-install`) that `all-green` gates. The install proves that the locked packages satisfy `package.json`'s dependencies and overrides, and that each tarball npm installs matches the integrity the lock records. An optional package whose install fails is skipped, not failed, so the job does not prove that every optional package installed. It does not compare the lock's root record with `package.json`, and no install script runs.
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 
