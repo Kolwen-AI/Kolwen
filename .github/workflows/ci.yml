@@ -258,8 +258,10 @@ jobs:
   # The lockfile install. A change to package.json or package-lock.json is proven here by an install on the runner, not by a reading
   # of the two files. `npm ci` first checks that the locked packages satisfy package.json's dependencies and overrides, and stops before it fetches
   # anything when they do not. It does not compare the lock's own root record with package.json (seen twice, locally). Then it installs exactly
-  # the versions the lock names, each tarball checked against the integrity the lock records. `--ignore-scripts`: no install
-  # script runs on the runner, so a package's postinstall step fetches and builds nothing here.
+  # the versions the lock names. Each tarball npm installs is checked against the integrity the lock records. An optional package whose install
+  # fails is skipped, not failed: npm's package.json docs say an optionalDependencies entry proceeds "if it cannot be found or fails to install",
+  # so this job does not prove that every optional package of the runner's platform installed. `--ignore-scripts`: no install script runs on
+  # the runner, so a package's postinstall step fetches and builds nothing here.
   # Its own job, not a step of `assets`: a different claim, its own clock, and `all-green` gates it through `needs`.
   # One Node major, 24, the same as `assets`, the room's other single-Node job. This step proves the lock, not a runtime, so the Node
   # matrix of the suites does not multiply it; 24 is an LTS line in Maintenance, which the Node matrix rule (node/runtime.md section 6) admits.
@@ -283,7 +285,8 @@ jobs:
           node-version: 24
       # Install from the lock as it is committed: no `npm install`, which may rewrite the lock. A lock whose locked packages do not satisfy
       # package.json fails here with npm's own sync message, before any download; a stale root record alone does not fail it. Only the runner's
-      # platform's optional packages are fetched, so the other platforms' tarballs are not integrity-checked here.
+      # platform's optional packages are fetched, so the other platforms' tarballs are not integrity-checked here, and an optional package of this
+      # platform whose install fails is skipped, not failed (see the job comment).
       - name: npm ci (lockfile install, no install scripts)
         timeout-minutes: 10 # first bound; see the job comment
         run: npm ci --ignore-scripts
