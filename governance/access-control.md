@@ -9,6 +9,7 @@
 ## Today
 
 - The default branch cannot be deleted or force-pushed (`main-guard`).
+- The house takes a change to the default branch only through a pull request, never a direct push (card BB-722, in force 2026-12-03; the ruleset is read on GitHub, not in this tree).
 - Tags cannot be updated or deleted by anyone, with **no bypass** (`tag-immutable`).
 - Required status checks gate the default branch (`all-green`, `analyze (javascript)`). The link checks (`link-check`, and `front-door-links` when a front door or its script changes) run on pull requests as advisory checks, not required ones.
 - Package publishing needs no human credential: OIDC, scoped to this repository.

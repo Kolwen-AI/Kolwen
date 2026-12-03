@@ -7,7 +7,7 @@ dependency (see "Dependency overrides" below); it declares no runtime dependency
 
 ## Production: Workers Builds, on push to main
 
-**Pushing to `main` is the deploy.** Cloudflare's Workers Builds integration watches the
+**Merging to `main` is the deploy.** A change reaches `main` only through a pull request (card BB-722), and that merge is the push that Cloudflare's Workers Builds integration watches the
 repository and republishes the site. Nobody runs a deploy command by hand, and nobody needs
 credentials on their machine to ship.
 
@@ -166,7 +166,7 @@ edits `package.json` and the lockfile, and CI runs on it. No workflow merges it:
 reviews and merges every bump**, patch, minor or major alike, and the pull request is assigned to the
 maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
 
-**A bump deploys without `deploy-check`.** Every push to `main` deploys, but `deploy-check` runs
+**A bump deploys without `deploy-check`.** Every change that reaches `main` deploys, but `deploy-check` runs
 only on a push touching `web/`, `wrangler.jsonc` or the checker, and a bump touches none of them.
 
 ### Dependency overrides
