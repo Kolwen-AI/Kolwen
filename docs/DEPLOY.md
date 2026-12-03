@@ -179,7 +179,7 @@ An override is added only for an advisory the pinned tree cannot yet fix, and it
 
 `scripts/override-watch.test.mjs` runs in CI and fails it once a dependent's pin in `package-lock.json` meets an override, because that override is then due to come out.
 
-The override reaches an `npm ci` install, which reads the lockfile: the CI job `lockfile-install` runs one, on Linux, on each push to `main` (a `.gitignore`-only push excepted) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below), which installs its own tree and still loads `ws` 8.21.0 until a Wrangler release moves `miniflare`'s pin.
+The override reaches an `npm ci` install, which reads the lockfile: the CI job `lockfile-install` runs one, on Linux, on each push to `main` (a `.gitignore`-only push excepted) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below). When no matching Wrangler is installed, which the documented local flow leaves true, that run installs its own tree and still loads `ws` 8.21.0 until a Wrangler release moves `miniflare`'s pin.
 
 ## Local: only for dev and dry runs, and only pinned
 
@@ -200,7 +200,7 @@ day it runs, so two people on the same task get two different tools and neither 
 other.
 
 An `overrides` entry in `package.json`, when one is present, applies to an `npm ci` install, which reads the lockfile.
-It does not reach an `npx wrangler@<version>` run, which installs its own tree.
+It does not reach an `npx wrangler@<version>` run that installs its own tree. When a matching Wrangler is already installed, locally or globally, `npx` uses that copy.
 
 **`wrangler deploy` from a laptop is not the production path** and should not be used as one. It
 uploads `web/` as it sits on disk, untracked files included, where Workers Builds deploys from a
