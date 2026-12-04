@@ -288,7 +288,9 @@ if (-not $isChild) {
   if ($crb2.Out -notmatch "kw-merge\.test\.ps1: a Stop tool that calls a network cmdlet") { Write-Output "PASS kw-merge.test.ps1 mutant CR-b2: prose naming a cmdlet in a block comment is not a network call" }
   else { Write-Output "FAIL kw-merge.test.ps1 mutant CR-b2: prose naming a cmdlet in a block comment was read as a network call (exit $($crb2.Code))"; $fails++ }
   # The deadline rule, read from the parse tree. A plant appends one line to qa-body.ps1 (a Stop tool; each call is wrapped in try, so only the deadline rule speaks).
-  # A flagged plant expects the deadline finding on the appended line; a pass plant expects no deadline finding anywhere in the mutant's output.
+  # A flagged plant expects the deadline finding on the appended line; a pass plant expects no deadline finding anywhere in the mutant's output AND a clean exit (0), so a line that breaks the mutant's parse does not pass.
+  # A pass plant is clean only when no deadline finding is printed AND the mutant exits 0. Without the exit check a plant that breaks the mutant's parse ("does not parse", no deadline scan) reads as clean.
+  function Test-PassPlantClean([string]$Out, [int]$Code) { return (($Out -notmatch 'has no -TimeoutSec') -and ($Code -eq 0)) }
   function Invoke-DeadlinePlant([string]$Label, [string]$Line, [bool]$Flag) {
     $at = @([System.IO.File]::ReadAllLines((Join-Path $PSScriptRoot 'qa-body.ps1'), [System.Text.Encoding]::UTF8)).Count + 1
     $run = Invoke-MutantRun 'qa-body.ps1' ({ param($l) @($l) + @($Line) }.GetNewClosure())
@@ -297,8 +299,8 @@ if (-not $isChild) {
       else { Write-Output "FAIL qa-body.ps1 deadline plant ${Label}: not flagged on line $at (exit $($run.Code))"; $script:fails++ }
     }
     else {
-      if ($run.Out -notmatch 'has no -TimeoutSec') { Write-Output "PASS qa-body.ps1 deadline plant ${Label}: not flagged" }
-      else { Write-Output "FAIL qa-body.ps1 deadline plant ${Label}: flagged, and it has a deadline or is not a call (exit $($run.Code))"; $script:fails++ }
+      if (Test-PassPlantClean $run.Out $run.Code) { Write-Output "PASS qa-body.ps1 deadline plant ${Label}: not flagged, and the mutant ran clean (exit 0)" }
+      else { Write-Output "FAIL qa-body.ps1 deadline plant ${Label}: flagged, or the mutant did not run clean (exit $($run.Code))"; $script:fails++ }
     }
   }
   Invoke-DeadlinePlant 'D1 two calls on one line in a try body, only the second has a deadline' 'try { $a = irm -Uri $u; $b = irm -Uri $v -TimeoutSec 5 } catch { }' $true
@@ -331,6 +333,10 @@ if (-not $isChild) {
   Invoke-DeadlinePlant 'P7 Get-Alias naming irm is not a call to irm' '$s = Get-Alias irm' $false
   Invoke-DeadlinePlant 'P8 a variable named $irm is not a call' '$irm = 1' $false
   Invoke-DeadlinePlant 'P9 curl.exe run by name is a native program, not the alias' '$s = curl.exe -s $u' $false
+  # R1 (expected-red, a standing guard): a line that does not parse makes the mutant exit 1 with no deadline scan. The pass rule must refuse it; the leg passes when it does.
+  $r1 = Invoke-MutantRun 'qa-body.ps1' ({ param($l) @($l) + @('try { $z = irm -Uri $u -TimeoutSec 5') }.GetNewClosure())
+  if (-not (Test-PassPlantClean $r1.Out $r1.Code)) { Write-Output "PASS qa-body.ps1 deadline plant R1 an unparsable pass plant is refused by the pass rule (mutant exit $($r1.Code))" }
+  else { Write-Output "FAIL qa-body.ps1 deadline plant R1: the pass rule accepted an unparsable plant as clean (exit $($r1.Code))"; $script:fails++ }
   # N4 (kw291d): a child run names the legs it skipped. Run with the argument on unmodified tools: the summary must say so.
   $n4 = Invoke-MutantRun 'joblog.ps1' { param($l) $l }
   if ($n4.Out -match 'SKIPPED') { Write-Output "PASS child summary names the skipped legs" }
