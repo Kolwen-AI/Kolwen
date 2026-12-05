@@ -208,6 +208,8 @@ the pointer to it.
 
 - The secret scanner and its tests, the push gate's bare-URL remote handling, the markdownlint trigger paths and the CodeRabbit code-guidelines comment are taken from the organization canon (`TheColliery/.github`, `templates/published-code`, `d0a640ae`), except one unused binding dropped from the scanner's test file, a named divergence. The front-door test takes the canon's cases that this room's reader meets, not all of them.
 
+- The token helpers under `tools/` accept only `GITHUB_READ_TOKEN_KOLWEN_AI` and `GITHUB_TOKEN`; the bare old name `GITHUB_READ_TOKEN` is refused, with a refusal leg in the node and PowerShell tool tests.
+
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 
 ### Fixed
