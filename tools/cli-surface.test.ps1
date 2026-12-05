@@ -337,6 +337,21 @@ if (-not $isChild) {
   $r1 = Invoke-MutantRun 'qa-body.ps1' ({ param($l) @($l) + @('try { $z = irm -Uri $u -TimeoutSec 5') }.GetNewClosure())
   if (-not (Test-PassPlantClean $r1.Out $r1.Code)) { Write-Output "PASS qa-body.ps1 deadline plant R1 an unparsable pass plant is refused by the pass rule (mutant exit $($r1.Code))" }
   else { Write-Output "FAIL qa-body.ps1 deadline plant R1: the pass rule accepted an unparsable plant as clean (exit $($r1.Code))"; $script:fails++ }
+  # The PowerShell token library (github-token.ps1): Get-GitHubToken refuses a name outside its set by parameter validation, and accepts a name in it.
+  # Run in a scope of its own; the process variable it stubs is restored after.
+  $gt = & {
+    . (Join-Path $PSScriptRoot 'github-token.ps1')
+    $savedTok = [Environment]::GetEnvironmentVariable('GITHUB_TOKEN', 'Process')
+    try {
+      [Environment]::SetEnvironmentVariable('GITHUB_TOKEN', 'stub-write-token', 'Process')
+      $refused = $false
+      try { Get-GitHubToken -Name 'GITHUB_READ_TOKEN' | Out-Null } catch { $refused = ($_.FullyQualifiedErrorId -like 'ParameterArgumentValidationError*') }
+      $accepted = ((Get-GitHubToken -Name 'GITHUB_TOKEN') -eq 'stub-write-token')
+      [pscustomobject]@{ Refused = $refused; Accepted = $accepted }
+    } finally { [Environment]::SetEnvironmentVariable('GITHUB_TOKEN', $savedTok, 'Process') }
+  }
+  if ($gt.Refused -and $gt.Accepted) { Write-Output 'PASS github-token.ps1: Get-GitHubToken refuses a name outside its set by validation, and accepts one in it' }
+  else { Write-Output "FAIL github-token.ps1: refused=$($gt.Refused) accepted=$($gt.Accepted) (a name outside the set must fail validation, a name in it must not)"; $fails++ }
   # N4 (kw291d): a child run names the legs it skipped. Run with the argument on unmodified tools: the summary must say so.
   $n4 = Invoke-MutantRun 'joblog.ps1' { param($l) $l }
   if ($n4.Out -match 'SKIPPED') { Write-Output "PASS child summary names the skipped legs" }

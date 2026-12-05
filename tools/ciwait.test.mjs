@@ -9,17 +9,18 @@ import { githubToken } from './github-token.mjs';
 
 // The token helper (C194b-1): the process environment first, the Windows User environment on Windows, and a plain error naming the variable.
 test('githubToken returns the process environment value without a shell', () => {
-  const saved = process.env.GITHUB_READ_TOKEN;
+  const saved = process.env.GITHUB_TOKEN;
   try {
-    process.env.GITHUB_READ_TOKEN = 'stub-read-token';
-    assert.equal(githubToken('GITHUB_READ_TOKEN'), 'stub-read-token');
+    process.env.GITHUB_TOKEN = 'stub-write-token';
+    assert.equal(githubToken('GITHUB_TOKEN'), 'stub-write-token');
   } finally {
-    if (saved === undefined) delete process.env.GITHUB_READ_TOKEN; else process.env.GITHUB_READ_TOKEN = saved;
+    if (saved === undefined) delete process.env.GITHUB_TOKEN; else process.env.GITHUB_TOKEN = saved;
   }
 });
 
 test('githubToken refuses any name other than the two house token names', () => {
   assert.throws(() => githubToken('PATH'), /unknown token name: PATH/);
+  assert.throws(() => githubToken('GITHUB_READ_TOKEN'), /unknown token name: GITHUB_READ_TOKEN/);
   assert.throws(() => githubToken('GITHUB_READ_TOKEN; calc'), /unknown token name/);
 });
 
