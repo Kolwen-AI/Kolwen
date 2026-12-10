@@ -36,6 +36,8 @@ own RECORD, not its software, so mapping it to a SemVer bump would be wrong. It 
 file's stated rule—add a forward-pointing note, never edit the old text—to a claim made in a
 commit body rather than to a released entry.
 
+- The chargeback paragraph of the Terms now waits for legal review, in English and Thai. The public terms pages show a pending line in its place.
+
 - **`PRIVACY.md` printed a measurement that was not true.** It said `grep -n 'main' wrangler.jsonc`
   "returns nothing". The command matches a comment line that says the site deploys on a push to
   main, so it returned a line, and did so before this sitting. The page now names the check that
