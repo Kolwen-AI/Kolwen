@@ -58,7 +58,7 @@ labelled cutoff must FAIL, and a conforming chip must PASS. Measured:
 **Why dated events and not an accuracy benchmark:** a relabelled chip is as clever as the chip it
 really is, so a capability score cannot expose it. Only knowledge of dated events can.
 
-**CI:** the self-test runs on every push, in two halves, and CI proves only the first.
+**CI:** the self-test runs on every push (an auto-merged bump starts no push run), in two halves, and CI proves only the first.
 
 - **Fixture-free legs—run unconditionally, and fail the job on any failure.** The wrong-chip and
   conforming adapters are run against a small synthetic block set written for the check (it

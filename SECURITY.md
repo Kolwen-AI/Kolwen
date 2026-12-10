@@ -99,7 +99,7 @@ checkable rather than asserted:
 - CodeQL, OpenSSF Scorecard and Dependabot run here. The ruleset `dependabot-auto-merge-gate` on `main`
   requires the `all-green` and `analyze (javascript)` checks, and `main-guard` blocks deletion and
   force-push. Neither gives the repository's own role a bypass (`governance/access-control.md`). No
-  workflow merges a Dependabot pull request; the maintainer reviews and merges each one. The link checks (`link-check`, and `front-door-links` when a front door or its script changes) also run on pull requests, as advisory checks and not required ones.
+  workflow merges a Dependabot pull request, except one whose only change is a patch or minor bump of `wrangler`, which merges once the checks the `main` ruleset requires have passed; the maintainer reviews and merges each other one. The link checks (`link-check`, and `front-door-links` when a front door or its script changes) also run on pull requests, as advisory checks and not required ones.
 
 ## Independent Scanning—NVIDIA SkillSpector
 
