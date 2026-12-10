@@ -17,6 +17,9 @@ on:
       # Only a change to what is served can make the live page wrong.
       - 'web/**'
       - 'wrangler.jsonc'
+      # Workers Builds deploys with the pinned wrangler, so a bump of it can change what is served.
+      - 'package.json'
+      - 'package-lock.json'
       # A change to the checker itself must re-verify: otherwise the commit that fixes the
       # gate is the one commit the gate never runs on.
       - 'scripts/post-deploy-check.mjs'

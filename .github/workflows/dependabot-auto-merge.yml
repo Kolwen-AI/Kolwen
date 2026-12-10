@@ -1,33 +1,46 @@
 name: Dependabot auto-merge
 
 # Named divergence from the flock template (templates/published-code/.github/workflows/dependabot-auto-merge.yml):
-# this repository has NO workflow that merges a Dependabot pull request. Every bump, patch, minor
-# and major alike, waits for the maintainer's own review and merge. The template enables auto-merge
-# for patch and minor bumps; this file does not, on the maintainer's decision.
-# The job below only reads the bump's metadata and merges nothing. It keeps its id so the check's
-# name does not change for any rule that names it. The metadata step's outputs are read by no
-# later step, so the job currently does nothing a reader needs beyond the check's green or red.
+# this repository merges ONE kind of Dependabot pull request by itself: a pull request whose only change is a
+# patch or minor bump of `wrangler`. Every other bump, every major bump, and any pull request that moves a second
+# package or another ecosystem, waits for the maintainer's own review and merge. The arming step is the only merge
+# path; it runs only when every condition in its `if:` holds.
+# `gh pr merge --auto` waits only for the checks the ruleset on `main` requires, so the ruleset is load-bearing.
+# GitHub starts no new workflow run for a push made with this workflow's own GITHUB_TOKEN, so `deploy-check` does
+# not start from such a merge by itself.
 on: pull_request
 
-# Read-only token: the job reads the pull request's metadata and writes nothing.
+# Minimal top-level token: the job alone escalates to the write scopes `gh pr merge` needs.
 permissions:
   contents: read
-  pull-requests: read
 
-# Per-PR grouping, never per-ref: two different Dependabot PRs must not serialise behind each
-# other. cancel-in-progress is safe because the job writes nothing: a superseded run leaves no state.
+# Per-PR grouping, never per-ref: two different Dependabot PRs must not serialise behind each other.
 concurrency:
   group: dependabot-auto-merge-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
   auto-merge:
-    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
+    # Both the author and the actor must be Dependabot: a human-opened pull request never reaches the merge step.
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5 # a read-only metadata fetch; the bound is a deadline, not an expected time
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    # No checkout step: this job holds a write token and must never run code from the pull request.
     steps:
       - name: Fetch Dependabot metadata
         id: meta
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      # ONLY a lone `wrangler` patch or minor. dependency-names is compared for exact equality, so a second
+      # package in the list fails it. package-ecosystem: npm_and_yarn is UNVERIFIED at this SHA (see the return).
+      - name: Enable auto-merge (lone wrangler patch or minor)
+        if: ${{ steps.meta.outputs.package-ecosystem == 'npm_and_yarn' && steps.meta.outputs.dependency-names == 'wrangler' && (steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor') }}
+        run: gh pr merge --squash --auto "$PR_URL"
+        env:
+          # The URL goes through an env variable, never interpolated into the script.
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
