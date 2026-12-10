@@ -25,12 +25,12 @@ function Assert-GreenRuns {
   elseif ($gate[0].conclusion -ne 'success' -and $reasons -notcontains "all-green $($gate[0].conclusion)") { $reasons += "all-green $($gate[0].conclusion)" }
   if ($reasons.Count -gt 0) { throw ('merge refused, check runs on this commit: ' + ($reasons -join '; ')) }
 }
-# The author check: a pull request by Dependabot waits for the maintainer's own merge, so every bump is read and merged by a person. The login is read from the pull
+# The author check: this tool never merges a Dependabot bump; a pull request by dependabot[bot] is refused here. The login is read from the pull
 # request object the merge script already fetched (user.login). It fails closed: a pull request whose author cannot be read is refused, never passed. No parameter bypasses it.
 function Assert-HumanAuthor {
   param([Parameter(Mandatory)][object]$Pull)
   $user = if ($null -ne $Pull) { $Pull.user } else { $null }
   $login = if ($null -ne $user) { [string]$user.login } else { '' }
   if ([string]::IsNullOrWhiteSpace($login)) { throw "merge refused, pull request #$($Pull.number) has no author login, so its author cannot be checked" }
-  if ($login -eq 'dependabot[bot]') { throw "merge refused, pull request #$($Pull.number) is by dependabot[bot]: every Dependabot bump waits for the maintainer's own merge" }
+  if ($login -eq 'dependabot[bot]') { throw "merge refused, pull request #$($Pull.number) is by dependabot[bot]: this tool never merges a Dependabot bump" }
 }
