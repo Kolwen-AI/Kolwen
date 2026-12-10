@@ -166,7 +166,7 @@ edits `package.json` and the lockfile, and CI runs on it. No workflow merges it:
 reviews and merges every bump**, patch, minor or major alike, and the pull request is assigned to the
 maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
 
-**A bump deploys without `deploy-check`.** Every change that reaches `main` deploys, but `deploy-check` runs
+**A bump deploys without `deploy-check`.** Any change that reaches `main` may deploy, but `deploy-check` runs
 only on a push touching `web/`, `wrangler.jsonc` or the checker, and a bump touches none of them.
 
 ### Dependency overrides

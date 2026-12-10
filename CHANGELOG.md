@@ -210,7 +210,7 @@ the pointer to it.
 
 - The token helpers under `tools/` accept only `GITHUB_READ_TOKEN_KOLWEN_AI` and `GITHUB_TOKEN`; the bare old name `GITHUB_READ_TOKEN` is refused, with a refusal leg in the node and PowerShell tool tests.
 
-- The Terms and the pricing page now state that bought credit expires 12 months after purchase, with a refund of unused credit after expiry, as the owner decided on 2026-11-28; this replaces the earlier "does not expire". The Terms passages are held pending counsel; the pricing page shows its text, marked pending counsel. How a remainder below one cent is treated when its credit expires is marked open in the Terms.
+- The Terms and the pricing page now state that bought credit expires 12 months after purchase, with a refund of unused credit after expiry, as the owner decided on 2026-11-28; this replaces the earlier "does not expire". The Terms passages are held pending counsel; the pricing page shows its text, marked pending counsel. Credit is used nearest expiry first, renewed credit included, in place of the earlier order, oldest first. A remainder below one cent expires with the credit it belongs to. The pricing page also says that a refund is rounded down to the whole cent.
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 
