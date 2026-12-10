@@ -36,8 +36,6 @@ own RECORD, not its software, so mapping it to a SemVer bump would be wrong. It 
 file's stated rule—add a forward-pointing note, never edit the old text—to a claim made in a
 commit body rather than to a released entry.
 
-- The chargeback paragraph of the Terms now waits for legal review, in English and Thai. The public terms pages show a pending line in its place.
-
 - **`PRIVACY.md` printed a measurement that was not true.** It said `grep -n 'main' wrangler.jsonc`
   "returns nothing". The command matches a comment line that says the site deploys on a push to
   main, so it returned a line, and did so before this sitting. The page now names the check that
@@ -114,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The chargeback paragraph of the Terms now waits for legal review, in English and Thai. The public terms pages show a pending line in its place.
 - No workflow merges a Dependabot pull request. The Dependabot auto-merge workflow no longer enables auto-merge for patch or minor bumps, so every bump, major included, waits for the maintainer's review and merge. Its check keeps its name and only reads the bump's metadata.
 - The merge tool refuses a pull request by `dependabot[bot]`, and a pull request whose author login it cannot read ("merge refused, pull request #N has no author login, so its author cannot be checked"), before it writes the merge. Every Dependabot bump waits for the maintainer's own merge, and no option bypasses either refusal.
 - The rendered CI job's clocks are sized from 60 completed runs, not from one. The job clock is 45 minutes, up from 15: the slowest of 121 job readings is 533 seconds. Four times each step's slowest reading sets the check clock at 6 minutes (4 x 75 s = 300 s) and the test clock at 35 minutes (4 x 469 s = 1,876 s). The setup, checkout and post steps' slowest reading is 19 seconds, and their 120-second budget covers four times that. The three figures add to 2,580 seconds (120 + 360 + 2,100), and the 45-minute job clock sits 120 seconds above that sum. The per-test clock of the test step is 1,900,000 ms, up from 600,000 ms, because one test in a slow run can take most of the step's 469 seconds. The old 15-minute clock cut a slow run on main at 916 seconds, while its check had taken 203 seconds and its test was still running.
