@@ -61,12 +61,12 @@
   },
   "https://kolwen.com/accessibility": {
     "page": "web/accessibility.html",
-    "sha256": "29987d0eaaf4742cfb8f2072e4c4a78a8dfea3f8372d035af73e57ddfc5dfdbe",
-    "lastmod": "2026-11-17"
+    "sha256": "4b3bfefe35869ae8edc36586c89de16d04fee006b919f1139df352b7f1f54fc7",
+    "lastmod": "2026-12-10"
   },
   "https://kolwen.com/th/accessibility": {
     "page": "web/th/accessibility.html",
-    "sha256": "ff7232f08ea7914e4a32ef582859e8933f72617dd122a9924d8a6365229916cf",
-    "lastmod": "2026-11-17"
+    "sha256": "c820a6912703fd79fb9c65b0d55e9363f9edef57f7c14452a7939364fe927e38",
+    "lastmod": "2026-12-10"
   }
 }
