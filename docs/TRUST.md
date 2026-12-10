@@ -18,7 +18,7 @@ Measured facts, each traceable to something in this repository or to a live chec
 | Package publishing uses Trusted Publishing | no API token is stored anywhere; the workflow uses OIDC |
 | The default branch cannot be deleted or force-pushed | GitHub rulesets `main-guard` and `dependabot-auto-merge-gate` |
 | Tags cannot be altered or deleted | the `tag-immutable` ruleset, no bypass |
-| Code is scanned on every push | CodeQL, plus OpenSSF Scorecard |
+| Code is scanned on every push (an auto-merged bump starts no push run) | CodeQL, plus OpenSSF Scorecard |
 | Dependencies are watched and patched | Dependabot; a lone `wrangler` patch or minor bump merges after the required checks pass, and the maintainer reviews and merges each other bump |
 | Secrets are blocked at push (GitHub push protection, the house hooks) and checked after push (the house scan in CI) | GitHub secret scanning with push protection, plus the house scan (`scripts/secret-gate.mjs`) in CI and in `.githooks/`. The hooks run only in a clone that ran `git config core.hooksPath .githooks`, and `git push --no-verify` bypasses them |
 | Vulnerabilities can be reported privately | GitHub private vulnerability reporting, and `SECURITY.md` |
