@@ -7,7 +7,7 @@ name: Dependabot auto-merge
 # path; it runs only when every condition in its `if:` holds.
 # `gh pr merge --auto` waits only for the checks the ruleset on `main` requires, so the ruleset is load-bearing.
 # GitHub starts no new workflow run for a push made with this workflow's own GITHUB_TOKEN, so `deploy-check` does
-# not start from such a merge by itself.
+# not start from such a merge by itself; its daily run covers it.
 on: pull_request
 
 # Minimal top-level token: the job alone escalates to the write scopes `gh pr merge` needs.

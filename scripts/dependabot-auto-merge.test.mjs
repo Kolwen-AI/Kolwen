@@ -82,6 +82,16 @@ for (const p of ['package.json', 'package-lock.json']) {
   });
 }
 
+test('deploy-check runs daily on one fixed minute and hour', () => {
+  const m = deploy.match(/^\s*schedule:\s*\n(?:\s*#.*\n)*\s*-\s*cron:\s*'([^']+)'/m);
+  assert.ok(m, 'no schedule cron in deploy-check.yml');
+  const f = m[1].trim().split(/\s+/);
+  assert.equal(f.length, 5, 'cron must have five fields');
+  assert.match(f[0], /^\d+$/, 'minute must be fixed');
+  assert.match(f[1], /^\d+$/, 'hour must be fixed');
+  assert.deepEqual(f.slice(2), ['*', '*', '*'], 'day-of-month, month and day-of-week must be *');
+});
+
 // Mutants, in memory only: drop one clause of a gate; the refused case must then be accepted.
 // A mutant test FAILS if the gate's clause count changes, so the mutants can never silently disappear.
 const clauses = expr => expr.split(' && ');
