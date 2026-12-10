@@ -171,7 +171,10 @@ remaining current period, and unused credits bought with money at the price paid
 
 > [รอที่ปรึกษากฎหมาย] **เมื่อ Kolwen ยุติสัญญาโดยไม่มีเหตุ** Kolwen คืนส่วนที่ยังไม่ได้ใช้ ได้แก่ วันที่เหลือของคีย์ ช่วงเวลาที่เหลือของรอบปัจจุบันของการสมัครสมาชิก และเครดิตที่ซื้อด้วยเงินและยังไม่ได้ใช้ตามราคาที่จ่าย ตามที่ข้อ "การคืนเงินที่ Kolwen ต้องจ่าย" ในหัวข้อ "Refunds" ระบุ
 
-**By Kolwen for your fault** (a breach of the acceptable-use process below, or a chargeback). This runs
+**By Kolwen for your fault** (a breach of the acceptable-use process below). This runs
+as a process, not a summary punishment: see "Acceptable use and how it is enforced".
+
+[pending legal review] **By Kolwen for your fault** (a breach of the acceptable-use process below, or a chargeback). This runs
 as a process, not a summary punishment: see "Acceptable use and how it is enforced".
 
 **By you.** You may stop using Kolwen at any time. A refund follows the Refunds section.
@@ -291,7 +294,7 @@ toward the 90. If Kolwen misses a deadline of its own (the 7 business days for t
 an upheld decision, is lifted and the key comes back into use. If a deadline of yours lapses (the 14 business days to answer, or the 30 business days to
 appeal), the case proceeds to its next step.
 
-**Chargebacks run on Paddle's track.** A bank dispute is handled through Paddle as merchant of record,
+[pending legal review] **Chargebacks run on Paddle's track.** A bank dispute is handled through Paddle as merchant of record,
 and Paddle asks Kolwen for evidence. The account is **suspended** when a chargeback is filed, because the
 money is gone. It is **restored** if the dispute resolves in Kolwen's favour or you pay again, and
 **terminated only when the dispute closes against Kolwen.** Kolwen does not argue a chargeback with you
@@ -319,7 +322,7 @@ directly.
 > (7 วันทำการสำหรับคำตัดสิน 14 วันทำการสำหรับตอบอุทธรณ์ หรือเพดาน 90 วัน) การระงับ รวมถึงการระงับที่ต่อเนื่องจากคำตัดสินที่ยืนตาม จะหลุดและคีย์กลับมาใช้ได้ หากกำหนดของลูกค้าหมดลง
 > (14 วันทำการสำหรับตอบ หรือ 30 วันทำการสำหรับอุทธรณ์) เคสเดินต่อไปยังขั้นถัดไป
 >
-> **การเรียกเงินคืนผ่านธนาคาร (chargeback)** ดำเนินตามขั้นตอนของ Paddle ข้อพิพาทกับธนาคารจัดการผ่าน Paddle ในฐานะผู้ขายตามกฎหมาย
+> [รอที่ปรึกษากฎหมาย] **การเรียกเงินคืนผ่านธนาคาร (chargeback)** ดำเนินตามขั้นตอนของ Paddle ข้อพิพาทกับธนาคารจัดการผ่าน Paddle ในฐานะผู้ขายตามกฎหมาย
 > (merchant of record) และ Paddle ขอหลักฐานจาก Kolwen บัญชีจะถูกระงับเมื่อมีการยื่น chargeback เพราะเงินหลุดไปแล้ว
 > จะคืนสถานะหากข้อพิพาทจบเป็นคุณแก่ Kolwen หรือลูกค้าชำระใหม่ และจะเลิกสัญญาก็ต่อเมื่อข้อพิพาทจบเป็นผลร้ายต่อ Kolwen เท่านั้น
 > Kolwen ไม่โต้แย้ง chargeback กับลูกค้าโดยตรง
