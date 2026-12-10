@@ -36,7 +36,8 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       # ONLY a lone `wrangler` patch or minor. dependency-names is compared for exact equality, so a second
-      # package in the list fails it. package-ecosystem: npm_and_yarn is UNVERIFIED at this SHA (see the return).
+      # package in the list fails it. At this SHA the ecosystem is the second part of the branch name:
+      # Dependabot's npm branches are dependabot/npm_and_yarn/..., so package-ecosystem is npm_and_yarn.
       - name: Enable auto-merge (lone wrangler patch or minor)
         if: ${{ steps.meta.outputs.package-ecosystem == 'npm_and_yarn' && steps.meta.outputs.dependency-names == 'wrangler' && (steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor') }}
         run: gh pr merge --squash --auto "$PR_URL"
