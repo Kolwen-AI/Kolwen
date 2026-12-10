@@ -15,8 +15,7 @@
 - Package publishing needs no human credential: OIDC, scoped to this repository.
 - No job that holds a deploy or publish credential runs a third-party action by a floating reference: every action in `.github/workflows/` is pinned to a 40-character commit SHA, and each workflow's token is `contents: read` unless a job needs more and says so (`SECURITY.md`, "What this repository already does").
 - Whatever a CI job's environment holds is treated as readable by any code that job runs, so no repository secret exists and the publish job reaches PyPI through OIDC with no stored token (Codecov's uploader sent CI environments to a third party; a compromised third-party action exposed the secrets of the workflows that ran it, CISA alert on CVE-2025-30066).
-- No workflow merges a Dependabot pull request: `dependabot-auto-merge.yml` merges nothing, and each
-  bump waits for the maintainer's review and merge.
+- Only a lone `wrangler` patch or minor Dependabot bump merges by itself, once the required checks pass (`dependabot-auto-merge.yml`); each other bump waits for the maintainer's review and merge.
 
 **Stated plainly:** the branch rulesets of this repository, `dependabot-auto-merge-gate` and `main-guard`, both on the default branch, give no bypass to any actor, and neither gives the repository's own role a bypass. The tag ruleset `release-tag-creators` (npm and py release tags) lets organisation admins and one team create those tags; `tag-immutable` has no bypass. The organisation has one admin, the repository's maintainer, so the organisation-admin bypass on `release-tag-creators` is the maintainer's bypass. Read at the remote on 2026-12-02.
 

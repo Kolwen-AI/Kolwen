@@ -162,8 +162,9 @@ pull request's `Workers Builds: kolwen` check rather than assumed.
 **How the pin moves.** `.github/dependabot.yml` has an `npm` entry that checks daily, and a new
 version is held for seven days before Dependabot opens a pull request for it. The hold covers version
 updates only; a security update is not held back. Dependabot opens a pull request that
-edits `package.json` and the lockfile, and CI runs on it. No workflow merges it: **the maintainer
-reviews and merges every bump**, patch, minor or major alike, and the pull request is assigned to the
+edits `package.json` and the lockfile, and CI runs on it. Only a lone `wrangler` patch or minor bump
+merges by itself, once the checks the `main` ruleset requires have passed (`.github/workflows/dependabot-auto-merge.yml`); **the maintainer
+reviews and merges every other bump**, and the pull request is assigned to the
 maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
 
 **A bump deploys without `deploy-check`.** Every change that reaches `main` deploys, but `deploy-check` runs
