@@ -37,6 +37,7 @@ Comma-separated language codes (FLORES-200 style, for example `eng_Latn,tha_Thai
 - `measurements.csv`: one row per entrant and language. Its `word_unit` column says whether `tokens_per_word` counts words or syllables (Vietnamese counts syllables); it reads `not measured` where tokens per word is not measured.
 - `sha256.csv`: the file name and sha256 of each sample file and each tokenizer file read.
 - `errors.csv`: one row per failure, with its stage (`sample`, `tokenizer`, `measure`). The run exits 1 when this file has a row.
+- `tokenizers/`: with `--fetch`, the tokenizer files it downloads. They are far larger than the three csv files, so leave this folder out when you copy the results elsewhere.
 
 Each entrant and language pair becomes either a measurement row or an error row. The run checks that the two together cover every pair, and stops with an error if they do not.
 
