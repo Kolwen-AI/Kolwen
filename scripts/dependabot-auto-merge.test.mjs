@@ -1,5 +1,5 @@
-// Tests the dependabot-auto-merge workflow's two `if:` gates by reading them out of the workflow FILE
-// (never a copy) and evaluating them against planted contexts. WORKFLOW and DEPLOY_CHECK may point elsewhere.
+// Tests the dependabot-auto-merge workflow by reading its gates out of the workflow FILE, step by step
+// (never by position, never a copy), and evaluating them against planted contexts. WORKFLOW and DEPLOY_CHECK may point elsewhere.
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -10,20 +10,40 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const WORKFLOW = process.env.WORKFLOW || join(ROOT, '.github/workflows/dependabot-auto-merge.yml');
 const DEPLOY_CHECK = process.env.DEPLOY_CHECK || join(ROOT, '.github/workflows/deploy-check.yml');
 
-const lines = readFileSync(WORKFLOW, 'utf8').split(/\r?\n/);
+const text = readFileSync(WORKFLOW, 'utf8');
+const lines = text.split(/\r?\n/);
 
-// The job gate is the job-level `if:` (4 spaces); the merge gate is the step-level `if:` (8 spaces).
-function gateOf(indent) {
-  const hit = lines.find(l => l.startsWith(' '.repeat(indent) + 'if: ${{') && !l.startsWith(' '.repeat(indent + 1)));
-  if (!hit) return null;
-  return hit.trim().replace(/^if:\s*\$\{\{\s*/, '').replace(/\s*\}\}\s*$/, '');
+// The text of one step, from its `- name:` line to the next step or the next job-level key.
+function stepBlock(name) {
+  const start = lines.findIndex(l => l === `      - name: ${name}`);
+  if (start < 0) return '';
+  const out = [];
+  for (let i = start + 1; i < lines.length; i++) {
+    if (/^      - /.test(lines[i]) || /^\S/.test(lines[i]) || /^    \S/.test(lines[i])) break;
+    out.push(lines[i]);
+  }
+  return out.join('\n');
 }
-const jobExpr = gateOf(4);
-const mergeExpr = gateOf(8);
+// The step-level `if:` (8 spaces) of a step block, with the GitHub expression unwrapped.
+function ifOf(block) {
+  const m = block.match(/^ {8}if: \$\{\{ (.*) \}\}\s*$/m);
+  return m ? m[1] : null;
+}
+const jobLine = lines.find(l => /^    if: \$\{\{ .* \}\}\s*$/.test(l));
+const jobExpr = jobLine ? jobLine.replace(/^    if: \$\{\{ /, '').replace(/ \}\}\s*$/, '') : null;
 
-// Translate the GitHub expression to JS over a planted context `c`.
+const ARM_NAME = 'Enable auto-merge (lone wrangler patch or minor)';
+const DISARM_NAME = 'Disarm auto-merge when the condition no longer holds';
+const ARM = stepBlock(ARM_NAME);
+const DISARM = stepBlock(DISARM_NAME);
+const armExpr = ifOf(ARM);
+const disarmExpr = ifOf(DISARM);
+
+// Translate a GitHub expression to JS over a planted context `c`. `!cancelled()` is true in a run that is not cancelled.
 function evaluate(expr, c) {
   const js = expr
+    .replaceAll('!cancelled()', 'true')
+    .replaceAll('github.event.pull_request.auto_merge.enabled_by.login', 'c.armedBy')
     .replaceAll('github.event.pull_request.user.login', 'c.author')
     .replaceAll('github.actor', 'c.actor')
     .replaceAll('steps.meta.outputs.package-ecosystem', 'c.eco')
@@ -31,11 +51,13 @@ function evaluate(expr, c) {
     .replaceAll('steps.meta.outputs.update-type', 'c.upd');
   return Boolean(new Function('c', `return (${js});`)(c));
 }
-const accepted = (job, merge, c) => evaluate(job, c) && evaluate(merge, c);
+// The arming step runs when the job gate and its own gate both hold.
+const arms = (job, arm, c) => evaluate(job, c) && evaluate(arm, c);
 
 const BOT = 'dependabot[bot]';
 const NPM = 'npm_and_yarn';
-const base = { author: BOT, actor: BOT, eco: NPM, names: 'wrangler', upd: 'version-update:semver-patch' };
+const GA = 'github-actions[bot]';
+const base = { author: BOT, actor: BOT, eco: NPM, names: 'wrangler', upd: 'version-update:semver-patch', armedBy: null };
 
 const ACCEPT = [
   ['a lone wrangler patch', base],
@@ -46,32 +68,90 @@ const REFUSE = [
   ['an empty update-type', { ...base, upd: '' }],
   ['a second package (wrangler, ws)', { ...base, names: 'wrangler, ws' }],
   ['another package', { ...base, names: 'ws' }],
+  ['an empty dependency-names', { ...base, names: '' }],
   ['another ecosystem (github-actions)', { ...base, eco: 'github-actions' }],
+  ['an empty package-ecosystem', { ...base, eco: '' }],
   ['another pull request author', { ...base, author: 'HetCreep' }],
   ['another actor', { ...base, actor: 'HetCreep' }],
 ];
 const CASE = Object.fromEntries(REFUSE.map(([label, c]) => [label, c]));
 
-test('the job gate and the merge gate are present in the file', () => {
+test('the job gate, the arming gate and the disarm step are present in the file', () => {
   assert.ok(jobExpr, 'job-level if: not found');
-  assert.ok(mergeExpr, 'merge-step if: not found (no arming gate in the file)');
+  assert.ok(armExpr, `step "${ARM_NAME}" has no if: (no arming gate in the file)`);
+  assert.ok(disarmExpr, `step "${DISARM_NAME}" not found (no disarm)`);
 });
 
 for (const [label, c] of ACCEPT) {
   test(`ACCEPT ${label}`, () => {
-    assert.ok(jobExpr && mergeExpr, 'gates missing');
-    assert.equal(accepted(jobExpr, mergeExpr, c), true);
+    assert.ok(jobExpr && armExpr, 'gates missing');
+    assert.equal(arms(jobExpr, armExpr, c), true);
   });
 }
 for (const [label, c] of REFUSE) {
   test(`REFUSE ${label}`, () => {
-    assert.ok(jobExpr && mergeExpr, 'gates missing');
-    assert.equal(accepted(jobExpr, mergeExpr, c), false);
+    assert.ok(jobExpr && armExpr, 'gates missing');
+    assert.equal(arms(jobExpr, armExpr, c), false);
   });
 }
 
+// F1: an armed pull request is disarmed when the condition stops holding; only what this workflow armed.
+test('F1: armed by the workflow, then a person pushes: disarmed, not armed', () => {
+  assert.ok(disarmExpr, 'disarm step not found');
+  const c = { ...base, actor: 'HetCreep', eco: '', names: '', upd: '', armedBy: GA };
+  assert.equal(arms(jobExpr, armExpr, c), false);
+  assert.equal(evaluate(disarmExpr, c), true);
+});
+test('F1: armed, then Dependabot re-pushes a major: disarmed', () => {
+  assert.ok(disarmExpr, 'disarm step not found');
+  const c = { ...base, upd: 'version-update:semver-major', armedBy: GA };
+  assert.equal(arms(jobExpr, armExpr, c), false);
+  assert.equal(evaluate(disarmExpr, c), true);
+});
+test('F1: armed, still a valid bump: armed, never disarmed', () => {
+  assert.ok(disarmExpr, 'disarm step not found');
+  const c = { ...base, armedBy: GA };
+  assert.equal(arms(jobExpr, armExpr, c), true);
+  assert.equal(evaluate(disarmExpr, c), false);
+});
+test('F1: armed by the maintainer by hand: left alone', () => {
+  assert.ok(disarmExpr, 'disarm step not found');
+  const c = { ...base, upd: 'version-update:semver-major', armedBy: 'HetCreep' };
+  assert.equal(evaluate(disarmExpr, c), false);
+});
+test('F1: nothing armed: the disarm step is skipped', () => {
+  assert.ok(disarmExpr, 'disarm step not found');
+  const c = { ...base, upd: 'version-update:semver-major', armedBy: null };
+  assert.equal(evaluate(disarmExpr, c), false);
+});
+
+// F2: the arming step pins the head it judged.
+test('F2: the arming step passes the event head through env and matches it', () => {
+  assert.ok(ARM, 'arming step not found');
+  assert.ok(ARM.includes('HEAD_SHA: ${{ github.event.pull_request.head.sha }}'), 'HEAD_SHA not set from the event head');
+  assert.ok(ARM.includes('--match-head-commit "$HEAD_SHA"'), '--match-head-commit "$HEAD_SHA" not in the arming command');
+});
+
+// F6: exactly one line arms; it sits in the merge step; the trigger and the job permissions are pinned.
+test('F6: exactly one line arms, and it is in the arming step', () => {
+  const arming = lines.filter(l => !l.trim().startsWith('#') && l.includes('gh pr merge') && !l.includes('--disable-auto'));
+  assert.equal(arming.length, 1, `${arming.length} lines arm; expected 1`);
+  assert.ok(ARM.includes(arming[0]), 'the arming line is not in the arming step');
+});
+test('F6: the trigger is pull_request', () => {
+  assert.ok(lines.some(l => l === 'on: pull_request'), 'trigger is not exactly on: pull_request');
+  assert.equal(lines.some(l => /pull_request_target/.test(l)), false, 'pull_request_target found');
+});
+test('F6: the job permissions are exactly contents: write and pull-requests: write', () => {
+  const at = lines.findIndex(l => l === '    permissions:');
+  assert.ok(at >= 0, 'job permissions block not found');
+  const scopes = [];
+  for (let i = at + 1; i < lines.length && /^      \S/.test(lines[i]); i++) scopes.push(lines[i].trim());
+  assert.deepEqual(scopes.sort(), ['contents: write', 'pull-requests: write']);
+});
+
 test('the auto-merge file has no checkout step', () => {
-  assert.equal(/actions\/checkout/.test(readFileSync(WORKFLOW, 'utf8')), false);
+  assert.equal(/actions\/checkout/.test(text), false);
 });
 
 const deploy = readFileSync(DEPLOY_CHECK, 'utf8');
@@ -93,45 +173,34 @@ test('deploy-check runs daily on one fixed minute and hour', () => {
 });
 
 // Mutants, in memory only: drop one clause of a gate; the refused case must then be accepted.
-// A mutant test FAILS if the gate's clause count changes, so the mutants can never silently disappear.
+// Clauses are found by content, never by position, and a shape test fails if the gate changes shape.
 const clauses = expr => expr.split(' && ');
-const mergeClauses = mergeExpr ? clauses(mergeExpr) : [];
-const jobClauses = jobExpr ? clauses(jobExpr) : [];
-const shapeOk = mergeClauses.length === 3 && jobClauses.length === 2;
+const armClauses = armExpr ? clauses(armExpr) : [];
 
-test('the gates have the clause shape the mutants assume', () => {
-  assert.ok(jobExpr && mergeExpr, 'gates missing');
-  assert.equal(mergeClauses.length, 3, `merge gate has ${mergeClauses.length} clauses, expected 3`);
-  assert.equal(jobClauses.length, 2, `job gate has ${jobClauses.length} clauses, expected 2`);
+test('the arming gate has the clause shape the mutants assume', () => {
+  assert.ok(armExpr, 'arming gate missing');
+  assert.equal(armClauses.length, 4, `arming gate has ${armClauses.length} clauses, expected 4`);
 });
 
 const without = (list, drop) => list.filter(x => !drop(x)).join(' && ');
 
 test('mutant: drop the ecosystem clause lets another ecosystem through', () => {
-  assert.ok(shapeOk, 'gate shape changed');
-  const [eco] = mergeClauses;
-  const m = without(mergeClauses, x => x === eco);
-  assert.equal(accepted(jobExpr, m, CASE['another ecosystem (github-actions)']), true);
+  const m = without(armClauses, x => x.includes('package-ecosystem'));
+  assert.equal(arms(jobExpr, m, CASE['another ecosystem (github-actions)']), true);
 });
 test('mutant: drop the dependency-names clause lets a second package through', () => {
-  assert.ok(shapeOk, 'gate shape changed');
-  const names = mergeClauses[1];
-  const m = without(mergeClauses, x => x === names);
-  assert.equal(accepted(jobExpr, m, CASE['a second package (wrangler, ws)']), true);
+  const m = without(armClauses, x => x.includes('dependency-names'));
+  assert.equal(arms(jobExpr, m, CASE['a second package (wrangler, ws)']), true);
 });
 test('mutant: drop the update-type clause lets a major through', () => {
-  assert.ok(shapeOk, 'gate shape changed');
-  const upd = mergeClauses[2];
-  const m = without(mergeClauses, x => x === upd);
-  assert.equal(accepted(jobExpr, m, CASE['a wrangler major']), true);
+  const m = without(armClauses, x => x.includes('update-type'));
+  assert.equal(arms(jobExpr, m, CASE['a wrangler major']), true);
 });
 test('mutant: drop the actor clause lets another actor through', () => {
-  assert.ok(shapeOk, 'gate shape changed');
-  const m = without(jobClauses, x => x.includes('github.actor'));
-  assert.equal(accepted(m, mergeExpr, CASE['another actor']), true);
+  const m = without(armClauses, x => x.includes('github.actor'));
+  assert.equal(arms(jobExpr, m, CASE['another actor']), true);
 });
 test('mutant: drop the author clause lets another author through', () => {
-  assert.ok(shapeOk, 'gate shape changed');
-  const m = without(jobClauses, x => x.includes('user.login'));
-  assert.equal(accepted(m, mergeExpr, CASE['another pull request author']), true);
+  assert.ok(jobExpr, 'job gate missing');
+  assert.equal(arms('true', armExpr, CASE['another pull request author']), true);
 });

@@ -4,7 +4,8 @@ name: Dependabot auto-merge
 # this repository merges ONE kind of Dependabot pull request by itself: a pull request whose only change is a
 # patch or minor bump of `wrangler`. Every other bump, every major bump, and any pull request that moves a second
 # package or another ecosystem, waits for the maintainer's own review and merge. The arming step is the only merge
-# path; it runs only when every condition in its `if:` holds.
+# path; it runs only when every condition in its `if:` holds. An armed pull request is disarmed by the last step
+# as soon as that condition stops holding, for example when someone pushes to it.
 # `gh pr merge --auto` waits only for the checks the ruleset on `main` requires, so the ruleset is load-bearing.
 # GitHub starts no new workflow run for a push made with this workflow's own GITHUB_TOKEN, so `deploy-check` does
 # not start from such a merge by itself; its daily run covers it.
@@ -21,8 +22,8 @@ concurrency:
 
 jobs:
   auto-merge:
-    # Both the author and the actor must be Dependabot: a human-opened pull request never reaches the merge step.
-    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]' }}
+    # The author must be Dependabot: a human-opened pull request never reaches any step that acts on it.
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -32,16 +33,27 @@ jobs:
     steps:
       - name: Fetch Dependabot metadata
         id: meta
+        if: ${{ github.actor == 'dependabot[bot]' }}
         uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       # ONLY a lone `wrangler` patch or minor. dependency-names is compared for exact equality, so a second
       # package in the list fails it. At this SHA the ecosystem is the second part of the branch name:
       # Dependabot's npm branches are dependabot/npm_and_yarn/..., so package-ecosystem is npm_and_yarn.
+      # --match-head-commit arms only the head this gate judged, so a later push cannot ride the old judgement.
       - name: Enable auto-merge (lone wrangler patch or minor)
-        if: ${{ steps.meta.outputs.package-ecosystem == 'npm_and_yarn' && steps.meta.outputs.dependency-names == 'wrangler' && (steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor') }}
-        run: gh pr merge --squash --auto "$PR_URL"
+        if: ${{ github.actor == 'dependabot[bot]' && steps.meta.outputs.package-ecosystem == 'npm_and_yarn' && steps.meta.outputs.dependency-names == 'wrangler' && (steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor') }}
+        run: gh pr merge --squash --auto --match-head-commit "$HEAD_SHA" "$PR_URL"
         env:
-          # The URL goes through an env variable, never interpolated into the script.
+          # The URL and the head go through env variables, never interpolated into the script.
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Disarms only what this workflow armed (enabled_by is github-actions[bot]), and only when the arming
+      # condition no longer holds. A merge the maintainer armed by hand is left alone. Runs after a failed step too.
+      - name: Disarm auto-merge when the condition no longer holds
+        if: ${{ !cancelled() && github.event.pull_request.auto_merge.enabled_by.login == 'github-actions[bot]' && !(github.actor == 'dependabot[bot]' && steps.meta.outputs.package-ecosystem == 'npm_and_yarn' && steps.meta.outputs.dependency-names == 'wrangler' && (steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor')) }}
+        run: gh pr merge --disable-auto "$PR_URL"
+        env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
