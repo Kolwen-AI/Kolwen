@@ -86,9 +86,9 @@ alone.
 
 ## How usage is counted
 
-[pending legal review] **Order of use.** Kolwen uses your plan's usage allowance first. After that it uses your prepaid credits, the credit nearest its expiry date first, renewed credit included. When you reach a limit of your plan, Kolwen draws on your credits only if you have turned on the setting that allows it. That setting is off until you turn it on.
+[pending legal review] **Order of use.** Kolwen uses your plan's usage allowance first. After that it uses your prepaid credits, the credit nearest its expiry date first. When you reach a limit of your plan, Kolwen draws on your credits only if you have turned on the setting that allows it. That setting is off until you turn it on.
 
-> [รอที่ปรึกษากฎหมาย] **ลำดับการใช้** Kolwen ใช้โควตาการใช้งานของแผนของคุณก่อน หลังจากนั้นจึงใช้เครดิตเติมเงินของคุณ โดยใช้เครดิตที่ใกล้หมดอายุที่สุดก่อน รวมถึงเครดิตที่ต่ออายุแล้ว เมื่อคุณถึงขีดจำกัดของแผน Kolwen จะหักเครดิตต่อก็ต่อเมื่อคุณเปิดการตั้งค่าที่อนุญาตไว้เท่านั้น และการตั้งค่านี้ปิดอยู่จนกว่าคุณจะเปิดเอง
+> [รอที่ปรึกษากฎหมาย] **ลำดับการใช้** Kolwen ใช้โควตาการใช้งานของแผนของคุณก่อน หลังจากนั้นจึงใช้เครดิตเติมเงินของคุณ โดยใช้เครดิตที่ใกล้หมดอายุที่สุดก่อน เมื่อคุณถึงขีดจำกัดของแผน Kolwen จะหักเครดิตต่อก็ต่อเมื่อคุณเปิดการตั้งค่าที่อนุญาตไว้เท่านั้น และการตั้งค่านี้ปิดอยู่จนกว่าคุณจะเปิดเอง
 
 [pending legal review] This section applies to metered use, billed against credits at the prices per
 million tokens Kolwen publishes; a key or subscription is paid for by its own price and carries no
