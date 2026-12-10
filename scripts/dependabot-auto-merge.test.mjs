@@ -124,6 +124,12 @@ test('F1: nothing armed: the disarm step is skipped', () => {
   const c = { ...base, upd: 'version-update:semver-major', armedBy: null };
   assert.equal(evaluate(disarmExpr, c), false);
 });
+// N1: the disarm condition is the exact negation of the arming condition, and runs after a failed step too.
+test('N1: the disarm condition starts with !cancelled() and negates the arming condition', () => {
+  assert.ok(disarmExpr && armExpr, 'disarm or arming condition missing');
+  assert.ok(disarmExpr.startsWith('!cancelled() && '), 'disarm condition does not start with !cancelled() && ');
+  assert.ok(disarmExpr.endsWith('!(' + armExpr + ')'), 'disarm condition does not end with !( arming condition )');
+});
 
 // F2: the arming step pins the head it judged.
 test('F2: the arming step passes the event head through env and matches it', () => {
