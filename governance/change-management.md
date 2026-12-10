@@ -15,8 +15,7 @@ A change reaches the public site through a fixed path, every step of which is ma
    harness, the clone battery and the house secret scan. The Node test suites run on Node 22, 24 and 26, and the PowerShell tool witnesses run on Windows in the `windows-tools` job. The `lockfile-install` job runs `npm ci --ignore-scripts` on Node 24 on Linux: the locked packages must satisfy `package.json`'s dependencies and overrides, each tarball npm installs is checked against its recorded integrity, an optional package whose install fails is skipped, not failed, and no install script runs. npm does not compare the lock's root record with `package.json`. `all-green` gates on all of them. The link checks run beside them as advisory checks that `all-green` does not gate.
 3. CodeQL and Scorecard run on the same push. A coverage report runs on pull requests and pushes to `main` as well; it is report-only and gates nothing, and `all-green` does not include it.
 4. A reviewer inspects before the push, not after — a defect this room named in its own record and
-   corrected. No workflow merges a Dependabot bump: `.github/workflows/dependabot-auto-merge.yml`
-   merges nothing, and the maintainer reviews and merges every bump, patch, minor and major alike.
+   corrected. Only a lone `wrangler` patch or minor Dependabot bump merges by itself, once the required checks pass (`.github/workflows/dependabot-auto-merge.yml`); the maintainer reviews and merges every other bump, patch, minor and major alike.
 5. Cloudflare Workers Builds deploys, and `post-deploy-check.mjs` verifies the live bytes.
 6. A package release additionally requires a signed annotated tag.
 

@@ -162,12 +162,14 @@ pull request's `Workers Builds: kolwen` check rather than assumed.
 **How the pin moves.** `.github/dependabot.yml` has an `npm` entry that checks daily, and a new
 version is held for seven days before Dependabot opens a pull request for it. The hold covers version
 updates only; a security update is not held back. Dependabot opens a pull request that
-edits `package.json` and the lockfile, and CI runs on it. No workflow merges it: **the maintainer
-reviews and merges every bump**, patch, minor or major alike, and the pull request is assigned to the
+edits `package.json` and the lockfile, and CI runs on it. Only a lone `wrangler` patch or minor bump
+merges by itself, once the checks the `main` ruleset requires have passed (`.github/workflows/dependabot-auto-merge.yml`); **the maintainer
+reviews and merges every other bump**, and the pull request is assigned to the
 maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
 
-**A bump deploys without `deploy-check`.** Every change that reaches `main` deploys, but `deploy-check` runs
-only on a push touching `web/`, `wrangler.jsonc` or the checker, and a bump touches none of them.
+**The maintainer's rule.** A lone `wrangler` patch or minor bump merges with no person's press once the required checks pass, a security update included. A major bump always waits for a person, a security update included. The seven-day hold does not apply to a security update, so a patch or minor security release can merge within hours of its publication. A merge made this way starts no push run, so its checks are those of its pull request. A pull request this workflow armed is disarmed when its condition stops holding.
+
+**The live site is read once a day.** Every change that reaches `main` deploys. `deploy-check` runs on a push touching `web/`, `wrangler.jsonc`, `package.json`, `package-lock.json` or the checker, and once a day (05:47 UTC) and on demand. The daily read is not a guarantee: a scheduled run can be late, and a bump changes no served file, so a bump whose deploy never ran looks the same.
 
 ### Dependency overrides
 
@@ -179,7 +181,7 @@ An override is added only for an advisory the pinned tree cannot yet fix, and it
 
 `scripts/override-watch.test.mjs` runs in CI and fails it once a dependent's pin in `package-lock.json` meets an override, because that override is then due to come out.
 
-The override reaches an `npm ci` install, which reads the lockfile: the CI job `lockfile-install` runs one, on Linux, on each push to `main` (a `.gitignore`-only push excepted) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below). When no matching Wrangler is installed, which the documented local flow leaves true, that run installs its own tree and still loads `ws` 8.21.0 until a Wrangler release moves `miniflare`'s pin.
+The override reaches an `npm ci` install, which reads the lockfile: the CI job `lockfile-install` runs one, on Linux, on each push to `main` (a `.gitignore`-only push excepted; a merge made by the auto-merge workflow starts no push run) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below). When no matching Wrangler is installed, which the documented local flow leaves true, that run installs its own tree and still loads `ws` 8.21.0 until a Wrangler release moves `miniflare`'s pin.
 
 ## Local: only for dev and dry runs, and only pinned
 

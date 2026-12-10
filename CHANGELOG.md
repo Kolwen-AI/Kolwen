@@ -73,7 +73,7 @@ the pointer to it.
   `governance/retention-deletion.md`, now carry one bracketed `[N days]`: no period has been
   chosen, and none is stated as fact.
 - **`governance/change-management.md` said a reviewer inspects every change before it is pushed.**
-  Dependabot bumps are merged by no workflow, and the item says so. (An earlier change in this unreleased
+  Dependabot bumps were merged by no workflow when this was written, and the item said so; a later bullet replaces that. (An earlier change in this unreleased
   version described a patch and minor auto-merge; the automatic merge was removed later in the same version.)
 - **`docs/DEPLOY.md` still described unmatched paths answering 200 with the home page.** They have
   answered 404 since the 404 page shipped.
@@ -113,8 +113,8 @@ the pointer to it.
 ### Changed
 
 - The chargeback paragraph of the Terms now waits for legal review, in English and Thai. The public terms pages show a pending line in its place.
-- No workflow merges a Dependabot pull request. The Dependabot auto-merge workflow no longer enables auto-merge for patch or minor bumps, so every bump, major included, waits for the maintainer's review and merge. Its check keeps its name and only reads the bump's metadata.
-- The merge tool refuses a pull request by `dependabot[bot]`, and a pull request whose author login it cannot read ("merge refused, pull request #N has no author login, so its author cannot be checked"), before it writes the merge. Every Dependabot bump waits for the maintainer's own merge, and no option bypasses either refusal.
+- Replaced below: no workflow merged a Dependabot pull request. The Dependabot auto-merge workflow no longer enables auto-merge for patch or minor bumps, so every bump, major included, waits for the maintainer's review and merge. Its check keeps its name and only reads the bump's metadata.
+- The merge tool refuses a pull request by `dependabot[bot]`, and a pull request whose author login it cannot read ("merge refused, pull request #N has no author login, so its author cannot be checked"), before it writes the merge. The tool does not merge a Dependabot pull request; the workflow's lone wrangler carve-out does (see the auto-merge bullet below), and no option bypasses either refusal.
 - The rendered CI job's clocks are sized from 60 completed runs, not from one. The job clock is 45 minutes, up from 15: the slowest of 121 job readings is 533 seconds. Four times each step's slowest reading sets the check clock at 6 minutes (4 x 75 s = 300 s) and the test clock at 35 minutes (4 x 469 s = 1,876 s). The setup, checkout and post steps' slowest reading is 19 seconds, and their 120-second budget covers four times that. The three figures add to 2,580 seconds (120 + 360 + 2,100), and the 45-minute job clock sits 120 seconds above that sum. The per-test clock of the test step is 1,900,000 ms, up from 600,000 ms, because one test in a slow run can take most of the step's 469 seconds. The old 15-minute clock cut a slow run on main at 916 seconds, while its check had taken 203 seconds and its test was still running.
 - The tools witness checks that each network call in a Stop tool sits inside the body of a `try` that has a `catch`; a call inside a function or a script block written in place needs its own such `try`, inside that function or block, and its child run takes a declared switch rather than an environment variable.
 - Dependabot holds a new npm version for seven days after it is published before it opens a pull request. The hold covers version updates only; GitHub does not hold back a security update.
@@ -203,13 +203,15 @@ the pointer to it.
   unchanged, and 72 hours returns only if counsel reads the Office's notice as binding providers.
 
 - `wrangler.jsonc` sets `upload_source_maps: true`, so a source map that cannot be resolved fails the upload instead of being skipped. `surface-check` holds that key at the top level of the file.
-- The Dependabot auto-merge step was limited to patch and minor bumps by an allowlist. A later change in this unreleased version removed the automatic merge, so no workflow merges a Dependabot bump now (see the first Changed entry of this version).
+- The Dependabot auto-merge step was limited to patch and minor bumps by an allowlist. A later change in this unreleased version removed the automatic merge, so no workflow merged a Dependabot bump at that point; a later bullet in this version replaces that.
 
 - CI installs the committed lockfile with `npm ci --ignore-scripts` on Node 24, on Linux, in a job of its own (`lockfile-install`) that `all-green` gates. The install proves that the locked packages satisfy `package.json`'s dependencies and overrides, and that each tarball npm installs matches the integrity the lock records. An optional package whose install fails is skipped, not failed, so the job does not prove that every optional package installed. It does not compare the lock's root record with `package.json`, and no install script runs.
 
 - The secret scanner and its tests, the push gate's bare-URL remote handling, the markdownlint trigger paths and the CodeRabbit code-guidelines comment are taken from the organization canon (`TheColliery/.github`, `templates/published-code`, `d0a640ae`), except one unused binding dropped from the scanner's test file, a named divergence. The front-door test takes the canon's cases that this room's reader meets, not all of them.
 
 - The token helpers under `tools/` accept only `GITHUB_READ_TOKEN_KOLWEN_AI` and `GITHUB_TOKEN`; the bare old name `GITHUB_READ_TOKEN` is refused, with a refusal leg in the node and PowerShell tool tests.
+
+- A Dependabot pull request whose only change is a patch or minor bump of `wrangler` merges by itself once the checks the `main` ruleset requires have passed (`.github/workflows/dependabot-auto-merge.yml`). Every other bump waits for the maintainer. A merge made this way starts no new workflow run, so `deploy-check` does not start from it by itself; for that reason `deploy-check` now also runs once a day.
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 
@@ -465,8 +467,7 @@ the pointer to it.
   4.136.3 exactly. Dependabot's new `npm` entry checks daily. A new version is held seven days before
   Dependabot opens a pull request for it; the hold covers version updates only, and a security update
   is not held back. Dependabot has opened npm pull requests since 2026-09-28. The automatic merge of
-  patch and minor bumps that this entry first described was removed later in this unreleased version
-  (see the first Changed entry of this version).
+  patch and minor bumps that this entry first described was removed later in this unreleased version; a narrower merge for a lone wrangler patch or minor bump is in the Changed section.
 - A real 404 page, in both languages. An address with no page behind it now answers HTTP 404;
   it used to answer 200 with the home page, so crawlers indexed pages that do not exist.
 - Cache-Control headers for the static assets. The page itself stays on must-revalidate, because
