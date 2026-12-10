@@ -167,8 +167,7 @@ merges by itself, once the checks the `main` ruleset requires have passed (`.git
 reviews and merges every other bump**, and the pull request is assigned to the
 maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
 
-**A bump deploys without `deploy-check`.** Every change that reaches `main` deploys, but `deploy-check` runs
-only on a push touching `web/`, `wrangler.jsonc` or the checker, and a bump touches none of them.
+**A merged bump is read from the live site within a day.** Every change that reaches `main` deploys. `deploy-check` runs on a push touching `web/`, `wrangler.jsonc`, `package.json`, `package-lock.json` or the checker, and once a day (05:47 UTC) and on demand, which is the run that reads the site after an auto-merged bump.
 
 ### Dependency overrides
 
