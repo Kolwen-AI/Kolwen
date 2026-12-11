@@ -43,7 +43,7 @@ export function parseOther(text, { limitMinor } = {}) {
   if (digits.length > bound) {
     return fail('above_limit', 'pricing.amount.error.limit');
   }
-  // Minor units as text, then compared as exact integers (BigInt). The digits are bounded above, so minorText has at most bound + 2 digits: parseInt is exact.
+  // Minor units as text, then compared as exact integers (BigInt). The digits are bounded: by the limit when one is known, else by UNKNOWN_LIMIT_DIGITS. So minorText is short, and the BigInt compare against the limit is exact at any length.
   const minorText = digits + '00';
   const minor = BigInt(minorText);
   if (minor < BigInt(MINIMUM_MINOR)) return fail('below_minimum', 'pricing.amount.error.minimum');
