@@ -44,21 +44,21 @@ What exists today:
 - There is no sign-in and no account page.
 - `web/refund.html` and `TERMS.md` exist. This design does not change them.
 
-Placement (decision (c)): the picker is a page of its own. No page links to it, so the navigation and the pricing page stay as they are. The page can be tested while the switch is off, and a link from another page may be added later. That link is not part of this design.
+Placement (decision (c)): the picker is a page of its own. No page links to it, so the navigation and the pricing page stay as they are. The page is tested in a test build that is never deployed, with the page switch on; every build that is served keeps the switch off. A link from another page may be added later. That link is not part of this design.
 
 Two switches:
 
 - **Page switch.** Off: the picker page is not built, not served, and no page links to it. On: the page is built. Default: off.
 - **EU line switch.** Off: the review page is whole without the EU line, and no other element moves. On: the EU line shows under the review page's confirm button. Default: off.
 
-Both switches are off by default. How a switch is built is decided by the build unit, which writes it into this document later.
+Both switches are off by default. How a switch is built is decided by the build unit, which writes it into this document later. The page switch is not turned on until the pricing and terms text on credit expiry matches the review page's expiry line.
 
 What the picker needs that does not exist:
 
 1. The purchase limit, read from the billing service once the service gives it. The page does not compute the limit.
 2. A checkout hand-off. The confirm button calls `startCheckout` (section 4.3). It is a stub until the provider's checkout is wired, and it sends nothing until then.
 
-An account surface is not needed for the picker. Auto-reload and the monthly cap need one; neither is designed here.
+The picker itself needs no account surface; whose account receives the credit is part of the hand-off and the billing service's design. Auto-reload and the monthly cap need an account surface; neither is designed here.
 
 Smallest dark slice: the picker and the review page, served only when the page switch is on, with the EU line switch off.
 
@@ -75,8 +75,8 @@ Smallest dark slice: the picker and the review page, served only when the page s
 | Other malformed | An inline error under the field: the malformed-entry message (`pricing.amount.error.format`). The field is marked invalid and the error is tied to the field. | Correct the entry, or choose a preset. Continue stays blocked. |
 | Other valid, limit unknown | Other is selected and the amount is shown as a dollar amount. The page shows no upper bound and no number for the limit. | Continue, or change the amount or preset. The billing service checks the purchase limit and can refuse (see Server refusing). |
 | Other valid, limit known | Other is selected and the amount is shown as a dollar amount. The page has the limit and the amount is within it. | Continue, or change the amount or preset. |
-| Other above the limit | Only when the limit is known: an inline error under the field: the above-limit message (`pricing.amount.error.limit`). The field is marked invalid and the error is tied to the field. | Lower the amount or choose a preset within the limit. Continue stays blocked. |
-| Review shown | The review page: the amount to pay, the credit granted, the expiry "Credit expires 12 months after purchase.", and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the amount or preset. |
+| Other above the limit, or longer than the bound | An inline error under the field: the above-limit message (`pricing.amount.error.limit`), shown whether or not the limit is known. The field is marked invalid and the error is tied to the field. | Lower the amount or choose a preset within the limit. Continue stays blocked. |
+| Review shown | The review page: the amount before any tax, the credit granted, the expiry "Credit expires 12 months after purchase.", and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the amount or preset. |
 | Confirm pressed | `startCheckout` is called with the integer minor units and "USD". Until the provider's checkout is wired, the call is a stub: it sends nothing and the page stays on the review page. | Wait, or go back to the picker. |
 | Submitting | Continue or confirm is disabled. A status message says the request is being sent. | Wait. Nothing else changes. |
 | Server refusing | The server-refused message is shown in the same place as a field error, and the picker stays populated. | Choose again. The page does not submit the same refused amount again on its own. |
@@ -95,14 +95,16 @@ Each text below becomes a key in both language files, following the rule in `CON
 
 Review page lines:
 
-- Amount to pay: the amount in dollars, for example `$50`.
+- Amount: the amount in dollars before any tax, as the review page's first line, for example **"Amount: $50 (before any tax)"**.
 - Credit granted: the same amount, as credit.
 - Expiry: **"Credit expires 12 months after purchase."**
 - Confirm button: **"Confirm"**, then the hand-off.
 
-EU line, shown under the confirm button only while its switch is on. DRAFT, pending legal review:
+Tax: where tax applies, it is added and shown by the provider's checkout, which is where the total is final. A tax-inclusive quote before the review page is not designed here; it is an open item for the billing service.
 
-- **"DRAFT, pending legal review: If you are in the European Union, you can have a full refund within 14 days."**
+EU line, shown under the confirm button only while its switch is on. The key's value is the line itself, with no prefix. The DRAFT marker is stated here and, in the build, as a source comment, never inside the value. DRAFT, pending legal review:
+
+- **"If you are in the European Union, you can have a full refund within 14 days."**
 
 The line's wording passes a legal review before it ships. Nothing more about withdrawal law is stated in this document.
 
@@ -118,7 +120,7 @@ Proposed key names, under the `pricing` group: `pricing.amount.legend`, `pricing
   1. Refuse an empty field.
   2. Refuse anything that is not only the digits 0 to 9. This refuses a non-number, a minus sign, a decimal point and a thousands separator.
   3. Refuse a leading zero (`05`).
-  4. Refuse a digit string longer than the bound, before any number is made. The bound is the number of whole-dollar digits in the purchase limit, plus one. While the limit is unknown, the bound is seven digits ($9,999,999): a suggestion, chosen because it keeps the value far inside safe integers and refuses absurd input. The server still decides. When the limit is known, the refusal uses the above-limit message; while it is unknown, it uses the malformed-entry message, since no number may be named.
+  4. Refuse a digit string longer than the bound, before any number is made. The bound is the number of whole-dollar digits in the purchase limit, plus one. While the limit is unknown, the bound is seven digits ($9,999,999): a suggestion, chosen because it keeps the value far inside safe integers and refuses absurd input. The server still decides. The refusal uses the above-limit message whether or not the limit is known, so no number is named.
   5. Build the minor-unit value by appending `00` to the digit string, as text. Compare it with the minimum, and with the limit once it is known, in minor units.
   6. Refuse a value below the minimum (`2000`), and, once the limit is known, a value above it.
 - Display: the page shows the amount as the dollar sign, then the digits, with no cents, for example `$50`. The page gets the currency symbol from the catalogue, not from a formatter that rounds.
@@ -132,7 +134,7 @@ Each item cites the WCAG 2.2 success criterion by its own number and name.
 - **1.4.3 Contrast (Minimum).** Text in the picker, the review page, the minimum message, the EU line and the errors meets 4.5:1 against its ground in both colour schemes.
 - **1.4.11 Non-text Contrast.** The chosen indicator and the input's border meet 3:1 against their background.
 - **2.1.1 Keyboard.** Tab enters the group on the checked choice, or on the first choice while none is checked. The arrow keys move the selection within the group. Tab leaves the group. Every action works from the keyboard without a pointer.
-- **2.4.3 Focus Order.** On the picker: the group (legend, then choices in order, then the amount field), the Continue button, then the page's next content. When the review page opens, focus moves to its heading. On the review page: the three facts in order, the EU line when its switch is on, the confirm button, then the Back control.
+- **2.4.3 Focus Order.** On the picker: the group (legend, then choices in order, then the amount field), the Continue button, then the page's next content. When the review page opens, focus moves to its heading. On the review page the focus order is Confirm, then Back. The reading order is the three facts, Confirm, the EU line when its switch is on, then Back.
 - **2.4.7 Focus Visible.** Every focused control shows a visible focus indicator.
 - **2.4.11 Focus Not Obscured (Minimum).** A focused control is not hidden by the page's sticky elements, if the page has any.
 - **2.5.8 Target Size (Minimum).** Each radio choice and button is at least 24 by 24 CSS pixels, or meets the spacing exception.
@@ -218,7 +220,7 @@ For the states in section 3.1:
 5. `'accepts a whole-dollar Other amount and sends its minor-unit value'`
 6. `'accepts any whole-dollar Other amount of $20 or more while the purchase limit is unknown, and names no number'`
 7. `'blocks Continue and ties the above-limit error to the amount field once the limit is known'`
-8. `'shows the review page with the amount to pay, the credit granted and the 12-month expiry'`
+8. `'shows the review page with "Amount: $50 (before any tax)", the credit granted and the 12-month expiry'`
 9. `'calls startCheckout with the integer minor units and "USD" when confirm is pressed'`
 10. `'disables Continue and announces the sending status while submitting'`
 11. `'keeps the picker populated and shows the refusal message when the server refuses'`
@@ -239,11 +241,11 @@ For the parser in section 3.3, one case each:
 20. `'refuses a thousands separator in the Other amount'`
 21. `'refuses a minus sign in the Other amount'`
 22. `'refuses a digit string longer than the digits of the purchase limit plus one once the limit is known'`
-23. `'refuses a digit string longer than seven digits while the purchase limit is unknown'`
+23. `'refuses a digit string longer than seven digits with the above-limit message while the purchase limit is unknown'`
 
 For the switches and the currency:
 
-24. `'builds and serves the picker page when the page switch is on'`
+24. `'builds the picker page in a test build, never deployed, when the page switch is on'`
 25. `'builds no page, serves none and links to none from any page when the page switch is off'`
 26. `'shows the EU line under the confirm button when the EU line switch is on'`
 27. `'leaves the review page whole, with no other element moved, when the EU line switch is off'`
@@ -267,7 +269,9 @@ Decided: a page of its own that no page links to, behind a page switch. It can b
 
 ### (d) Confirmation before paying
 
-Decided: a review page comes before the provider's checkout. It shows the amount to pay, the credit granted and the 12-month expiry, then a confirm button. This is the Confirmed form of WCAG 2.2 SC 3.3.4.
+Decided: a review page comes before the provider's checkout. It shows the amount before any tax, the credit granted and the 12-month expiry, then a confirm button. This is the Confirmed form of WCAG 2.2 SC 3.3.4.
+
+The review page's legal reading is PRELIMINARY until a legal review.
 
 ### (e) Cents in Other
 
@@ -277,4 +281,4 @@ Decided: Other takes whole dollars only. $35 is accepted; $35.50 is refused.
 
 Decided: under the confirm button of the review page, one short DRAFT line tells buyers in the European Union that they can have a full refund within 14 days. Its wording passes a legal review before it ships. It is a removable piece behind its own switch, the EU line switch, off by default. With that switch off, the line disappears with no page change and no other element moves.
 
-The EU line's legal reading is PRELIMINARY until a legal review.
+The EU line's wording passes a legal review before it ships.
