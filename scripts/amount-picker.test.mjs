@@ -127,18 +127,22 @@ test('refuses a leading zero such as 05', () => {
   const r = parseOther('05', { limitMinor: null });
   assert.equal(r.ok, false);
   assert.equal(r.code, 'format');
+  assert.equal(r.messageKey, 'pricing.amount.error.format');
 });
 
 test('refuses a decimal point in the Other amount', () => {
   assert.equal(parseOther('35.50', { limitMinor: null }).code, 'format');
+  assert.equal(parseOther('35.50', { limitMinor: null }).messageKey, 'pricing.amount.error.format');
 });
 
 test('refuses a thousands separator in the Other amount', () => {
   assert.equal(parseOther('1,000', { limitMinor: null }).code, 'format');
+  assert.equal(parseOther('1,000', { limitMinor: null }).messageKey, 'pricing.amount.error.format');
 });
 
 test('refuses a minus sign in the Other amount', () => {
   assert.equal(parseOther('-35', { limitMinor: null }).code, 'format');
+  assert.equal(parseOther('-35', { limitMinor: null }).messageKey, 'pricing.amount.error.format');
 });
 
 test('refuses a digit string longer than the digits of the purchase limit plus one once the limit is known', () => {
