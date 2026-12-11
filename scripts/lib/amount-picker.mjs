@@ -41,7 +41,7 @@ export function parseOther(text, { limitMinor } = {}) {
   const limitKnown = Number.isSafeInteger(limitMinor);
   const bound = limitKnown ? String(limitMinor / 100 | 0).length + 1 : UNKNOWN_LIMIT_DIGITS;
   if (digits.length > bound) {
-    return limitKnown ? fail('above_limit', 'pricing.amount.error.limit') : fail('format', 'pricing.amount.error.format');
+    return fail('above_limit', 'pricing.amount.error.limit');
   }
   // Minor units as text, then compared as exact integers (BigInt). The value is at most nine digits, so the number is a safe integer.
   const minorText = digits + '00';
@@ -106,11 +106,12 @@ export function renderPicker({ chosen = null, error = null, submitting = false }
 
 export function renderReview({ amountMinor, env = {} } = {}) {
   const dollars = dollarsOf(String(amountMinor));
-  const eu = euLineSwitchOn(env) ? `\n  <p class="eu-line">DRAFT, pending legal review: If you are in the European Union, you can have a full refund within 14 days.</p>` : '';
+  // DRAFT, pending legal review: the line's wording passes a legal review before it ships. Its value carries no prefix.
+  const eu = euLineSwitchOn(env) ? `\n  <p class="eu-line">If you are in the European Union, you can have a full refund within 14 days.</p>` : '';
   return `<section class="review">
   <h1 tabindex="-1">Review your purchase</h1>
   <ul>
-    <li>Amount to pay: ${esc(dollars)}</li>
+    <li>Amount: ${esc(dollars)} (before any tax)</li>
     <li>Credit granted: ${esc(dollars)}</li>
     <li>Credit expires 12 months after purchase.</li>
   </ul>

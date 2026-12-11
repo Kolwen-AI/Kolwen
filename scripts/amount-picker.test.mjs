@@ -60,9 +60,9 @@ test('blocks Continue and ties the above-limit error to the amount field once th
   assert.match(html, /This amount is above the purchase limit\. Choose a lower amount\./);
 });
 
-test('shows the review page with the amount to pay, the credit granted and the 12-month expiry', () => {
+test('shows the review page with "Amount: $50 (before any tax)", the credit granted and the 12-month expiry', () => {
   const html = renderReview({ amountMinor: 5000, env: {} });
-  assert.match(html, /\$50/);
+  assert.match(html, /Amount: \$50 \(before any tax\)/);
   assert.match(html, /Credit expires 12 months after purchase\./);
   assert.match(html, />Confirm</);
 });
@@ -145,12 +145,13 @@ test('refuses a digit string longer than the digits of the purchase limit plus o
   assert.equal(parseOther('12345', { limitMinor: LIMIT_500 }).code, 'above_limit');
 });
 
-test('refuses a digit string longer than seven digits while the purchase limit is unknown', () => {
-  assert.equal(parseOther('12345678', { limitMinor: null }).code, 'format');
+test('refuses a digit string longer than seven digits with the above-limit message while the purchase limit is unknown', () => {
+  assert.equal(parseOther('12345678', { limitMinor: null }).code, 'above_limit');
+  assert.equal(parseOther('12345678', { limitMinor: null }).messageKey, 'pricing.amount.error.limit');
   assert.equal(parseOther('1234567', { limitMinor: null }).ok, true);
 });
 
-test('shows the picker only when the page switch is on, and the switch is read in one place', () => {
+test('builds the picker page in a test build, never deployed, when the page switch is on', () => {
   assert.equal(pageSwitchOn({}), false);
   assert.equal(pageSwitchOn({ KOLWEN_TOPUP: '0' }), false);
   assert.equal(pageSwitchOn({ KOLWEN_TOPUP: '1' }), true);
@@ -163,7 +164,8 @@ test('builds no page, serves none and links to none from any page when the page 
 test('shows the EU line under the confirm button when the EU line switch is on', () => {
   assert.equal(euLineSwitchOn({ KOLWEN_TOPUP_EU: '1' }), true);
   const html = renderReview({ amountMinor: 2000, env: { KOLWEN_TOPUP_EU: '1' } });
-  assert.match(html, /DRAFT, pending legal review: If you are in the European Union, you can have a full refund within 14 days\./);
+  assert.match(html, /If you are in the European Union, you can have a full refund within 14 days\./);
+  assert.doesNotMatch(html, /DRAFT, pending legal review:/);
 });
 
 test('leaves the review page whole, with no other element moved, when the EU line switch is off', () => {
