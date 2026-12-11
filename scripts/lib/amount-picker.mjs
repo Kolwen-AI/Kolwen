@@ -8,7 +8,7 @@ export const UNKNOWN_LIMIT_DIGITS = 7; // $9,999,999: the suggested bound while 
 // Every catalogue key the picker and the review page show (section 3.2). `[amount]` in a review line is replaced by the dollar amount.
 export const TEXT_KEYS = [
   'topup.legend', 'topup.other', 'topup.other-label', 'topup.minimum', 'topup.continue',
-  'topup.error.minimum', 'topup.error.limit', 'topup.error.refused', 'topup.error.format', 'topup.status.sending',
+  'topup.error.minimum', 'topup.error.limit', 'topup.error.refused', 'topup.error.format', 'topup.error.choose', 'topup.status.sending',
   'topup.review.heading', 'topup.review.pay', 'topup.review.credit', 'topup.review.expiry', 'topup.review.confirm', 'topup.review.back',
   'topup.eu.line',
 ];
@@ -28,6 +28,7 @@ const ERROR_KEY = {
   above_limit: 'topup.error.limit',
   format: 'topup.error.format',
   refused: 'topup.error.refused',
+  nothing_chosen: 'topup.error.choose',
 };
 
 // The text for one key. A missing key is a bug in the caller, so it fails loud rather than showing nothing.
@@ -88,15 +89,18 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
   const otherChecked = chosen && chosen.kind === 'other' ? ' checked' : '';
   const otherText = chosen && chosen.kind === 'other' ? (chosen.text || '') : '';
   const errKey = error ? ERROR_KEY[error.code] : null;
+  // A missing choice is tied to the fieldset; every other error is tied to the amount field.
+  const choice = Boolean(errKey) && error.code === 'nothing_chosen';
   const errHtml = errKey ? `\n    <p id="amount-error" class="error">${x(errKey)}</p>` : '';
-  const describedBy = ` aria-describedby="amount-minimum${errKey ? ' amount-error' : ''}"`;
-  const invalid = errKey ? ' aria-invalid="true"' : '';
+  const fieldsetAttrs = choice ? ' aria-invalid="true" aria-describedby="amount-error"' : '';
+  const describedBy = ` aria-describedby="amount-minimum${errKey && !choice ? ' amount-error' : ''}"`;
+  const invalid = errKey && !choice ? ' aria-invalid="true"' : '';
   const presets = PRESETS.map(p => `\n      <label><input type="radio" name="amount" value="${p.minor}"${presetChecked(p.minor)}> ${p.label}</label>`).join('');
   const statusHtml = submitting ? `\n  <p role="status">${x('topup.status.sending')}</p>` : '';
   const disabled = submitting ? ' disabled' : '';
   return `<section class="amount-picker">
   <form method="post" action="#" novalidate>
-    <fieldset>
+    <fieldset${fieldsetAttrs}>
       <legend>${x('topup.legend')}</legend>
       <p id="amount-minimum" class="instruction">${x('topup.minimum')}</p>${presets}
       <label><input type="radio" name="amount" value="other"${otherChecked}> ${x('topup.other')}</label>

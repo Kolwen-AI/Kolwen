@@ -30,6 +30,11 @@ function el(tag, text) { var n = document.createElement(tag); if (text !== undef
 function clearError() {
   var old = document.getElementById("amount-error");
   if (old) old.remove();
+  var oldChoice = document.getElementById("amount-choose-error");
+  if (oldChoice) oldChoice.remove();
+  var set = form.querySelector("fieldset");
+  set.removeAttribute("aria-invalid");
+  set.removeAttribute("aria-describedby");
   field.removeAttribute("aria-invalid");
   field.setAttribute("aria-describedby", "amount-minimum");
 }
@@ -43,6 +48,19 @@ function showError(key) {
   field.setAttribute("aria-invalid", "true");
   field.setAttribute("aria-describedby", "amount-minimum amount-error");
   field.focus();
+}
+
+function showChoiceError() {
+  clearError();
+  var set = form.querySelector("fieldset");
+  var p = el("p", CFG.copy["topup.error.choose"]);
+  p.id = "amount-choose-error";
+  p.className = "error";
+  set.appendChild(p);
+  set.setAttribute("aria-invalid", "true");
+  set.setAttribute("aria-describedby", "amount-choose-error");
+  set.setAttribute("tabindex", "-1");
+  set.focus();
 }
 
 function review(amountMinor) {
@@ -86,7 +104,7 @@ form.addEventListener("submit", function (e) {
   e.preventDefault();
   clearError();
   var chosen = form.querySelector("input[name=amount]:checked");
-  if (!chosen) return;
+  if (!chosen) { showChoiceError(); return; }
   var amountMinor;
   if (chosen.value === "other") {
     var r = parseOther(field.value, { limitMinor: null });

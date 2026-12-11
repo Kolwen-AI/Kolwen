@@ -341,7 +341,8 @@
       "minimum": "The minimum is $20.",
       "limit": "This amount is above the purchase limit. Choose a lower amount.",
       "refused": "We could not use this amount. Choose again.",
-      "format": "Enter whole dollars, for example 50."
+      "format": "Enter whole dollars, for example 50.",
+      "choose": "Choose an amount to continue."
     },
     "status": {
       "sending": "Sending your choice."

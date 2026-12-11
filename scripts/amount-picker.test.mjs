@@ -358,12 +358,13 @@ function pickerDom(radioValue, fieldValue) {
   field.id = 'amount-other';
   field.value = fieldValue;
   const radios = ['2000', '5000', '10000', '20000', 'other'].map(v => ({ value: v, checked: v === radioValue, focus() {} }));
-  form.querySelector = sel => (sel === 'input[name=amount]:checked' ? radios.find(r => r.checked) || null : null);
+  const fieldset = mk('fieldset');
+  form.querySelector = sel => (sel === 'fieldset' ? fieldset : sel === 'input[name=amount]:checked' ? radios.find(r => r.checked) || null : null);
   form.closest = sel => (sel === 'section' ? section : null);
   section.querySelector = form.querySelector;
   doc.querySelector = sel => (sel === '.amount-picker form' ? form : null);
   doc.byId['amount-other'] = field;
-  return { doc, form, field, section };
+  return { doc, form, field, section, fieldset };
 }
 
 // Every element under a node, depth first.
@@ -455,4 +456,15 @@ test('with the EU line switch on, the served review shows the EU line under the 
 test('with the EU line switch off, the served review has no EU line', () => {
   const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
   assert.equal(reviewEuLines(dom.doc.replaced[0].new).length, 0);
+});
+
+// Item 3 (R4, SC 3.3.1): Continue with nothing chosen says so, tied to the fieldset, and sets the error state.
+test('Continue with nothing chosen shows the choice message, tied to the fieldset, with the error state', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom(null, '')));
+  assert.equal(dom.fieldset.attrs['aria-invalid'], 'true');
+  assert.equal(dom.fieldset.attrs['aria-describedby'], 'amount-choose-error');
+  const msg = dom.fieldset.children.find(c => c.id === 'amount-choose-error');
+  assert.ok(msg, 'the message sits in the fieldset');
+  assert.equal(msg.textContent, EN['topup.error.choose']);
+  assert.equal(dom.doc.replaced.length, 0, 'no review without a choice');
 });
