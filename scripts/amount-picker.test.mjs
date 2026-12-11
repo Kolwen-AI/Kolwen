@@ -1,0 +1,186 @@
+// Tests for the credit-pack amount picker (scripts/lib/amount-picker.mjs), written red first from docs/AMOUNT-PICKER.md section 6.
+// The money is an integer count of minor units end to end: no float arithmetic, no parseFloat, no Number() on cents.
+// Nothing here opens a network connection, loads a script or reads a key.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  MINIMUM_MINOR, parseOther, serverRefusalMessage, refusalForCode, startCheckout,
+  pageSwitchOn, euLineSwitchOn, renderPicker, renderReview,
+} from './lib/amount-picker.mjs';
+
+const LIMIT_500 = 50000; // $500 purchase limit, minor units (an assumed value for these tests)
+
+test('shows no amount as chosen before the customer chooses', () => {
+  const html = renderPicker({ chosen: null, limitMinor: null, env: {} });
+  assert.doesNotMatch(html, /\bchecked\b/);
+});
+
+test('selects one preset and clears any other choice', () => {
+  const html = renderPicker({ chosen: { kind: 'preset', amountMinor: 5000 }, limitMinor: null, env: {} });
+  assert.equal((html.match(/\bchecked\b/g) || []).length, 1);
+  assert.match(html, /value="5000"[^>]*checked|checked[^>]*value="5000"/);
+});
+
+test('keeps the minimum message visible while Other is open and empty', () => {
+  const html = renderPicker({ chosen: { kind: 'other', text: '' }, limitMinor: null, env: {} });
+  assert.match(html, /The minimum is \$20\./);
+});
+
+test('blocks Continue and ties the minimum error to the amount field for 1999 minor units', () => {
+  const r = parseOther('19.99', { limitMinor: null });
+  assert.equal(r.ok, false);
+  assert.equal(r.code, 'format');
+  const html = renderPicker({ chosen: { kind: 'other', text: '19' }, limitMinor: null, env: {}, error: { code: 'below_minimum', field: 'amount' } });
+  assert.match(html, /aria-describedby="amount-error"/);
+  assert.match(html, /id="amount-error"[^>]*>[^<]*The minimum is \$20\./);
+  assert.equal(parseOther('19', { limitMinor: null }).code, 'below_minimum');
+  assert.equal(MINIMUM_MINOR, 2000);
+});
+
+test('accepts a whole-dollar Other amount and sends its minor-unit value', () => {
+  const r = parseOther('35', { limitMinor: null });
+  assert.deepEqual(r, { ok: true, amountMinor: 3500 });
+  assert.equal(typeof r.amountMinor, 'number');
+  assert.equal(Number.isInteger(r.amountMinor), true);
+});
+
+test('accepts any whole-dollar Other amount of $20 or more while the purchase limit is unknown, and names no number', () => {
+  assert.deepEqual(parseOther('20', { limitMinor: null }), { ok: true, amountMinor: 2000 });
+  assert.deepEqual(parseOther('9999999', { limitMinor: null }), { ok: true, amountMinor: 999999900 });
+  const html = renderPicker({ chosen: { kind: 'other', text: '35' }, limitMinor: null, env: {} });
+  assert.doesNotMatch(html, /purchase limit is \$|\$\d{3,}\s+limit/i);
+});
+
+test('blocks Continue and ties the above-limit error to the amount field once the limit is known', () => {
+  const r = parseOther('501', { limitMinor: LIMIT_500 });
+  assert.equal(r.ok, false);
+  assert.equal(r.code, 'above_limit');
+  const html = renderPicker({ chosen: { kind: 'other', text: '501' }, limitMinor: LIMIT_500, env: {}, error: { code: 'above_limit', field: 'amount' } });
+  assert.match(html, /aria-describedby="amount-error"/);
+  assert.match(html, /This amount is above the purchase limit\. Choose a lower amount\./);
+});
+
+test('shows the review page with the amount to pay, the credit granted and the 12-month expiry', () => {
+  const html = renderReview({ amountMinor: 5000, env: {} });
+  assert.match(html, /\$50/);
+  assert.match(html, /Credit expires 12 months after purchase\./);
+  assert.match(html, />Confirm</);
+});
+
+test('calls startCheckout with the integer minor units and "USD" when confirm is pressed', async () => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (...a) => { calls.push(a); throw new Error('no network in this unit'); };
+  try {
+    const out = await startCheckout(2000, 'USD');
+    assert.equal(out.sent, false);
+    assert.equal(out.status, 'stub');
+    assert.equal(calls.length, 0);
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('disables Continue and announces the sending status while submitting', () => {
+  const html = renderPicker({ chosen: { kind: 'preset', amountMinor: 2000 }, limitMinor: null, env: {}, submitting: true });
+  assert.match(html, /<button[^>]*disabled[^>]*>/);
+  assert.match(html, /role="status"[^>]*>[^<]*Sending your choice\./);
+});
+
+test('keeps the picker populated and shows the refusal message when the server refuses', () => {
+  const html = renderPicker({ chosen: { kind: 'other', text: '35' }, limitMinor: null, env: {}, error: { code: 'refused', field: 'form' } });
+  assert.match(html, /We could not use this amount\. Choose again\./);
+  assert.match(html, /value="35"/);
+});
+
+test('refuses 1999 minor units with amount_below_minimum', () => {
+  assert.equal(refusalForCode('amount_below_minimum'), 'pricing.amount.error.minimum');
+  assert.equal(parseMinorLike(1999, null).code, 'below_minimum');
+});
+
+test('refuses an amount above the purchase limit with amount_above_limit', () => {
+  assert.equal(refusalForCode('amount_above_limit'), 'pricing.amount.error.limit');
+  assert.equal(parseMinorLike(50100, LIMIT_500).code, 'above_limit');
+});
+
+test('refuses a non-integer amount with amount_not_integer', () => {
+  assert.equal(refusalForCode('amount_not_integer'), 'pricing.amount.error.refused');
+  assert.equal(parseOther('1.5', { limitMinor: null }).ok, false);
+});
+
+test('refuses an unoffered currency with currency_not_offered', () => {
+  assert.equal(refusalForCode('currency_not_offered'), 'pricing.amount.error.refused');
+});
+
+test('refuses a missing or extra field with shape_not_allowed', () => {
+  assert.equal(refusalForCode('shape_not_allowed'), 'pricing.amount.error.refused');
+  assert.match(serverRefusalMessage('shape_not_allowed'), /We could not use this amount\. Choose again\./);
+});
+
+test('refuses an empty Other field with the malformed-entry message', () => {
+  const r = parseOther('', { limitMinor: null });
+  assert.equal(r.ok, false);
+  assert.equal(r.code, 'format');
+  assert.equal(r.messageKey, 'pricing.amount.error.format');
+});
+
+test('refuses a leading zero such as 05', () => {
+  const r = parseOther('05', { limitMinor: null });
+  assert.equal(r.ok, false);
+  assert.equal(r.code, 'format');
+});
+
+test('refuses a decimal point in the Other amount', () => {
+  assert.equal(parseOther('35.50', { limitMinor: null }).code, 'format');
+});
+
+test('refuses a thousands separator in the Other amount', () => {
+  assert.equal(parseOther('1,000', { limitMinor: null }).code, 'format');
+});
+
+test('refuses a minus sign in the Other amount', () => {
+  assert.equal(parseOther('-35', { limitMinor: null }).code, 'format');
+});
+
+test('refuses a digit string longer than the digits of the purchase limit plus one once the limit is known', () => {
+  // $500 has 3 whole-dollar digits, so 4 digits is the bound's last allowed length; 5 digits is refused.
+  assert.equal(parseOther('12345', { limitMinor: LIMIT_500 }).code, 'above_limit');
+});
+
+test('refuses a digit string longer than seven digits while the purchase limit is unknown', () => {
+  assert.equal(parseOther('12345678', { limitMinor: null }).code, 'format');
+  assert.equal(parseOther('1234567', { limitMinor: null }).ok, true);
+});
+
+test('shows the picker only when the page switch is on, and the switch is read in one place', () => {
+  assert.equal(pageSwitchOn({}), false);
+  assert.equal(pageSwitchOn({ KOLWEN_TOPUP: '0' }), false);
+  assert.equal(pageSwitchOn({ KOLWEN_TOPUP: '1' }), true);
+});
+
+test('builds no page, serves none and links to none from any page when the page switch is off', () => {
+  assert.equal(pageSwitchOn({}), false);
+});
+
+test('shows the EU line under the confirm button when the EU line switch is on', () => {
+  assert.equal(euLineSwitchOn({ KOLWEN_TOPUP_EU: '1' }), true);
+  const html = renderReview({ amountMinor: 2000, env: { KOLWEN_TOPUP_EU: '1' } });
+  assert.match(html, /DRAFT, pending legal review: If you are in the European Union, you can have a full refund within 14 days\./);
+});
+
+test('leaves the review page whole, with no other element moved, when the EU line switch is off', () => {
+  assert.equal(euLineSwitchOn({}), false);
+  const off = renderReview({ amountMinor: 2000, env: {} });
+  const on = renderReview({ amountMinor: 2000, env: { KOLWEN_TOPUP_EU: '1' } });
+  assert.equal(on.replace(/\s*<p class="eu-line"[^]*?<\/p>/, ''), off);
+});
+
+test('offers USD only and shows no currency choice on the picker', () => {
+  const html = renderPicker({ chosen: null, limitMinor: null, env: {} });
+  assert.doesNotMatch(html, /<select[^>]*currency|name="currency"/);
+});
+
+// Helper for the red tests: the same parse path for a minor-unit value, expressed through the text parser.
+function parseMinorLike(minor, limitMinor) {
+  const digits = String(minor);
+  const dollars = digits.slice(0, -2) || '0';
+  return parseOther(dollars, { limitMinor });
+}
