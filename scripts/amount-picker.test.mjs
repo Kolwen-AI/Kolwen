@@ -287,7 +287,7 @@ const EN = copyOf('en');
 test('the Thai picker shows the Thai minimum error from the catalogue, never the English', () => {
   const th = catalogueText('th', 'topup.error.minimum');
   assert.notEqual(th, 'The minimum is $20.', 'the Thai file carries its own text');
-  const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '19' }, error: { code: 'below_minimum' }, copy: copyOf('th') });
+  const html = renderPicker({ chosen: { kind: 'other', text: '19' }, error: { code: 'below_minimum' }, copy: copyOf('th') });
   assert.ok(html.includes(th), 'the Thai error text is in the markup');
   assert.doesNotMatch(html, /The minimum is/);
 });
