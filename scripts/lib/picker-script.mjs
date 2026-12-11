@@ -9,7 +9,9 @@ const SPECIAL = new RegExp('[<>&' + String.fromCharCode(0x2028, 0x2029) + ']', '
 const safeJson = value => JSON.stringify(value).replace(SPECIAL, c => ESC + c.charCodeAt(0).toString(16).padStart(4, '0'));
 
 export function pickerScriptHtml({ copy, euOn }) {
-  const config = safeJson({ copy, euOn: Boolean(euOn), minimumMinor: MINIMUM_MINOR, unknownDigits: UNKNOWN_LIMIT_DIGITS });
+  // The EU line's text is served only while its switch is on: with it off the page data carries no trace of the unreviewed line.
+  const shown = euOn ? copy : Object.fromEntries(Object.entries(copy).filter(([k]) => k !== 'topup.eu.line'));
+  const config = safeJson({ copy: shown, euOn: Boolean(euOn), minimumMinor: MINIMUM_MINOR, unknownDigits: UNKNOWN_LIMIT_DIGITS });
   return `<script>
 (function () {
 "use strict";

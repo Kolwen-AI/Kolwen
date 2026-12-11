@@ -271,6 +271,7 @@ function copyTree(root = ROOT) {
 const envWith = (dir, extra) => {
   const e = { ...process.env, HOME: join(dir, 'home'), USERPROFILE: join(dir, 'home'), TEMP: join(dir, 'home'), TMP: join(dir, 'home'), ...extra };
   if (!('KOLWEN_TOPUP' in extra)) delete e.KOLWEN_TOPUP;
+  if (!('KOLWEN_TOPUP_EU' in extra)) delete e.KOLWEN_TOPUP_EU;
   return e;
 };
 const childOf = (dir, extra, args) => spawnSync(process.execPath, ['--max-old-space-size=512', join(dir, 'scripts/legal-pages.mjs'), ...args], { encoding: 'utf8', timeout: 120000, cwd: dir, env: envWith(dir, extra) });
@@ -331,5 +332,25 @@ test('with the page switch on, the built top-up page runs the picker script, eac
     const bodies = inlineScripts(html);
     assert.ok(bodies.length >= 2, 'the site script and the picker script');
     for (const body of bodies) assert.ok(headers.includes(cspHash(body)), 'the CSP names the hash of an inline script');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Item 1 (R3, red first): the unreviewed EU line text is in the page's data only while its switch is on.
+const EU_TEXT = /full refund within 14 days/;
+test('with the EU line switch unset, the built top-up page source carries no EU line text', () => {
+  const dir = copyTree();
+  try {
+    const built = build(dir, { KOLWEN_TOPUP: '1' });
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    assert.doesNotMatch(readFileSync(join(dir, 'web/top-up.html'), 'utf8'), EU_TEXT, 'the switch-off page holds no EU text');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('with the EU line switch on, the built top-up page carries the EU line text', () => {
+  const dir = copyTree();
+  try {
+    const built = build(dir, { KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' });
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    assert.match(readFileSync(join(dir, 'web/top-up.html'), 'utf8'), EU_TEXT, 'the switch-on page holds the EU text');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
