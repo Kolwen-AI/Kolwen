@@ -80,7 +80,8 @@ const ERROR_KEY = {
   refused: 'pricing.amount.error.refused',
 };
 
-export function renderPicker({ chosen = null, error = null, submitting = false } = {}) {
+export function renderPicker({ chosen = null, error = null, submitting = false, labels = {} } = {}) {
+  const L = { legend: 'Amount', other: 'Other', otherLabel: 'Other amount in whole dollars', minimum: copyFor('pricing.amount.minimum'), continue: 'Continue', ...labels };
   const presetChecked = minor => (chosen && chosen.kind === 'preset' && chosen.amountMinor === minor ? ' checked' : '');
   const otherChecked = chosen && chosen.kind === 'other' ? ' checked' : '';
   const otherText = chosen && chosen.kind === 'other' ? (chosen.text || '') : '';
@@ -94,13 +95,13 @@ export function renderPicker({ chosen = null, error = null, submitting = false }
   return `<section class="amount-picker">
   <form method="post" action="#" novalidate>
     <fieldset>
-      <legend>Amount</legend>
-      <p id="amount-minimum" class="instruction">${esc(copyFor('pricing.amount.minimum'))}</p>${presets}
-      <label><input type="radio" name="amount" value="other"${otherChecked}> Other</label>
-      <label for="amount-other">Other amount in whole dollars</label>
+      <legend>${esc(L.legend)}</legend>
+      <p id="amount-minimum" class="instruction">${esc(L.minimum)}</p>${presets}
+      <label><input type="radio" name="amount" value="other"${otherChecked}> ${esc(L.other)}</label>
+      <label for="amount-other">${esc(L.otherLabel)}</label>
       <input id="amount-other" name="other" type="text" inputmode="numeric" value="${esc(otherText)}"${describedBy}${invalid}>${errHtml}
     </fieldset>
-    <button type="submit"${disabled}>Continue</button>${statusHtml}
+    <button type="submit"${disabled}>${esc(L.continue)}</button>${statusHtml}
   </form>
 </section>`;
 }

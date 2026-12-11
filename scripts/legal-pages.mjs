@@ -97,7 +97,7 @@ async function main() {
   if (!siteFails.length) {
     let codeKeys = new Set();
     // Only the languages the site renders (LANGS): a third catalogue file is checked above, and renders no page, so it has no switch labels to read here.
-    try { codeKeys = cat.usedKeys(() => { for (const l of lib.LANGS) { for (const p of lib.SITE_PAGES) for (const b of lib.syncBlocksAt({ lang: l, path: p.path })) b.render(); lib.pageNoteHtml(l); } }); }
+    try { codeKeys = cat.usedKeys(() => { for (const l of lib.LANGS) { for (const p of lib.SITE_PAGES) for (const b of lib.syncBlocksAt({ lang: l, path: p.path })) b.render(); lib.pageNoteHtml(l); lib.topupLabels(l); lib.topupCopy(l); } }); }
     catch (e) { siteFails.push('FAIL the shared blocks could not be rendered: ' + e.message); }
     if (!siteFails.length) siteFails.push(...tpl.usageProblems({ templates, messages: catalogue.messages, codeKeys, renderedLangs: lib.LANGS }).map(x => 'FAIL ' + x));
   }

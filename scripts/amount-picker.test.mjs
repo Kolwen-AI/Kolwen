@@ -2,7 +2,11 @@
 // The money is an integer count of minor units end to end: no float arithmetic, no parseFloat, no Number() on cents.
 // Nothing here opens a network connection, loads a script or reads a key.
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, rmSync, cpSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import {
   MINIMUM_MINOR, parseOther, serverRefusalMessage, refusalForCode, startCheckout,
@@ -158,13 +162,28 @@ test('refuses a digit string longer than seven digits with the above-limit messa
 });
 
 test('builds the picker page in a test build, never deployed, when the page switch is on', () => {
-  assert.equal(pageSwitchOn({}), false);
-  assert.equal(pageSwitchOn({ KOLWEN_TOPUP: '0' }), false);
-  assert.equal(pageSwitchOn({ KOLWEN_TOPUP: '1' }), true);
+  const dir = copyTree();
+  try {
+    const built = build(dir, { KOLWEN_TOPUP: '1' });
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    assert.ok(existsSync(join(dir, 'web/top-up.html')), 'web/top-up.html is built');
+    assert.ok(existsSync(join(dir, 'web/th/top-up.html')), 'web/th/top-up.html is built');
+    assert.match(readFileSync(join(dir, 'web/top-up.html'), 'utf8'), /<legend>Amount<\/legend>/);
+    assert.match(readFileSync(join(dir, 'web/th/top-up.html'), 'utf8'), /<h1>ซื้อเครดิต<\/h1>/);
+    assert.equal(check(dir, { KOLWEN_TOPUP: '1' }).status, 0, 'the check passes with the switch on');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('builds no page, serves none and links to none from any page when the page switch is off', () => {
-  assert.equal(pageSwitchOn({}), false);
+test('with the page switch unset, no top-up page is built and no page links to it', () => {
+  const dir = copyTree();
+  try {
+    const built = build(dir, {});
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    assert.equal(existsSync(join(dir, 'web/top-up.html')), false);
+    assert.equal(existsSync(join(dir, 'web/th/top-up.html')), false);
+    assert.equal(check(dir, {}).status, 0, 'the check passes with the switch unset');
+    for (const f of ['web/index.html', 'web/pricing.html', 'web/th/pricing.html', 'web/sitemap.xml']) assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /top-up/, f);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('shows the EU line under the confirm button when the EU line switch is on', () => {
@@ -224,3 +243,14 @@ test('offers a Back control on the review step', () => {
   const html = renderReview({ amountMinor: 5000, env: {} });
   assert.match(html, /<button type="button" data-action="back">Back<\/button>/);
 });
+
+// The page build, run in a throwaway copy of this tree (the existing legal-pages test pattern: mkdtemp under the OS temp folder, removed in finally).
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+function copyTree() {
+  const dir = mkdtempSync(join(tmpdir(), 'amount-picker-'));
+  cpSync(ROOT, dir, { recursive: true, filter: src => !/(^|[\\/])(\.git|scratchpad|node_modules)([\\/]|$)/.test(src.slice(ROOT.length)) });
+  return dir;
+}
+const envWith = extra => { const e = { ...process.env, ...extra }; if (!('KOLWEN_TOPUP' in extra)) delete e.KOLWEN_TOPUP; return e; };
+const build = (dir, extra) => spawnSync(process.execPath, [join(dir, 'scripts/legal-pages.mjs'), '--write'], { encoding: 'utf8', timeout: 120000, cwd: dir, env: envWith(extra) });
+const check = (dir, extra) => spawnSync(process.execPath, [join(dir, 'scripts/legal-pages.mjs'), '--check'], { encoding: 'utf8', timeout: 120000, cwd: dir, env: envWith(extra) });

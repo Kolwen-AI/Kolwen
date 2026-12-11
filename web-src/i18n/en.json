@@ -327,5 +327,15 @@
     "page": {
       "note": "This page: this site stores nothing in your browser"
     }
+  },
+  "topup": {
+    "title": "Buy credit",
+    "description": "Choose how much prepaid usage credit to buy.",
+    "heading": "Buy credit",
+    "legend": "Amount",
+    "other": "Other",
+    "other-label": "Other amount in whole dollars",
+    "minimum": "The minimum is $20.",
+    "continue": "Continue"
   }
 }
