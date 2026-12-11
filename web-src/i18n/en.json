@@ -336,6 +336,26 @@
     "other": "Other",
     "other-label": "Other amount in whole dollars",
     "minimum": "The minimum is $20.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "error": {
+      "minimum": "The minimum is $20.",
+      "limit": "This amount is above the purchase limit. Choose a lower amount.",
+      "refused": "We could not use this amount. Choose again.",
+      "format": "Enter whole dollars, for example 50."
+    },
+    "status": {
+      "sending": "Sending your choice."
+    },
+    "review": {
+      "heading": "Review your purchase",
+      "pay": "Amount: [amount] (before any tax)",
+      "credit": "Credit granted: [amount]",
+      "expiry": "Credit expires 12 months after purchase.",
+      "confirm": "Confirm",
+      "back": "Back"
+    },
+    "eu": {
+      "line": "If you are in the European Union, you can have a full refund within 14 days."
+    }
   }
 }

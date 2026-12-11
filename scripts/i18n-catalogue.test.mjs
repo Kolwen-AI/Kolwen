@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { htmlTokens } from './lib/html-tokens.mjs';
 import { catalogueProblems, bcp47Problem, loadCatalogue, parseValue, valueJson, withCatalogue, usedKeys, MARKUP } from './lib/i18n-catalogue.mjs';
 import { templateProblems, usageProblems, renderTemplate, slotsOf } from './lib/page-template.mjs';
-import { renderSitePages, SITE_PAGES, syncBlocksAt, pageNoteHtml, siteFooterHtml, siteHeaderHtml, topupLabels, topupCopy } from './lib/legal-render.mjs';
+import { renderSitePages, SITE_PAGES, syncBlocksAt, pageNoteHtml, siteFooterHtml, siteHeaderHtml, topupCopy } from './lib/legal-render.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -46,7 +46,7 @@ test('the real catalogue, the real templates and their use have no problem', () 
 
 // The keys the shared blocks of legal-render.mjs read (the header, the footers, the page note): they are rendered once with a recording catalogue.
 // The page-builder's own keys: the picker page is built only with its switch on, so its keys are read here, not by the shared blocks.
-function usedKeysOfTopup() { return usedKeys(() => { for (const l of ['en', 'th']) { topupLabels(l); topupCopy(l); } }); }
+function usedKeysOfTopup() { return usedKeys(() => { for (const l of ['en', 'th']) topupCopy(l); }); }
 function codeKeysOfAll() { return new Set([...usedKeysOfShared(), ...usedKeysOfTopup()]); }
 function usedKeysOfShared() {
   // Every block is rendered in the context of every page and language it appears on: a block reads the page's language and address (syncBlocksAt).

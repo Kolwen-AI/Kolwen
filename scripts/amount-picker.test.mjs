@@ -2,6 +2,8 @@
 // The money is an integer count of minor units end to end: no float arithmetic, no parseFloat, no Number() on cents.
 // Nothing here opens a network connection, loads a script or reads a key.
 import test from 'node:test';
+import { t as catalogueText } from './lib/i18n-catalogue.mjs';
+import { TEXT_KEYS } from './lib/amount-picker.mjs';
 import { readFileSync, existsSync, mkdtempSync, rmSync, cpSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -16,18 +18,18 @@ import {
 const LIMIT_500 = 50000; // $500 purchase limit, minor units (an assumed value for these tests)
 
 test('shows no amount as chosen before the customer chooses', () => {
-  const html = renderPicker({ chosen: null, limitMinor: null, env: {} });
+  const html = renderPicker({ copy: EN, chosen: null, limitMinor: null, env: {} });
   assert.doesNotMatch(html, /\bchecked\b/);
 });
 
 test('selects one preset and clears any other choice', () => {
-  const html = renderPicker({ chosen: { kind: 'preset', amountMinor: 5000 }, limitMinor: null, env: {} });
+  const html = renderPicker({ copy: EN, chosen: { kind: 'preset', amountMinor: 5000 }, limitMinor: null, env: {} });
   assert.equal((html.match(/\bchecked\b/g) || []).length, 1);
   assert.match(html, /value="5000"[^>]*checked|checked[^>]*value="5000"/);
 });
 
 test('keeps the minimum message visible while Other is open and empty', () => {
-  const html = renderPicker({ chosen: { kind: 'other', text: '' }, limitMinor: null, env: {} });
+  const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '' }, limitMinor: null, env: {} });
   assert.match(html, /The minimum is \$20\./);
 });
 
@@ -35,7 +37,7 @@ test('blocks Continue and ties the minimum error to the amount field for 1999 mi
   const r = parseOther('19.99', { limitMinor: null });
   assert.equal(r.ok, false);
   assert.equal(r.code, 'format');
-  const html = renderPicker({ chosen: { kind: 'other', text: '19' }, limitMinor: null, env: {}, error: { code: 'below_minimum', field: 'amount' } });
+  const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '19' }, limitMinor: null, env: {}, error: { code: 'below_minimum', field: 'amount' } });
   assert.match(html, /aria-describedby="amount-minimum amount-error"/);
   assert.match(html, /id="amount-error"[^>]*>[^<]*The minimum is \$20\./);
   assert.equal(parseOther('19', { limitMinor: null }).code, 'below_minimum');
@@ -52,7 +54,7 @@ test('accepts a whole-dollar Other amount and sends its minor-unit value', () =>
 test('accepts any whole-dollar Other amount of $20 or more while the purchase limit is unknown, and names no number', () => {
   assert.deepEqual(parseOther('20', { limitMinor: null }), { ok: true, amountMinor: 2000 });
   assert.deepEqual(parseOther('9999999', { limitMinor: null }), { ok: true, amountMinor: 999999900 });
-  const html = renderPicker({ chosen: { kind: 'other', text: '35' }, limitMinor: null, env: {} });
+  const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '35' }, limitMinor: null, env: {} });
   assert.doesNotMatch(html, /purchase limit is \$|\$\d{3,}\s+limit/i);
 });
 
@@ -60,13 +62,13 @@ test('blocks Continue and ties the above-limit error to the amount field once th
   const r = parseOther('501', { limitMinor: LIMIT_500 });
   assert.equal(r.ok, false);
   assert.equal(r.code, 'above_limit');
-  const html = renderPicker({ chosen: { kind: 'other', text: '501' }, limitMinor: LIMIT_500, env: {}, error: { code: 'above_limit', field: 'amount' } });
+  const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '501' }, limitMinor: LIMIT_500, env: {}, error: { code: 'above_limit', field: 'amount' } });
   assert.match(html, /aria-describedby="amount-minimum amount-error"/);
   assert.match(html, /This amount is above the purchase limit\. Choose a lower amount\./);
 });
 
 test('shows the review page with "Amount: $50 (before any tax)", the credit granted and the 12-month expiry', () => {
-  const html = renderReview({ amountMinor: 5000, env: {} });
+  const html = renderReview({ copy: EN, amountMinor: 5000, env: {} });
   assert.match(html, /Amount: \$50 \(before any tax\)/);
   assert.match(html, /Credit expires 12 months after purchase\./);
   assert.match(html, />Confirm</);
@@ -85,69 +87,69 @@ test('calls startCheckout with the integer minor units and "USD" when confirm is
 });
 
 test('disables Continue and announces the sending status while submitting', () => {
-  const html = renderPicker({ chosen: { kind: 'preset', amountMinor: 2000 }, limitMinor: null, env: {}, submitting: true });
+  const html = renderPicker({ copy: EN, chosen: { kind: 'preset', amountMinor: 2000 }, limitMinor: null, env: {}, submitting: true });
   assert.match(html, /<button[^>]*disabled[^>]*>/);
   assert.match(html, /role="status"[^>]*>[^<]*Sending your choice\./);
 });
 
 test('keeps the picker populated and shows the refusal message when the server refuses', () => {
-  const html = renderPicker({ chosen: { kind: 'other', text: '35' }, limitMinor: null, env: {}, error: { code: 'refused', field: 'form' } });
+  const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '35' }, limitMinor: null, env: {}, error: { code: 'refused', field: 'form' } });
   assert.match(html, /We could not use this amount\. Choose again\./);
   assert.match(html, /value="35"/);
 });
 
 test('maps amount_below_minimum to the minimum message', () => {
-  assert.equal(refusalForCode('amount_below_minimum'), 'pricing.amount.error.minimum');
-  assert.match(serverRefusalMessage('amount_below_minimum'), /The minimum is \$20\./);
+  assert.equal(refusalForCode('amount_below_minimum'), 'topup.error.minimum');
+  assert.match(serverRefusalMessage('amount_below_minimum', EN), /The minimum is \$20\./);
   assert.equal(parseMinorLike(1900, null).code, 'below_minimum');
 });
 
 test('maps amount_above_limit to the above-limit message', () => {
-  assert.equal(refusalForCode('amount_above_limit'), 'pricing.amount.error.limit');
+  assert.equal(refusalForCode('amount_above_limit'), 'topup.error.limit');
   assert.equal(parseMinorLike(50100, LIMIT_500).code, 'above_limit');
 });
 
 test('maps amount_not_integer to the refused message', () => {
-  assert.equal(refusalForCode('amount_not_integer'), 'pricing.amount.error.refused');
+  assert.equal(refusalForCode('amount_not_integer'), 'topup.error.refused');
   assert.equal(parseOther('1.5', { limitMinor: null }).ok, false);
 });
 
 test('maps currency_not_offered to the refused message', () => {
-  assert.equal(refusalForCode('currency_not_offered'), 'pricing.amount.error.refused');
+  assert.equal(refusalForCode('currency_not_offered'), 'topup.error.refused');
 });
 
 test('maps shape_not_allowed to the refused message', () => {
-  assert.equal(refusalForCode('shape_not_allowed'), 'pricing.amount.error.refused');
-  assert.match(serverRefusalMessage('shape_not_allowed'), /We could not use this amount\. Choose again\./);
+  assert.equal(refusalForCode('shape_not_allowed'), 'topup.error.refused');
+  assert.match(serverRefusalMessage('shape_not_allowed', EN), /We could not use this amount\. Choose again\./);
 });
 
 test('refuses an empty Other field with the malformed-entry message', () => {
   const r = parseOther('', { limitMinor: null });
   assert.equal(r.ok, false);
   assert.equal(r.code, 'format');
-  assert.equal(r.messageKey, 'pricing.amount.error.format');
+  assert.equal(r.messageKey, 'topup.error.format');
 });
 
 test('refuses a leading zero such as 05', () => {
   const r = parseOther('05', { limitMinor: null });
   assert.equal(r.ok, false);
   assert.equal(r.code, 'format');
-  assert.equal(r.messageKey, 'pricing.amount.error.format');
+  assert.equal(r.messageKey, 'topup.error.format');
 });
 
 test('refuses a decimal point in the Other amount', () => {
   assert.equal(parseOther('35.50', { limitMinor: null }).code, 'format');
-  assert.equal(parseOther('35.50', { limitMinor: null }).messageKey, 'pricing.amount.error.format');
+  assert.equal(parseOther('35.50', { limitMinor: null }).messageKey, 'topup.error.format');
 });
 
 test('refuses a thousands separator in the Other amount', () => {
   assert.equal(parseOther('1,000', { limitMinor: null }).code, 'format');
-  assert.equal(parseOther('1,000', { limitMinor: null }).messageKey, 'pricing.amount.error.format');
+  assert.equal(parseOther('1,000', { limitMinor: null }).messageKey, 'topup.error.format');
 });
 
 test('refuses a minus sign in the Other amount', () => {
   assert.equal(parseOther('-35', { limitMinor: null }).code, 'format');
-  assert.equal(parseOther('-35', { limitMinor: null }).messageKey, 'pricing.amount.error.format');
+  assert.equal(parseOther('-35', { limitMinor: null }).messageKey, 'topup.error.format');
 });
 
 test('refuses a digit string longer than the digits of the purchase limit plus one once the limit is known', () => {
@@ -157,7 +159,7 @@ test('refuses a digit string longer than the digits of the purchase limit plus o
 
 test('refuses a digit string longer than seven digits with the above-limit message while the purchase limit is unknown', () => {
   assert.equal(parseOther('12345678', { limitMinor: null }).code, 'above_limit');
-  assert.equal(parseOther('12345678', { limitMinor: null }).messageKey, 'pricing.amount.error.limit');
+  assert.equal(parseOther('12345678', { limitMinor: null }).messageKey, 'topup.error.limit');
   assert.equal(parseOther('1234567', { limitMinor: null }).ok, true);
 });
 
@@ -190,20 +192,20 @@ test('with the page switch unset, no top-up page is built and no page links to i
 
 test('shows the EU line under the confirm button when the EU line switch is on', () => {
   assert.equal(euLineSwitchOn({ KOLWEN_TOPUP_EU: '1' }), true);
-  const html = renderReview({ amountMinor: 2000, env: { KOLWEN_TOPUP_EU: '1' } });
+  const html = renderReview({ copy: EN, amountMinor: 2000, env: { KOLWEN_TOPUP_EU: '1' } });
   assert.match(html, /If you are in the European Union, you can have a full refund within 14 days\./);
   assert.doesNotMatch(html, /DRAFT, pending legal review:/);
 });
 
 test('leaves the review page whole, with no other element moved, when the EU line switch is off', () => {
   assert.equal(euLineSwitchOn({}), false);
-  const off = renderReview({ amountMinor: 2000, env: {} });
-  const on = renderReview({ amountMinor: 2000, env: { KOLWEN_TOPUP_EU: '1' } });
+  const off = renderReview({ copy: EN, amountMinor: 2000, env: {} });
+  const on = renderReview({ copy: EN, amountMinor: 2000, env: { KOLWEN_TOPUP_EU: '1' } });
   assert.equal(on.replace(/\s*<p class="eu-line"[^]*?<\/p>/, ''), off);
 });
 
 test('offers USD only and shows no currency choice on the picker', () => {
-  const html = renderPicker({ chosen: null, limitMinor: null, env: {} });
+  const html = renderPicker({ copy: EN, chosen: null, limitMinor: null, env: {} });
   assert.doesNotMatch(html, /<select[^>]*currency|name="currency"/);
 });
 
@@ -227,22 +229,22 @@ test('takes the length bound from the text of the limit, never by dividing a mon
 });
 
 test('refuses a review amount that is not a whole dollar', () => {
-  assert.throws(() => renderReview({ amountMinor: 2050, env: {} }), /whole dollar/);
+  assert.throws(() => renderReview({ copy: EN, amountMinor: 2050, env: {} }), /whole dollar/);
 });
 
 test('marks the Other field invalid with aria-invalid while it carries an error', () => {
-  const html = renderPicker({ chosen: { kind: 'other', text: '19' }, limitMinor: null, env: {}, error: { code: 'below_minimum', field: 'amount' } });
+  const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '19' }, limitMinor: null, env: {}, error: { code: 'below_minimum', field: 'amount' } });
   assert.match(html, /<input id="amount-other"[^>]*aria-invalid="true"/);
 });
 
 test('ties the minimum instruction to the Other field by aria-describedby', () => {
-  const html = renderPicker({ chosen: null, limitMinor: null, env: {} });
+  const html = renderPicker({ copy: EN, chosen: null, limitMinor: null, env: {} });
   assert.match(html, /<p id="amount-minimum" class="instruction">The minimum is \$20\.<\/p>/);
   assert.match(html, /<input id="amount-other"[^>]*aria-describedby="amount-minimum"/);
 });
 
 test('offers a Back control on the review step', () => {
-  const html = renderReview({ amountMinor: 5000, env: {} });
+  const html = renderReview({ copy: EN, amountMinor: 5000, env: {} });
   assert.match(html, /<button type="button" data-action="back">Back<\/button>/);
 });
 
@@ -288,4 +290,15 @@ test('the test copy carries only the tracked files: an ignored file planted in t
       assert.equal(existsSync(join(dir, '.dev.vars')), false, 'an ignored file is not copied');
     } finally { rmSync(dir, { recursive: true, force: true }); }
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+// Item A (red first): the Thai build's picker carries the Thai error text from the catalogue, not the English.
+const copyOf = lang => Object.fromEntries(TEXT_KEYS.map(k => [k, catalogueText(lang, k)]));
+const EN = copyOf('en');
+test('the Thai picker shows the Thai minimum error from the catalogue, never the English', () => {
+  const th = catalogueText('th', 'topup.error.minimum');
+  assert.notEqual(th, 'The minimum is $20.', 'the Thai file carries its own text');
+  const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '19' }, error: { code: 'below_minimum' }, copy: copyOf('th') });
+  assert.ok(html.includes(th), 'the Thai error text is in the markup');
+  assert.doesNotMatch(html, /The minimum is/);
 });

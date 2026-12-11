@@ -21,7 +21,7 @@ import { MARK_EN, MARK_TH, PAGES, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDIN
 import { activeSince } from './legal-state.mjs';
 import { CONTROLLER_FILE, validateController, fillController } from './controller-slot.mjs';
 import { t, html as tHtml, escText, escAttr, withCatalogue } from './i18n-catalogue.mjs';
-import { pageSwitchOn, renderPicker } from './amount-picker.mjs';
+import { pageSwitchOn, renderPicker, TEXT_KEYS } from './amount-picker.mjs';
 import { renderTemplate } from './page-template.mjs';
 import { tokensCss, readingMeta, VIEWPORT_META, JOBS } from './layout-tokens.mjs';
 export { escText, escAttr };
@@ -640,10 +640,8 @@ const BASE_SITE_PAGES = [
 // The credit-pack picker (docs/AMOUNT-PICKER.md): built only with the page switch on (KOLWEN_TOPUP=1), unannounced: no page links to it and the sitemap does not name it.
 export const TOPUP_PAGE = { group: 'topup', template: 'web-src/pages/topup.html', file: 'web/top-up.html', path: '/top-up' };
 export const SITE_PAGES = pageSwitchOn(process.env) ? [...BASE_SITE_PAGES, TOPUP_PAGE] : BASE_SITE_PAGES;
-// The picker's labels in one language, from the catalogue's topup group (the same keys whether the page is built or not, so the key check holds).
-// The picker page's own texts (its title, description and heading), read here so the key check counts them with the switch unset.
-export const topupCopy = lang => ({ title: t(lang, 'topup.title'), description: t(lang, 'topup.description'), heading: t(lang, 'topup.heading') });
-export const topupLabels = lang => ({ legend: t(lang, 'topup.legend'), other: t(lang, 'topup.other'), otherLabel: t(lang, 'topup.other-label'), minimum: t(lang, 'topup.minimum'), continue: t(lang, 'topup.continue') });
+// The picker's texts in one language, every key read through the catalogue so the key check counts each one, switch on or off.
+export const topupCopy = lang => Object.fromEntries([...TEXT_KEYS, 'topup.title', 'topup.description', 'topup.heading'].map(k => [k, t(lang, k)]));
 // templates: { group: source }, messages: { lang: { key: value } }. Each page is written twice, once per language, in its own file (fileOf). Returns
 // { pages: { 'web/index.html': html, 'web/th/index.html': html, ... }, contexts: { file: { lang, path } }, problems: [line] }.
 // The shared blocks and the template's slots read the page's language and address; withCatalogue puts the caller's `messages` in place for the whole render.
@@ -658,7 +656,7 @@ export function renderSitePages({ templates, messages }) {
         const ctx = { lang, path: p.path };
         const file = fileOf(p.file, lang);
         try {
-          pages[file] = localizeLinks(sectionIdsFor(p.path, lang, setHtmlLang(renderTemplate(templates[p.group], { lang, messages, blocks: blocksAt(ctx), raw: { style: STYLE, script: pageScriptHtml(), reading: readingMeta(), picker: p.group === 'topup' ? renderPicker({ labels: topupLabels(lang) }) : '' } }), lang)), lang);
+          pages[file] = localizeLinks(sectionIdsFor(p.path, lang, setHtmlLang(renderTemplate(templates[p.group], { lang, messages, blocks: blocksAt(ctx), raw: { style: STYLE, script: pageScriptHtml(), reading: readingMeta(), picker: p.group === 'topup' ? renderPicker({ copy: topupCopy(lang) }) : '' } }), lang)), lang);
           contexts[file] = ctx;
         } catch (e) { problems.push(`${p.template} (${lang}): ${e.message}`); }
       }
