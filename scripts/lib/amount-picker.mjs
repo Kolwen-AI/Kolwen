@@ -43,7 +43,7 @@ export function parseOther(text, { limitMinor } = {}) {
   if (digits.length > bound) {
     return fail('above_limit', 'pricing.amount.error.limit');
   }
-  // Minor units as text, then compared as exact integers (BigInt). The value is at most nine digits, so the number is a safe integer.
+  // Minor units as text, then compared as exact integers (BigInt). The digits are bounded above, so minorText has at most bound + 2 digits: parseInt is exact.
   const minorText = digits + '00';
   const minor = BigInt(minorText);
   if (minor < BigInt(MINIMUM_MINOR)) return fail('below_minimum', 'pricing.amount.error.minimum');
@@ -86,7 +86,8 @@ export function renderPicker({ chosen = null, error = null, submitting = false }
   const otherText = chosen && chosen.kind === 'other' ? (chosen.text || '') : '';
   const errKey = error ? ERROR_KEY[error.code] : null;
   const errHtml = errKey ? `\n    <p id="amount-error" class="error">${esc(copyFor(errKey))}</p>` : '';
-  const describedBy = errKey ? ' aria-describedby="amount-error"' : '';
+  const describedBy = ` aria-describedby="amount-minimum${errKey ? ' amount-error' : ''}"`;
+  const invalid = errKey ? ' aria-invalid="true"' : '';
   const presets = PRESETS.map(p => `\n      <label><input type="radio" name="amount" value="${p.minor}"${presetChecked(p.minor)}> ${p.label}</label>`).join('');
   const statusHtml = submitting ? `\n  <p role="status">${esc(copyFor('pricing.amount.status.sending'))}</p>` : '';
   const disabled = submitting ? ' disabled' : '';
@@ -94,10 +95,10 @@ export function renderPicker({ chosen = null, error = null, submitting = false }
   <form method="post" action="#" novalidate>
     <fieldset>
       <legend>Amount</legend>
-      <p class="instruction">${esc(copyFor('pricing.amount.minimum'))}</p>${presets}
+      <p id="amount-minimum" class="instruction">${esc(copyFor('pricing.amount.minimum'))}</p>${presets}
       <label><input type="radio" name="amount" value="other"${otherChecked}> Other</label>
       <label for="amount-other">Other amount in whole dollars</label>
-      <input id="amount-other" name="other" type="text" inputmode="numeric" value="${esc(otherText)}"${describedBy}>${errHtml}
+      <input id="amount-other" name="other" type="text" inputmode="numeric" value="${esc(otherText)}"${describedBy}${invalid}>${errHtml}
     </fieldset>
     <button type="submit"${disabled}>Continue</button>${statusHtml}
   </form>
@@ -117,5 +118,6 @@ export function renderReview({ amountMinor, env = {} } = {}) {
     <li>Credit expires 12 months after purchase.</li>
   </ul>
   <button type="button">Confirm</button>${eu}
+  <button type="button" data-action="back">Back</button>
 </section>`;
 }

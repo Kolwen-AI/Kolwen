@@ -32,7 +32,7 @@ test('blocks Continue and ties the minimum error to the amount field for 1999 mi
   assert.equal(r.ok, false);
   assert.equal(r.code, 'format');
   const html = renderPicker({ chosen: { kind: 'other', text: '19' }, limitMinor: null, env: {}, error: { code: 'below_minimum', field: 'amount' } });
-  assert.match(html, /aria-describedby="amount-error"/);
+  assert.match(html, /aria-describedby="amount-minimum amount-error"/);
   assert.match(html, /id="amount-error"[^>]*>[^<]*The minimum is \$20\./);
   assert.equal(parseOther('19', { limitMinor: null }).code, 'below_minimum');
   assert.equal(MINIMUM_MINOR, 2000);
@@ -57,7 +57,7 @@ test('blocks Continue and ties the above-limit error to the amount field once th
   assert.equal(r.ok, false);
   assert.equal(r.code, 'above_limit');
   const html = renderPicker({ chosen: { kind: 'other', text: '501' }, limitMinor: LIMIT_500, env: {}, error: { code: 'above_limit', field: 'amount' } });
-  assert.match(html, /aria-describedby="amount-error"/);
+  assert.match(html, /aria-describedby="amount-minimum amount-error"/);
   assert.match(html, /This amount is above the purchase limit\. Choose a lower amount\./);
 });
 
@@ -207,4 +207,20 @@ test('takes the length bound from the text of the limit, never by dividing a mon
 
 test('refuses a review amount that is not a whole dollar', () => {
   assert.throws(() => renderReview({ amountMinor: 2050, env: {} }), /whole dollar/);
+});
+
+test('marks the Other field invalid with aria-invalid while it carries an error', () => {
+  const html = renderPicker({ chosen: { kind: 'other', text: '19' }, limitMinor: null, env: {}, error: { code: 'below_minimum', field: 'amount' } });
+  assert.match(html, /<input id="amount-other"[^>]*aria-invalid="true"/);
+});
+
+test('ties the minimum instruction to the Other field by aria-describedby', () => {
+  const html = renderPicker({ chosen: null, limitMinor: null, env: {} });
+  assert.match(html, /<p id="amount-minimum" class="instruction">The minimum is \$20\.<\/p>/);
+  assert.match(html, /<input id="amount-other"[^>]*aria-describedby="amount-minimum"/);
+});
+
+test('offers a Back control on the review step', () => {
+  const html = renderReview({ amountMinor: 5000, env: {} });
+  assert.match(html, /<button type="button" data-action="back">Back<\/button>/);
 });
