@@ -1,0 +1,100 @@
+// The picker's page script (docs/AMOUNT-PICKER.md section 4.3): one inline script that the generator hashes into the page's CSP.
+// It runs the parse rule and the stub of amount-picker.mjs, serialised from that same source, so the browser and the tests share one copy of each.
+// No src, no network call, no eval, no inline handler: the page's own form and buttons are wired with addEventListener here.
+import { MINIMUM_MINOR, UNKNOWN_LIMIT_DIGITS, parseOther, startCheckout } from './amount-picker.mjs';
+
+// JSON that cannot close the script element or break out of it: the characters that matter are written as \u escapes.
+const ESC = String.fromCharCode(92) + 'u';
+const SPECIAL = new RegExp('[<>&' + String.fromCharCode(0x2028, 0x2029) + ']', 'g');
+const safeJson = value => JSON.stringify(value).replace(SPECIAL, c => ESC + c.charCodeAt(0).toString(16).padStart(4, '0'));
+
+export function pickerScriptHtml({ copy, euOn }) {
+  const config = safeJson({ copy, euOn: Boolean(euOn), minimumMinor: MINIMUM_MINOR, unknownDigits: UNKNOWN_LIMIT_DIGITS });
+  return `<script>
+(function () {
+"use strict";
+var CFG = ${config};
+var MINIMUM_MINOR = CFG.minimumMinor;
+var UNKNOWN_LIMIT_DIGITS = CFG.unknownDigits;
+var parseOther = (${parseOther.toString()});
+var startCheckout = (${startCheckout.toString()});
+var form = document.querySelector(".amount-picker form");
+var field = document.getElementById("amount-other");
+if (!form || !field) return;
+
+function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
+
+function clearError() {
+  var old = document.getElementById("amount-error");
+  if (old) old.remove();
+  field.removeAttribute("aria-invalid");
+  field.setAttribute("aria-describedby", "amount-minimum");
+}
+
+function showError(key) {
+  clearError();
+  var p = el("p", CFG.copy[key]);
+  p.id = "amount-error";
+  p.className = "error";
+  field.insertAdjacentElement("afterend", p);
+  field.setAttribute("aria-invalid", "true");
+  field.setAttribute("aria-describedby", "amount-minimum amount-error");
+  field.focus();
+}
+
+function dollars(minor) { return "$" + String(minor).slice(0, -2); }
+
+function review(amountMinor) {
+  var copy = CFG.copy;
+  var d = dollars(amountMinor);
+  var section = el("section");
+  section.className = "review";
+  var h1 = el("h1", copy["topup.review.heading"]);
+  h1.tabIndex = -1;
+  var ul = el("ul");
+  ul.appendChild(el("li", copy["topup.review.pay"].replace("[amount]", d)));
+  ul.appendChild(el("li", copy["topup.review.credit"].replace("[amount]", d)));
+  ul.appendChild(el("li", copy["topup.review.expiry"]));
+  var confirm = el("button", copy["topup.review.confirm"]);
+  confirm.type = "button";
+  confirm.addEventListener("click", function () { void startCheckout(amountMinor, "USD"); });
+  var back = el("button", copy["topup.review.back"]);
+  back.type = "button";
+  back.setAttribute("data-action", "back");
+  section.appendChild(h1);
+  section.appendChild(ul);
+  section.appendChild(confirm);
+  if (CFG.euOn) {
+    var eu = el("p", copy["topup.eu.line"]);
+    eu.className = "eu-line";
+    section.appendChild(eu);
+  }
+  section.appendChild(back);
+  var picker = form.closest("section");
+  picker.replaceWith(section);
+  h1.focus();
+  back.addEventListener("click", function () {
+    section.replaceWith(picker);
+    var sel = picker.querySelector("input[name=amount]:checked");
+    if (sel) sel.focus();
+  });
+}
+
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+  clearError();
+  var chosen = form.querySelector("input[name=amount]:checked");
+  if (!chosen) return;
+  var amountMinor;
+  if (chosen.value === "other") {
+    var r = parseOther(field.value, { limitMinor: null });
+    if (!r.ok) { showError(r.messageKey); return; }
+    amountMinor = r.amountMinor;
+  } else {
+    amountMinor = parseInt(chosen.value, 10);
+  }
+  review(amountMinor);
+});
+})();
+</script>`;
+}

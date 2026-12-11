@@ -21,7 +21,8 @@ import { MARK_EN, MARK_TH, PAGES, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDIN
 import { activeSince } from './legal-state.mjs';
 import { CONTROLLER_FILE, validateController, fillController } from './controller-slot.mjs';
 import { t, html as tHtml, escText, escAttr, withCatalogue } from './i18n-catalogue.mjs';
-import { pageSwitchOn, renderPicker, TEXT_KEYS } from './amount-picker.mjs';
+import { pageSwitchOn, renderPicker, TEXT_KEYS, euLineSwitchOn } from './amount-picker.mjs';
+import { pickerScriptHtml } from './picker-script.mjs';
 import { renderTemplate } from './page-template.mjs';
 import { tokensCss, readingMeta, VIEWPORT_META, JOBS } from './layout-tokens.mjs';
 export { escText, escAttr };
@@ -656,7 +657,7 @@ export function renderSitePages({ templates, messages }) {
         const ctx = { lang, path: p.path };
         const file = fileOf(p.file, lang);
         try {
-          pages[file] = localizeLinks(sectionIdsFor(p.path, lang, setHtmlLang(renderTemplate(templates[p.group], { lang, messages, blocks: blocksAt(ctx), raw: { style: STYLE, script: pageScriptHtml(), reading: readingMeta(), picker: p.group === 'topup' ? renderPicker({ copy: topupCopy(lang) }) : '' } }), lang)), lang);
+          pages[file] = localizeLinks(sectionIdsFor(p.path, lang, setHtmlLang(renderTemplate(templates[p.group], { lang, messages, blocks: blocksAt(ctx), raw: { style: STYLE, script: p.group === 'topup' ? pageScriptHtml() + '\n' + pickerScriptHtml({ copy: topupCopy(lang), euOn: euLineSwitchOn(process.env) }) : pageScriptHtml(), reading: readingMeta(), picker: p.group === 'topup' ? renderPicker({ copy: topupCopy(lang) }) : '' } }), lang)), lang);
           contexts[file] = ctx;
         } catch (e) { problems.push(`${p.template} (${lang}): ${e.message}`); }
       }

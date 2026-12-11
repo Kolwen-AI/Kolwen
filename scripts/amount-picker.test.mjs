@@ -3,7 +3,9 @@
 // Nothing here opens a network connection, loads a script or reads a key.
 import test from 'node:test';
 import { t as catalogueText } from './lib/i18n-catalogue.mjs';
-import { TEXT_KEYS } from './lib/amount-picker.mjs';
+import { TEXT_KEYS, parseOther as parseOtherLib, startCheckout as startCheckoutLib } from './lib/amount-picker.mjs';
+import { pickerScriptHtml } from './lib/picker-script.mjs';
+import { inlineScripts, cspHash } from './lib/csp-hashes.mjs';
 import { readFileSync, existsSync, mkdtempSync, rmSync, cpSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -301,4 +303,33 @@ test('the Thai picker shows the Thai minimum error from the catalogue, never the
   const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '19' }, error: { code: 'below_minimum' }, copy: copyOf('th') });
   assert.ok(html.includes(th), 'the Thai error text is in the markup');
   assert.doesNotMatch(html, /The minimum is/);
+});
+
+// Item B (red first): the page script is one inline script with no src and no network call, and it runs the lib's own parse rule and stub.
+test('the page script is an inline script with no src, no network call, no eval and no inline handler', () => {
+  const script = pickerScriptHtml({ copy: EN, euOn: false });
+  assert.match(script, /^<script>/);
+  assert.doesNotMatch(script, /<script[^>]*\bsrc\s*=/i);
+  for (const bad of [/\bfetch\s*\(/, /XMLHttpRequest/, /\beval\s*\(/, /new Function/, /\bon[a-z]+\s*=/]) assert.doesNotMatch(script, bad);
+});
+
+test('the page script runs the lib parse rule and stub, serialised from the source the tests import', () => {
+  const script = pickerScriptHtml({ copy: EN, euOn: false });
+  assert.ok(script.includes(parseOtherLib.toString()), 'the served parseOther is the lib source');
+  assert.ok(script.includes(startCheckoutLib.toString()), 'the served startCheckout is the lib stub');
+});
+
+test('with the page switch on, the built top-up page runs the picker script, each inline script hashed in the CSP', () => {
+  const dir = copyTree();
+  try {
+    const built = build(dir, { KOLWEN_TOPUP: '1' });
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    const html = readFileSync(join(dir, 'web/top-up.html'), 'utf8');
+    const headers = readFileSync(join(dir, 'web/_headers'), 'utf8');
+    assert.ok(html.includes(parseOtherLib.toString()), 'the built page runs the lib parse rule');
+    assert.doesNotMatch(html, /<script[^>]*\bsrc\s*=/i, 'no script loads from a src');
+    const bodies = inlineScripts(html);
+    assert.ok(bodies.length >= 2, 'the site script and the picker script');
+    for (const body of bodies) assert.ok(headers.includes(cspHash(body)), 'the CSP names the hash of an inline script');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
