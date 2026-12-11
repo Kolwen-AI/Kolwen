@@ -39,7 +39,7 @@ export function parseOther(text, { limitMinor } = {}) {
   if (!/^[0-9]+$/.test(digits)) return fail('format', 'pricing.amount.error.format');
   if (digits.length > 1 && digits[0] === '0') return fail('format', 'pricing.amount.error.format');
   const limitKnown = Number.isSafeInteger(limitMinor);
-  const bound = limitKnown ? String(limitMinor / 100 | 0).length + 1 : UNKNOWN_LIMIT_DIGITS;
+  const bound = limitKnown ? String(limitMinor).slice(0, -2).length + 1 : UNKNOWN_LIMIT_DIGITS;
   if (digits.length > bound) {
     return fail('above_limit', 'pricing.amount.error.limit');
   }

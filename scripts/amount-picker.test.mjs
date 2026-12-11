@@ -2,6 +2,7 @@
 // The money is an integer count of minor units end to end: no float arithmetic, no parseFloat, no Number() on cents.
 // Nothing here opens a network connection, loads a script or reads a key.
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
   MINIMUM_MINOR, parseOther, serverRefusalMessage, refusalForCode, startCheckout,
@@ -186,3 +187,15 @@ function parseMinorLike(minor, limitMinor) {
   const dollars = digits.slice(0, -2) || '0';
   return parseOther(dollars, { limitMinor });
 }
+
+test('accepts up to a purchase limit above $21.47M and refuses one dollar above it', () => {
+  const limit = 300000000000; // $3,000,000,000 in minor units
+  assert.deepEqual(parseOther('2999999999', { limitMinor: limit }), { ok: true, amountMinor: 299999999900 });
+  assert.equal(parseOther('3000000001', { limitMinor: limit }).code, 'above_limit');
+});
+
+test('takes the length bound from the text of the limit, never by dividing a money value', () => {
+  const src = readFileSync(new URL('./lib/amount-picker.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /limitMinor\s*\/\s*100/);
+  assert.doesNotMatch(src, /\|\s*0\b/);
+});
