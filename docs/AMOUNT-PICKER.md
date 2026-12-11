@@ -51,7 +51,7 @@ Two switches:
 - **Page switch.** Off: the picker page is not built, not served, and no page links to it. On: the page is built. Default: off.
 - **EU line switch.** Off: the review page is whole without the EU line, and no other element moves. On: the EU line shows under the review page's confirm button. Default: off.
 
-Both switches are off by default. The page switch is the environment variable `KOLWEN_TOPUP`. It is on only when set to `1`, and it is read once when the site is built. With it off, nothing for the picker is written under `web/`, and nothing links to it. The EU line switch is `KOLWEN_TOPUP_EU`, on only when set to `1`. It is read when the review step is rendered (`renderReview`). The review step is not yet built into any page, so no served page reads it. Every build that is served runs with both unset. The page switch is not turned on until the pricing and terms text on credit expiry matches the review page's expiry line.
+Both switches are off by default. The page switch is the environment variable `KOLWEN_TOPUP`. It is on only when set to `1`, and it is read once when the site is built. With it off, nothing for the picker is written under `web/`, and nothing links to it. The EU line switch is `KOLWEN_TOPUP_EU`, on only when set to `1`. It is read when the site is built (`scripts/lib/legal-render.mjs`) and passed to the page script. With the switch off, the EU line is not shown, and its text is left out of the page's data. Every build that is served runs with both unset. The page switch is not turned on until the pricing and terms text on credit expiry matches the review page's expiry line.
 
 What the picker needs that does not exist:
 
