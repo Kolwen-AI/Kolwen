@@ -199,3 +199,7 @@ test('takes the length bound from the text of the limit, never by dividing a mon
   assert.doesNotMatch(src, /limitMinor\s*\/\s*100/);
   assert.doesNotMatch(src, /\|\s*0\b/);
 });
+
+test('refuses a review amount that is not a whole dollar', () => {
+  assert.throws(() => renderReview({ amountMinor: 2050, env: {} }), /whole dollar/);
+});

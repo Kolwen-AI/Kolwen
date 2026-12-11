@@ -105,6 +105,7 @@ export function renderPicker({ chosen = null, error = null, submitting = false }
 }
 
 export function renderReview({ amountMinor, env = {} } = {}) {
+  if (!Number.isSafeInteger(amountMinor) || amountMinor % 100 !== 0) throw new RangeError('the review amount must be a whole dollar in minor units');
   const dollars = dollarsOf(String(amountMinor));
   // DRAFT, pending legal review: the line's wording passes a legal review before it ships. Its value carries no prefix.
   const eu = euLineSwitchOn(env) ? `\n  <p class="eu-line">If you are in the European Union, you can have a full refund within 14 days.</p>` : '';
