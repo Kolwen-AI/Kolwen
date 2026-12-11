@@ -4,7 +4,7 @@ import vm from 'node:vm';
 // Nothing here opens a network connection, loads a script or reads a key.
 import test from 'node:test';
 import { t as catalogueText } from './lib/i18n-catalogue.mjs';
-import { TEXT_KEYS, parseOther as parseOtherLib, startCheckout as startCheckoutLib } from './lib/amount-picker.mjs';
+import { TEXT_KEYS, PRESETS, dollarsOf, parseOther as parseOtherLib, startCheckout as startCheckoutLib } from './lib/amount-picker.mjs';
 import { pickerScriptHtml } from './lib/picker-script.mjs';
 import { inlineScripts, cspHash } from './lib/csp-hashes.mjs';
 import { readFileSync, existsSync, mkdtempSync, rmSync, cpSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -467,4 +467,13 @@ test('Continue with nothing chosen shows the choice message, tied to the fieldse
   assert.ok(msg, 'the message sits in the fieldset');
   assert.equal(msg.textContent, EN['topup.error.choose']);
   assert.equal(dom.doc.replaced.length, 0, 'no review without a choice');
+});
+
+// Item 4a (outside finding 1): a preset's label is its amount in whole dollars from the review's own formatter; no label is stored and no key is added.
+test('preset labels are the amount in whole dollars from the same formatter as the review, with no stored label', () => {
+  assert.ok(PRESETS.every(pr => !('label' in pr)), 'no preset stores a label');
+  const labels = PRESETS.map(pr => dollarsOf(String(pr.minor)));
+  assert.deepEqual(labels, ['$20', '$50', '$100', '$200']);
+  const html = renderPicker({ copy: EN, chosen: null, error: null, submitting: false });
+  for (const l of labels) assert.ok(html.includes('> ' + l + '</label>'), 'the picker shows ' + l);
 });

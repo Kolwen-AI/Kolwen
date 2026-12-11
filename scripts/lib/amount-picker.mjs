@@ -74,10 +74,10 @@ export async function startCheckout(amountMinor, currency) {
 // The picker and review markup (sections 3.1 to 3.5). Pure string functions: no script, no network, no key.
 // Money shows from minor-unit text as the dollar sign then the whole dollars: never a float formatter.
 export const PRESETS = [
-  { minor: 2000, label: '$20' },
-  { minor: 5000, label: '$50' },
-  { minor: 10000, label: '$100' },
-  { minor: 20000, label: '$200' },
+  { minor: 2000 },
+  { minor: 5000 },
+  { minor: 10000 },
+  { minor: 20000 },
 ];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -95,7 +95,7 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
   const fieldsetAttrs = choice ? ' aria-invalid="true" aria-describedby="amount-error"' : '';
   const describedBy = ` aria-describedby="amount-minimum${errKey && !choice ? ' amount-error' : ''}"`;
   const invalid = errKey && !choice ? ' aria-invalid="true"' : '';
-  const presets = PRESETS.map(p => `\n      <label><input type="radio" name="amount" value="${p.minor}"${presetChecked(p.minor)}> ${p.label}</label>`).join('');
+  const presets = PRESETS.map(p => `\n      <label><input type="radio" name="amount" value="${p.minor}"${presetChecked(p.minor)}> ${dollarsOf(String(p.minor))}</label>`).join('');
   const statusHtml = submitting ? `\n  <p role="status">${x('topup.status.sending')}</p>` : '';
   const disabled = submitting ? ' disabled' : '';
   return `<section class="amount-picker">
