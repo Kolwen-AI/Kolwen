@@ -171,6 +171,8 @@ test('builds the picker page in a test build, never deployed, when the page swit
     assert.match(readFileSync(join(dir, 'web/top-up.html'), 'utf8'), /<legend>Amount<\/legend>/);
     assert.match(readFileSync(join(dir, 'web/th/top-up.html'), 'utf8'), /<h1>ซื้อเครดิต<\/h1>/);
     assert.equal(check(dir, { KOLWEN_TOPUP: '1' }).status, 0, 'the check passes with the switch on');
+    // unannounced even when built: no page links to the top-up page, and the sitemap does not name it
+    for (const f of ['web/index.html', 'web/pricing.html', 'web/th/pricing.html', 'web/sitemap.xml']) assert.doesNotMatch(readFileSync(join(dir, f), 'utf8'), /top-up/, f);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
