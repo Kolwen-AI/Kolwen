@@ -51,7 +51,7 @@ Two switches:
 - **Page switch.** Off: the picker page is not built, not served, and no page links to it. On: the page is built. Default: off.
 - **EU line switch.** Off: the review page is whole without the EU line, and no other element moves. On: the EU line shows under the review page's confirm button. Default: off.
 
-Both switches are off by default. The page switch is the environment variable `KOLWEN_TOPUP`. It is on only when set to `1`, and it is read once when the site is built. With it off, nothing for the picker is written under `web/`, and nothing links to it. The EU line switch is `KOLWEN_TOPUP_EU`, on only when set to `1`, read once the same way. Every build that is served runs with both unset. The page switch is not turned on until the pricing and terms text on credit expiry matches the review page's expiry line.
+Both switches are off by default. The page switch is the environment variable `KOLWEN_TOPUP`. It is on only when set to `1`, and it is read once when the site is built. With it off, nothing for the picker is written under `web/`, and nothing links to it. The EU line switch is `KOLWEN_TOPUP_EU`, on only when set to `1`. It is read when the review step is rendered (`renderReview`). The review step is not yet built into any page, so no served page reads it. Every build that is served runs with both unset. The page switch is not turned on until the pricing and terms text on credit expiry matches the review page's expiry line.
 
 What the picker needs that does not exist:
 
@@ -72,10 +72,10 @@ Smallest dark slice: the picker and the review page, served only when the page s
 | A preset chosen | The preset is selected and its indicator is shown. Other is not selected. | Choose another preset or Other. Continue. |
 | Other open and empty | Other is selected. The amount field is empty and labelled. The minimum message stays visible. | Type a whole-dollar amount, choose a preset instead, or continue (which asks for an amount). |
 | Other below the minimum | An inline error under the field: the minimum message. The field is marked invalid and the error is tied to the field. | Correct the amount, or choose a preset. Continue stays blocked. |
-| Other malformed | An inline error under the field: the malformed-entry message (`pricing.amount.error.format`). The field is marked invalid and the error is tied to the field. | Correct the entry, or choose a preset. Continue stays blocked. |
+| Other malformed | An inline error under the field: the malformed-entry message (`topup.error.format`). The field is marked invalid and the error is tied to the field. | Correct the entry, or choose a preset. Continue stays blocked. |
 | Other valid, limit unknown | Other is selected and the amount is shown as a dollar amount. The page shows no upper bound and no number for the limit. | Continue, or change the amount or preset. The billing service checks the purchase limit and can refuse (see Server refusing). |
 | Other valid, limit known | Other is selected and the amount is shown as a dollar amount. The page has the limit and the amount is within it. | Continue, or change the amount or preset. |
-| Other above the limit, or longer than the bound | An inline error under the field: the above-limit message (`pricing.amount.error.limit`), shown whether or not the limit is known. The field is marked invalid and the error is tied to the field. | Lower the amount or choose a preset within the limit. Continue stays blocked. |
+| Other above the limit, or longer than the bound | An inline error under the field: the above-limit message (`topup.error.limit`), shown whether or not the limit is known. The field is marked invalid and the error is tied to the field. | Lower the amount or choose a preset within the limit. Continue stays blocked. |
 | Review shown | The review page: the amount before any tax, the credit granted, the expiry "Credit expires 12 months after purchase.", and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the amount or preset. |
 | Confirm pressed | `startCheckout` is called with the integer minor units and "USD". Until the provider's checkout is wired, the call is a stub: it sends nothing and the page stays on the review page. | Wait, or go back to the picker. |
 | Submitting | Continue or confirm is disabled. A status message says the request is being sent. | Wait. Nothing else changes. |
@@ -87,6 +87,7 @@ Removed from the first draft: every state that rested on the monthly cap, includ
 
 Each text below becomes a key in both language files, following the rule in `CONTRIBUTING.md` (keys by page, in `web-src/i18n/en.json` and `web-src/i18n/th.json`, each a whole sentence). The Thai text is written later, by the site's own rule for Thai text. It is not written in this document.
 
+- The page keeps its own catalogue group, `topup`. The catalogue keys below sit in that group (for example `topup.legend`, `topup.other`, `topup.minimum`), not under `pricing`. The error, status, review and EU-line texts are keys in the same group.
 - Minimum message, shown before entry as an instruction and again as the error: **"The minimum is $20."**
 - Above-limit message, shown only when the limit is known: **"This amount is above the purchase limit. Choose a lower amount."** It names no number, so it reads the same whether or not the limit is known.
 - Server-refused message: **"We could not use this amount. Choose again."**
@@ -108,7 +109,7 @@ EU line, shown under the confirm button only while its switch is on. The key's v
 
 The line's wording passes a legal review before it ships. Nothing more about withdrawal law is stated in this document.
 
-Proposed key names, under the `pricing` group: `pricing.amount.legend`, `pricing.amount.other`, `pricing.amount.minimum`, `pricing.amount.error.minimum`, `pricing.amount.error.limit`, `pricing.amount.error.refused`, `pricing.amount.error.format`, `pricing.amount.status.sending`, `pricing.amount.review.pay`, `pricing.amount.review.credit`, `pricing.amount.review.expiry`, `pricing.amount.review.confirm`, `pricing.amount.eu.line`.
+Proposed key names, under the `topup` group: `topup.legend`, `topup.other`, `topup.minimum`, `topup.error.minimum`, `topup.error.limit`, `topup.error.refused`, `topup.error.format`, `topup.status.sending`, `topup.review.pay`, `topup.review.credit`, `topup.review.expiry`, `topup.review.confirm`, `topup.eu.line`.
 
 ### 3.3 Money
 
@@ -129,7 +130,7 @@ Proposed key names, under the `pricing` group: `pricing.amount.legend`, `pricing
 
 Each item cites the WCAG 2.2 success criterion by its own number and name.
 
-- **1.3.1 Info and Relationships.** The four presets and Other are one radio group: a `fieldset` with a `legend` ("Amount", from `pricing.amount.legend`), each choice a `radio` input with its own `label`. The amount field is a `label`ed text input placed after Other. On the review page, the three facts are a list.
+- **1.3.1 Info and Relationships.** The four presets and Other are one radio group: a `fieldset` with a `legend` ("Amount", from `topup.legend`), each choice a `radio` input with its own `label`. The amount field is a `label`ed text input placed after Other. On the review page, the three facts are a list.
 - **1.4.1 Use of Color.** The chosen state is shown by a filled indicator and by the native radio mark, not by colour alone. An error is shown by text, not by a red border alone.
 - **1.4.3 Contrast (Minimum).** Text in the picker, the review page, the minimum message, the EU line and the errors meets 4.5:1 against its ground in both colour schemes.
 - **1.4.11 Non-text Contrast.** The chosen indicator and the input's border meet 3:1 against their background.
@@ -175,9 +176,9 @@ The server check is the contract this page asks of the billing service. The page
 
 | Refusal | Stable error code | Page message |
 |---|---|---|
-| Below the minimum (under `2000` minor units) | `amount_below_minimum` | The minimum message (`pricing.amount.error.minimum`) |
-| Above the purchase limit | `amount_above_limit` | The above-limit message (`pricing.amount.error.limit`) |
-| Not an integer | `amount_not_integer` | The server-refused message (`pricing.amount.error.refused`) |
+| Below the minimum (under `2000` minor units) | `amount_below_minimum` | The minimum message (`topup.error.minimum`) |
+| Above the purchase limit | `amount_above_limit` | The above-limit message (`topup.error.limit`) |
+| Not an integer | `amount_not_integer` | The server-refused message (`topup.error.refused`) |
 | A currency not offered (anything but `USD`) | `currency_not_offered` | The server-refused message |
 | A shape not allowed: a missing or extra field, or a string where a number belongs | `shape_not_allowed` | The server-refused message |
 
