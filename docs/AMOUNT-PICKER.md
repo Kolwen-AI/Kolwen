@@ -51,7 +51,7 @@ Two switches:
 - **Page switch.** Off: the picker page is not built, not served, and no page links to it. On: the page is built. Default: off.
 - **EU line switch.** Off: the review page is whole without the EU line, and no other element moves. On: the EU line shows under the review page's confirm button. Default: off.
 
-Both switches are off by default. How a switch is built is decided by the build unit, which writes it into this document later. The page switch is not turned on until the pricing and terms text on credit expiry matches the review page's expiry line.
+Both switches are off by default. The page switch is the environment variable `KOLWEN_TOPUP`. It is on only when set to `1`, and it is read once when the site is built. With it off, nothing for the picker is written under `web/`, and nothing links to it. The EU line switch is `KOLWEN_TOPUP_EU`, on only when set to `1`, read once the same way. Every build that is served runs with both unset. The page switch is not turned on until the pricing and terms text on credit expiry matches the review page's expiry line.
 
 What the picker needs that does not exist:
 
@@ -269,7 +269,7 @@ Decided: a page of its own that no page links to, behind a page switch. It can b
 
 ### (d) Confirmation before paying
 
-Decided: a review page comes before the provider's checkout. It shows the amount before any tax, the credit granted and the 12-month expiry, then a confirm button. This is the Confirmed form of WCAG 2.2 SC 3.3.4.
+Decided: a review page comes before the provider's checkout. Signed words: "It shows the amount to pay, the credit granted and the 12-month expiry, then a confirm button." The design shows the amount before any tax; the provider's checkout shows the final total (section 3.2). This is the Confirmed form of WCAG 2.2 SC 3.3.4.
 
 The review page's legal reading is PRELIMINARY until a legal review.
 
@@ -279,6 +279,6 @@ Decided: Other takes whole dollars only. $35 is accepted; $35.50 is refused.
 
 ### (f) The EU refund line
 
-Decided: under the confirm button of the review page, one short DRAFT line tells buyers in the European Union that they can have a full refund within 14 days. Its wording passes a legal review before it ships. It is a removable piece behind its own switch, the EU line switch, off by default. With that switch off, the line disappears with no page change and no other element moves.
+Decided: under the confirm button of the review page, one short DRAFT line tells buyers in the European Union that they can have a full refund within 14 days. It is a removable piece behind its own switch, the EU line switch, off by default. With that switch off, the line disappears with no page change and no other element moves.
 
 The EU line's wording passes a legal review before it ships.
