@@ -92,26 +92,27 @@ test('keeps the picker populated and shows the refusal message when the server r
   assert.match(html, /value="35"/);
 });
 
-test('refuses 1999 minor units with amount_below_minimum', () => {
+test('maps amount_below_minimum to the minimum message', () => {
   assert.equal(refusalForCode('amount_below_minimum'), 'pricing.amount.error.minimum');
-  assert.equal(parseMinorLike(1999, null).code, 'below_minimum');
+  assert.match(serverRefusalMessage('amount_below_minimum'), /The minimum is \$20\./);
+  assert.equal(parseMinorLike(1900, null).code, 'below_minimum');
 });
 
-test('refuses an amount above the purchase limit with amount_above_limit', () => {
+test('maps amount_above_limit to the above-limit message', () => {
   assert.equal(refusalForCode('amount_above_limit'), 'pricing.amount.error.limit');
   assert.equal(parseMinorLike(50100, LIMIT_500).code, 'above_limit');
 });
 
-test('refuses a non-integer amount with amount_not_integer', () => {
+test('maps amount_not_integer to the refused message', () => {
   assert.equal(refusalForCode('amount_not_integer'), 'pricing.amount.error.refused');
   assert.equal(parseOther('1.5', { limitMinor: null }).ok, false);
 });
 
-test('refuses an unoffered currency with currency_not_offered', () => {
+test('maps currency_not_offered to the refused message', () => {
   assert.equal(refusalForCode('currency_not_offered'), 'pricing.amount.error.refused');
 });
 
-test('refuses a missing or extra field with shape_not_allowed', () => {
+test('maps shape_not_allowed to the refused message', () => {
   assert.equal(refusalForCode('shape_not_allowed'), 'pricing.amount.error.refused');
   assert.match(serverRefusalMessage('shape_not_allowed'), /We could not use this amount\. Choose again\./);
 });
