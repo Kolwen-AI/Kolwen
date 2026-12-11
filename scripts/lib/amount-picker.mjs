@@ -80,7 +80,7 @@ export const PRESETS = [
 ];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const dollarsOf = minorText => '$' + String(minorText).slice(0, -2);
+export const dollarsOf = minorText => '$' + String(minorText).slice(0, -2);
 
 export function renderPicker({ chosen = null, error = null, submitting = false, copy } = {}) {
   const x = key => esc(need(copy, key));
@@ -105,23 +105,5 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
     </fieldset>
     <button type="submit"${disabled}>${x('topup.continue')}</button>${statusHtml}
   </form>
-</section>`;
-}
-
-export function renderReview({ amountMinor, env = {}, copy } = {}) {
-  if (!Number.isSafeInteger(amountMinor) || amountMinor % 100 !== 0) throw new RangeError('the review amount must be a whole dollar in minor units');
-  const dollars = dollarsOf(String(amountMinor));
-  const line = key => esc(need(copy, key).replace('[amount]', dollars));
-  // DRAFT, pending legal review: the EU line's wording passes a legal review before it ships. Its text is the catalogue's topup.eu.line.
-  const eu = euLineSwitchOn(env) ? `\n  <p class="eu-line">${esc(need(copy, 'topup.eu.line'))}</p>` : '';
-  return `<section class="review">
-  <h1 tabindex="-1">${esc(need(copy, 'topup.review.heading'))}</h1>
-  <ul>
-    <li>${line('topup.review.pay')}</li>
-    <li>${line('topup.review.credit')}</li>
-    <li>${esc(need(copy, 'topup.review.expiry'))}</li>
-  </ul>
-  <button type="button">${esc(need(copy, 'topup.review.confirm'))}</button>${eu}
-  <button type="button" data-action="back">${esc(need(copy, 'topup.review.back'))}</button>
 </section>`;
 }

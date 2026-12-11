@@ -1,3 +1,4 @@
+import vm from 'node:vm';
 // Tests for the credit-pack amount picker (scripts/lib/amount-picker.mjs), written red first from docs/AMOUNT-PICKER.md section 6.
 // The money is an integer count of minor units end to end: no float arithmetic, no parseFloat, no Number() on cents.
 // Nothing here opens a network connection, loads a script or reads a key.
@@ -14,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import {
   MINIMUM_MINOR, parseOther, serverRefusalMessage, refusalForCode, startCheckout,
-  pageSwitchOn, euLineSwitchOn, renderPicker, renderReview,
+  pageSwitchOn, euLineSwitchOn, renderPicker,
 } from './lib/amount-picker.mjs';
 
 const LIMIT_500 = 50000; // $500 purchase limit, minor units (an assumed value for these tests)
@@ -69,12 +70,6 @@ test('blocks Continue and ties the above-limit error to the amount field once th
   assert.match(html, /This amount is above the purchase limit\. Choose a lower amount\./);
 });
 
-test('shows the review page with "Amount: $50 (before any tax)", the credit granted and the 12-month expiry', () => {
-  const html = renderReview({ copy: EN, amountMinor: 5000, env: {} });
-  assert.match(html, /Amount: \$50 \(before any tax\)/);
-  assert.match(html, /Credit expires 12 months after purchase\./);
-  assert.match(html, />Confirm</);
-});
 
 test('calls startCheckout with the integer minor units and "USD" when confirm is pressed', async () => {
   const calls = [];
@@ -192,19 +187,7 @@ test('with the page switch unset, no top-up page is built and no page links to i
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('shows the EU line under the confirm button when the EU line switch is on', () => {
-  assert.equal(euLineSwitchOn({ KOLWEN_TOPUP_EU: '1' }), true);
-  const html = renderReview({ copy: EN, amountMinor: 2000, env: { KOLWEN_TOPUP_EU: '1' } });
-  assert.match(html, /If you are in the European Union, you can have a full refund within 14 days\./);
-  assert.doesNotMatch(html, /DRAFT, pending legal review:/);
-});
 
-test('leaves the review page whole, with no other element moved, when the EU line switch is off', () => {
-  assert.equal(euLineSwitchOn({}), false);
-  const off = renderReview({ copy: EN, amountMinor: 2000, env: {} });
-  const on = renderReview({ copy: EN, amountMinor: 2000, env: { KOLWEN_TOPUP_EU: '1' } });
-  assert.equal(on.replace(/\s*<p class="eu-line"[^]*?<\/p>/, ''), off);
-});
 
 test('offers USD only and shows no currency choice on the picker', () => {
   const html = renderPicker({ copy: EN, chosen: null, limitMinor: null, env: {} });
@@ -230,9 +213,6 @@ test('takes the length bound from the text of the limit, never by dividing a mon
   assert.doesNotMatch(src, /\|\s*0\b/);
 });
 
-test('refuses a review amount that is not a whole dollar', () => {
-  assert.throws(() => renderReview({ copy: EN, amountMinor: 2050, env: {} }), /whole dollar/);
-});
 
 test('marks the Other field invalid with aria-invalid while it carries an error', () => {
   const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '19' }, limitMinor: null, env: {}, error: { code: 'below_minimum', field: 'amount' } });
@@ -245,10 +225,6 @@ test('ties the minimum instruction to the Other field by aria-describedby', () =
   assert.match(html, /<input id="amount-other"[^>]*aria-describedby="amount-minimum"/);
 });
 
-test('offers a Back control on the review step', () => {
-  const html = renderReview({ copy: EN, amountMinor: 5000, env: {} });
-  assert.match(html, /<button type="button" data-action="back">Back<\/button>/);
-});
 
 // The page build, run in a throwaway copy of this tree (the existing legal-pages test pattern: mkdtemp under the OS temp folder, removed in finally).
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -353,4 +329,130 @@ test('with the EU line switch on, the built top-up page carries the EU line text
     assert.equal(built.status, 0, built.stdout + built.stderr);
     assert.match(readFileSync(join(dir, 'web/top-up.html'), 'utf8'), EU_TEXT, 'the switch-on page holds the EU text');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Item 2 (R1): the picker script of the BUILT switch-on page runs in node:vm against a minimal document stub.
+// The stub holds only what the script touches: the form, the radios, the field, the elements the script creates, and the replacement of the picker section by the review section.
+function pickerDom(radioValue, fieldValue) {
+  const doc = { byId: {}, inserted: [], replaced: [], focused: null };
+  const mk = tag => {
+    const e = { tag, attrs: {}, children: [], listeners: {}, textContent: '', id: '', className: '', tabIndex: 0 };
+    e.setAttribute = (k, v) => { e.attrs[k] = String(v); };
+    e.getAttribute = k => (k in e.attrs ? e.attrs[k] : null);
+    e.removeAttribute = k => { delete e.attrs[k]; };
+    e.addEventListener = (t, f) => { (e.listeners[t] ||= []).push(f); };
+    e.appendChild = c => { e.children.push(c); return c; };
+    e.focus = () => { doc.focused = e; };
+    e.remove = () => { if (doc.byId[e.id] === e) delete doc.byId[e.id]; };
+    e.replaceWith = n => { doc.replaced.push({ old: e, new: n }); };
+    e.insertAdjacentElement = (pos, n) => { doc.inserted.push({ pos, n }); if (n.id) doc.byId[n.id] = n; return n; };
+    e.click = () => { for (const f of e.listeners.click || []) f({ preventDefault() {} }); };
+    return e;
+  };
+  doc.createElement = tag => mk(tag);
+  doc.getElementById = id => doc.byId[id] || null;
+  const section = mk('section');
+  section.className = 'amount-picker';
+  const form = mk('form');
+  const field = mk('input');
+  field.id = 'amount-other';
+  field.value = fieldValue;
+  const radios = ['2000', '5000', '10000', '20000', 'other'].map(v => ({ value: v, checked: v === radioValue, focus() {} }));
+  form.querySelector = sel => (sel === 'input[name=amount]:checked' ? radios.find(r => r.checked) || null : null);
+  form.closest = sel => (sel === 'section' ? section : null);
+  section.querySelector = form.querySelector;
+  doc.querySelector = sel => (sel === '.amount-picker form' ? form : null);
+  doc.byId['amount-other'] = field;
+  return { doc, form, field, section };
+}
+
+// Every element under a node, depth first.
+function allUnder(node, out = []) {
+  out.push(node);
+  for (const c of node.children) allUnder(c, out);
+  return out;
+}
+
+const submit = dom => { for (const f of dom.form.listeners.submit || []) f({ preventDefault() {} }); return dom; };
+
+// The picker script of a built page: the one inline script that holds the picker's config.
+function pickerScriptBody(html) {
+  const body = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(b => b.includes('var CFG'));
+  assert.ok(body, 'the built page carries the picker script');
+  return body;
+}
+
+// Runs the served script in a context holding only the stub: no fetch, no XMLHttpRequest, no network.
+function runPicker(body, dom) {
+  vm.runInContext(body, vm.createContext({ document: dom.doc }));
+  return dom;
+}
+
+// A switch-on build in a copy: returns the built English top-up page.
+function builtTopup(extra = { KOLWEN_TOPUP: '1' }) {
+  const dir = copyTree();
+  try {
+    const built = build(dir, extra);
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    return readFileSync(join(dir, 'web/top-up.html'), 'utf8');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('the built picker script shows the minimum error, tied to the field, for Other 19', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('other', '19')));
+  assert.equal(dom.field.attrs['aria-invalid'], 'true');
+  assert.equal(dom.doc.byId['amount-error'].textContent, EN['topup.error.minimum']);
+  assert.equal(dom.field.attrs['aria-describedby'], 'amount-minimum amount-error');
+  assert.equal(dom.doc.replaced.length, 0, 'no review while the amount is refused');
+});
+
+test('the built picker script reaches the review for Other 50 and for the $50 preset, showing $50', () => {
+  const body = pickerScriptBody(builtTopup());
+  for (const [radio, text] of [['other', '50'], ['5000', '']]) {
+    const dom = submit(runPicker(body, pickerDom(radio, text)));
+    const review = dom.doc.replaced[0].new;
+    assert.equal(review.className, 'review', 'the review replaces the picker');
+    const lines = allUnder(review).filter(e => e.tag === 'li').map(e => e.textContent);
+    assert.ok(lines.some(l => l === EN['topup.review.pay'].replace('[amount]', '$50')), 'the amount line: ' + lines.join(' | '));
+  }
+});
+
+test('the built picker script goes Back to the picker, and Confirm calls the stub with nothing to send', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
+  const review = dom.doc.replaced[0].new;
+  const find = text => allUnder(review).find(e => e.tag === 'button' && e.textContent === text);
+  assert.doesNotThrow(() => find(EN['topup.review.confirm']).click(), 'Confirm runs without a fetch in the context');
+  find(EN['topup.review.back']).click();
+  assert.equal(dom.doc.replaced[1].old, review, 'Back replaces the review');
+  assert.equal(dom.doc.replaced[1].new, dom.section, 'Back restores the picker section');
+});
+
+test('the vm harness fails on a broken embedding: a picker script that lost its MINIMUM_MINOR constant throws', () => {
+  const broken = pickerScriptBody(builtTopup()).replace(/var MINIMUM_MINOR = CFG\.minimumMinor;\n/, '');
+  assert.notEqual(broken, pickerScriptBody(builtTopup()), 'the broken copy differs');
+  assert.throws(() => submit(runPicker(broken, pickerDom('other', '19'))), e => e.name === 'ReferenceError');
+});
+
+// Item 2 (R1): the review the buyer sees is the served script's review, so the EU line and the expiry line are checked there, on real builds.
+const reviewLines = review => allUnder(review).filter(e => e.tag === 'li').map(e => e.textContent);
+const reviewEuLines = review => allUnder(review).filter(e => e.tag === 'p' && e.className === 'eu-line');
+
+test('the served review shows the 12-month expiry line in every build', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
+  assert.ok(reviewLines(dom.doc.replaced[0].new).includes(EN['topup.review.expiry']), 'the expiry line is in the review');
+});
+
+test('with the EU line switch on, the served review shows the EU line under the confirm button', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), pickerDom('5000', '')));
+  const review = dom.doc.replaced[0].new;
+  const eu = reviewEuLines(review);
+  assert.equal(eu.length, 1, 'one EU line');
+  assert.equal(eu[0].textContent, EN['topup.eu.line']);
+  const kids = review.children.map(c => c.tag + (c.className ? '.' + c.className : ''));
+  assert.ok(kids.indexOf('p.eu-line') === kids.indexOf('button') + 1, 'the EU line sits right after the confirm button: ' + kids.join(' '));
+});
+
+test('with the EU line switch off, the served review has no EU line', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
+  assert.equal(reviewEuLines(dom.doc.replaced[0].new).length, 0);
 });
