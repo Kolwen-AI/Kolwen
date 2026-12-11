@@ -229,9 +229,17 @@ test('ties the minimum instruction to the Other field by aria-describedby', () =
 // The page build, run in a throwaway copy of this tree (the existing legal-pages test pattern: mkdtemp under the OS temp folder, removed in finally).
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Only the tracked files are copied: an ignored file (a .dev.vars, a .env, a local .claude folder) never leaves the work tree.
+// The git children of these tests get their own profile and temp folder, and read no global git config: GIT_CONFIG_GLOBAL points at an empty file in that home.
+function gitSandboxEnv(sandbox) {
+  const home = join(sandbox, 'home');
+  return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, GIT_CONFIG_GLOBAL: join(home, 'empty.gitconfig') };
+}
+
 function copyTree(root = ROOT) {
   const dir = mkdtempSync(join(tmpdir(), 'amount-picker-'));
-  const listed = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000 });
+  mkdirSync(join(dir, 'home'));
+  writeFileSync(join(dir, 'home', 'empty.gitconfig'), '');
+  const listed = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000, env: gitSandboxEnv(dir) });
   if (listed.status !== 0) throw new Error('git ls-files failed in the copy root');
   for (const rel of listed.stdout.split('\0').filter(Boolean)) {
     const from = join(root, rel);
@@ -240,7 +248,6 @@ function copyTree(root = ROOT) {
     mkdirSync(dirname(to), { recursive: true });
     cpSync(from, to);
   }
-  mkdirSync(join(dir, 'home'));
   return dir;
 }
 // Each child gets its own home and temp folder inside the copy, so nothing it writes reaches the machine's profile; the heap is capped.
@@ -256,8 +263,11 @@ const check = (dir, extra) => childOf(dir, extra, ['--check']);
 
 test('the test copy carries only the tracked files: an ignored file planted in the root is left out', () => {
   const root = mkdtempSync(join(tmpdir(), 'amount-picker-fixture-'));
+  const sandbox = mkdtempSync(join(tmpdir(), 'amount-picker-git-'));
+  mkdirSync(join(sandbox, 'home'));
+  writeFileSync(join(sandbox, 'home', 'empty.gitconfig'), '');
   try {
-    const git = args => spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 60000 });
+    const git = args => spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 60000, env: gitSandboxEnv(sandbox) });
     assert.equal(git(['init', '-q']).status, 0, 'git init');
     writeFileSync(join(root, '.gitignore'), '.dev.vars\n');
     writeFileSync(join(root, 'tracked.txt'), 'ok');
@@ -268,7 +278,7 @@ test('the test copy carries only the tracked files: an ignored file planted in t
       assert.equal(existsSync(join(dir, 'tracked.txt')), true, 'a tracked file is copied');
       assert.equal(existsSync(join(dir, '.dev.vars')), false, 'an ignored file is not copied');
     } finally { rmSync(dir, { recursive: true, force: true }); }
-  } finally { rmSync(root, { recursive: true, force: true }); }
+  } finally { rmSync(root, { recursive: true, force: true }); rmSync(sandbox, { recursive: true, force: true }); }
 });
 
 // Item A (red first): the Thai build's picker carries the Thai error text from the catalogue, not the English.
@@ -500,5 +510,16 @@ test('a switch-off build removes exactly the two top-up files, and the check fai
       assert.match(r.stdout + r.stderr, /top-up/, 'the failure names the top-up page');
       rmSync(join(dir, f));
     }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// Item 4c (outside finding 3): the git children of these tests read no developer's global git config.
+test('a git child under the test sandbox reads no global user.name from the developer profile', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'amount-picker-git-'));
+  try {
+    mkdirSync(join(dir, 'home'));
+    writeFileSync(join(dir, 'home', 'empty.gitconfig'), '');
+    const r = spawnSync('git', ['config', '--global', '--get', 'user.name'], { encoding: 'utf8', timeout: 60000, env: gitSandboxEnv(dir) });
+    assert.equal(r.status, 1, 'the sandbox sees no global user.name (exit 1 = unset): ' + r.stderr);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
