@@ -15,7 +15,7 @@ Rules this design follows:
   - pay-as-you-go, which the customer turns on;
   - a monthly cap, which starts at $0 and blocks auto-reload until the customer sets it;
   - auto-reload, off by default.
-- The page is UI. The server-side check is a contract that the billing service must honour; this document does not design that service.
+- The amount picker is the presets, Other, an inline minimum message and a server-side minimum check. It is UI for this site, and an input to the separate billing service's design.
 
 Anything the rules do not decide is a pending decision in section 7. None is decided in the text above it.
 
@@ -83,7 +83,7 @@ Proposed key names, under the `pricing` group: `pricing.amount.legend`, `pricing
   1. Refuse an empty field.
   2. Refuse anything that is not only the digits 0 to 9. This refuses a non-number, a minus sign, a decimal point and a thousands separator.
   3. Refuse a leading zero (`05`).
-  4. Refuse a digit string longer than the number of whole-dollar digits in the cap, plus one, before any number is made. Where no cap is known, the bound is the three digits of $200, the largest preset, plus one.
+  4. Refuse a digit string longer than the number of whole-dollar digits in the cap, plus one, before any number is made, with the above-cap message (`pricing.amount.error.cap`). Where no cap is known, the bound is set with section 7 (a); under Option 1 Other is not usable, so no bound is needed.
   5. Build the minor-unit value by appending `00` to the digit string, as text. Compare it with the minimum and cap in minor units.
   6. Refuse a value below the minimum (`2000`), and a value above the cap.
 - Display: the page shows the amount as the dollar sign, then the digits, with no cents, for example `$50`. The page gets the currency symbol from the catalogue, not from a formatter that rounds.
@@ -115,7 +115,7 @@ The component leaves a marked place, inside the form and after the amount, where
 
 ## 4. The server-side minimum check, as a contract
 
-The page is UI. The server check is a contract the billing service must honour. The page sends the request; the service decides.
+The server check is the contract this page asks of the billing service. The page sends the request; the service decides.
 
 ### 4.1 What the page sends
 
@@ -181,7 +181,7 @@ For the parser in section 3.3, one case each:
 17. `'refuses a decimal point in the Other amount'`
 18. `'refuses a thousands separator in the Other amount'`
 19. `'refuses a minus sign in the Other amount'`
-20. `'refuses a digit string longer than the cap allows before it becomes a number'`
+20. `'refuses a digit string longer than the cap allows with the above-cap message before it becomes a number'`
 
 Case 20 covers the length bound in step 4 of section 3.3.
 
