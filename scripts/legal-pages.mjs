@@ -22,7 +22,8 @@
 // (legal/legal-state.json), the hold list (scripts/lib/legal-holds.json) and the text in scripts/lib/legal-page-text.mjs, so nobody
 // edits a page by hand: a hand edit is a difference this check names.
 // Report problems at https://github.com/Kolwen-AI/Kolwen/issues
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { pageSwitchOn } from './lib/amount-picker.mjs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { servedFiles } from './lib/web-files.mjs';
@@ -117,7 +118,9 @@ async function main() {
 
   // Every document on disk under web/ that the policy governs, as text (LF), in name order: the HTML pages, and the SVG images, whose <style> the policy must admit by hash.
   // Recursive: the Thai pages live under web/th/, and the policy governs every document of the tree, in any folder.
-  const webDocuments = () => Object.fromEntries(servedFiles(resolve(ROOT, 'web')).filter(f => /\.(html|svg)$/.test(f)).map(f => ['web/' + f, read('web/' + f)]));
+  // With the page switch off, the two top-up pages are not built: they are removed by --write and named by --check, and their hashes leave the CSP plan with them.
+  const SWITCH_OFF_GONE = pageSwitchOn(process.env) ? [] : [lib.TOPUP_PAGE.file, lib.fileOf(lib.TOPUP_PAGE.file, 'th')];
+  const webDocuments = () => Object.fromEntries(servedFiles(resolve(ROOT, 'web')).filter(f => /\.(html|svg)$/.test(f)).map(f => ['web/' + f, read('web/' + f)]).filter(([f]) => !SWITCH_OFF_GONE.includes(f)));
   const headersText = () => (existsSync(resolve(ROOT, HEADERS)) ? readFileSync(resolve(ROOT, HEADERS), 'utf8') : null);
 
   if (mode === '--write') {
@@ -141,6 +144,8 @@ async function main() {
       }
     }
     if (fails.length) { fails.forEach(f => console.error(f)); console.error('nothing was written'); process.exitCode = 1; return; }
+    // A switch-off build removes exactly the two named top-up pages, and nothing else.
+    for (const f of SWITCH_OFF_GONE) if (existsSync(resolve(ROOT, f))) { rmSync(resolve(ROOT, f)); console.log('removed ' + f + ' (the page switch is off)'); }
     // The Thai pages live in web/th/: the folders are made before the first page is written, so a missing folder cannot leave the tree half written.
     for (const file of Object.keys(pages)) mkdirSync(dirname(resolve(ROOT, file)), { recursive: true });
     for (const [file, html] of Object.entries(pages)) { writeFileSync(resolve(ROOT, file), html); console.log('wrote ' + file); }
@@ -148,6 +153,7 @@ async function main() {
     return;
   }
 
+  for (const f of SWITCH_OFF_GONE) if (existsSync(resolve(ROOT, f))) fails.push(`FAIL ${f} exists while the page switch is off, so it must not be served (run node scripts/legal-pages.mjs --write)`);
   for (const [file, html] of Object.entries(pages)) {
     if (!existsSync(resolve(ROOT, file))) { fails.push(`FAIL ${file} is missing (run node scripts/legal-pages.mjs --write)`); continue; }
     const have = read(file);

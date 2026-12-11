@@ -477,3 +477,28 @@ test('preset labels are the amount in whole dollars from the same formatter as t
   const html = renderPicker({ copy: EN, chosen: null, error: null, submitting: false });
   for (const l of labels) assert.ok(html.includes('> ' + l + '</label>'), 'the picker shows ' + l);
 });
+
+// Item 4b (outside finding 2, red first): a switch-off build removes exactly the two top-up files; a switch-off check fails while either exists.
+const TOPUP_FILES = ['web/top-up.html', 'web/th/top-up.html'];
+test('a switch-off build removes exactly the two top-up files, and the check fails while either is put back', () => {
+  const dir = copyTree();
+  try {
+    assert.equal(build(dir, { KOLWEN_TOPUP: '1' }).status, 0, 'the switch-on build');
+    for (const f of TOPUP_FILES) assert.ok(existsSync(join(dir, f)), f + ' is built with the switch on');
+    writeFileSync(join(dir, 'web/top-up.txt'), 'not a top-up page: must survive the switch-off build');
+    const indexBefore = readFileSync(join(dir, 'web/index.html'), 'utf8');
+    const off = build(dir, {});
+    assert.equal(off.status, 0, off.stdout + off.stderr);
+    for (const f of TOPUP_FILES) assert.equal(existsSync(join(dir, f)), false, f + ' is removed by the switch-off build');
+    assert.equal(existsSync(join(dir, 'web/top-up.txt')), true, 'a file that is not one of the two is left alone');
+    assert.equal(readFileSync(join(dir, 'web/index.html'), 'utf8'), indexBefore, 'the other pages are unchanged');
+    assert.equal(check(dir, {}).status, 0, 'the switch-off check passes after the build');
+    for (const f of TOPUP_FILES) {
+      writeFileSync(join(dir, f), '<!doctype html><title>stale</title>');
+      const r = check(dir, {});
+      assert.equal(r.status, 1, f + ' put back: the switch-off check must fail');
+      assert.match(r.stdout + r.stderr, /top-up/, 'the failure names the top-up page');
+      rmSync(join(dir, f));
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
