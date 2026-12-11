@@ -10,6 +10,8 @@ const COPY = {
   'pricing.amount.error.limit': 'This amount is above the purchase limit. Choose a lower amount.',
   'pricing.amount.error.refused': 'We could not use this amount. Choose again.',
   'pricing.amount.error.format': 'Enter whole dollars, for example 50.',
+  'pricing.amount.minimum': 'The minimum is $20.',
+  'pricing.amount.status.sending': 'Sending your choice.',
 };
 
 // Server refusal code to the copy key the page shows (section 4.2).
@@ -55,6 +57,63 @@ export async function startCheckout(amountMinor, currency) {
   return { sent: false, status: 'stub' };
 }
 
+
 export const copyFor = key => COPY[key];
-export const renderPicker = () => { throw new Error('not built: renderPicker (step 3)'); };
-export const renderReview = () => { throw new Error('not built: renderReview (step 4)'); };
+
+// The picker and review markup (sections 3.1 to 3.5). Pure string functions: no script, no network, no key.
+// Money shows from minor-unit text as the dollar sign then the whole dollars: never a float formatter.
+export const PRESETS = [
+  { minor: 2000, label: '$20' },
+  { minor: 5000, label: '$50' },
+  { minor: 10000, label: '$100' },
+  { minor: 20000, label: '$200' },
+];
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const dollarsOf = minorText => '$' + String(minorText).slice(0, -2);
+
+// A parse or refusal code to the copy key shown in the same place (section 3.1).
+const ERROR_KEY = {
+  below_minimum: 'pricing.amount.error.minimum',
+  above_limit: 'pricing.amount.error.limit',
+  format: 'pricing.amount.error.format',
+  refused: 'pricing.amount.error.refused',
+};
+
+export function renderPicker({ chosen = null, error = null, submitting = false } = {}) {
+  const presetChecked = minor => (chosen && chosen.kind === 'preset' && chosen.amountMinor === minor ? ' checked' : '');
+  const otherChecked = chosen && chosen.kind === 'other' ? ' checked' : '';
+  const otherText = chosen && chosen.kind === 'other' ? (chosen.text || '') : '';
+  const errKey = error ? ERROR_KEY[error.code] : null;
+  const errHtml = errKey ? `\n    <p id="amount-error" class="error">${esc(copyFor(errKey))}</p>` : '';
+  const describedBy = errKey ? ' aria-describedby="amount-error"' : '';
+  const presets = PRESETS.map(p => `\n      <label><input type="radio" name="amount" value="${p.minor}"${presetChecked(p.minor)}> ${p.label}</label>`).join('');
+  const statusHtml = submitting ? `\n  <p role="status">${esc(copyFor('pricing.amount.status.sending'))}</p>` : '';
+  const disabled = submitting ? ' disabled' : '';
+  return `<section class="amount-picker">
+  <form method="post" action="#" novalidate>
+    <fieldset>
+      <legend>Amount</legend>
+      <p class="instruction">${esc(copyFor('pricing.amount.minimum'))}</p>${presets}
+      <label><input type="radio" name="amount" value="other"${otherChecked}> Other</label>
+      <label for="amount-other">Other amount in whole dollars</label>
+      <input id="amount-other" name="other" type="text" inputmode="numeric" value="${esc(otherText)}"${describedBy}>${errHtml}
+    </fieldset>
+    <button type="submit"${disabled}>Continue</button>${statusHtml}
+  </form>
+</section>`;
+}
+
+export function renderReview({ amountMinor, env = {} } = {}) {
+  const dollars = dollarsOf(String(amountMinor));
+  const eu = euLineSwitchOn(env) ? `\n  <p class="eu-line">DRAFT, pending legal review: If you are in the European Union, you can have a full refund within 14 days.</p>` : '';
+  return `<section class="review">
+  <h1 tabindex="-1">Review your purchase</h1>
+  <ul>
+    <li>Amount to pay: ${esc(dollars)}</li>
+    <li>Credit granted: ${esc(dollars)}</li>
+    <li>Credit expires 12 months after purchase.</li>
+  </ul>
+  <button type="button">Confirm</button>${eu}
+</section>`;
+}
