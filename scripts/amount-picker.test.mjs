@@ -2,7 +2,7 @@
 // The money is an integer count of minor units end to end: no float arithmetic, no parseFloat, no Number() on cents.
 // Nothing here opens a network connection, loads a script or reads a key.
 import test from 'node:test';
-import { readFileSync, existsSync, mkdtempSync, rmSync, cpSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, rmSync, cpSync, writeFileSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
@@ -246,11 +246,44 @@ test('offers a Back control on the review step', () => {
 
 // The page build, run in a throwaway copy of this tree (the existing legal-pages test pattern: mkdtemp under the OS temp folder, removed in finally).
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-function copyTree() {
+// Only the tracked files are copied: an ignored file (a .dev.vars, a .env, a local .claude folder) never leaves the work tree.
+function copyTree(root = ROOT) {
   const dir = mkdtempSync(join(tmpdir(), 'amount-picker-'));
-  cpSync(ROOT, dir, { recursive: true, filter: src => !/(^|[\\/])(\.git|scratchpad|node_modules)([\\/]|$)/.test(src.slice(ROOT.length)) });
+  const listed = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000 });
+  if (listed.status !== 0) throw new Error('git ls-files failed in the copy root');
+  for (const rel of listed.stdout.split('\0').filter(Boolean)) {
+    const from = join(root, rel);
+    if (!existsSync(from)) continue; // a tracked file deleted in the work tree is not copied
+    const to = join(dir, rel);
+    mkdirSync(dirname(to), { recursive: true });
+    cpSync(from, to);
+  }
+  mkdirSync(join(dir, 'home'));
   return dir;
 }
-const envWith = extra => { const e = { ...process.env, ...extra }; if (!('KOLWEN_TOPUP' in extra)) delete e.KOLWEN_TOPUP; return e; };
-const build = (dir, extra) => spawnSync(process.execPath, [join(dir, 'scripts/legal-pages.mjs'), '--write'], { encoding: 'utf8', timeout: 120000, cwd: dir, env: envWith(extra) });
-const check = (dir, extra) => spawnSync(process.execPath, [join(dir, 'scripts/legal-pages.mjs'), '--check'], { encoding: 'utf8', timeout: 120000, cwd: dir, env: envWith(extra) });
+// Each child gets its own home and temp folder inside the copy, so nothing it writes reaches the machine's profile; the heap is capped.
+const envWith = (dir, extra) => {
+  const e = { ...process.env, HOME: join(dir, 'home'), USERPROFILE: join(dir, 'home'), TEMP: join(dir, 'home'), TMP: join(dir, 'home'), ...extra };
+  if (!('KOLWEN_TOPUP' in extra)) delete e.KOLWEN_TOPUP;
+  return e;
+};
+const childOf = (dir, extra, args) => spawnSync(process.execPath, ['--max-old-space-size=512', join(dir, 'scripts/legal-pages.mjs'), ...args], { encoding: 'utf8', timeout: 120000, cwd: dir, env: envWith(dir, extra) });
+const build = (dir, extra) => childOf(dir, extra, ['--write']);
+const check = (dir, extra) => childOf(dir, extra, ['--check']);
+
+test('the test copy carries only the tracked files: an ignored file planted in the root is left out', () => {
+  const root = mkdtempSync(join(tmpdir(), 'amount-picker-fixture-'));
+  try {
+    const git = args => spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 60000 });
+    assert.equal(git(['init', '-q']).status, 0, 'git init');
+    writeFileSync(join(root, '.gitignore'), '.dev.vars\n');
+    writeFileSync(join(root, 'tracked.txt'), 'ok');
+    writeFileSync(join(root, '.dev.vars'), 'SECRET=1');
+    assert.equal(git(['add', '.gitignore', 'tracked.txt']).status, 0, 'git add');
+    const dir = copyTree(root);
+    try {
+      assert.equal(existsSync(join(dir, 'tracked.txt')), true, 'a tracked file is copied');
+      assert.equal(existsSync(join(dir, '.dev.vars')), false, 'an ignored file is not copied');
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
