@@ -822,3 +822,15 @@ test('an unchanged visible shadow with a transparent shadow appended is not a vi
   const added = { ...focused, boxShadow: shown + ', 0px 0px 0px 4px rgb(255, 0, 0)' };
   assert.equal(focusVisible(added, unfocused), true, 'a new visible shadow shows');
 });
+
+// Item (d), red first: the control under test is dropped by its index only, so a second control on the same box still counts as a neighbour.
+test('two 16 by 16 controls on one box both fail, because each sees the other', async () => {
+  const { othersOf } = await import('./rendered-check.mjs');
+  const { targetOk } = await import('./lib/focus-visible.mjs');
+  assert.equal(typeof othersOf, 'function', 'rendered-check exports othersOf');
+  const same = { x: 0, y: 0, w: 16, h: 16 };
+  const targets = [same, { ...same }];
+  assert.equal(othersOf(targets, 0).length, 1, 'only the control under test is dropped');
+  assert.equal(targetOk(targets[0], othersOf(targets, 0)), false, 'the first control sees the second on the same box');
+  assert.equal(targetOk(targets[1], othersOf(targets, 1)), false, 'the second control sees the first on the same box');
+});

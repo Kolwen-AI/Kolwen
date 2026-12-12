@@ -691,16 +691,17 @@ function legFocusProbe() {
   return { tag: el.tagName.toLowerCase(), type: el.type || '', value: el.value !== undefined ? String(el.value) : '', text: (el.textContent || '').trim().slice(0, 40), action: el.getAttribute('data-action') || '', near: !!document.querySelector('[data-action="back"]') && el.parentElement === document.querySelector('[data-action="back"]').parentElement, box: { x: r.x, y: r.y, w: r.width, h: r.height }, focused, unfocused };
 }
 
-// Runs in the page: every control's box on the page's main column, for the spacing exception.
+// Runs in the page: every visible control on the page's main column, and the index of the focused one, so the spacing exception drops only that control.
 function legTargetsProbe() {
   const scope = document.querySelector('main') || document.body;
-  return [...scope.querySelectorAll('input:not([type=hidden]), button, a[href]')].map(el => {
-    const r = el.getBoundingClientRect();
-    return { box: { x: r.x, y: r.y, w: r.width, h: r.height }, visible: r.width > 0 && r.height > 0 };
-  }).filter(t => t.visible).map(t => t.box);
+  const els = [...scope.querySelectorAll('input:not([type=hidden]), button, a[href]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  const boxes = els.map(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  return { boxes, active: els.indexOf(document.activeElement) };
 }
 
-const sameBox = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+// Pure: the other controls, dropping only the one under test by its index (two controls on one box are still neighbours of each other).
+export const othersOf = (targets, active) => targets.filter((_, i) => i !== active);
+
 
 // The stops the design requires by Tab, by key, with the label a FAIL line names.
 const TAB_LABEL = { other: 'other amount', continue: 'Continue', confirm: 'Confirm', back: 'Back' };
@@ -712,7 +713,7 @@ async function legPage(page, lang, lines, failures, path) {
   const keys = new Set();
   const fail = line => { if (line.startsWith('FAIL')) failures.push({ page: path, lang, check: 'focus', detail: line }); };
   const record = (stage, p, boxes) => {
-    const others = boxes.filter(b => !sameBox(b, p.box));
+    const others = othersOf(boxes.boxes, boxes.active);
     const control = p.type === 'radio' ? (p.value === 'other' ? 'other radio' : 'preset ' + p.value) : p.type === 'text' ? 'other amount' : (p.text || p.tag);
     const r = { lang, stage, control, focusVisible: focusVisible(p.focused, p.unfocused), targetOk: targetOk(p.box, others) };
     const line = focusLine(r);
