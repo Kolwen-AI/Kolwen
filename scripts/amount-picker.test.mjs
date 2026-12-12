@@ -703,10 +703,11 @@ test('the reach list names each radio the arrow keys did not reach', async () =>
 // Item (b), red first, with a fake browser and a fake copy: a language that throws is one FAIL line, and the other language still runs.
 test('a language whose page throws is one FAIL line, and the other language still runs, and the copy is removed', async () => {
   const { focusLeg } = await import('./rendered-check.mjs');
-  const { mkdtempSync, existsSync } = await import('node:fs');
+  const { makeOwnFolder } = await import('./lib/temp-copy.mjs');
+  const { existsSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
-  const dir = mkdtempSync(join(tmpdir(), 'focus-fake-'));
+  const dir = makeOwnFolder(tmpdir(), 'focus-fake-');
   const visited = [];
   const fakePage = () => ({
     setViewport: async () => {}, close: async () => {}, send: async () => {},
@@ -724,10 +725,11 @@ test('a language whose page throws is one FAIL line, and the other language stil
 // Item (c), red first: the server's close rejects, and the copy is still removed (the error is rethrown after).
 test('the copy is removed even when the server close rejects', async () => {
   const { focusLeg } = await import('./rendered-check.mjs');
-  const { mkdtempSync, existsSync } = await import('node:fs');
+  const { makeOwnFolder } = await import('./lib/temp-copy.mjs');
+  const { existsSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
   const { join } = await import('node:path');
-  const dir = mkdtempSync(join(tmpdir(), 'focus-fake-'));
+  const dir = makeOwnFolder(tmpdir(), 'focus-fake-');
   const browser = { serve: async () => ({ origin: 'http://127.0.0.1:1', close: async () => { throw new Error('close refused'); } }), newPage: async () => ({ close: async () => {} }) };
   await assert.rejects(focusLeg(browser, '.', { makeCopy: () => ({ dir, web: dir }) }), /close refused/);
   assert.equal(existsSync(dir), false, 'the copy is removed although close rejected');

@@ -1584,3 +1584,25 @@ test('CodeQL #78: an id or language holding a quote, a backslash, a backquote or
     assert.equal(back, s, JSON.stringify(s));
   }
 });
+
+// Item (a), red first: the own-folder helper makes a folder, removes it, and refuses a folder it did not make.
+test('the own-folder helper makes a folder, removes that folder, and refuses one it did not make', async () => {
+  const { makeOwnFolder, removeOwnFolder } = await import('./lib/temp-copy.mjs');
+  const { mkdtempSync, mkdirSync, existsSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(tmpdir(), 'own-folder-test-'));
+  try {
+    const first = makeOwnFolder(root, 'leg-');
+    const second = makeOwnFolder(root, 'leg-');
+    assert.notEqual(first, second, 'each call makes a new folder');
+    assert.equal(existsSync(first) && existsSync(second), true, 'both exist');
+    removeOwnFolder(first);
+    assert.equal(existsSync(first), false, 'the folder it made is removed');
+    assert.equal(existsSync(second), true, 'the other one stays');
+    const other = join(root, 'not-mine');
+    mkdirSync(other);
+    assert.throws(() => removeOwnFolder(other), /refused/, 'a folder it did not make is refused');
+    assert.equal(existsSync(other), true, 'and it stays');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

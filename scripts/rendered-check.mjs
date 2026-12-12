@@ -56,7 +56,9 @@ import { parseColor } from './lib/contrast.mjs';
 import { reportField } from './lib/report-field.mjs';
 import { headerChecks, pressKey, pause, charCodesOf, langPath, englishOf } from './lib/rendered-header.mjs';
 import { spawnSync as spawnChildSync } from 'node:child_process';
-import { cpSync as copyFileTreeSync, mkdtempSync as makeTempDir, mkdirSync as makeDir, existsSync as pathExists, rmSync as removeTree, writeFileSync as writeTextFile } from 'node:fs';
+import { cpSync as copyFileTreeSync, mkdirSync as makeDir, existsSync as pathExists, writeFileSync as writeTextFile } from 'node:fs';
+// The one folder the switch-on copy makes is made and removed by this module (scripts/lib/temp-copy.mjs), outside this file's browser code.
+import { makeOwnFolder, removeOwnFolder } from './lib/temp-copy.mjs';
 import { tmpdir as osTmp } from 'node:os';
 import { join as joinPath, dirname as dirOf } from 'node:path';
 import { focusVisible, targetOk } from './lib/focus-visible.mjs';
@@ -652,13 +654,13 @@ export function focusLine(r) {
 // The switch-on copy: the tracked files only (as the picker tests copy them), built with KOLWEN_TOPUP=1 in the child's environment only.
 // Returns the folder to remove and the web folder to serve. The caller removes the folder in its finally.
 function switchOnCopy(root) {
-  const dir = makeTempDir(joinPath(osTmp(), 'kolwen-focus-leg-'));
+  const dir = makeOwnFolder(osTmp(), 'kolwen-focus-leg-');
   const home = joinPath(dir, 'home');
   makeDir(home);
   writeTextFile(joinPath(home, 'empty.gitconfig'), '');
   const env = { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, GIT_CONFIG_GLOBAL: joinPath(home, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
   const listed = spawnChildSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000, env });
-  if (listed.status !== 0) { removeTree(dir, { recursive: true, force: true }); throw new Error('git ls-files failed for the switch-on copy'); }
+  if (listed.status !== 0) { removeOwnFolder(dir); throw new Error('git ls-files failed for the switch-on copy'); }
   try {
   for (const rel of listed.stdout.split('\0').filter(Boolean)) {
     const from = joinPath(root, rel);
@@ -668,13 +670,13 @@ function switchOnCopy(root) {
     copyFileTreeSync(from, to);
   }
   } catch (e) {
-    removeTree(dir, { recursive: true, force: true });
+    removeOwnFolder(dir);
     throw e;
   }
   const buildEnv = { ...env, KOLWEN_TOPUP: '1' };
   delete buildEnv.KOLWEN_TOPUP_EU;
   const built = spawnChildSync(process.execPath, ['--max-old-space-size=512', joinPath(dir, 'scripts/legal-pages.mjs'), '--write'], { encoding: 'utf8', timeout: 120000, cwd: dir, env: buildEnv });
-  if (built.status !== 0) { removeTree(dir, { recursive: true, force: true }); throw new Error('the switch-on build failed: exit ' + built.status); }
+  if (built.status !== 0) { removeOwnFolder(dir); throw new Error('the switch-on build failed: exit ' + built.status); }
   return { dir, web: joinPath(dir, 'web') };
 }
 
@@ -813,7 +815,7 @@ export async function focusLeg(browser, root, { makeCopy = switchOnCopy } = {}) 
     }
   } finally {
     try { if (server) await server.close(); }
-    finally { removeTree(dir, { recursive: true, force: true }); }
+    finally { removeOwnFolder(dir); }
   }
   return { lines, failures };
 }
