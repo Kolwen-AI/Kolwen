@@ -537,3 +537,35 @@ test('a git child under the test sandbox reads no system git config', () => {
     assert.equal(r.status, 1, 'the sandbox reads a planted system config (exit 0 = set): ' + r.stdout);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// L2: the EU-absence check and the review tests run on the Thai build too, with the Thai texts.
+const TH = copyOf('th');
+const builtThai = (extra = { KOLWEN_TOPUP: '1' }) => {
+  const dir = copyTree();
+  try {
+    const built = build(dir, extra);
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    return readFileSync(join(dir, 'web/th/top-up.html'), 'utf8');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+};
+test('the Thai page shows its EU line only while the EU switch is on', () => {
+  const on = builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' });
+  assert.ok(on.includes(TH['topup.eu.line']), 'the switch-on Thai page holds its EU text');
+  const off = builtThai({ KOLWEN_TOPUP: '1' });
+  assert.ok(!off.includes(TH['topup.eu.line']), 'the switch-off Thai page holds no EU text');
+});
+test('the Thai picker shows the Thai minimum error for Other 19', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtThai()), pickerDom('other', '19')));
+  assert.equal(dom.doc.byId['amount-error'].textContent, TH['topup.error.minimum']);
+});
+test('the Thai review shows the Thai amount line and expiry line, and the EU line only when its switch is on', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtThai()), pickerDom('5000', '')));
+  const review = dom.doc.replaced[0].new;
+  assert.ok(reviewLines(review).includes(TH['topup.review.pay'].replace('[amount]', '$50')), 'the Thai amount line');
+  assert.ok(reviewLines(review).includes(TH['topup.review.expiry']), 'the Thai expiry line');
+  assert.equal(reviewEuLines(review).length, 0, 'no EU line with the switch off');
+  const onDom = submit(runPicker(pickerScriptBody(builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), pickerDom('5000', '')));
+  const eu = reviewEuLines(onDom.doc.replaced[0].new);
+  assert.equal(eu.length, 1, 'one Thai EU line with the switch on');
+  assert.equal(eu[0].textContent, TH['topup.eu.line']);
+});
