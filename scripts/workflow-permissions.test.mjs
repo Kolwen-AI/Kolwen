@@ -237,3 +237,43 @@ test('rule 11 reads a CRLF workflow: a clean job passes, and a job that does not
     assert.ok(probeLines(bad.out).some(l => /job "build" declares its own permissions/.test(l)), bad.out);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// The test entry (scripts/test.mjs): its list is built from the workflows, and its checks run before any test. Each leg runs the exported
+// pure parts on a fixture tree under the OS temp folder, which the leg removes itself; the entry is imported, so nothing runs.
+function entryFixture(files) {
+  const root = mkdtempSync(join(tmpdir(), 'test-entry-'));
+  for (const [p, body] of Object.entries(files)) { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), body); }
+  return root;
+}
+
+test('the test entry reports a test file a workflow names that is missing on disk', async () => {
+  const { namedTests, checkSet } = await import('./test.mjs');
+  const root = entryFixture({ '.github/workflows/ci.yml': 'run: node --test scripts/gone.test.mjs\n' });
+  try {
+    const problems = checkSet([...namedTests(root)], [], root);
+    assert.ok(problems.some(p => /missing on disk.*scripts\/gone\.test\.mjs/.test(p)), problems.join('\n'));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('the test entry reports a tracked test file that no workflow names', async () => {
+  const { namedTests, checkSet } = await import('./test.mjs');
+  const root = entryFixture({ '.github/workflows/ci.yml': 'run: node --test scripts/a.test.mjs\n', 'scripts/a.test.mjs': '', 'scripts/b.test.mjs': '' });
+  try {
+    assert.deepEqual(checkSet([...namedTests(root)], ['scripts/a.test.mjs', 'scripts/b.test.mjs'], root), ['a test file no workflow names: scripts/b.test.mjs']);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('the test entry on this tree lists the real roster and reports no problem', async () => {
+  const { namedTests, checkSet, trackedTests } = await import('./test.mjs');
+  const listed = [...namedTests(ROOT)].sort();
+  assert.ok(listed.length > 0, 'the workflows name at least one test');
+  assert.deepEqual(checkSet(listed, trackedTests(ROOT), ROOT), []);
+});
+
+test('the test entry reads a .yaml workflow as well as a .yml one', async () => {
+  const { namedTests } = await import('./test.mjs');
+  const root = entryFixture({ '.github/workflows/ci.yaml': 'run: node --test scripts/yaml-only.test.mjs\n' });
+  try {
+    assert.ok(namedTests(root).has('scripts/yaml-only.test.mjs'), 'a test named only in a .yaml workflow is in the list');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
