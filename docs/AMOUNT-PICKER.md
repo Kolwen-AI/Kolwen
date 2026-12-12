@@ -258,6 +258,15 @@ For the switches and the currency:
 31. `'leaves the review page whole, with no other element moved, when the EU line switch is off'`
 32. `'offers USD only and shows no currency choice on the picker'`
 
+For typing in the amount field, in section 3.1:
+
+33. `'selects Other and clears the preset when the customer types into the amount field'`
+34. `'keeps focus and the caret in the amount field when typing selects Other'`
+35. `'selects nothing when the amount field only receives focus'`
+36. `'keeps Other selected when the customer empties the amount field'`
+37. `'selects Other on paste and on the first input of a composition'`
+38. `'keeps the typed text, removes its error and sends the preset when a preset is chosen'`
+
 ## 7. Decisions
 
 Each decision below is signed. The rules above and these decisions are the whole source of product rules for this design.
