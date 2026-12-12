@@ -34,7 +34,7 @@ function clearError() {
   if (oldChoice) oldChoice.remove();
   var set = form.querySelector("fieldset");
   set.removeAttribute("aria-invalid");
-  set.removeAttribute("aria-describedby");
+  set.setAttribute("aria-describedby", "amount-minimum");
   set.removeAttribute("tabindex");
   field.removeAttribute("aria-invalid");
   field.setAttribute("aria-describedby", "amount-minimum");
@@ -59,7 +59,7 @@ function showChoiceError() {
   p.className = "error";
   set.appendChild(p);
   set.setAttribute("aria-invalid", "true");
-  set.setAttribute("aria-describedby", "amount-choose-error");
+  set.setAttribute("aria-describedby", "amount-minimum amount-choose-error");
   set.setAttribute("tabindex", "-1");
   set.focus();
 }

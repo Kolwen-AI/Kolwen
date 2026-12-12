@@ -93,7 +93,8 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
   // A missing choice is tied to the fieldset; every other error is tied to the amount field.
   const choice = Boolean(errKey) && error.code === 'nothing_chosen';
   const errHtml = errKey && !choice ? `\n    <p id="amount-error" class="error">${x(errKey)}</p>` : '';
-  const fieldsetAttrs = choice ? ' aria-invalid="true" aria-describedby="amount-choose-error"' : '';
+  // Design 3.3.2: the minimum is tied to the group, so the fieldset names it in every state; the nothing-chosen state adds the error.
+  const fieldsetAttrs = choice ? ' aria-invalid="true" aria-describedby="amount-minimum amount-choose-error"' : ' aria-describedby="amount-minimum"';
   const describedBy = ` aria-describedby="amount-minimum${errKey && !choice ? ' amount-error' : ''}"`;
   const invalid = errKey && !choice ? ' aria-invalid="true"' : '';
   // The nothing-chosen state is the served script's markup: the same element and id, inside the fieldset.

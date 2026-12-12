@@ -484,7 +484,7 @@ test('with the EU line switch off, the served review has no EU line', () => {
 test('Continue with nothing chosen shows the choice message, tied to the fieldset, with the error state', () => {
   const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom(null, '')));
   assert.equal(dom.fieldset.attrs['aria-invalid'], 'true');
-  assert.equal(dom.fieldset.attrs['aria-describedby'], 'amount-choose-error');
+  assert.equal(dom.fieldset.attrs['aria-describedby'], 'amount-minimum amount-choose-error');
   const msg = dom.fieldset.children.find(c => c.id === 'amount-choose-error');
   assert.ok(msg, 'the message sits in the fieldset');
   assert.equal(msg.textContent, EN['topup.error.choose']);
@@ -604,7 +604,7 @@ test('a choice made after the empty-choice message clears the fieldset focus sto
 test('the nothing-chosen state is one markup: the element and id the served script uses, inside the fieldset', () => {
   const html = renderPicker({ copy: EN, chosen: null, error: { code: 'nothing_chosen' }, submitting: false });
   assert.match(html, /<p id="amount-choose-error" class="error">/, 'the lib names the same id the script does');
-  assert.match(html, /<fieldset aria-invalid="true" aria-describedby="amount-choose-error">/, 'the fieldset names it');
+  assert.match(html, /<fieldset aria-invalid="true" aria-describedby="amount-minimum amount-choose-error">/, 'the fieldset names it');
   assert.ok(!html.includes('id="amount-error"'), 'no second markup for the same state');
 });
 
@@ -842,4 +842,17 @@ test('a focus leg whose setup throws keeps the other findings and adds one named
   const legFails = got.failures.filter(f => f.check === 'focus');
   assert.equal(legFails.length, 1, 'one focus FAIL names the setup failure');
   assert.match(legFails[0].detail, /did not run: .*git ls-files failed/, 'the failure says the leg did not run and why');
+});
+
+// Item (g), red first (design 3.3.2): the minimum is tied to the GROUP (the fieldset) in the normal state, and the nothing-chosen state ties both the minimum and the error.
+test('the fieldset is described by the minimum, and by the minimum and the error when nothing is chosen', () => {
+  const normal = renderPicker({ copy: EN, chosen: null, limitMinor: null, env: {} });
+  assert.match(normal, /<fieldset aria-describedby="amount-minimum">/, 'server markup: the group is described by the minimum');
+  const choose = renderPicker({ copy: EN, chosen: null, limitMinor: null, env: {}, error: { code: 'nothing_chosen' } });
+  assert.match(choose, /<fieldset aria-invalid="true" aria-describedby="amount-minimum amount-choose-error">/, 'server markup: the minimum and the error describe the group');
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom(null, '')));
+  assert.equal(dom.fieldset.attrs['aria-describedby'], 'amount-minimum amount-choose-error', 'served script: the minimum and the error describe the group');
+  dom.radios.find(r => r.value === '5000').checked = true;
+  submit(dom);
+  assert.equal(dom.fieldset.attrs['aria-describedby'], 'amount-minimum', 'served script: a choice clears the error and keeps the minimum on the group');
 });
