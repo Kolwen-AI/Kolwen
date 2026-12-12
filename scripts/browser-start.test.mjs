@@ -131,3 +131,29 @@ test('(j) no probe is given a negative timeout, even when the clock moves past t
   assert.ok(given.length > 0, 'the probe was called');
   assert.ok(given.every(t => t >= 0), 'no negative timeout: ' + JSON.stringify(given));
 });
+
+// Timing report (red first): each attempt is timed and the report lines and rows have a fixed form. The new exports are read through a dynamic import, so each test fails on its own.
+test('each attempt is timed: the answered one says so, the given-up one says no, and both have an integer time', async () => {
+  const { startTimings } = await import('./lib/browser.mjs');
+  const h = harness({ answers: port => port === 40002 });
+  const before = startTimings.length;
+  await startNative(h.opts);
+  const got = startTimings.slice(before);
+  assert.equal(got.length, 2, 'one record per attempt');
+  assert.deepEqual(got.map(r => [r.attempt, r.answered]), [[1, false], [2, true]]);
+  for (const r of got) assert.ok(Number.isInteger(r.ms) && r.ms >= 0, 'an integer time in ms: ' + r.ms);
+});
+
+test('a start that answers nothing names each attempt\'s time in its error', async () => {
+  const h = harness({ answers: () => false });
+  await assert.rejects(startNative(h.opts), err => /attempt 1 \d+ ms, no answer/.test(err.message) && /attempt 2 \d+ ms, no answer/.test(err.message));
+});
+
+test('the browser-start line and the step summary row have the fixed form', async () => {
+  const { startLine, startSummary } = await import('./lib/browser.mjs');
+  const rec = { attempt: 2, ms: 1234, answered: true, kind: 'warm' };
+  assert.equal(startLine(rec), 'browser-start: node=' + process.versions.node + ' attempt=2 ms=1234 answered=true kind=warm');
+  const table = startSummary([rec]);
+  assert.match(table, /^\| node \| attempt \| ms \| answered \| kind \|/m);
+  assert.ok(table.includes('| ' + process.versions.node + ' | 2 | 1234 | true | warm |'), 'the row: ' + table);
+});
