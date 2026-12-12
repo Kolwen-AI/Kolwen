@@ -85,12 +85,13 @@ function review(amountMinor) {
   section.appendChild(ul);
   section.appendChild(confirm);
   // DRAFT, pending legal review: the EU line passes a legal review before it ships. Shown only while its switch is on.
+  section.appendChild(back);
+  // the EU line comes after the Confirm and Back row, so the row keeps its place whether or not the line shows
   if (CFG.euOn) {
     var eu = el("p", copy["topup.eu.line"]);
     eu.className = "eu-line";
     section.appendChild(eu);
   }
-  section.appendChild(back);
   var picker = form.closest("section");
   picker.replaceWith(section);
   h1.focus();

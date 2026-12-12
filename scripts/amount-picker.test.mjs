@@ -460,7 +460,7 @@ test('with the EU line switch on, the served review shows the EU line under the 
   assert.equal(eu.length, 1, 'one EU line');
   assert.equal(eu[0].textContent, EN['topup.eu.line']);
   const kids = review.children.map(c => c.tag + (c.className ? '.' + c.className : ''));
-  assert.ok(kids.indexOf('p.eu-line') === kids.indexOf('button') + 1, 'the EU line sits right after the confirm button: ' + kids.join(' '));
+  assert.equal(kids[kids.length - 1], 'p.eu-line', 'the EU line comes last, after the Confirm and Back row: ' + kids.join(' '));
 });
 
 test('with the EU line switch off, the served review has no EU line', () => {
@@ -619,4 +619,14 @@ test('the amount format comes from the catalogue: a preset label takes its curre
   assert.ok(html.includes('> €20</label>'), 'the preset label uses the catalogue format');
   assert.equal(EN['topup.amount'], '$[amount]', 'the English catalogue carries the dollar format');
   assert.equal(TH['topup.amount'], '$[amount]', 'the Thai catalogue carries the dollar format');
+});
+
+// Item 2 (red first): Back keeps its place in both switch states; the EU line is shown after the Confirm and Back row.
+test('Back keeps its place in the review whether or not the EU line shows, and the EU line comes after the row', () => {
+  const kidsOf = review => review.children.map(c => c.tag + (c.className ? '.' + c.className : '') + ':' + c.textContent);
+  const off = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', ''))).doc.replaced[0].new;
+  const on = submit(runPicker(pickerScriptBody(builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), pickerDom('5000', ''))).doc.replaced[0].new;
+  const backIndex = review => review.children.findIndex(c => c.attrs['data-action'] === 'back');
+  assert.equal(backIndex(on), backIndex(off), 'Back is at the same index in both states: ' + kidsOf(on).join(' | '));
+  assert.equal(on.children[on.children.length - 1].className, 'eu-line', 'the EU line is the last element');
 });
