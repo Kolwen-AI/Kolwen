@@ -379,6 +379,8 @@ export const startLine = r => `browser-start: node=${process.versions.node} atte
 export const startSummary = recs => ['| node | attempt | ms | answered | kind |', '| --- | --- | --- | --- | --- |', ...recs.map(r => `| ${process.versions.node} | ${r.attempt} | ${r.ms} | ${r.answered} | ${r.kind} |`)].join('\n') + '\n';
 const attemptsText = recs => ` (attempt times: ${recs.map(r => `attempt ${r.attempt} ${r.ms} ms, ${r.answered ? 'answered' : 'no answer'}`).join('; ')})`;
 
+// COLD STARTS MEASURED on the hosted runner (the browser-start lines of the rendered job, first start of each job), 2026-12-12:
+//   CI run 48904813933: node 22 884 ms, node 24 1105 ms, node 26 14264 ms
 // The native start (exported so the test can run it on fake children). Each attempt spawns the browser on a fresh port and waits for its DevTools port until its deadline,
 // `tries * stepMs`; its probes share that time and each gets only the time left. An attempt that answers nothing while its child lives is given up: the child is killed and its exit
 // confirmed (`settleMs`, then `forceMs` after a SIGKILL) before the next attempt starts on a fresh port. A child that exits is not retried, and a child that will not exit fails the start
