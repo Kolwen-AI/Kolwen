@@ -739,3 +739,17 @@ test('an unchanged solid 2px blue outline and no shadow is not a visible focus',
   const same = { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgb(0, 0, 255)', boxShadow: 'none' };
   assert.equal(focusVisible({ ...same, focusVisible: true }, { ...same, focusVisible: false }), false, 'the outline did not change on focus');
 });
+
+// Item (e1), red first: with the page switch off, a removal that fails is one FAIL line naming the file, and the build exits non-zero before any page is written.
+test('a switch-off removal that fails names its file, and the build writes no page', async () => {
+  const { join } = await import('node:path');
+  const { rmSync: rm, mkdirSync: mk } = await import('node:fs');
+  const dir = copyTree();
+  try {
+    mk(join(dir, 'web', 'top-up.html'), { recursive: true }); // a directory where the page would be: its removal fails
+    const r = childOf(dir, {}, ['--write']);
+    assert.equal(r.status, 1, 'the build exits 1');
+    assert.match(r.stderr, /^FAIL web\/top-up\.html: /m, 'the failed removal is one FAIL line naming the file');
+    assert.match(r.stderr, /1 removal failed; nothing was written/, 'the failed count is printed');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
