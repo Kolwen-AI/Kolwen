@@ -22,10 +22,10 @@
 // (legal/legal-state.json), the hold list (scripts/lib/legal-holds.json) and the text in scripts/lib/legal-page-text.mjs, so nobody
 // edits a page by hand: a hand edit is a difference this check names.
 // Report problems at https://github.com/Kolwen-AI/Kolwen/issues
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { servedFiles } from './lib/web-files.mjs';
+import { servedFiles, governedDocuments } from './lib/web-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADERS = 'web/_headers';
@@ -55,6 +55,10 @@ async function main() {
   const mode = args.length === 0 ? '--write' : args[0];
   if (args.length > 1 || !['--write', '--check'].includes(mode)) { console.error('unknown argument: ' + args.join(' ')); console.error(USAGE); process.exitCode = 2; return; }
 
+  // The picker lib loads first, through the same guard as the others, so a broken one is one FAIL line before anything else reads it.
+  let picker;
+  try { picker = await import(pathToFileURL(resolve(ROOT, 'scripts/lib/amount-picker.mjs')).href); }
+  catch (e) { console.error('FAIL scripts/lib/amount-picker.mjs could not be loaded (' + (e.code || 'import failed') + '); restore it from the repository'); process.exitCode = 1; return; }
   let lib;
   try { lib = await import(pathToFileURL(resolve(ROOT, 'scripts/lib/legal-render.mjs')).href); }
   catch (e) { console.error('FAIL scripts/lib/legal-render.mjs could not be loaded (' + (e.code || 'import failed') + '); restore it from the repository'); process.exitCode = 1; return; }
@@ -97,7 +101,7 @@ async function main() {
   if (!siteFails.length) {
     let codeKeys = new Set();
     // Only the languages the site renders (LANGS): a third catalogue file is checked above, and renders no page, so it has no switch labels to read here.
-    try { codeKeys = cat.usedKeys(() => { for (const l of lib.LANGS) { for (const p of lib.SITE_PAGES) for (const b of lib.syncBlocksAt({ lang: l, path: p.path })) b.render(); lib.pageNoteHtml(l); } }); }
+    try { codeKeys = cat.usedKeys(() => { for (const l of lib.LANGS) { for (const p of lib.SITE_PAGES) for (const b of lib.syncBlocksAt({ lang: l, path: p.path })) b.render(); lib.pageNoteHtml(l); lib.topupCopy(l); } }); }
     catch (e) { siteFails.push('FAIL the shared blocks could not be rendered: ' + e.message); }
     if (!siteFails.length) siteFails.push(...tpl.usageProblems({ templates, messages: catalogue.messages, codeKeys, renderedLangs: lib.LANGS }).map(x => 'FAIL ' + x));
   }
@@ -117,7 +121,9 @@ async function main() {
 
   // Every document on disk under web/ that the policy governs, as text (LF), in name order: the HTML pages, and the SVG images, whose <style> the policy must admit by hash.
   // Recursive: the Thai pages live under web/th/, and the policy governs every document of the tree, in any folder.
-  const webDocuments = () => Object.fromEntries(servedFiles(resolve(ROOT, 'web')).filter(f => /\.(html|svg)$/.test(f)).map(f => ['web/' + f, read('web/' + f)]));
+  // With the page switch off, the two top-up pages are not built: they are removed by --write and named by --check, and their hashes leave the CSP plan with them.
+  const SWITCH_OFF_GONE = picker.pageSwitchOn(process.env) ? [] : [lib.TOPUP_PAGE.file, lib.fileOf(lib.TOPUP_PAGE.file, 'th')];
+  const webDocuments = () => governedDocuments(servedFiles(resolve(ROOT, 'web')), SWITCH_OFF_GONE, read);
   const headersText = () => (existsSync(resolve(ROOT, HEADERS)) ? readFileSync(resolve(ROOT, HEADERS), 'utf8') : null);
 
   if (mode === '--write') {
@@ -141,6 +147,15 @@ async function main() {
       }
     }
     if (fails.length) { fails.forEach(f => console.error(f)); console.error('nothing was written'); process.exitCode = 1; return; }
+    // A switch-off build removes exactly the two named top-up pages, and nothing else.
+    // Each removal is tried on its own: a failure is one FAIL line, the rest still run, and no page is written after a failure.
+    let removalFailed = 0;
+    for (const f of SWITCH_OFF_GONE) {
+      if (!existsSync(resolve(ROOT, f))) continue;
+      try { rmSync(resolve(ROOT, f)); console.log('removed ' + f + ' (the page switch is off)'); }
+      catch (e) { removalFailed++; console.error('FAIL ' + f + ': ' + (e.code || e.message)); }
+    }
+    if (removalFailed) { console.error(removalFailed + (removalFailed === 1 ? ' removal failed' : ' removals failed') + '; nothing was written'); process.exitCode = 1; return; }
     // The Thai pages live in web/th/: the folders are made before the first page is written, so a missing folder cannot leave the tree half written.
     for (const file of Object.keys(pages)) mkdirSync(dirname(resolve(ROOT, file)), { recursive: true });
     for (const [file, html] of Object.entries(pages)) { writeFileSync(resolve(ROOT, file), html); console.log('wrote ' + file); }
@@ -148,6 +163,7 @@ async function main() {
     return;
   }
 
+  for (const f of SWITCH_OFF_GONE) if (existsSync(resolve(ROOT, f))) fails.push(`FAIL ${f} exists while the page switch is off, so it must not be served (run node scripts/legal-pages.mjs --write)`);
   for (const [file, html] of Object.entries(pages)) {
     if (!existsSync(resolve(ROOT, file))) { fails.push(`FAIL ${file} is missing (run node scripts/legal-pages.mjs --write)`); continue; }
     const have = read(file);

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-job="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{topup.title}}</title>
+<meta name="description" content="{{=topup.description}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{=topup.title}}">
+<meta property="og:description" content="{{=topup.description}}">
+<meta property="og:image" content="https://kolwen.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{=shared.share.image-alt}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{=topup.title}}">
+<meta name="twitter:description" content="{{=topup.description}}">
+{{block:site-links}}
+{{block:site-fonts}}
+<style>
+{{raw:style}}
+fieldset{border:0;margin:0 0 1rem;padding:0}
+legend{font-weight:600;margin-bottom:.5rem}
+label{display:flex;align-items:center;gap:.5rem;min-height:24px;margin:.25rem 0}
+input[type=text]{min-height:24px;font:inherit;padding:.25rem .5rem;border:1px solid var(--txt2);border-radius:4px;background:var(--card);color:var(--txt)}
+button{min-height:24px;min-width:24px;font:inherit;padding:.4rem .9rem}
+.instruction{color:var(--txt2);margin:0 0 .5rem}
+.error{color:var(--txt);font-weight:600}
+</style>
+<noscript><style>
+{{block:site-noscript-css}}
+</style></noscript>
+</head>
+<body>
+{{block:site-header}}
+<main id="main" tabindex="-1">
+  <h1>{{topup.heading}}</h1>
+{{raw:picker}}
+</main>
+{{block:site-footer}}
+{{raw:script}}
+</body>
+</html>
