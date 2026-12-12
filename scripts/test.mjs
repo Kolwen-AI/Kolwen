@@ -12,6 +12,7 @@ const WORKFLOWS = join(ROOT, '.github', 'workflows');
 const SOLO = 'scripts/rendered-check.test.mjs'; // the longest file runs as a wave of its own
 const TEST_TIMEOUT_MS = 600000; // passed to node --test as --test-timeout
 const WAVE_TIMEOUT_MS = 3600000; // a kill bound for one whole wave, so a hung child cannot hold the run
+const LIST_TIMEOUT_MS = 30000; // a bound on the git ls-files call, so a hung git cannot hold the check
 const USAGE = 'usage: node scripts/test.mjs [--list] [-h|--help]\n'
   + '  runs every *.test.mjs that .github/workflows names, in waves; --list prints the list and runs nothing';
 
@@ -29,7 +30,7 @@ function namedTests() {
 
 // Tracked, plus untracked files that git does not ignore: a new test file counts as a test before it is committed.
 function trackedTests() {
-  const out = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' });
+  const out = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8', timeout: LIST_TIMEOUT_MS });
   return out.split(/\r?\n/).filter(p => p.endsWith('.test.mjs')).map(p => p.replace(/\\/g, '/'));
 }
 
