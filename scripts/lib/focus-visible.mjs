@@ -10,12 +10,12 @@ const alphaOf = c => {
   try { const p = parseColor(c); return p && typeof p.a === 'number' ? p.a : 1; } catch { return 1; }
 };
 
-// A shadow list shows when ANY shadow in it paints: its colour is not fully transparent, and it has an offset, a blur, or a positive spread.
+// The shadows of a list that paint: each is kept when its colour is not fully transparent and it has an offset, a blur, or a positive spread.
 // A negative spread with no offset and no blur paints nothing. The list splits at its top-level commas (not the ones inside rgba(...)), and the
 // inset keyword is skipped, never read as a colour.
-function shadowShows(s) {
-  if (!s || s === 'none') return false;
-  return s.split(/,(?![^(]*\))/).some(one => {
+function visibleShadows(s) {
+  if (!s || s === 'none') return [];
+  return s.split(/,(?![^(]*\))/).map(one => one.trim()).filter(one => {
     const t = one.replace(/\binset\b/gi, '');
     const colour = (t.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}|transparent|[a-z]{3,}/i) || [''])[0];
     if (alphaOf(colour) === 0) return false;
@@ -29,7 +29,9 @@ export function focusVisible(focused, unfocused) {
   if (!focused.focusVisible) return false;
   const outline = focused.outlineStyle !== 'none' && parseFloat(focused.outlineWidth) > 0 && alphaOf(focused.outlineColor) > 0
     && (focused.outlineStyle !== unfocused.outlineStyle || focused.outlineWidth !== unfocused.outlineWidth || focused.outlineColor !== unfocused.outlineColor);
-  const shadow = focused.boxShadow !== unfocused.boxShadow && shadowShows(focused.boxShadow);
+  // The focused state must ADD a visible shadow: one the unfocused state does not already show.
+  const before = visibleShadows(unfocused.boxShadow);
+  const shadow = visibleShadows(focused.boxShadow).some(v => !before.includes(v));
   return outline || shadow;
 }
 

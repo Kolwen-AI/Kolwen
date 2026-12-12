@@ -811,3 +811,14 @@ test('an outer shadow with a negative spread and no offset or blur is not a visi
   assert.equal(focusVisible(focusedWith('0px 0px 0px 2px rgb(0, 0, 255)'), unfocused), true, 'a positive spread paints');
   assert.equal(focusVisible(focusedWith('inset 0px 0px 0px 2px rgb(0, 0, 255)'), unfocused), true, 'a visible inset shadow counts');
 });
+
+// Item (c), red first: the focused state must ADD a visible shadow; an unchanged visible shadow with a transparent one appended adds nothing.
+test('an unchanged visible shadow with a transparent shadow appended is not a visible focus', async () => {
+  const { focusVisible } = await import('./lib/focus-visible.mjs');
+  const shown = '0px 0px 0px 2px rgb(0, 0, 255)';
+  const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: shown };
+  const focused = { focusVisible: true, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: shown + ', 0px 0px 0px 3px rgba(0, 0, 255, 0)' };
+  assert.equal(focusVisible(focused, unfocused), false, 'the visible shadow was already there, and the transparent one shows nothing');
+  const added = { ...focused, boxShadow: shown + ', 0px 0px 0px 4px rgb(255, 0, 0)' };
+  assert.equal(focusVisible(added, unfocused), true, 'a new visible shadow shows');
+});
