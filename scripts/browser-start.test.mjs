@@ -164,7 +164,7 @@ test('the per-attempt start deadline is a named constant above the measured cold
   const { START_ATTEMPT_MS } = await import('./lib/browser.mjs');
   assert.equal(typeof START_ATTEMPT_MS, 'number', 'the constant is exported');
   assert.ok(START_ATTEMPT_MS > 15000, 'above the old 15000 ms deadline that three cold starts exceeded');
-  assert.ok(START_ATTEMPT_MS >= 2 * 14264, 'above the worst answered cold start and the 15000 ms that three starts exceeded');
+  assert.ok(START_ATTEMPT_MS >= 2 * 14426, 'above the worst answered cold start and the 15000 ms that three starts exceeded');
 });
 
 // Finding A (red first): a port that cannot be chosen spawns nothing, so it leaves no attempt record.
