@@ -732,3 +732,10 @@ test('the copy is removed even when the server close rejects', async () => {
   await assert.rejects(focusLeg(browser, '.', { makeCopy: () => ({ dir, web: dir }) }), /close refused/);
   assert.equal(existsSync(dir), false, 'the copy is removed although close rejected');
 });
+
+// Item (d), the reviewer's N1: an outline that is the same focused and unfocused adds nothing, so it does not count.
+test('an unchanged solid 2px blue outline and no shadow is not a visible focus', async () => {
+  const { focusVisible } = await import('./lib/focus-visible.mjs');
+  const same = { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgb(0, 0, 255)', boxShadow: 'none' };
+  assert.equal(focusVisible({ ...same, focusVisible: true }, { ...same, focusVisible: false }), false, 'the outline did not change on focus');
+});
