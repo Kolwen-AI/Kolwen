@@ -24,11 +24,15 @@ function visibleShadows(s) {
   });
 }
 
+// The least effective opacity at which any focus indicator over any backdrop reaches 3:1 (WCAG 2.2 SC 1.4.11), derived by bisection from the contrast formula
+// (the test re-derives it). A floor below which a control is not visibly focused: necessary, never sufficient, since a control above it can still fail 1.4.11 on its real colours.
+export const MIN_FOCUS_OPACITY = 0.3289;
+
 // SC 2.4.7 Focus Visible: :focus-visible matches and the focus ADDS a visible outline or shadow (an unchanged one does not count).
 export function focusVisible(focused, unfocused) {
   if (!focused.focusVisible) return false;
-  // Effective opacity 0 (the control's own or an ancestor's) hides the outline and the shadow alike.
-  if (focused.opacity === 0) return false;
+  // Below the floor the control's outline and shadow are not seen, whether the opacity is the control's own or an ancestor's.
+  if (focused.opacity < MIN_FOCUS_OPACITY) return false;
   const outline = focused.outlineStyle !== 'none' && parseFloat(focused.outlineWidth) > 0 && alphaOf(focused.outlineColor) > 0
     && (focused.outlineStyle !== unfocused.outlineStyle || focused.outlineWidth !== unfocused.outlineWidth || focused.outlineColor !== unfocused.outlineColor);
   // The focused state must ADD a visible shadow: one the unfocused state does not already show.

@@ -887,3 +887,41 @@ test('a focused control at effective opacity 0 is not a visible focus', async ()
   assert.equal(focusVisible(hidden, unfocused), false, 'an outline at opacity 0 is not seen');
   assert.equal(focusVisible({ ...hidden, opacity: 1 }, unfocused), true, 'the same outline at full opacity is seen');
 });
+
+// The focus opacity floor (WCAG 2.2 SC 1.4.11, 3:1): the test re-derives the number from the contrast formula, never from a typed copy of it.
+const srgbLinear = c => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+const relLuminance = (r, g, b) => 0.2126 * srgbLinear(r) + 0.7152 * srgbLinear(g) + 0.0722 * srgbLinear(b);
+const contrastOf = (l1, l2) => (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+// The least alpha at which some grey indicator I over some grey backdrop B reaches 3:1 once painted as a*I + (1-a)*B per sRGB channel. Bisection.
+function derivedFloor() {
+  const reaches = a => {
+    for (let B = 0; B <= 255; B++) {
+      const lb = relLuminance(B, B, B);
+      for (let I = 0; I <= 255; I++) {
+        const p = a * I + (1 - a) * B;
+        if (contrastOf(relLuminance(p, p, p), lb) >= 3) return true;
+      }
+    }
+    return false;
+  };
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (reaches(mid)) hi = mid; else lo = mid; }
+  return hi;
+}
+
+test('the focus opacity floor is the least opacity at which any grey indicator reaches 3:1, re-derived from the formula', async () => {
+  const { MIN_FOCUS_OPACITY } = await import('./lib/focus-visible.mjs');
+  const derived = derivedFloor();
+  assert.equal(typeof MIN_FOCUS_OPACITY, 'number', 'the constant is exported');
+  assert.ok(MIN_FOCUS_OPACITY >= derived, 'the constant ' + MIN_FOCUS_OPACITY + ' is below the derived floor ' + derived);
+  assert.ok(Math.abs(MIN_FOCUS_OPACITY - derived) < 0.0001, 'the constant ' + MIN_FOCUS_OPACITY + ' drifted from the derived floor ' + derived);
+});
+
+test('a focused control below the opacity floor is not visibly focused, and one at 0.33 is', async () => {
+  const { focusVisible } = await import('./lib/focus-visible.mjs');
+  const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(255, 255, 255)', boxShadow: 'none' };
+  const at = opacity => ({ focusVisible: true, opacity, outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgb(255, 255, 255)', boxShadow: 'none' });
+  assert.equal(focusVisible(at(0.32), unfocused), false, 'opacity 0.32 is below the floor: refused');
+  assert.equal(focusVisible(at(0.33), unfocused), true, 'opacity 0.33 passes the floor, and the outline counts as today');
+  assert.equal(focusVisible(at(0.01), unfocused), false, 'opacity 0.01 is refused');
+});
