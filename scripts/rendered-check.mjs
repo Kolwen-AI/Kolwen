@@ -685,7 +685,10 @@ function legFocusProbe() {
   const el = document.activeElement;
   if (!el || el === document.body) return null;
   const read = () => { const c = getComputedStyle(el); return { outlineStyle: c.outlineStyle, outlineWidth: c.outlineWidth, outlineColor: c.outlineColor, boxShadow: c.boxShadow }; };
-  const focused = { focusVisible: el.matches(':focus-visible'), ...read() };
+  // The effective opacity: the product of this element's and every ancestor's computed opacity.
+  let opacity = 1;
+  for (let e = el; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
+  const focused = { focusVisible: el.matches(':focus-visible'), ...read(), opacity };
   const r = el.getBoundingClientRect();
   el.blur();
   const unfocused = read();

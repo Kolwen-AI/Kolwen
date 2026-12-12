@@ -27,6 +27,8 @@ function visibleShadows(s) {
 // SC 2.4.7 Focus Visible: :focus-visible matches and the focus ADDS a visible outline or shadow (an unchanged one does not count).
 export function focusVisible(focused, unfocused) {
   if (!focused.focusVisible) return false;
+  // Effective opacity 0 (the control's own or an ancestor's) hides the outline and the shadow alike.
+  if (focused.opacity === 0) return false;
   const outline = focused.outlineStyle !== 'none' && parseFloat(focused.outlineWidth) > 0 && alphaOf(focused.outlineColor) > 0
     && (focused.outlineStyle !== unfocused.outlineStyle || focused.outlineWidth !== unfocused.outlineWidth || focused.outlineColor !== unfocused.outlineColor);
   // The focused state must ADD a visible shadow: one the unfocused state does not already show.

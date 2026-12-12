@@ -880,3 +880,12 @@ test('the stale top-up page is never read by the document lister', async () => {
   const got = governedDocuments(['index.html', 'top-up.html'], ['web/top-up.html'], reader);
   assert.deepEqual(got, { 'web/index.html': 'x' });
 });
+
+// Item (b), red first: a focused control whose effective opacity is 0 (its own or an ancestor's) is not a visible focus, whatever its outline or shadow.
+test('a focused control at effective opacity 0 is not a visible focus', async () => {
+  const { focusVisible } = await import('./lib/focus-visible.mjs');
+  const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' };
+  const hidden = { focusVisible: true, outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgb(0, 0, 255)', boxShadow: 'none', opacity: 0 };
+  assert.equal(focusVisible(hidden, unfocused), false, 'an outline at opacity 0 is not seen');
+  assert.equal(focusVisible({ ...hidden, opacity: 1 }, unfocused), true, 'the same outline at full opacity is seen');
+});
