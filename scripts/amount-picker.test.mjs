@@ -793,3 +793,11 @@ test('Confirm calls startCheckout with 5000 and "USD" for the $50 preset', () =>
   // The calls are made inside the vm context, so their arrays are that realm's: compare the serialised values.
   assert.equal(JSON.stringify(ctx.__checkoutCalls), JSON.stringify([[5000, 'USD']]), 'startCheckout is called once with the integer minor units and the currency');
 });
+
+// Item (a), red first: every Tab stop the design requires is named; a missing one is named, never a shorter count.
+test('a required Tab stop the walk did not reach is named', async () => {
+  const { missingTab } = await import('./rendered-check.mjs');
+  assert.equal(typeof missingTab, 'function', 'rendered-check exports missingTab');
+  assert.deepEqual(missingTab(['other', 'continue'], new Set(['continue'])), ['other'], 'the amount field was not reached');
+  assert.deepEqual(missingTab(['other', 'continue'], new Set(['other', 'continue'])), [], 'a full walk names nothing');
+});

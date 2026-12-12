@@ -702,10 +702,14 @@ function legTargetsProbe() {
 
 const sameBox = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
+// The stops the design requires by Tab, by key, with the label a FAIL line names.
+const TAB_LABEL = { other: 'other amount', continue: 'Continue', confirm: 'Confirm', back: 'Back' };
+const keyOf = p => (p.type === 'text' ? 'other' : p.type === 'submit' ? 'continue' : p.action === 'back' ? 'back' : (p.tag === 'button' && p.near) ? 'confirm' : '');
 // One page, one language: Tab to the picker's radio group, walk every radio with real ArrowDown presses, Tab through the rest of the picker and submit, then Tab through the review to Confirm and Back.
 // Returns how many controls were judged. A control the arrows did not reach is a FAIL line, never a silent skip.
 async function legPage(page, lang, lines, failures, path) {
   let judged = 0;
+  const keys = new Set();
   const fail = line => { if (line.startsWith('FAIL')) failures.push({ page: path, lang, check: 'focus', detail: line }); };
   const record = (stage, p, boxes) => {
     const others = boxes.filter(b => !sameBox(b, p.box));
@@ -715,6 +719,7 @@ async function legPage(page, lang, lines, failures, path) {
     lines.push(line);
     fail(line);
     judged++;
+    keys.add(keyOf(p));
   };
   const probe = () => page.evaluate(`(${legFocusProbe.toString()})()`);
   const targets = () => page.evaluate(`(${legTargetsProbe.toString()})()`);
@@ -761,12 +766,19 @@ async function legPage(page, lang, lines, failures, path) {
     else continue;
     record('review', p, await targets());
   }
-  if (!confirm || !back) failures.push({ page: path, lang, check: 'focus', detail: 'the review step did not show Confirm and Back (' + (confirm ? 'Confirm' : 'no Confirm') + ', ' + (back ? 'Back' : 'no Back') + ')' });
+  for (const k of missingTab(['other', 'continue', 'confirm', 'back'], keys)) {
+    const line = `FAIL focus ${lang} ${k === 'other' || k === 'continue' ? 'picker' : 'review'} ${TAB_LABEL[k]}: not reached by Tab`;
+    lines.push(line);
+    fail(line);
+    judged++;
+  }
   return judged;
 }
 
 // Pure: the expected values the arrow walk did not reach.
 export const missingReach = (expected, reached) => expected.filter(v => !reached.has(v));
+// Pure: the required Tab stops (by key) the walk did not reach.
+export const missingTab = (expected, reached) => expected.filter(k => !reached.has(k));
 
 // Runs in the page: the value of every radio in the amount group, in document order.
 function legRadioValues() {
