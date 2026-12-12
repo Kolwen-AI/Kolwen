@@ -10,16 +10,17 @@ const alphaOf = c => {
   try { const p = parseColor(c); return p && typeof p.a === 'number' ? p.a : 1; } catch { return 1; }
 };
 
-// A shadow list shows when ANY shadow in it is visible: its colour is not fully transparent and it has a non-zero length. The list splits at its
-// top-level commas (not the ones inside rgba(...)), and the inset keyword is skipped, never read as a colour.
+// A shadow list shows when ANY shadow in it paints: its colour is not fully transparent, and it has an offset, a blur, or a positive spread.
+// A negative spread with no offset and no blur paints nothing. The list splits at its top-level commas (not the ones inside rgba(...)), and the
+// inset keyword is skipped, never read as a colour.
 function shadowShows(s) {
   if (!s || s === 'none') return false;
   return s.split(/,(?![^(]*\))/).some(one => {
     const t = one.replace(/\binset\b/gi, '');
     const colour = (t.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}|transparent|[a-z]{3,}/i) || [''])[0];
     if (alphaOf(colour) === 0) return false;
-    const lengths = t.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi, '').match(/-?\d*\.?\d+/g) || [];
-    return lengths.some(n => parseFloat(n) !== 0);
+    const [x = 0, y = 0, blur = 0, spread = 0] = (t.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi, '').match(/-?\d*\.?\d+/g) || []).map(parseFloat);
+    return x !== 0 || y !== 0 || blur > 0 || spread > 0;
   });
 }
 

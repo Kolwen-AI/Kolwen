@@ -801,3 +801,13 @@ test('a required Tab stop the walk did not reach is named', async () => {
   assert.deepEqual(missingTab(['other', 'continue'], new Set(['continue'])), ['other'], 'the amount field was not reached');
   assert.deepEqual(missingTab(['other', 'continue'], new Set(['other', 'continue'])), [], 'a full walk names nothing');
 });
+
+// Item (b), red first: a shadow paints only if it has an offset, a blur or a positive spread; a negative spread with no offset and no blur paints nothing.
+test('an outer shadow with a negative spread and no offset or blur is not a visible focus; a positive spread and a visible inset still are', async () => {
+  const { focusVisible } = await import('./lib/focus-visible.mjs');
+  const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' };
+  const focusedWith = boxShadow => ({ focusVisible: true, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow });
+  assert.equal(focusVisible(focusedWith('0px 0px 0px -2px rgb(0, 0, 255)'), unfocused), false, 'a negative spread with no offset and no blur paints nothing');
+  assert.equal(focusVisible(focusedWith('0px 0px 0px 2px rgb(0, 0, 255)'), unfocused), true, 'a positive spread paints');
+  assert.equal(focusVisible(focusedWith('inset 0px 0px 0px 2px rgb(0, 0, 255)'), unfocused), true, 'a visible inset shadow counts');
+});
