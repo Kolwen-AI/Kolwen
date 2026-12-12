@@ -4,7 +4,7 @@ import vm from 'node:vm';
 // Nothing here opens a network connection, loads a script or reads a key.
 import test from 'node:test';
 import { t as catalogueText } from './lib/i18n-catalogue.mjs';
-import { TEXT_KEYS, PRESETS, dollarsOf, parseOther as parseOtherLib, startCheckout as startCheckoutLib } from './lib/amount-picker.mjs';
+import { TEXT_KEYS, PRESETS, amountText, parseOther as parseOtherLib, startCheckout as startCheckoutLib } from './lib/amount-picker.mjs';
 import { pickerScriptHtml } from './lib/picker-script.mjs';
 import { inlineScripts, cspHash } from './lib/csp-hashes.mjs';
 import { readFileSync, existsSync, mkdtempSync, rmSync, cpSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -482,7 +482,7 @@ test('Continue with nothing chosen shows the choice message, tied to the fieldse
 // Item 4a (outside finding 1): a preset's label is its amount in whole dollars from the review's own formatter; no label is stored and no key is added.
 test('preset labels are the amount in whole dollars from the same formatter as the review, with no stored label', () => {
   assert.ok(PRESETS.every(pr => !('label' in pr)), 'no preset stores a label');
-  const labels = PRESETS.map(pr => dollarsOf(String(pr.minor)));
+  const labels = PRESETS.map(pr => amountText(EN['topup.amount'], String(pr.minor)));
   assert.deepEqual(labels, ['$20', '$50', '$100', '$200']);
   const html = renderPicker({ copy: EN, chosen: null, error: null, submitting: false });
   for (const l of labels) assert.ok(html.includes('> ' + l + '</label>'), 'the picker shows ' + l);
@@ -609,4 +609,14 @@ test('an undersized target passes the spacing exception only when every other ce
   assert.equal(targetOk(small, [{ cx: 30, cy: 0 }]), true, 'a centre 30 px away passes');
   assert.equal(targetOk(small, [{ cx: 20, cy: 0 }]), false, 'a centre 20 px away fails');
   assert.equal(targetOk(small, [{ cx: 30, cy: 0 }, { cx: 0, cy: 10 }]), false, 'every other centre counts, not only the first');
+});
+
+// Item 1 (red first): the amount format comes from the catalogue, so a preset label takes the catalogue's currency symbol.
+test('the amount format comes from the catalogue: a preset label takes its currency symbol', async () => {
+  const { amountText } = await import('./lib/amount-picker.mjs');
+  assert.equal(amountText('€[amount]', '2000'), '€20', 'the symbol is the catalogue\'s, the digits are whole dollars');
+  const html = renderPicker({ copy: { ...EN, 'topup.amount': '€[amount]' }, chosen: null, error: null, submitting: false });
+  assert.ok(html.includes('> €20</label>'), 'the preset label uses the catalogue format');
+  assert.equal(EN['topup.amount'], '$[amount]', 'the English catalogue carries the dollar format');
+  assert.equal(TH['topup.amount'], '$[amount]', 'the Thai catalogue carries the dollar format');
 });

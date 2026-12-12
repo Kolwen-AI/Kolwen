@@ -1,7 +1,7 @@
 // The picker's page script (docs/AMOUNT-PICKER.md section 4.3): one inline script that the generator hashes into the page's CSP.
 // It runs the parse rule and the stub of amount-picker.mjs, serialised from that same source, so the browser and the tests share one copy of each.
 // No src, no network call, no eval, no inline handler: the page's own form and buttons are wired with addEventListener here.
-import { MINIMUM_MINOR, UNKNOWN_LIMIT_DIGITS, dollarsOf, parseOther, startCheckout } from './amount-picker.mjs';
+import { MINIMUM_MINOR, UNKNOWN_LIMIT_DIGITS, amountText, parseOther, startCheckout } from './amount-picker.mjs';
 
 // JSON that cannot close the script element or break out of it: the characters that matter are written as \u escapes.
 const ESC = String.fromCharCode(92) + 'u';
@@ -20,7 +20,7 @@ var MINIMUM_MINOR = CFG.minimumMinor;
 var UNKNOWN_LIMIT_DIGITS = CFG.unknownDigits;
 var parseOther = (${parseOther.toString()});
 var startCheckout = (${startCheckout.toString()});
-var dollarsOf = (${dollarsOf.toString()});
+var amountText = (${amountText.toString()});
 var form = document.querySelector(".amount-picker form");
 var field = document.getElementById("amount-other");
 if (!form || !field) return;
@@ -66,7 +66,7 @@ function showChoiceError() {
 
 function review(amountMinor) {
   var copy = CFG.copy;
-  var d = dollarsOf(amountMinor);
+  var d = amountText(copy["topup.amount"], amountMinor);
   var section = el("section");
   section.className = "review";
   var h1 = el("h1", copy["topup.review.heading"]);

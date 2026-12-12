@@ -7,7 +7,7 @@ export const UNKNOWN_LIMIT_DIGITS = 7; // $9,999,999: the suggested bound while 
 
 // Every catalogue key the picker and the review page show (section 3.2). `[amount]` in a review line is replaced by the dollar amount.
 export const TEXT_KEYS = [
-  'topup.legend', 'topup.other', 'topup.other-label', 'topup.minimum', 'topup.continue',
+  'topup.amount', 'topup.legend', 'topup.other', 'topup.other-label', 'topup.minimum', 'topup.continue',
   'topup.error.minimum', 'topup.error.limit', 'topup.error.refused', 'topup.error.format', 'topup.error.choose', 'topup.status.sending',
   'topup.review.heading', 'topup.review.pay', 'topup.review.credit', 'topup.review.expiry', 'topup.review.confirm', 'topup.review.back',
   'topup.eu.line',
@@ -81,7 +81,8 @@ export const PRESETS = [
 ];
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export const dollarsOf = minorText => '$' + String(minorText).slice(0, -2);
+// The amount in whole dollars, in the catalogue's format (a [amount] token): integer-only, the symbol is the catalogue's.
+export const amountText = (format, minorText) => format.replace('[amount]', () => String(minorText).slice(0, -2));
 
 export function renderPicker({ chosen = null, error = null, submitting = false, copy } = {}) {
   const x = key => esc(need(copy, key));
@@ -97,7 +98,7 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
   const invalid = errKey && !choice ? ' aria-invalid="true"' : '';
   // The nothing-chosen state is the served script's markup: the same element and id, inside the fieldset.
   const choiceHtml = choice ? `\n      <p id="amount-choose-error" class="error">${x(errKey)}</p>` : '';
-  const presets = PRESETS.map(p => `\n      <label><input type="radio" name="amount" value="${p.minor}"${presetChecked(p.minor)}> ${dollarsOf(String(p.minor))}</label>`).join('');
+  const presets = PRESETS.map(p => `\n      <label><input type="radio" name="amount" value="${p.minor}"${presetChecked(p.minor)}> ${esc(amountText(need(copy, 'topup.amount'), String(p.minor)))}</label>`).join('');
   const statusHtml = submitting ? `\n  <p role="status">${x('topup.status.sending')}</p>` : '';
   const disabled = submitting ? ' disabled' : '';
   return `<section class="amount-picker">
