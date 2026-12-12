@@ -699,3 +699,36 @@ test('the reach list names each radio the arrow keys did not reach', async () =>
   assert.deepEqual(missingReach(['2000', 'other'], new Set(['2000'])), ['other'], 'the Other radio was not reached');
   assert.deepEqual(missingReach(['2000'], new Set(['2000'])), [], 'a full reach names nothing');
 });
+
+// Item (b), red first, with a fake browser and a fake copy: a language that throws is one FAIL line, and the other language still runs.
+test('a language whose page throws is one FAIL line, and the other language still runs, and the copy is removed', async () => {
+  const { focusLeg } = await import('./rendered-check.mjs');
+  const { mkdtempSync, existsSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'focus-fake-'));
+  const visited = [];
+  const fakePage = () => ({
+    setViewport: async () => {}, close: async () => {}, send: async () => {},
+    goto: async url => { visited.push(url); if (!url.includes('/th/')) throw new Error('goto refused'); },
+    evaluate: async () => null,
+  });
+  const browser = { serve: async () => ({ origin: 'http://127.0.0.1:1', close: async () => {} }), newPage: async () => fakePage() };
+  const out = await focusLeg(browser, '.', { makeCopy: () => ({ dir, web: dir }) });
+  assert.ok(visited.some(u => u.endsWith('/th/top-up.html')), 'the Thai page still ran');
+  assert.ok(out.lines.some(l => /^FAIL focus en page: /.test(l)), 'the English failure is one FAIL line');
+  assert.ok(out.failures.some(f => f.lang === 'en'), 'the English failure is counted');
+  assert.equal(existsSync(dir), false, 'the copy is removed');
+});
+
+// Item (c), red first: the server's close rejects, and the copy is still removed (the error is rethrown after).
+test('the copy is removed even when the server close rejects', async () => {
+  const { focusLeg } = await import('./rendered-check.mjs');
+  const { mkdtempSync, existsSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'focus-fake-'));
+  const browser = { serve: async () => ({ origin: 'http://127.0.0.1:1', close: async () => { throw new Error('close refused'); } }), newPage: async () => ({ close: async () => {} }) };
+  await assert.rejects(focusLeg(browser, '.', { makeCopy: () => ({ dir, web: dir }) }), /close refused/);
+  assert.equal(existsSync(dir), false, 'the copy is removed although close rejected');
+});

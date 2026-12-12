@@ -659,12 +659,17 @@ function switchOnCopy(root) {
   const env = { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, GIT_CONFIG_GLOBAL: joinPath(home, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
   const listed = spawnChildSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000, env });
   if (listed.status !== 0) { removeTree(dir, { recursive: true, force: true }); throw new Error('git ls-files failed for the switch-on copy'); }
+  try {
   for (const rel of listed.stdout.split('\0').filter(Boolean)) {
     const from = joinPath(root, rel);
     if (!pathExists(from)) continue;
     const to = joinPath(dir, rel);
     makeDir(dirOf(to), { recursive: true });
     copyFileTreeSync(from, to);
+  }
+  } catch (e) {
+    removeTree(dir, { recursive: true, force: true });
+    throw e;
   }
   const buildEnv = { ...env, KOLWEN_TOPUP: '1' };
   delete buildEnv.KOLWEN_TOPUP_EU;
@@ -768,26 +773,34 @@ function legRadioValues() {
   return [...document.querySelectorAll('input[type=radio][name=amount]')].map(r => r.value);
 }
 
-// The focus leg: a switch-on copy of the tree, served, both languages. The copy is removed in every case.
-export async function focusLeg(browser, root) {
+// The focus leg: a copy of the tree, served, both languages. A language that throws is one FAIL line and the other language still runs.
+// The copy is removed in every case, even when the server's close rejects (the close error is rethrown after the removal).
+export async function focusLeg(browser, root, { makeCopy = switchOnCopy } = {}) {
   const lines = [], failures = [];
-  const { dir, web } = switchOnCopy(root);
+  const { dir, web } = makeCopy(root);
   let server = null;
   try {
     server = await browser.serve(web, { headers: true });
     for (const [lang, path] of LEG_PAGES) {
-      const page = await browser.newPage();
+      let page = null;
       try {
+        page = await browser.newPage();
         await page.setViewport(1024, 800);
         await page.goto(server.origin + path);
         await pause(300);
         const judged = await legPage(page, lang, lines, failures, path);
         lines.push('COUNT focus ' + lang + ' ' + judged + ' controls judged');
-      } finally { await page.close(); }
+      } catch (e) {
+        const line = 'FAIL focus ' + lang + ' page: the leg threw, so its readings are missing: ' + reportField(String(e && e.message ? e.message : e)).slice(0, 160);
+        lines.push(line);
+        failures.push({ page: path, lang, check: 'focus', detail: line });
+      } finally {
+        if (page) await page.close().catch(() => {});
+      }
     }
   } finally {
-    if (server) await server.close();
-    removeTree(dir, { recursive: true, force: true });
+    try { if (server) await server.close(); }
+    finally { removeTree(dir, { recursive: true, force: true }); }
   }
   return { lines, failures };
 }
