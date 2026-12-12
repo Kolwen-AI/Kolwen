@@ -870,3 +870,11 @@ test('two failed removals say "2 removals failed"', async () => {
     assert.match(r.stderr, /2 removals failed; nothing was written/, 'the plural is by count');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// Item (a), red first: a stale page on the switch-off list is never read; an unreadable stale page does not stop the documents the policy governs.
+test('the stale top-up page is never read by the document lister', async () => {
+  const { governedDocuments } = await import('./lib/web-files.mjs');
+  const reader = p => { if (p === 'web/top-up.html') throw new Error('unreadable stale page'); return 'x'; };
+  const got = governedDocuments(['index.html', 'top-up.html'], ['web/top-up.html'], reader);
+  assert.deepEqual(got, { 'web/index.html': 'x' });
+});

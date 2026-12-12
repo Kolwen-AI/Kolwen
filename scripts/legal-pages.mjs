@@ -25,7 +25,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { servedFiles } from './lib/web-files.mjs';
+import { servedFiles, governedDocuments } from './lib/web-files.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HEADERS = 'web/_headers';
@@ -123,7 +123,7 @@ async function main() {
   // Recursive: the Thai pages live under web/th/, and the policy governs every document of the tree, in any folder.
   // With the page switch off, the two top-up pages are not built: they are removed by --write and named by --check, and their hashes leave the CSP plan with them.
   const SWITCH_OFF_GONE = picker.pageSwitchOn(process.env) ? [] : [lib.TOPUP_PAGE.file, lib.fileOf(lib.TOPUP_PAGE.file, 'th')];
-  const webDocuments = () => Object.fromEntries(servedFiles(resolve(ROOT, 'web')).filter(f => /\.(html|svg)$/.test(f)).map(f => ['web/' + f, read('web/' + f)]).filter(([f]) => !SWITCH_OFF_GONE.includes(f)));
+  const webDocuments = () => governedDocuments(servedFiles(resolve(ROOT, 'web')), SWITCH_OFF_GONE, read);
   const headersText = () => (existsSync(resolve(ROOT, HEADERS)) ? readFileSync(resolve(ROOT, HEADERS), 'utf8') : null);
 
   if (mode === '--write') {

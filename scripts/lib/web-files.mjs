@@ -22,3 +22,8 @@ export function servedFiles(webDir) {
 
 // Every page of the tree, in the same order and with the same paths as servedFiles: web/th/index.html is a page, and a check that lists only the top level never reads it.
 export const htmlPages = webDir => servedFiles(webDir).filter(f => f.endsWith('.html'));
+
+// The served documents the policy governs, read through read(): a path in skip (named web/<path>) is dropped before any read, so a stale page is never opened.
+export function governedDocuments(files, skip, read) {
+  return Object.fromEntries(files.filter(f => /\.(html|svg)$/.test(f) && !skip.includes('web/' + f)).map(f => ['web/' + f, read('web/' + f)]));
+}
