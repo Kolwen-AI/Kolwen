@@ -55,6 +55,11 @@ import { READING } from './lib/layout-tokens.mjs';
 import { parseColor } from './lib/contrast.mjs';
 import { reportField } from './lib/report-field.mjs';
 import { headerChecks, pressKey, pause, charCodesOf, langPath, englishOf } from './lib/rendered-header.mjs';
+import { spawnSync as spawnChildSync } from 'node:child_process';
+import { cpSync as copyFileTreeSync, mkdtempSync as makeTempDir, mkdirSync as makeDir, existsSync as pathExists, rmSync as removeTree, writeFileSync as writeTextFile } from 'node:fs';
+import { tmpdir as osTmp } from 'node:os';
+import { join as joinPath, dirname as dirOf } from 'node:path';
+import { focusVisible, targetOk } from './lib/focus-visible.mjs';
 export { headerChecks, charCodesOf, langPath, englishOf } from './lib/rendered-header.mjs';
 
 export const ALL_CHECKS = ['reflow', 'zoom', 'csp', 'theme', 'contrast', 'lineheight', 'measure', 'glyphs', 'skip', 'header', 'keys', 'lang-url', 'm5', 'fragment'];
@@ -632,6 +637,136 @@ export function noteLine(notes) {
   return `NOTE rendered-check: the browser reported ${notes.length} message(s) about the response headers on ${new Set(notes.map(n => n.page)).size} page(s) that are not a CSP violation and do not fail this run: ${texts.join(' | ')}`;
 }
 
+// ---- The focus leg (WCAG 2.2 SC 2.4.7 and 2.5.8, the amount picker). Run only by --only focus, on a switch-on copy of the tracked tree.
+// Not in ALL_CHECKS: it builds a copy and presses real keys on the picker, so a plain run does not pay for it.
+export const LEG_CHECKS = ['focus'];
+const LEG_PAGES = [['en', '/top-up.html'], ['th', '/th/top-up.html']];
+
+// One line per control: FOCUS with its JSON when it passes, FAIL naming the reason when it does not.
+export function focusLine(r) {
+  if (r.focusVisible && r.targetOk) return 'FOCUS ' + JSON.stringify(r);
+  const why = [!r.focusVisible && 'no visible focus', !r.targetOk && 'target under 24 CSS px and no spacing exception'].filter(Boolean).join('; ');
+  return `FAIL focus ${r.lang} ${r.stage} ${r.control}: ${why}`;
+}
+
+// The switch-on copy: the tracked files only (as the picker tests copy them), built with KOLWEN_TOPUP=1 in the child's environment only.
+// Returns the folder to remove and the web folder to serve. The caller removes the folder in its finally.
+function switchOnCopy(root) {
+  const dir = makeTempDir(joinPath(osTmp(), 'kolwen-focus-leg-'));
+  const home = joinPath(dir, 'home');
+  makeDir(home);
+  writeTextFile(joinPath(home, 'empty.gitconfig'), '');
+  const env = { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, GIT_CONFIG_GLOBAL: joinPath(home, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
+  const listed = spawnChildSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000, env });
+  if (listed.status !== 0) { removeTree(dir, { recursive: true, force: true }); throw new Error('git ls-files failed for the switch-on copy'); }
+  for (const rel of listed.stdout.split('\0').filter(Boolean)) {
+    const from = joinPath(root, rel);
+    if (!pathExists(from)) continue;
+    const to = joinPath(dir, rel);
+    makeDir(dirOf(to), { recursive: true });
+    copyFileTreeSync(from, to);
+  }
+  const buildEnv = { ...env, KOLWEN_TOPUP: '1' };
+  delete buildEnv.KOLWEN_TOPUP_EU;
+  const built = spawnChildSync(process.execPath, ['--max-old-space-size=512', joinPath(dir, 'scripts/legal-pages.mjs'), '--write'], { encoding: 'utf8', timeout: 120000, cwd: dir, env: buildEnv });
+  if (built.status !== 0) { removeTree(dir, { recursive: true, force: true }); throw new Error('the switch-on build failed: exit ' + built.status); }
+  return { dir, web: joinPath(dir, 'web') };
+}
+
+// Runs in the page: the focused element, its focused and unfocused outline and shadow, and its box.
+function legFocusProbe() {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const read = () => { const c = getComputedStyle(el); return { outlineStyle: c.outlineStyle, outlineWidth: c.outlineWidth, outlineColor: c.outlineColor, boxShadow: c.boxShadow }; };
+  const focused = { focusVisible: el.matches(':focus-visible'), ...read() };
+  const r = el.getBoundingClientRect();
+  el.blur();
+  const unfocused = read();
+  el.focus();
+  return { tag: el.tagName.toLowerCase(), type: el.type || '', value: el.value !== undefined ? String(el.value) : '', text: (el.textContent || '').trim().slice(0, 40), action: el.getAttribute('data-action') || '', near: !!document.querySelector('[data-action="back"]') && el.parentElement === document.querySelector('[data-action="back"]').parentElement, box: { x: r.x, y: r.y, w: r.width, h: r.height }, focused, unfocused };
+}
+
+// Runs in the page: every control's box on the page's main column, for the spacing exception.
+function legTargetsProbe() {
+  const scope = document.querySelector('main') || document.body;
+  return [...scope.querySelectorAll('input:not([type=hidden]), button, a[href]')].map(el => {
+    const r = el.getBoundingClientRect();
+    return { box: { x: r.x, y: r.y, w: r.width, h: r.height }, visible: r.width > 0 && r.height > 0 };
+  }).filter(t => t.visible).map(t => t.box);
+}
+
+const sameBox = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+
+// One page, one language: Tab through the picker recording every stop, pick a preset, submit, Tab through the review to Confirm and Back.
+async function legPage(page, lang, lines, failures, path) {
+  const record = (stage, p, boxes) => {
+    const others = boxes.filter(b => !sameBox(b, p.box));
+    const control = p.type === 'radio' ? 'preset ' + p.value : p.type === 'text' ? 'other amount' : (p.text || p.tag);
+    const r = { lang, stage, control, focusVisible: focusVisible(p.focused, p.unfocused), targetOk: targetOk(p.box, others) };
+    const line = focusLine(r);
+    lines.push(line);
+    if (line.startsWith('FAIL')) failures.push({ page: path, lang, check: 'focus', detail: line });
+  };
+  let picked = false;
+  for (let i = 0; i < 30; i++) {
+    await pressKey(page, 'Tab');
+    const p = await page.evaluate(`(${legFocusProbe.toString()})()`);
+    if (!p) continue;
+    const boxes = await page.evaluate(`(${legTargetsProbe.toString()})()`);
+    record('picker', p, boxes);
+    if (p.type === 'radio' && p.value !== 'other' && !picked) { await pressKey(page, 'Space'); picked = true; }
+    if (p.type === 'submit' || (p.tag === 'button' && /continue/i.test(p.text))) { await pressKey(page, 'Enter'); break; }
+  }
+  await pause(800);
+  let confirm = false, back = false;
+  for (let i = 0; i < 30 && !(confirm && back); i++) {
+    await pressKey(page, 'Tab');
+    const p = await page.evaluate(`(${legFocusProbe.toString()})()`);
+    if (!p || p.tag !== 'button') continue;
+    if (p.action === 'back') { if (back) continue; back = true; }
+    else if (p.tag === 'button' && p.near) { if (confirm) continue; confirm = true; }
+    else continue;
+    const boxes = await page.evaluate(`(${legTargetsProbe.toString()})()`);
+    record('review', p, boxes);
+  }
+  if (!confirm || !back) failures.push({ page: path, lang, check: 'focus', detail: 'the review step did not show Confirm and Back (' + (confirm ? 'Confirm' : 'no Confirm') + ', ' + (back ? 'Back' : 'no Back') + ')' });
+}
+
+// The focus leg: a switch-on copy of the tree, served, both languages. The copy is removed in every case.
+export async function focusLeg(browser, root) {
+  const lines = [], failures = [];
+  const { dir, web } = switchOnCopy(root);
+  let server = null;
+  try {
+    server = await browser.serve(web, { headers: true });
+    for (const [lang, path] of LEG_PAGES) {
+      const page = await browser.newPage();
+      try {
+        await page.setViewport(1024, 800);
+        await page.goto(server.origin + path);
+        await pause(300);
+        await legPage(page, lang, lines, failures, path);
+      } finally { await page.close(); }
+    }
+  } finally {
+    if (server) await server.close();
+    removeTree(dir, { recursive: true, force: true });
+  }
+  return { lines, failures };
+}
+
+// The page checks, and the focus leg when asked for it.
+async function runChecks({ webDir, browser, checks, headers, root }) {
+  const pageChecks = checks.filter(c => !LEG_CHECKS.includes(c));
+  const got = pageChecks.length ? await renderedChecks({ webDir, browser, checks: pageChecks, headers }) : { failures: [], measured: [], notes: [] };
+  if (checks.some(c => LEG_CHECKS.includes(c))) {
+    const leg = await focusLeg(browser, root);
+    for (const l of leg.lines) console.log(l);
+    got.failures.push(...leg.failures);
+  }
+  return got;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const take = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -643,7 +778,7 @@ async function main() {
   const webDir = resolve(take('--web') ?? resolve(root, 'web'));
   const only = take('--only');
   const checks = only ? only.split(',') : ALL_CHECKS;
-  if (checks.some(c => !ALL_CHECKS.includes(c))) { console.error('--only takes ' + ALL_CHECKS.join(', ')); process.exitCode = 2; return; }
+  if (checks.some(c => !ALL_CHECKS.includes(c) && !LEG_CHECKS.includes(c))) { console.error('--only takes ' + ALL_CHECKS.join(', ')); process.exitCode = 2; return; }
   const route = findRoute();
   if (route.kind !== 'native' && route.kind !== 'wsl') {
     const msg = `${route.why}, so the rendered checks (${checks.join(', ')}) did not run here`;
@@ -655,7 +790,7 @@ async function main() {
   }
   const browser = await launchBrowser({ route });
   try {
-    const { failures, measured, notes } = await renderedChecks({ webDir, browser, checks, headers: !args.includes('--no-headers') });
+    const { failures, measured, notes } = await runChecks({ webDir, browser, checks, headers: !args.includes('--no-headers'), root });
     for (const f of failures) console.log(failLine(f));
     if (notes.length) console.log(noteLine(notes));
     for (const m of measured.filter(x => x.check === 'fragment')) console.log('FRAGMENT ' + JSON.stringify({ page: m.page, width: m.width, hash: m.hash ?? null, error: m.error ?? null, step: m.step ?? 'landing', restored: m.restored ?? null, afterPageshow: m.afterPageshow ?? null, keptHref: m.keptHref ?? null, before: m.before && { scrollY: Math.round(m.before.scrollY), max: Math.round(m.before.max), target: m.before.target === null ? null : Math.round(m.before.target) } }));

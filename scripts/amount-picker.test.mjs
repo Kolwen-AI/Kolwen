@@ -679,3 +679,15 @@ test('target size: the reviewer case fails, 24 px centres pass, 20 px centres fa
   assert.equal(targetOk(a, [{ x: 20, y: 0, w: 16, h: 16 }]), false, 'two 16 by 16 targets 20 px apart centre to centre fail');
   assert.equal(targetOk({ x: 0, y: 0, w: 24, h: 24 }, []), true, 'a 24 by 24 target needs no spacing');
 });
+
+// Step 2 (red first): the focus leg's line. A control that passes is a FOCUS line with its JSON; a control that fails is a FAIL line naming the reason.
+test('the focus leg prints one FOCUS line per passing control and one FAIL line naming the reason per failing one', async () => {
+  const { focusLine } = await import('./rendered-check.mjs');
+  assert.equal(typeof focusLine, 'function', 'rendered-check exports focusLine');
+  const ok = focusLine({ lang: 'en', stage: 'picker', control: 'radio 1', focusVisible: true, targetOk: true });
+  assert.match(ok, /^FOCUS \{.*"targetOk":true/, 'a pass is a FOCUS line');
+  const bad = focusLine({ lang: 'en', stage: 'picker', control: 'radio 1', focusVisible: false, targetOk: true });
+  assert.match(bad, /^FAIL focus en picker radio 1: no visible focus/, 'a missing focus is a FAIL line naming it');
+  const small = focusLine({ lang: 'th', stage: 'review', control: 'Back', focusVisible: true, targetOk: false });
+  assert.match(small, /^FAIL focus th review Back: .*24 CSS px/, 'an undersized target is named');
+});
