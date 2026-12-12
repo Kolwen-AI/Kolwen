@@ -157,3 +157,11 @@ test('the browser-start line and the step summary row have the fixed form', asyn
   assert.match(table, /^\| node \| attempt \| ms \| answered \| kind \|/m);
   assert.ok(table.includes('| ' + process.versions.node + ' | 2 | 1234 | true | warm |'), 'the row: ' + table);
 });
+
+// Start deadline (red first): the per-attempt deadline is a named constant above the measured cold starts. Probing its real wait would cost 15 to 30 seconds per test, so the constant is read directly.
+test('the per-attempt start deadline is a named constant above the measured cold starts', async () => {
+  const { START_ATTEMPT_MS } = await import('./lib/browser.mjs');
+  assert.equal(typeof START_ATTEMPT_MS, 'number', 'the constant is exported');
+  assert.ok(START_ATTEMPT_MS > 15000, 'above the old 15000 ms deadline that three cold starts exceeded');
+  assert.ok(START_ATTEMPT_MS >= 2 * 14264, 'at least twice the worst answered cold start, 14264 ms');
+});

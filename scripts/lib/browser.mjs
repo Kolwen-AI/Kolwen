@@ -5,7 +5,7 @@
 // (global since Node 22.4) carries the protocol. Zero npm dependencies. The rendered checks (scripts/rendered-check.mjs) use it.
 //
 // EVERY CHILD IS BOUNDED. The browser is started with a V8 heap cap for each renderer (--js-flags=--max-old-space-size) and with a kill timer that stops it whatever it is doing; every protocol
-// command has its own deadline. The native route starts the browser at most twice (startNative). Each attempt has a deadline of `tries * stepMs` (15 s at the defaults), shared by its probes:
+// command has its own deadline. The native route starts the browser at most twice (startNative). Each attempt has a deadline of `tries * stepMs` (30 s at the defaults), shared by its probes:
 // each probe gets only the time left, never more than one second. An attempt that answers nothing by its deadline while its child lives is killed: SIGTERM, then after the settle wait a
 // SIGKILL, and its exit is confirmed for a bounded time before the next start. A child still alive after that fails the start, and no second browser is started on that profile. A child that
 // exits is not retried. The browser's stderr is read, and the latest non-empty tail (the last 300 characters, control characters as spaces) ends a failed start's error line. Limit, stated: one retry hides a browser that is now and then slow to start, but not one that never starts; the stderr tail is what names the cause.
@@ -382,12 +382,16 @@ const attemptsText = recs => ` (attempt times: ${recs.map(r => `attempt ${r.atte
 // COLD STARTS MEASURED on the hosted runner (the browser-start lines of the rendered job, first start of each job), 2026-12-12:
 //   CI run 48904813933: node 22 884 ms, node 24 1105 ms, node 26 14264 ms
 //   CI run 48906398545: node 22 8390 ms, node 24 743 ms, node 26 9014 ms
+//   CI run 48907801301: node 22 683 ms, node 24 no answer in 15000 ms (its warm retry 4017 ms), node 26 9423 ms; earlier run 48879293471: node 26 both starts no answer in 15000 ms
+// Per-attempt deadline: 2x the 15000 ms that three measured cold starts exceeded, and 2.1x the worst answered cold start (14264 ms; hosted runner, 2026-12-12, n = 3 per Node line, record above).
+export const START_ATTEMPT_MS = 30000;
+
 // The native start (exported so the test can run it on fake children). Each attempt spawns the browser on a fresh port and waits for its DevTools port until its deadline,
 // `tries * stepMs`; its probes share that time and each gets only the time left. An attempt that answers nothing while its child lives is given up: the child is killed and its exit
 // confirmed (`settleMs`, then `forceMs` after a SIGKILL) before the next attempt starts on a fresh port. A child that exits is not retried, and a child that will not exit fails the start
 // without a second spawn. The last attempt that answers nothing fails the start. spawnChild(port) returns the child; its kill timer and cleanup belong to the caller, which stops every
 // child still alive. Returns { endpoint, child }.
-export async function startNative({ spawnChild, freePort: pick = freePort, probeVersion = versionOf, profile = '', attempts = 2, tries = 150, stepMs = 100, settleMs = 5000, forceMs = 5000 } = {}) {
+export async function startNative({ spawnChild, freePort: pick = freePort, probeVersion = versionOf, profile = '', attempts = 2, stepMs = 100, tries = START_ATTEMPT_MS / stepMs, settleMs = 5000, forceMs = 5000 } = {}) {
   const deadlineMs = tries * stepMs;
   const callStart = startTimings.length;
   const timed = () => attemptsText(startTimings.slice(callStart));
