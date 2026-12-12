@@ -623,12 +623,12 @@ test('a control shows visible focus when :focus-visible matches and its outline 
 
 test('an undersized target passes the spacing exception only when every other centre is at least 24 CSS px away', async () => {
   const { targetOk } = await import('./lib/focus-visible.mjs');
-  const big = { w: 24, h: 24, cx: 0, cy: 0 };
-  const small = { w: 16, h: 16, cx: 0, cy: 0 };
+  const big = { x: 0, y: 0, w: 24, h: 24 };
+  const small = { x: 0, y: 0, w: 16, h: 16 };
   assert.equal(targetOk(big, []), true, 'a 24 by 24 target needs no spacing');
-  assert.equal(targetOk(small, [{ cx: 30, cy: 0 }]), true, 'a centre 30 px away passes');
-  assert.equal(targetOk(small, [{ cx: 20, cy: 0 }]), false, 'a centre 20 px away fails');
-  assert.equal(targetOk(small, [{ cx: 30, cy: 0 }, { cx: 0, cy: 10 }]), false, 'every other centre counts, not only the first');
+  assert.equal(targetOk(small, [{ x: 30, y: 0, w: 16, h: 16 }]), true, 'a centre 30 px away passes');
+  assert.equal(targetOk(small, [{ x: 20, y: 0, w: 16, h: 16 }]), false, 'a centre 20 px away fails');
+  assert.equal(targetOk(small, [{ x: 30, y: 0, w: 16, h: 16 }, { x: 0, y: 10, w: 16, h: 16 }]), false, 'every other target counts, not only the first');
 });
 
 // Item 1 (red first): the amount format comes from the catalogue, so a preset label takes the catalogue's currency symbol.
@@ -654,4 +654,28 @@ test('Back keeps its place in the review whether or not the EU line shows, and t
 // Item 5 (red first): one build per environment. The counter is the number of page builds; the key set is the number of distinct environments.
 test('the page is built once per distinct environment, not once per test', () => {
   assert.equal(pageBuilds.count, pageBuilds.keys.size, 'builds ' + pageBuilds.count + ', distinct environments ' + pageBuilds.keys.size);
+});
+
+// Step 1 (red first, the focus helper's witnesses): a focus that only removes a shadow, or paints it transparent, shows nothing.
+test('a focus that only removes or fades a shadow, or paints a transparent outline, shows no focus', async () => {
+  const { focusVisible } = await import('./lib/focus-visible.mjs');
+  const plainShadow = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: '0 0 0 2px rgb(0, 0, 255)' };
+  const removed = { focusVisible: true, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' };
+  const faded = { focusVisible: true, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: '0 0 0 2px rgba(0, 0, 255, 0)' };
+  const clearOutline = { focusVisible: true, outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgba(0, 0, 0, 0)', boxShadow: 'none' };
+  assert.equal(focusVisible(removed, plainShadow), false, 'a focus that removes the shadow shows nothing');
+  assert.equal(focusVisible(faded, plainShadow), false, 'a transparent shadow shows nothing');
+  assert.equal(focusVisible(clearOutline, { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' }), false, 'a transparent outline shows nothing');
+});
+
+// Step 1 (red first): the SC 2.5.8 witnesses, boxes as x, y, w, h.
+test('target size: the reviewer case fails, 24 px centres pass, 20 px centres fail', async () => {
+  const { targetOk } = await import('./lib/focus-visible.mjs');
+  const tiny = { x: 0, y: 0, w: 16, h: 16 };
+  const button = { x: 10, y: 0, w: 200, h: 40 };
+  assert.equal(targetOk(tiny, [button]), false, 'a 16 by 16 target beside a button at x 10 fails');
+  const a = { x: 0, y: 0, w: 16, h: 16 };
+  assert.equal(targetOk(a, [{ x: 24, y: 0, w: 16, h: 16 }]), true, 'two 16 by 16 targets 24 px apart centre to centre pass');
+  assert.equal(targetOk(a, [{ x: 20, y: 0, w: 16, h: 16 }]), false, 'two 16 by 16 targets 20 px apart centre to centre fail');
+  assert.equal(targetOk({ x: 0, y: 0, w: 24, h: 24 }, []), true, 'a 24 by 24 target needs no spacing');
 });
