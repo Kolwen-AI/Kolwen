@@ -266,6 +266,11 @@ For typing in the amount field, in section 3.1:
 36. `'keeps Other selected when the customer empties the amount field'`
 37. `'selects Other on paste and on the first input of a composition'`
 38. `'keeps the typed text, removes its error and sends the preset when a preset is chosen'`
+39. `'shows the field error again when the customer chooses Other with kept text that fails the parser'`
+40. `'shows no field error when the customer is still composing an amount with an input method'`
+41. `'exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other'`
+42. `'includes the topup.other.hint copy in the amount field description when the page loads'`
+43. `'adds no text to any live region when the customer types into the amount field'`
 
 ## 7. Decisions
 
