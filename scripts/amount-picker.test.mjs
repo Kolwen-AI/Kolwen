@@ -374,7 +374,7 @@ function pickerDom(radioValue, fieldValue) {
   section.querySelector = form.querySelector;
   doc.querySelector = sel => (sel === '.amount-picker form' ? form : null);
   doc.byId['amount-other'] = field;
-  return { doc, form, field, section, fieldset };
+  return { doc, form, field, section, fieldset, radios };
 }
 
 // Every element under a node, depth first.
@@ -568,4 +568,22 @@ test('the Thai review shows the Thai amount line and expiry line, and the EU lin
   const eu = reviewEuLines(onDom.doc.replaced[0].new);
   assert.equal(eu.length, 1, 'one Thai EU line with the switch on');
   assert.equal(eu[0].textContent, TH['topup.eu.line']);
+});
+
+// N1 (red first): a choice made after the empty-choice message clears the focus stop that message set.
+test('a choice made after the empty-choice message clears the fieldset focus stop it set', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom(null, '')));
+  assert.equal(dom.fieldset.attrs.tabindex, '-1', 'the message sets the focus stop');
+  dom.radios.find(r => r.value === '5000').checked = true;
+  submit(dom);
+  assert.equal(dom.fieldset.attrs.tabindex, undefined, 'the focus stop is cleared with the message');
+  assert.equal(dom.doc.replaced.length, 1, 'the review replaces the picker');
+});
+
+// N2 (red first): the lib's nothing-chosen state and the served script's use the same element and id, inside the fieldset.
+test('the nothing-chosen state is one markup: the element and id the served script uses, inside the fieldset', () => {
+  const html = renderPicker({ copy: EN, chosen: null, error: { code: 'nothing_chosen' }, submitting: false });
+  assert.match(html, /<p id="amount-choose-error" class="error">/, 'the lib names the same id the script does');
+  assert.match(html, /<fieldset aria-invalid="true" aria-describedby="amount-choose-error">/, 'the fieldset names it');
+  assert.ok(!html.includes('id="amount-error"'), 'no second markup for the same state');
 });

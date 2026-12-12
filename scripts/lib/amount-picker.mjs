@@ -91,10 +91,12 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
   const errKey = error ? ERROR_KEY[error.code] : null;
   // A missing choice is tied to the fieldset; every other error is tied to the amount field.
   const choice = Boolean(errKey) && error.code === 'nothing_chosen';
-  const errHtml = errKey ? `\n    <p id="amount-error" class="error">${x(errKey)}</p>` : '';
-  const fieldsetAttrs = choice ? ' aria-invalid="true" aria-describedby="amount-error"' : '';
+  const errHtml = errKey && !choice ? `\n    <p id="amount-error" class="error">${x(errKey)}</p>` : '';
+  const fieldsetAttrs = choice ? ' aria-invalid="true" aria-describedby="amount-choose-error"' : '';
   const describedBy = ` aria-describedby="amount-minimum${errKey && !choice ? ' amount-error' : ''}"`;
   const invalid = errKey && !choice ? ' aria-invalid="true"' : '';
+  // The nothing-chosen state is the served script's markup: the same element and id, inside the fieldset.
+  const choiceHtml = choice ? `\n      <p id="amount-choose-error" class="error">${x(errKey)}</p>` : '';
   const presets = PRESETS.map(p => `\n      <label><input type="radio" name="amount" value="${p.minor}"${presetChecked(p.minor)}> ${dollarsOf(String(p.minor))}</label>`).join('');
   const statusHtml = submitting ? `\n  <p role="status">${x('topup.status.sending')}</p>` : '';
   const disabled = submitting ? ' disabled' : '';
@@ -105,7 +107,7 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
       <p id="amount-minimum" class="instruction">${x('topup.minimum')}</p>${presets}
       <label><input type="radio" name="amount" value="other"${otherChecked}> ${x('topup.other')}</label>
       <label for="amount-other">${x('topup.other-label')}</label>
-      <input id="amount-other" name="other" type="text" inputmode="numeric" value="${esc(otherText)}"${describedBy}${invalid}>${errHtml}
+      <input id="amount-other" name="other" type="text" inputmode="numeric" value="${esc(otherText)}"${describedBy}${invalid}>${errHtml}${choiceHtml}
     </fieldset>
     <button type="submit"${disabled}>${x('topup.continue')}</button>${statusHtml}
   </form>

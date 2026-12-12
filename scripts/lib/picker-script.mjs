@@ -35,6 +35,7 @@ function clearError() {
   var set = form.querySelector("fieldset");
   set.removeAttribute("aria-invalid");
   set.removeAttribute("aria-describedby");
+  set.removeAttribute("tabindex");
   field.removeAttribute("aria-invalid");
   field.setAttribute("aria-describedby", "amount-minimum");
 }
