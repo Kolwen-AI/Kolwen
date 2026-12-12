@@ -398,9 +398,9 @@ export async function startNative({ spawnChild, freePort: pick = freePort, probe
   let words = ''; // the latest non-empty stderr tail, across the starts
   for (let attempt = 1; ; attempt++) {
     const rec = { attempt, ms: 0, answered: false, kind: startTimings.length ? 'warm' : 'cold' };
-    startTimings.push(rec);
     const port = await pick();
     const child = spawnChild(port);
+    startTimings.push(rec); // only an attempt that spawned is a start
     const t0 = performance.now();
     const seen = { exited: false, error: null, tail: '' };
     child.on('exit', () => { seen.exited = true; });
@@ -408,11 +408,16 @@ export async function startNative({ spawnChild, freePort: pick = freePort, probe
     if (child.stderr) { child.stderr.on('data', chunk => { seen.tail = (seen.tail + String(chunk)).slice(-STDERR_KEEP); }); child.stderr.on('error', () => { /* the tail is a diagnostic: a broken pipe ends it, never the run */ }); }
     let endpoint = null;
     const started = Date.now();
-    while (!seen.exited && Date.now() - started < deadlineMs) {
-      const remainingMs = Math.max(0, deadlineMs - (Date.now() - started));
-      const version = await probeVersion(port, Math.min(PROBE_MS, remainingMs));
-      if (version) { endpoint = devToolsEndpoint(version.webSocketDebuggerUrl, port); break; }
-      await wait(Math.min(stepMs, Math.max(0, deadlineMs - (Date.now() - started))));
+    try {
+      while (!seen.exited && Date.now() - started < deadlineMs) {
+        const remainingMs = Math.max(0, deadlineMs - (Date.now() - started));
+        const version = await probeVersion(port, Math.min(PROBE_MS, remainingMs));
+        if (version) { endpoint = devToolsEndpoint(version.webSocketDebuggerUrl, port); break; }
+        await wait(Math.min(stepMs, Math.max(0, deadlineMs - (Date.now() - started))));
+      }
+    } catch (e) {
+      rec.ms = Math.round(performance.now() - t0);
+      throw new Error(`${e.message}${timed()}`, { cause: e });
     }
     rec.ms = Math.round(performance.now() - t0); rec.answered = endpoint !== null;
     if (saidTail(seen.tail)) words = seen.tail; // a later start that says nothing does not erase the words of an earlier one

@@ -166,3 +166,25 @@ test('the per-attempt start deadline is a named constant above the measured cold
   assert.ok(START_ATTEMPT_MS > 15000, 'above the old 15000 ms deadline that three cold starts exceeded');
   assert.ok(START_ATTEMPT_MS >= 2 * 14264, 'above the worst answered cold start and the 15000 ms that three starts exceeded');
 });
+
+// Finding A (red first): a port that cannot be chosen spawns nothing, so it leaves no attempt record.
+test('a freePort that rejects leaves no attempt record and the start rejects', async () => {
+  const { startTimings } = await import('./lib/browser.mjs');
+  const h = harness({ answers: () => true });
+  h.opts.freePort = async () => { throw Object.assign(new Error('too many open files'), { code: 'EMFILE' }); };
+  const before = startTimings.length;
+  await assert.rejects(startNative(h.opts), /too many open files/);
+  assert.equal(startTimings.length, before, 'no record for an attempt that never spawned');
+});
+
+// Finding B (red first): an invalid WebSocket address rejects the start with the attempt times, and the record keeps its real time.
+test('an invalid WebSocket address rejects with the attempt times, and the record keeps its time', async () => {
+  const { startTimings } = await import('./lib/browser.mjs');
+  const h = harness({});
+  h.opts.probeVersion = async () => { await new Promise(r => setTimeout(r, 5)); return { webSocketDebuggerUrl: 'ws://192.0.2.9:1/devtools/browser/abc' }; };
+  const before = startTimings.length;
+  await assert.rejects(startNative(h.opts), err => /not ws:\/\/127\.0\.0\.1/.test(err.message) && /attempt 1 [1-9]\d* ms, no answer/.test(err.message));
+  const rec = startTimings[before];
+  assert.equal(rec.answered, false, 'the attempt did not answer');
+  assert.ok(rec.ms > 0, 'the record holds its real time, not the default 0: ' + rec.ms);
+});
