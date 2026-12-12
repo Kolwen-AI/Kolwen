@@ -766,3 +766,12 @@ test('a broken scripts/lib/amount-picker.mjs is one FAIL line from the page chec
     assert.match(r.stderr, /^FAIL scripts\/lib\/amount-picker\.mjs could not be loaded \(/m, 'one FAIL line names the lib');
   } finally { rm(dir, { recursive: true, force: true }); }
 });
+
+// Item (f), red first: every shadow in the list counts, an inset keyword is skipped, and a comma inside rgba(...) splits nothing.
+test('a shadow list shows when any of its shadows is visible, and inset is never read as a colour', async () => {
+  const { focusVisible } = await import('./lib/focus-visible.mjs');
+  const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' };
+  const focusedWith = boxShadow => ({ focusVisible: true, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow });
+  assert.equal(focusVisible(focusedWith('0 0 0 2px rgba(0, 0, 255, 0), 0 0 0 3px rgb(0, 0, 255)'), unfocused), true, 'the second shadow is visible');
+  assert.equal(focusVisible(focusedWith('inset 0 0 0 2px transparent'), unfocused), false, 'inset is skipped, and the transparent colour does not show');
+});

@@ -10,13 +10,17 @@ const alphaOf = c => {
   try { const p = parseColor(c); return p && typeof p.a === 'number' ? p.a : 1; } catch { return 1; }
 };
 
-// A shadow shows when it is set, its colour is not fully transparent, and it has some size.
+// A shadow list shows when ANY shadow in it is visible: its colour is not fully transparent and it has a non-zero length. The list splits at its
+// top-level commas (not the ones inside rgba(...)), and the inset keyword is skipped, never read as a colour.
 function shadowShows(s) {
   if (!s || s === 'none') return false;
-  const colour = (s.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}|transparent|[a-z]{3,}/i) || [''])[0];
-  if (alphaOf(colour) === 0) return false;
-  const lengths = s.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi, '').match(/-?\d*\.?\d+/g) || [];
-  return lengths.some(n => parseFloat(n) !== 0);
+  return s.split(/,(?![^(]*\))/).some(one => {
+    const t = one.replace(/\binset\b/gi, '');
+    const colour = (t.match(/rgba?\([^)]*\)|#[0-9a-f]{3,8}|transparent|[a-z]{3,}/i) || [''])[0];
+    if (alphaOf(colour) === 0) return false;
+    const lengths = t.replace(/rgba?\([^)]*\)|#[0-9a-f]{3,8}/gi, '').match(/-?\d*\.?\d+/g) || [];
+    return lengths.some(n => parseFloat(n) !== 0);
+  });
 }
 
 // SC 2.4.7 Focus Visible: :focus-visible matches and the focus ADDS a visible outline or shadow (an unchanged one does not count).
