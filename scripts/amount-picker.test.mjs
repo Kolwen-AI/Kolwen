@@ -775,3 +775,21 @@ test('a shadow list shows when any of its shadows is visible, and inset is never
   assert.equal(focusVisible(focusedWith('0 0 0 2px rgba(0, 0, 255, 0), 0 0 0 3px rgb(0, 0, 255)'), unfocused), true, 'the second shadow is visible');
   assert.equal(focusVisible(focusedWith('inset 0 0 0 2px transparent'), unfocused), false, 'inset is skipped, and the transparent colour does not show');
 });
+
+// Item (e2): Confirm calls the checkout stub with the chosen amount and currency. The served script declares its own startCheckout inside its IIFE,
+// so no global spy reaches it: the test swaps the stub's declaration text in the BUILT script for a recorder, then clicks through the real handler.
+test('Confirm calls startCheckout with 5000 and "USD" for the $50 preset', () => {
+  const stub = 'var startCheckout = (' + startCheckoutLib.toString() + ');';
+  const body = pickerScriptBody(builtTopup());
+  assert.equal(body.split(stub).length, 2, 'the built script carries the checkout stub once');
+  const recorded = body.replace(stub, () => 'var startCheckout = function (minor, currency) { __checkoutCalls.push([minor, currency]); };');
+  const dom = pickerDom('5000', '');
+  const ctx = vm.createContext({ document: dom.doc, __checkoutCalls: [] });
+  vm.runInContext(recorded, ctx);
+  submit(dom);
+  const review = dom.doc.replaced[0].new;
+  const confirm = allUnder(review).find(e => e.tag === 'button' && e.textContent === EN['topup.review.confirm']);
+  confirm.click();
+  // The calls are made inside the vm context, so their arrays are that realm's: compare the serialised values.
+  assert.equal(JSON.stringify(ctx.__checkoutCalls), JSON.stringify([[5000, 'USD']]), 'startCheckout is called once with the integer minor units and the currency');
+});
