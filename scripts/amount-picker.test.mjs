@@ -400,7 +400,19 @@ function runPicker(body, dom) {
 }
 
 // A switch-on build in a copy: returns the built English top-up page.
+// Counts: every real build (pageBuilds.count) and every environment a page is asked for (pageBuilds.keys).
+const pageBuilds = { count: 0, keys: new Set() };
+const envKey = (lang, extra) => lang + JSON.stringify(Object.entries(extra).sort());
+// One build per distinct environment: a page is built the first time its environment is asked for, then reused.
+const topupCache = new Map();
 function builtTopup(extra = { KOLWEN_TOPUP: '1' }) {
+  const k = envKey('en', extra);
+  pageBuilds.keys.add(k);
+  if (!topupCache.has(k)) topupCache.set(k, builtTopupBuild(extra));
+  return topupCache.get(k);
+}
+function builtTopupBuild(extra = { KOLWEN_TOPUP: '1' }) {
+  pageBuilds.count++;
   const dir = copyTree();
   try {
     const built = build(dir, extra);
@@ -540,7 +552,15 @@ test('a git child under the test sandbox reads no system git config', () => {
 
 // L2: the EU-absence check and the review tests run on the Thai build too, with the Thai texts.
 const TH = copyOf('th');
+const thaiCache = new Map();
 const builtThai = (extra = { KOLWEN_TOPUP: '1' }) => {
+  const k = envKey('th', extra);
+  pageBuilds.keys.add(k);
+  if (!thaiCache.has(k)) thaiCache.set(k, builtThaiBuild(extra));
+  return thaiCache.get(k);
+};
+const builtThaiBuild = (extra = { KOLWEN_TOPUP: '1' }) => {
+  pageBuilds.count++;
   const dir = copyTree();
   try {
     const built = build(dir, extra);
@@ -629,4 +649,9 @@ test('Back keeps its place in the review whether or not the EU line shows, and t
   const backIndex = review => review.children.findIndex(c => c.attrs['data-action'] === 'back');
   assert.equal(backIndex(on), backIndex(off), 'Back is at the same index in both states: ' + kidsOf(on).join(' | '));
   assert.equal(on.children[on.children.length - 1].className, 'eu-line', 'the EU line is the last element');
+});
+
+// Item 5 (red first): one build per environment. The counter is the number of page builds; the key set is the number of distinct environments.
+test('the page is built once per distinct environment, not once per test', () => {
+  assert.equal(pageBuilds.count, pageBuilds.keys.size, 'builds ' + pageBuilds.count + ', distinct environments ' + pageBuilds.keys.size);
 });
