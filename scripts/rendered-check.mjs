@@ -697,39 +697,75 @@ function legTargetsProbe() {
 
 const sameBox = (a, b) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
-// One page, one language: Tab through the picker recording every stop, pick a preset, submit, Tab through the review to Confirm and Back.
+// One page, one language: Tab to the picker's radio group, walk every radio with real ArrowDown presses, Tab through the rest of the picker and submit, then Tab through the review to Confirm and Back.
+// Returns how many controls were judged. A control the arrows did not reach is a FAIL line, never a silent skip.
 async function legPage(page, lang, lines, failures, path) {
+  let judged = 0;
+  const fail = line => { if (line.startsWith('FAIL')) failures.push({ page: path, lang, check: 'focus', detail: line }); };
   const record = (stage, p, boxes) => {
     const others = boxes.filter(b => !sameBox(b, p.box));
-    const control = p.type === 'radio' ? 'preset ' + p.value : p.type === 'text' ? 'other amount' : (p.text || p.tag);
+    const control = p.type === 'radio' ? (p.value === 'other' ? 'other radio' : 'preset ' + p.value) : p.type === 'text' ? 'other amount' : (p.text || p.tag);
     const r = { lang, stage, control, focusVisible: focusVisible(p.focused, p.unfocused), targetOk: targetOk(p.box, others) };
     const line = focusLine(r);
     lines.push(line);
-    if (line.startsWith('FAIL')) failures.push({ page: path, lang, check: 'focus', detail: line });
+    fail(line);
+    judged++;
   };
-  let picked = false;
+  const probe = () => page.evaluate(`(${legFocusProbe.toString()})()`);
+  const targets = () => page.evaluate(`(${legTargetsProbe.toString()})()`);
+  const radioValues = await page.evaluate(`(${legRadioValues.toString()})()`);
+  const reached = new Set();
+  let grouped = false;
   for (let i = 0; i < 30; i++) {
     await pressKey(page, 'Tab');
-    const p = await page.evaluate(`(${legFocusProbe.toString()})()`);
+    const p = await probe();
     if (!p) continue;
-    const boxes = await page.evaluate(`(${legTargetsProbe.toString()})()`);
-    record('picker', p, boxes);
-    if (p.type === 'radio' && p.value !== 'other' && !picked) { await pressKey(page, 'Space'); picked = true; }
+    if (p.type === 'radio') {
+      if (grouped) continue;
+      grouped = true;
+      reached.add(p.value);
+      record('picker', p, await targets());
+      // The group is one Tab stop: the arrow keys walk the rest, and each arrow press checks the radio it lands on.
+      for (let k = 1; k < radioValues.length; k++) {
+        await pressKey(page, 'ArrowDown');
+        const q = await probe();
+        if (q && q.type === 'radio') { reached.add(q.value); record('picker', q, await targets()); }
+      }
+      // Leave a preset checked, so Continue can submit: from the Other radio the arrow wraps to the first preset.
+      const now = await probe();
+      if (now && now.value === 'other') await pressKey(page, 'ArrowDown');
+      continue;
+    }
+    record('picker', p, await targets());
     if (p.type === 'submit' || (p.tag === 'button' && /continue/i.test(p.text))) { await pressKey(page, 'Enter'); break; }
+  }
+  for (const v of missingReach(radioValues, reached)) {
+    const line = `FAIL focus ${lang} picker ${v === 'other' ? 'other radio' : 'preset ' + v}: not reached by the arrow keys`;
+    lines.push(line);
+    fail(line);
+    judged++;
   }
   await pause(800);
   let confirm = false, back = false;
   for (let i = 0; i < 30 && !(confirm && back); i++) {
     await pressKey(page, 'Tab');
-    const p = await page.evaluate(`(${legFocusProbe.toString()})()`);
+    const p = await probe();
     if (!p || p.tag !== 'button') continue;
     if (p.action === 'back') { if (back) continue; back = true; }
-    else if (p.tag === 'button' && p.near) { if (confirm) continue; confirm = true; }
+    else if (p.near) { if (confirm) continue; confirm = true; }
     else continue;
-    const boxes = await page.evaluate(`(${legTargetsProbe.toString()})()`);
-    record('review', p, boxes);
+    record('review', p, await targets());
   }
   if (!confirm || !back) failures.push({ page: path, lang, check: 'focus', detail: 'the review step did not show Confirm and Back (' + (confirm ? 'Confirm' : 'no Confirm') + ', ' + (back ? 'Back' : 'no Back') + ')' });
+  return judged;
+}
+
+// Pure: the expected values the arrow walk did not reach.
+export const missingReach = (expected, reached) => expected.filter(v => !reached.has(v));
+
+// Runs in the page: the value of every radio in the amount group, in document order.
+function legRadioValues() {
+  return [...document.querySelectorAll('input[type=radio][name=amount]')].map(r => r.value);
 }
 
 // The focus leg: a switch-on copy of the tree, served, both languages. The copy is removed in every case.
@@ -745,7 +781,8 @@ export async function focusLeg(browser, root) {
         await page.setViewport(1024, 800);
         await page.goto(server.origin + path);
         await pause(300);
-        await legPage(page, lang, lines, failures, path);
+        const judged = await legPage(page, lang, lines, failures, path);
+        lines.push('COUNT focus ' + lang + ' ' + judged + ' controls judged');
       } finally { await page.close(); }
     }
   } finally {

@@ -11,7 +11,7 @@ import { reportField } from './report-field.mjs';
 // The catalogue strings come from web-src/i18n (the file, never a copy here); the header's names and order are read from the page.
 const CATALOGUE_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'web-src', 'i18n');
 const HEADER_CHECKS = ['skip', 'header', 'keys'];
-const KEY_CODES = { Tab: { code: 'Tab', vk: 9 }, Enter: { code: 'Enter', vk: 13, text: '\r' }, Space: { code: 'Space', vk: 32, text: ' ' } };
+const KEY_CODES = { Tab: { code: 'Tab', vk: 9 }, Enter: { code: 'Enter', vk: 13, text: '\r' }, Space: { code: 'Space', vk: 32, text: ' ' }, ArrowDown: { code: 'ArrowDown', vk: 40 } };
 // The store is cleared first: one page holds one browser context, and a press in an earlier case saves its language there, which would otherwise greet the next "fresh" load.
 async function freshLoad(page, origin, path, lang, width = 1280, height = 400) {
   await page.setViewport(width, height);

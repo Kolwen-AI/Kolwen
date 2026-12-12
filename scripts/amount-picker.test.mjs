@@ -691,3 +691,11 @@ test('the focus leg prints one FOCUS line per passing control and one FAIL line 
   const small = focusLine({ lang: 'th', stage: 'review', control: 'Back', focusVisible: true, targetOk: false });
   assert.match(small, /^FAIL focus th review Back: .*24 CSS px/, 'an undersized target is named');
 });
+
+// Item (a), red first: the arrow walk over the radio group must name every expected control it did not reach.
+test('the reach list names each radio the arrow keys did not reach', async () => {
+  const { missingReach } = await import('./rendered-check.mjs');
+  assert.equal(typeof missingReach, 'function', 'rendered-check exports missingReach');
+  assert.deepEqual(missingReach(['2000', 'other'], new Set(['2000'])), ['other'], 'the Other radio was not reached');
+  assert.deepEqual(missingReach(['2000'], new Set(['2000'])), [], 'a full reach names nothing');
+});
