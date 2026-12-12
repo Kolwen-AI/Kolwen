@@ -5,7 +5,7 @@
 // (global since Node 22.4) carries the protocol. Zero npm dependencies. The rendered checks (scripts/rendered-check.mjs) use it.
 //
 // EVERY CHILD IS BOUNDED. The browser is started with a V8 heap cap for each renderer (--js-flags=--max-old-space-size) and with a kill timer that stops it whatever it is doing; every protocol
-// command has its own deadline. The native route starts the browser at most twice (startNative). Each attempt has a deadline of `tries * stepMs` (15 s at the defaults), shared by its probes:
+// command has its own deadline. The native route starts the browser at most twice (startNative). Each attempt has a deadline of `tries * stepMs` (30 s at the defaults), shared by its probes:
 // each probe gets only the time left, never more than one second. An attempt that answers nothing by its deadline while its child lives is killed: SIGTERM, then after the settle wait a
 // SIGKILL, and its exit is confirmed for a bounded time before the next start. A child still alive after that fails the start, and no second browser is started on that profile. A child that
 // exits is not retried. The browser's stderr is read, and the latest non-empty tail (the last 300 characters, control characters as spaces) ends a failed start's error line. Limit, stated: one retry hides a browser that is now and then slow to start, but not one that never starts; the stderr tail is what names the cause.
@@ -373,42 +373,67 @@ const saidTail = tail => { const s = tail.slice(-SAID_CUT).replace(CONTROL, ' ')
 const PROBE_MS = 1000; // one probe never waits longer than this, whatever time the attempt has left
 const waitFor = async (done, ms, step) => { for (let t = 0; !done() && t < ms; t += step) await wait(step); };
 
+// Every browser start (each attempt of startNative), in order, for this process; the check reports it. kind is cold for the first start here, warm after.
+export const startTimings = [];
+export const startLine = r => `browser-start: node=${process.versions.node} attempt=${r.attempt} ms=${r.ms} answered=${r.answered} kind=${r.kind}`;
+export const startSummary = recs => '\n' + ['| node | attempt | ms | answered | kind |', '| --- | --- | --- | --- | --- |', ...recs.map(r => `| ${process.versions.node} | ${r.attempt} | ${r.ms} | ${r.answered} | ${r.kind} |`)].join('\n') + '\n';
+const attemptsText = recs => ` (attempt times: ${recs.map(r => `attempt ${r.attempt} ${r.ms} ms, ${r.answered ? 'answered' : 'no answer'}`).join('; ')})`;
+
+// COLD STARTS MEASURED on the hosted runner (the browser-start lines of the rendered job, first start of each job), 2026-12-12:
+//   CI run 48904813933: node 22 884 ms, node 24 1105 ms, node 26 14264 ms
+//   CI run 48906398545: node 22 8390 ms, node 24 743 ms, node 26 9014 ms
+//   CI run 48907801301: node 22 683 ms, node 24 no answer in 15000 ms (its warm retry 4017 ms), node 26 9423 ms; earlier run 48879293471: node 26 both starts no answer in 15000 ms
+//   CI run 48909216320: node 22 7599 ms, node 24 8425 ms, node 26 14426 ms (the worst answered start so far)
+// Per-attempt deadline: 2.0x the worst answered cold start (14426 ms; hosted runner, 2026-12-12, 3 or 4 cold starts per Node line, record above). Three starts gave no answer in 15000 ms (two cold, one warm retry); their true times are unknown, so 30 s is not proven for them: the browser-start lines of later runs are the check.
+export const START_ATTEMPT_MS = 30000;
+
 // The native start (exported so the test can run it on fake children). Each attempt spawns the browser on a fresh port and waits for its DevTools port until its deadline,
 // `tries * stepMs`; its probes share that time and each gets only the time left. An attempt that answers nothing while its child lives is given up: the child is killed and its exit
 // confirmed (`settleMs`, then `forceMs` after a SIGKILL) before the next attempt starts on a fresh port. A child that exits is not retried, and a child that will not exit fails the start
 // without a second spawn. The last attempt that answers nothing fails the start. spawnChild(port) returns the child; its kill timer and cleanup belong to the caller, which stops every
 // child still alive. Returns { endpoint, child }.
-export async function startNative({ spawnChild, freePort: pick = freePort, probeVersion = versionOf, profile = '', attempts = 2, tries = 150, stepMs = 100, settleMs = 5000, forceMs = 5000 } = {}) {
+export async function startNative({ spawnChild, freePort: pick = freePort, probeVersion = versionOf, profile = '', attempts = 2, stepMs = 100, tries = START_ATTEMPT_MS / stepMs, settleMs = 5000, forceMs = 5000 } = {}) {
   const deadlineMs = tries * stepMs;
+  const callStart = startTimings.length;
+  const timed = () => attemptsText(startTimings.slice(callStart));
   let words = ''; // the latest non-empty stderr tail, across the starts
   for (let attempt = 1; ; attempt++) {
+    const rec = { attempt, ms: 0, answered: false, kind: startTimings.length ? 'warm' : 'cold' };
     const port = await pick();
     const child = spawnChild(port);
+    startTimings.push(rec); // only an attempt that spawned is a start
+    const t0 = performance.now();
     const seen = { exited: false, error: null, tail: '' };
     child.on('exit', () => { seen.exited = true; });
     child.on('error', e => { seen.error = e; seen.exited = true; });
     if (child.stderr) { child.stderr.on('data', chunk => { seen.tail = (seen.tail + String(chunk)).slice(-STDERR_KEEP); }); child.stderr.on('error', () => { /* the tail is a diagnostic: a broken pipe ends it, never the run */ }); }
     let endpoint = null;
     const started = Date.now();
-    while (!seen.exited && Date.now() - started < deadlineMs) {
-      const remainingMs = Math.max(0, deadlineMs - (Date.now() - started));
-      const version = await probeVersion(port, Math.min(PROBE_MS, remainingMs));
-      if (version) { endpoint = devToolsEndpoint(version.webSocketDebuggerUrl, port); break; }
-      await wait(Math.min(stepMs, Math.max(0, deadlineMs - (Date.now() - started))));
+    try {
+      while (!seen.exited && Date.now() - started < deadlineMs) {
+        const remainingMs = Math.max(0, deadlineMs - (Date.now() - started));
+        const version = await probeVersion(port, Math.min(PROBE_MS, remainingMs));
+        if (version) { endpoint = devToolsEndpoint(version.webSocketDebuggerUrl, port); break; }
+        await wait(Math.min(stepMs, Math.max(0, deadlineMs - (Date.now() - started))));
+      }
+    } catch (e) {
+      rec.ms = Math.round(performance.now() - t0);
+      throw new Error(`${e.message}${timed()}`, { cause: e });
     }
+    rec.ms = Math.round(performance.now() - t0); rec.answered = endpoint !== null;
     if (saidTail(seen.tail)) words = seen.tail; // a later start that says nothing does not erase the words of an earlier one
     const said = saidTail(words);
-    if (seen.error) throw new Error(`the browser could not be started (${seen.error.code ?? seen.error.message})${said}`);
+    if (seen.error) throw new Error(`the browser could not be started (${seen.error.code ?? seen.error.message})${timed()}${said}`);
     if (endpoint) return { endpoint, child };
     // a second Chromium started on a profile that is open hands over to the first and exits at once: that is the same "in use" as the lock, seen from the other side of a race
-    if (seen.exited) throw new Error(`the browser profile ${profile} is in use by another run, or the browser exited before it answered on its DevTools port${said}`);
-    if (attempt >= attempts) throw new Error(`the browser answered nothing on its DevTools port in ${Math.round(tries * stepMs / 1000)} s, on both of ${attempts} starts${said}`);
+    if (seen.exited) throw new Error(`the browser profile ${profile} is in use by another run, or the browser exited before it answered on its DevTools port${timed()}${said}`);
+    if (attempt >= attempts) throw new Error(`the browser answered nothing on its DevTools port in ${Math.round(tries * stepMs / 1000)} s, on both of ${attempts} starts${timed()}${said}`);
     child.kill();
     await waitFor(() => seen.exited, settleMs, stepMs);
     // the forced step: SIGKILL on POSIX; on Windows child.kill() already terminates, so this is the same call there
     if (!seen.exited) child.kill('SIGKILL');
     await waitFor(() => seen.exited, forceMs, stepMs);
-    if (!seen.exited) throw new Error(`the browser on port ${port} did not exit after a forced kill, so no second start was made on its profile${said}`);
+    if (!seen.exited) throw new Error(`the browser on port ${port} did not exit after a forced kill, so no second start was made on its profile${timed()}${said}`);
   }
 }
 
