@@ -26,7 +26,7 @@ function visibleShadows(s) {
 
 // The least effective opacity at which any focus indicator over any backdrop reaches 3:1 (WCAG 2.2 SC 1.4.11), derived by bisection from the contrast formula
 // (the test re-derives it). A floor below which a control is not visibly focused: necessary, never sufficient, since a control above it can still fail 1.4.11 on its real colours.
-// This floor assumes unrounded paint, the way browsers blend colours; with every blended colour rounded to 8 bits it would be 0.3268, a case this floor is not for, so between 0.3268 and 0.3289 the guard refuses on the safe side.
+// This floor, 0.3289, comes from applying WCAG 2.2's relative-luminance and contrast formulas to the blended colour a * I + (1 - a) * B before any 8-bit rounding; with every blended colour rounded to 8 bits it would be 0.3268, so between 0.3268 and 0.3289 the guard refuses on the safe side.
 export const MIN_FOCUS_OPACITY = 0.3289;
 
 // SC 2.4.7 Focus Visible: :focus-visible matches and the focus ADDS a visible outline or shadow (an unchanged one does not count).
