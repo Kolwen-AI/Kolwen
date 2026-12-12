@@ -229,10 +229,10 @@ test('ties the minimum instruction to the Other field by aria-describedby', () =
 // The page build, run in a throwaway copy of this tree (the existing legal-pages test pattern: mkdtemp under the OS temp folder, removed in finally).
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // Only the tracked files are copied: an ignored file (a .dev.vars, a .env, a local .claude folder) never leaves the work tree.
-// The git children of these tests get their own profile and temp folder, and read no global git config: GIT_CONFIG_GLOBAL points at an empty file in that home.
+// The git children of these tests get their own profile and temp folder, and read no global or system git config: GIT_CONFIG_GLOBAL points at an empty file in that home, and GIT_CONFIG_NOSYSTEM is set.
 function gitSandboxEnv(sandbox) {
   const home = join(sandbox, 'home');
-  return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, GIT_CONFIG_GLOBAL: join(home, 'empty.gitconfig') };
+  return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, GIT_CONFIG_GLOBAL: join(home, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
 }
 
 function copyTree(root = ROOT) {
@@ -521,5 +521,19 @@ test('a git child under the test sandbox reads no global user.name from the deve
     writeFileSync(join(dir, 'home', 'empty.gitconfig'), '');
     const r = spawnSync('git', ['config', '--global', '--get', 'user.name'], { encoding: 'utf8', timeout: 60000, env: gitSandboxEnv(dir) });
     assert.equal(r.status, 1, 'the sandbox sees no global user.name (exit 1 = unset): ' + r.stderr);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// L1 (red first): the sandbox also ignores the system git config, so a system file planted through GIT_CONFIG_SYSTEM is not read.
+test('a git child under the test sandbox reads no system git config', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'amount-picker-git-'));
+  try {
+    mkdirSync(join(dir, 'home'));
+    writeFileSync(join(dir, 'home', 'empty.gitconfig'), '');
+    const system = join(dir, 'system.gitconfig');
+    writeFileSync(system, '[test]\n\tplanted = yes\n');
+    const env = { ...gitSandboxEnv(dir), GIT_CONFIG_SYSTEM: system };
+    const r = spawnSync('git', ['config', '--get', 'test.planted'], { encoding: 'utf8', timeout: 60000, env });
+    assert.equal(r.status, 1, 'the sandbox reads a planted system config (exit 0 = set): ' + r.stdout);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
