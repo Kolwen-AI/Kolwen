@@ -376,14 +376,14 @@ const waitFor = async (done, ms, step) => { for (let t = 0; !done() && t < ms; t
 // Every browser start (each attempt of startNative), in order, for this process; the check reports it. kind is cold for the first start here, warm after.
 export const startTimings = [];
 export const startLine = r => `browser-start: node=${process.versions.node} attempt=${r.attempt} ms=${r.ms} answered=${r.answered} kind=${r.kind}`;
-export const startSummary = recs => ['| node | attempt | ms | answered | kind |', '| --- | --- | --- | --- | --- |', ...recs.map(r => `| ${process.versions.node} | ${r.attempt} | ${r.ms} | ${r.answered} | ${r.kind} |`)].join('\n') + '\n';
+export const startSummary = recs => '\n' + ['| node | attempt | ms | answered | kind |', '| --- | --- | --- | --- | --- |', ...recs.map(r => `| ${process.versions.node} | ${r.attempt} | ${r.ms} | ${r.answered} | ${r.kind} |`)].join('\n') + '\n';
 const attemptsText = recs => ` (attempt times: ${recs.map(r => `attempt ${r.attempt} ${r.ms} ms, ${r.answered ? 'answered' : 'no answer'}`).join('; ')})`;
 
 // COLD STARTS MEASURED on the hosted runner (the browser-start lines of the rendered job, first start of each job), 2026-12-12:
 //   CI run 48904813933: node 22 884 ms, node 24 1105 ms, node 26 14264 ms
 //   CI run 48906398545: node 22 8390 ms, node 24 743 ms, node 26 9014 ms
 //   CI run 48907801301: node 22 683 ms, node 24 no answer in 15000 ms (its warm retry 4017 ms), node 26 9423 ms; earlier run 48879293471: node 26 both starts no answer in 15000 ms
-// Per-attempt deadline: 2x the 15000 ms that three measured cold starts exceeded, and 2.1x the worst answered cold start (14264 ms; hosted runner, 2026-12-12, n = 3 per Node line, record above).
+// Per-attempt deadline: 2.1x the worst answered cold start (14264 ms; hosted runner, 2026-12-12, 3 or 4 cold starts per Node line, record above). Three starts gave no answer in 15000 ms (two cold, one warm retry); their true times are unknown, so 30 s is not proven for them: the browser-start lines of later runs are the check.
 export const START_ATTEMPT_MS = 30000;
 
 // The native start (exported so the test can run it on fake children). Each attempt spawns the browser on a fresh port and waits for its DevTools port until its deadline,

@@ -155,6 +155,7 @@ test('the browser-start line and the step summary row have the fixed form', asyn
   assert.equal(startLine(rec), 'browser-start: node=' + process.versions.node + ' attempt=2 ms=1234 answered=true kind=warm');
   const table = startSummary([rec]);
   assert.match(table, /^\| node \| attempt \| ms \| answered \| kind \|/m);
+  assert.ok(table.startsWith('\n| node | attempt'), 'a blank line before the table, so it does not join a paragraph above it');
   assert.ok(table.includes('| ' + process.versions.node + ' | 2 | 1234 | true | warm |'), 'the row: ' + table);
 });
 
@@ -163,5 +164,5 @@ test('the per-attempt start deadline is a named constant above the measured cold
   const { START_ATTEMPT_MS } = await import('./lib/browser.mjs');
   assert.equal(typeof START_ATTEMPT_MS, 'number', 'the constant is exported');
   assert.ok(START_ATTEMPT_MS > 15000, 'above the old 15000 ms deadline that three cold starts exceeded');
-  assert.ok(START_ATTEMPT_MS >= 2 * 14264, 'at least twice the worst answered cold start, 14264 ms');
+  assert.ok(START_ATTEMPT_MS >= 2 * 14264, 'above the worst answered cold start and the 15000 ms that three starts exceeded');
 });
