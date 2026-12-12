@@ -706,7 +706,6 @@ test('a language whose page throws is one FAIL line, and the other language stil
   const { makeOwnFolder } = await import('./lib/temp-copy.mjs');
   const { existsSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
-  const { join } = await import('node:path');
   const dir = makeOwnFolder(tmpdir(), 'focus-fake-');
   const visited = [];
   const fakePage = () => ({
@@ -728,9 +727,8 @@ test('the copy is removed even when the server close rejects', async () => {
   const { makeOwnFolder } = await import('./lib/temp-copy.mjs');
   const { existsSync } = await import('node:fs');
   const { tmpdir } = await import('node:os');
-  const { join } = await import('node:path');
   const dir = makeOwnFolder(tmpdir(), 'focus-fake-');
-  const browser = { serve: async () => ({ origin: 'http://127.0.0.1:1', close: async () => { throw new Error('close refused'); } }), newPage: async () => ({ close: async () => {} }) };
+  const browser ={ serve: async () => ({ origin: 'http://127.0.0.1:1', close: async () => { throw new Error('close refused'); } }), newPage: async () => ({ close: async () => {} }) };
   await assert.rejects(focusLeg(browser, '.', { makeCopy: () => ({ dir, web: dir }) }), /close refused/);
   assert.equal(existsSync(dir), false, 'the copy is removed although close rejected');
 });
