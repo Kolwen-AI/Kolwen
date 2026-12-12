@@ -155,7 +155,7 @@ async function main() {
       try { rmSync(resolve(ROOT, f)); console.log('removed ' + f + ' (the page switch is off)'); }
       catch (e) { removalFailed++; console.error('FAIL ' + f + ': ' + (e.code || e.message)); }
     }
-    if (removalFailed) { console.error(removalFailed + ' removal failed; nothing was written'); process.exitCode = 1; return; }
+    if (removalFailed) { console.error(removalFailed + (removalFailed === 1 ? ' removal failed' : ' removals failed') + '; nothing was written'); process.exitCode = 1; return; }
     // The Thai pages live in web/th/: the folders are made before the first page is written, so a missing folder cannot leave the tree half written.
     for (const file of Object.keys(pages)) mkdirSync(dirname(resolve(ROOT, file)), { recursive: true });
     for (const [file, html] of Object.entries(pages)) { writeFileSync(resolve(ROOT, file), html); console.log('wrote ' + file); }

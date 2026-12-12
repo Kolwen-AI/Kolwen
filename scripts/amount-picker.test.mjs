@@ -856,3 +856,17 @@ test('the fieldset is described by the minimum, and by the minimum and the error
   submit(dom);
   assert.equal(dom.fieldset.attrs['aria-describedby'], 'amount-minimum', 'served script: a choice clears the error and keeps the minimum on the group');
 });
+
+// Item (h1), red first: the removal count's sentence takes a plural by count.
+test('two failed removals say "2 removals failed"', async () => {
+  const { join } = await import('node:path');
+  const { rmSync: rm, mkdirSync: mk } = await import('node:fs');
+  const dir = copyTree();
+  try {
+    mk(join(dir, 'web', 'top-up.html'), { recursive: true });
+    mk(join(dir, 'web', 'th', 'top-up.html'), { recursive: true });
+    const r = childOf(dir, {}, ['--write']);
+    assert.equal(r.status, 1, 'the build exits 1');
+    assert.match(r.stderr, /2 removals failed; nothing was written/, 'the plural is by count');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
