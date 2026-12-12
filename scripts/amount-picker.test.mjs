@@ -587,3 +587,26 @@ test('the nothing-chosen state is one markup: the element and id the served scri
   assert.match(html, /<fieldset aria-invalid="true" aria-describedby="amount-choose-error">/, 'the fieldset names it');
   assert.ok(!html.includes('id="amount-error"'), 'no second markup for the same state');
 });
+
+// Item 4 (red first): the focus leg's pure pieces, testable without a browser. The module is imported inside each test, so each fails on its own until it exists.
+test('a control shows visible focus when :focus-visible matches and its outline or shadow shows, and not otherwise', async () => {
+  const { focusVisible } = await import('./lib/focus-visible.mjs');
+  const plain = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', boxShadow: 'none' };
+  const outlined = { focusVisible: true, outlineStyle: 'solid', outlineWidth: '2px', boxShadow: 'none' };
+  const shadowed = { focusVisible: true, outlineStyle: 'none', outlineWidth: '0px', boxShadow: '0 0 0 2px blue' };
+  const bare = { focusVisible: true, outlineStyle: 'none', outlineWidth: '0px', boxShadow: 'none' };
+  assert.equal(focusVisible(outlined, plain), true, 'an outline shows');
+  assert.equal(focusVisible(shadowed, plain), true, 'a shadow that differs from the unfocused state shows');
+  assert.equal(focusVisible(bare, plain), false, 'no outline and no shadow: not visible');
+  assert.equal(focusVisible({ ...outlined, focusVisible: false }, plain), false, 'without :focus-visible it does not count');
+});
+
+test('an undersized target passes the spacing exception only when every other centre is at least 24 CSS px away', async () => {
+  const { targetOk } = await import('./lib/focus-visible.mjs');
+  const big = { w: 24, h: 24, cx: 0, cy: 0 };
+  const small = { w: 16, h: 16, cx: 0, cy: 0 };
+  assert.equal(targetOk(big, []), true, 'a 24 by 24 target needs no spacing');
+  assert.equal(targetOk(small, [{ cx: 30, cy: 0 }]), true, 'a centre 30 px away passes');
+  assert.equal(targetOk(small, [{ cx: 20, cy: 0 }]), false, 'a centre 20 px away fails');
+  assert.equal(targetOk(small, [{ cx: 30, cy: 0 }, { cx: 0, cy: 10 }]), false, 'every other centre counts, not only the first');
+});
