@@ -819,13 +819,18 @@ export async function focusLeg(browser, root, { makeCopy = switchOnCopy } = {}) 
 }
 
 // The page checks, and the focus leg when asked for it.
-async function runChecks({ webDir, browser, checks, headers, root }) {
+export async function runChecks({ webDir, browser, checks, headers, root, focusOptions = {} }) {
   const pageChecks = checks.filter(c => !LEG_CHECKS.includes(c));
   const got = pageChecks.length ? await renderedChecks({ webDir, browser, checks: pageChecks, headers }) : { failures: [], measured: [], notes: [] };
   if (checks.some(c => LEG_CHECKS.includes(c))) {
-    const leg = await focusLeg(browser, root);
-    for (const l of leg.lines) console.log(l);
-    got.failures.push(...leg.failures);
+    // A setup failure (the copy or its build) is one named focus FAIL beside the other findings, never a lost run.
+    try {
+      const leg = await focusLeg(browser, root, focusOptions);
+      for (const l of leg.lines) console.log(l);
+      got.failures.push(...leg.failures);
+    } catch (e) {
+      got.failures.push({ page: 'focus leg', lang: '-', check: 'focus', detail: 'the focus leg did not run: ' + reportField(String(e && e.message ? e.message : e)).slice(0, 160) });
+    }
   }
   return got;
 }

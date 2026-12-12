@@ -834,3 +834,12 @@ test('two 16 by 16 controls on one box both fail, because each sees the other', 
   assert.equal(targetOk(targets[0], othersOf(targets, 0)), false, 'the first control sees the second on the same box');
   assert.equal(targetOk(targets[1], othersOf(targets, 1)), false, 'the second control sees the first on the same box');
 });
+
+// Item (e), red first: a focus leg whose setup throws is one named focus FAIL beside the other findings, and the run does not throw.
+test('a focus leg whose setup throws keeps the other findings and adds one named focus FAIL', async () => {
+  const { runChecks } = await import('./rendered-check.mjs');
+  const got = await runChecks({ webDir: '.', browser: {}, checks: ['focus'], headers: true, root: '.', focusOptions: { makeCopy: () => { throw new Error('git ls-files failed for the switch-on copy'); } } });
+  const legFails = got.failures.filter(f => f.check === 'focus');
+  assert.equal(legFails.length, 1, 'one focus FAIL names the setup failure');
+  assert.match(legFails[0].detail, /did not run: .*git ls-files failed/, 'the failure says the leg did not run and why');
+});
