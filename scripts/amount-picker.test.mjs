@@ -753,3 +753,16 @@ test('a switch-off removal that fails names its file, and the build writes no pa
     assert.match(r.stderr, /1 removal failed; nothing was written/, 'the failed count is printed');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// Item (e3), red first: the picker lib is loaded through the guarded loader, so a broken one is one FAIL line and a non-zero exit.
+test('a broken scripts/lib/amount-picker.mjs is one FAIL line from the page check', async () => {
+  const { join } = await import('node:path');
+  const { rmSync: rm } = await import('node:fs');
+  const dir = copyTree();
+  try {
+    writeFileSync(join(dir, 'scripts', 'lib', 'amount-picker.mjs'), 'export const broken = ;\n');
+    const r = childOf(dir, {}, ['--check']);
+    assert.equal(r.status, 1, 'the check exits 1');
+    assert.match(r.stderr, /^FAIL scripts\/lib\/amount-picker\.mjs could not be loaded \(/m, 'one FAIL line names the lib');
+  } finally { rm(dir, { recursive: true, force: true }); }
+});

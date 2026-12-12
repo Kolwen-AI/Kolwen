@@ -23,7 +23,6 @@
 // edits a page by hand: a hand edit is a difference this check names.
 // Report problems at https://github.com/Kolwen-AI/Kolwen/issues
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
-import { pageSwitchOn } from './lib/amount-picker.mjs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { servedFiles } from './lib/web-files.mjs';
@@ -56,6 +55,10 @@ async function main() {
   const mode = args.length === 0 ? '--write' : args[0];
   if (args.length > 1 || !['--write', '--check'].includes(mode)) { console.error('unknown argument: ' + args.join(' ')); console.error(USAGE); process.exitCode = 2; return; }
 
+  // The picker lib loads first, through the same guard as the others, so a broken one is one FAIL line before anything else reads it.
+  let picker;
+  try { picker = await import(pathToFileURL(resolve(ROOT, 'scripts/lib/amount-picker.mjs')).href); }
+  catch (e) { console.error('FAIL scripts/lib/amount-picker.mjs could not be loaded (' + (e.code || 'import failed') + '); restore it from the repository'); process.exitCode = 1; return; }
   let lib;
   try { lib = await import(pathToFileURL(resolve(ROOT, 'scripts/lib/legal-render.mjs')).href); }
   catch (e) { console.error('FAIL scripts/lib/legal-render.mjs could not be loaded (' + (e.code || 'import failed') + '); restore it from the repository'); process.exitCode = 1; return; }
@@ -119,7 +122,7 @@ async function main() {
   // Every document on disk under web/ that the policy governs, as text (LF), in name order: the HTML pages, and the SVG images, whose <style> the policy must admit by hash.
   // Recursive: the Thai pages live under web/th/, and the policy governs every document of the tree, in any folder.
   // With the page switch off, the two top-up pages are not built: they are removed by --write and named by --check, and their hashes leave the CSP plan with them.
-  const SWITCH_OFF_GONE = pageSwitchOn(process.env) ? [] : [lib.TOPUP_PAGE.file, lib.fileOf(lib.TOPUP_PAGE.file, 'th')];
+  const SWITCH_OFF_GONE = picker.pageSwitchOn(process.env) ? [] : [lib.TOPUP_PAGE.file, lib.fileOf(lib.TOPUP_PAGE.file, 'th')];
   const webDocuments = () => Object.fromEntries(servedFiles(resolve(ROOT, 'web')).filter(f => /\.(html|svg)$/.test(f)).map(f => ['web/' + f, read('web/' + f)]).filter(([f]) => !SWITCH_OFF_GONE.includes(f)));
   const headersText = () => (existsSync(resolve(ROOT, HEADERS)) ? readFileSync(resolve(ROOT, HEADERS), 'utf8') : null);
 
