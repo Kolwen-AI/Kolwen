@@ -351,9 +351,9 @@ function pickerDom(radioValue, fieldValue) {
     e.getAttribute = k => (k in e.attrs ? e.attrs[k] : null);
     e.removeAttribute = k => { delete e.attrs[k]; };
     e.addEventListener = (t, f) => { (e.listeners[t] ||= []).push(f); };
-    e.appendChild = c => { e.children.push(c); return c; };
+    e.appendChild = c => { c.parent = e; e.children.push(c); if (c.id) doc.byId[c.id] = c; return c; };
     e.focus = () => { doc.focused = e; };
-    e.remove = () => { if (doc.byId[e.id] === e) delete doc.byId[e.id]; };
+    e.remove = () => { if (doc.byId[e.id] === e) delete doc.byId[e.id]; if (e.parent) e.parent.children = e.parent.children.filter(x => x !== e); };
     e.replaceWith = n => { doc.replaced.push({ old: e, new: n }); };
     e.insertAdjacentElement = (pos, n) => { doc.inserted.push({ pos, n, on: e }); if (n.id) doc.byId[n.id] = n; return n; };
     e.click = () => { for (const f of e.listeners.click || []) f({ preventDefault() {} }); };
@@ -1104,4 +1104,97 @@ test('leaves the review page whole, with no other element moved, when the EU lin
     const onMinusEu = { ...on, children: on.children.filter(c => !(c.tag === 'p' && c.className === 'eu-line')) };
     assert.deepEqual(off, onMinusEu, 'the switch-off review equals the switch-on review minus the EU line');
   }
+});
+
+// Errors while typing: the error on show goes at the first change of the amount text, and typing never shows one.
+const errorShown = dom => dom.doc.byId['amount-error'] ?? null;
+
+test('shows no error when the customer types the first digits of an amount below the minimum', () => {
+  const dom = pickerRunFor(null, '');
+  typeInto(dom, '5');
+  assert.equal(errorShown(dom), null, 'no error for the first digit');
+  assert.equal(dom.field.attrs['aria-invalid'] ?? null, null, 'the field is not marked invalid');
+  assert.equal(otherChecked(dom), true, 'Other is selected by typing');
+});
+
+test('removes the error Continue showed when the customer changes the amount text', () => {
+  const dom = submit(pickerRunFor('other', '19'));
+  assert.ok(errorShown(dom), 'Continue shows the minimum error');
+  typeInto(dom, '190');
+  assert.equal(errorShown(dom), null, 'the error text is gone');
+  assert.equal(dom.field.attrs['aria-invalid'] ?? null, null, 'the field is not marked invalid');
+  assert.equal(dom.field.attrs['aria-describedby'], 'amount-hint amount-minimum', 'the description holds the hint and the minimum, not the error');
+});
+
+test('shows no error before Continue when the changed amount text still fails the rules', () => {
+  const dom = submit(pickerRunFor('other', '19'));
+  assert.ok(errorShown(dom), 'Continue shows the minimum error');
+  typeInto(dom, '18');
+  assert.equal(errorShown(dom), null, 'no error for the changed text that still fails');
+  assert.equal(otherChecked(dom), true, 'Other stays selected');
+});
+
+test('removes the error that choosing Other showed when the customer changes the amount text', () => {
+  const dom = chooseOtherRadio(pickerRunFor('2000', '19'));
+  assert.ok(errorShown(dom), 'choosing Other shows the error');
+  typeInto(dom, '1');
+  assert.equal(errorShown(dom), null, 'the error goes at the key');
+});
+
+test('removes the error Continue showed on the first input of a composition', () => {
+  const dom = submit(pickerRunFor('other', '19'));
+  assert.ok(errorShown(dom), 'Continue shows the minimum error');
+  typeInto(dom, '19x', { inputType: 'insertCompositionText', isComposing: true });
+  assert.equal(errorShown(dom), null, 'no error during the composition');
+  assert.equal(dom.field.attrs['aria-invalid'] ?? null, null, 'the field is not marked invalid during the composition');
+});
+
+test('shows no error when a composition ends on text that fails the rules', () => {
+  const dom = pickerRunFor(null, '');
+  typeInto(dom, '1', { inputType: 'insertCompositionText', isComposing: true });
+  typeInto(dom, '19', { inputType: 'insertCompositionText', isComposing: true });
+  for (const f of dom.field.listeners.compositionend || []) f({});
+  assert.equal(errorShown(dom), null, 'no error when the composition ends');
+  assert.equal(dom.field.attrs['aria-invalid'] ?? null, null, 'the field is not marked invalid when it ends');
+});
+
+test('removes the error when the customer pastes, cuts or deletes text in the amount field', () => {
+  const rows = [
+    { action: 'paste', inputType: 'insertFromPaste', text: '190' },
+    { action: 'cut', inputType: 'deleteByCut', text: '1' },
+    { action: 'delete', inputType: 'deleteContentBackward', text: '' },
+  ];
+  for (const row of rows) {
+    const dom = submit(pickerRunFor('other', '19'));
+    assert.ok(errorShown(dom), `${row.action}: Continue shows the minimum error`);
+    typeInto(dom, row.text, { inputType: row.inputType });
+    assert.equal(errorShown(dom), null, `${row.action}: the error goes`);
+  }
+});
+
+test('removes the choose-an-amount error when typing selects Other', () => {
+  const dom = submit(pickerRunFor(null, ''));
+  const group = () => dom.fieldset.children.find(c => c.id === 'amount-choose-error');
+  assert.ok(group(), 'Continue with nothing chosen shows the group error');
+  typeInto(dom, '5');
+  assert.equal(group() ?? null, null, 'the group error goes when typing selects Other');
+  assert.equal(dom.fieldset.attrs['aria-invalid'] ?? null, null, 'the group is no longer marked invalid');
+  assert.equal(otherChecked(dom), true, 'Other is selected by typing');
+});
+
+test('adds no text to any live region when typing removes an error', () => {
+  const dom = submit(pickerRunFor('other', '19'));
+  const textsOf = d => Object.fromEntries(Object.entries(d.doc.byId).filter(([k]) => k !== 'amount-error' && k !== 'amount-choose-error').map(([k, e]) => [k, e.textContent]));
+  const before = textsOf(dom), inserted = dom.doc.inserted.length;
+  typeInto(dom, '190');
+  assert.deepEqual(textsOf(dom), before, 'no text changes in any element on the page');
+  assert.equal(dom.doc.inserted.length, inserted, 'no node is added to the page');
+});
+
+test('keeps focus and the caret in the amount field when typing removes an error', () => {
+  const dom = submit(pickerRunFor('other', '19'));
+  dom.doc.focused = dom.field;
+  typeInto(dom, '190');
+  assert.equal(dom.doc.focused, dom.field, 'focus stays in the amount field');
+  assert.equal(dom.field.value, '190', 'the text is kept as typed');
 });

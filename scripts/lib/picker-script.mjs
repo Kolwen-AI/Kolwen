@@ -127,12 +127,14 @@ form.addEventListener("submit", function (e) {
 });
 
 // Typing in the amount field selects Other by setting the radio's checked state. No focus, no click and no write to the field.
-// A script's own write fires no change event, so no parse runs here: an error waits for the customer to choose Other.
+// A script's own write fires no change event, so no parse runs here: the page's check shows an error only on Continue or on Other chosen on the radio.
 function chooseOther() {
   var other = form.querySelector('input[name=amount][value="other"]');
   if (other && !other.checked) other.checked = true;
 }
+// Any change of the text removes every error on show, at once and silently, whatever the new text is: typing never shows an error.
 field.addEventListener("input", function () {
+  clearError();
   if (field.value !== "") chooseOther();
 });
 // Choosing a preset clears the field's error and keeps the typed text.

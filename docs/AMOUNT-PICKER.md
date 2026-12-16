@@ -70,13 +70,13 @@ Smallest dark slice: the picker and the review page, served only when the page s
 |---|---|---|
 | Nothing chosen | The four presets and Other, none selected. The minimum message is shown before entry. | Choose a preset, choose Other, or type into the amount field, which selects Other. Or move on without choosing. Moving on without a choice does not submit; the page asks for a choice. |
 | A preset chosen | The preset is selected and its indicator is shown. Other is not selected. | Choose another preset or Other, or type into the amount field, which selects Other and clears the preset. Continue. |
-| A preset chosen, field holds text | The preset is selected and Other is not. The amount field keeps the text the customer typed, with no error, and is not marked invalid. | Continue, which uses the preset. Or choose Other, or type into the field, so that the kept text becomes the amount again; the parsing rules then check it. |
+| A preset chosen, field holds text | The preset is selected and Other is not. The amount field keeps the text the customer typed, with no error, and is not marked invalid. | Continue, which uses the preset. Or choose Other, or type into the field, so that the kept text becomes the amount again. Choosing Other checks it at once; after typing, Continue checks it. |
 | Other open and empty | Other is selected. The amount field is empty and labelled. The minimum message stays visible. The page also reaches this state when the customer empties a field they typed into; Other stays selected. | Type a whole-dollar amount, choose a preset instead, or continue (which asks for an amount). |
-| Other below the minimum | An inline error under the field: the minimum message. The field is marked invalid and the error is tied to the field. | Correct the amount, or choose a preset, which removes the error and keeps the text. Continue stays blocked while Other is selected. |
-| Other malformed | An inline error under the field: the malformed-entry message (`topup.error.format`). The field is marked invalid and the error is tied to the field. | Correct the entry, or choose a preset, which removes the error and keeps the text. Continue stays blocked while Other is selected. |
+| Other below the minimum | An inline error under the field: the minimum message. The field is marked invalid and the error is tied to the field. | Correct the amount, or choose a preset, which removes the error and keeps the text. Changing the text removes the error. Continue stays blocked while Other is selected and the text fails the rules. |
+| Other malformed | An inline error under the field: the malformed-entry message (`topup.error.format`). The field is marked invalid and the error is tied to the field. | Correct the entry, or choose a preset, which removes the error and keeps the text. Changing the text removes the error. Continue stays blocked while Other is selected and the text fails the rules. |
 | Other valid, limit unknown | Other is selected and the amount is shown as a dollar amount. The page shows no upper bound and no number for the limit. | Continue, or change the amount or preset. The billing service checks the purchase limit and can refuse (see Server refusing). |
 | Other valid, limit known | Other is selected and the amount is shown as a dollar amount. The page has the limit and the amount is within it. | Continue, or change the amount or preset. |
-| Other above the limit, or longer than the bound | An inline error under the field: the above-limit message (`topup.error.limit`), shown whether or not the limit is known. The field is marked invalid and the error is tied to the field. | Lower the amount, or choose a preset within the limit, which removes the error and keeps the text. Continue stays blocked while Other is selected. |
+| Other above the limit, or longer than the bound | An inline error under the field: the above-limit message (`topup.error.limit`), shown whether or not the limit is known. The field is marked invalid and the error is tied to the field. | Lower the amount, or choose a preset within the limit, which removes the error and keeps the text. Changing the text removes the error. Continue stays blocked while Other is selected and the text fails the rules. |
 | Review shown | The review page: the amount before any tax, the credit granted, the expiry "Credit expires 12 months after purchase.", and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the amount or preset. |
 | Confirm pressed | `startCheckout` is called with the integer minor units and "USD". Until the provider's checkout is wired, the call is a stub: it sends nothing and the page stays on the review page. | Wait, or go back to the picker. |
 | Submitting | Continue or confirm is disabled. A status message says the request is being sent. | Wait. Nothing else changes. |
@@ -271,6 +271,16 @@ For typing in the amount field, in section 3.1:
 41. `'exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other'`
 42. `'includes the topup.other-hint copy in the amount field description when the page loads'`
 43. `'adds no text to any live region when the customer types into the amount field'`
+44. `'shows no error when the customer types the first digits of an amount below the minimum'`
+45. `'removes the error Continue showed when the customer changes the amount text'`
+46. `'shows no error before Continue when the changed amount text still fails the rules'`
+47. `'removes the error that choosing Other showed when the customer changes the amount text'`
+48. `'removes the error Continue showed on the first input of a composition'`
+49. `'shows no error when a composition ends on text that fails the rules'`
+50. `'removes the error when the customer pastes, cuts or deletes text in the amount field'`
+51. `'removes the choose-an-amount error when typing selects Other'`
+52. `'adds no text to any live region when typing removes an error'`
+53. `'keeps focus and the caret in the amount field when typing removes an error'`
 
 ## 7. Decisions
 
