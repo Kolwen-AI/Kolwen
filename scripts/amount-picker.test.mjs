@@ -1068,6 +1068,9 @@ test('shows the review page with "Amount: $50 (before any tax)", the credit gran
     const dom = submit(runPicker(pickerScriptBody(html), pickerDom('5000', '')));
     assert.deepEqual(reviewLines(dom.doc.replaced[0].new), reviewOrder(copy), 'the amount, the credit and the expiry lines, in that order, from the catalogue');
   }
+  // The English lines as literals, so a changed catalogue text cannot pass by matching itself.
+  const english = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
+  assert.deepEqual(reviewLines(english.doc.replaced[0].new), ['Amount: $50 (before any tax)', 'Credit granted: $50', 'Credit expires 12 months after purchase.'], 'the English lines, as literals');
 });
 
 // Every file under a folder, relative to it, from the folder's own listing.
