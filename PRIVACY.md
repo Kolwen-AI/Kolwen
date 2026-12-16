@@ -124,6 +124,8 @@ Detections setting was switched off on 2026-10-07, and Bot Fight Mode is off.
 
 *Measured 2026-10-08: `curl -s https://kolwen.com/ | grep -c challenge-platform` prints 0.*
 
+Cloudflare's network is worldwide, so your request may be processed on servers outside Thailand.
+
 **Analytics.** [pending legal review] The site uses Cloudflare Web Analytics, which counts visits
 without cookies and without browser storage. It gives us aggregate statistics only: which page was
 viewed, the referring site, the visitor's country and the browser. No one is identified by them. A visitor's ad-blocker can block the counter, so the counts run
