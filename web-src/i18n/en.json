@@ -336,6 +336,7 @@
     "legend": "Amount",
     "other": "Other",
     "other-label": "Other amount in whole dollars",
+    "other-hint": "Type a whole-dollar amount to choose Other.",
     "minimum": "The minimum is $20.",
     "continue": "Continue",
     "error": {

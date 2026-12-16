@@ -7,7 +7,7 @@ export const UNKNOWN_LIMIT_DIGITS = 7; // $9,999,999: the suggested bound while 
 
 // Every catalogue key the picker and the review page show (section 3.2). `[amount]` in a review line is replaced by the dollar amount.
 export const TEXT_KEYS = [
-  'topup.amount', 'topup.legend', 'topup.other', 'topup.other-label', 'topup.minimum', 'topup.continue',
+  'topup.amount', 'topup.legend', 'topup.other', 'topup.other-label', 'topup.other-hint', 'topup.minimum', 'topup.continue',
   'topup.error.minimum', 'topup.error.limit', 'topup.error.refused', 'topup.error.format', 'topup.error.choose', 'topup.status.sending',
   'topup.review.heading', 'topup.review.pay', 'topup.review.credit', 'topup.review.expiry', 'topup.review.confirm', 'topup.review.back',
   'topup.eu.line',
@@ -97,7 +97,7 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
   const errHtml = errKey && !choice ? `\n    <p id="amount-error" class="error">${x(errKey)}</p>` : '';
   // Design 3.3.2: the minimum is tied to the group, so the fieldset names it in every state; the nothing-chosen state adds the error.
   const fieldsetAttrs = choice ? ' aria-invalid="true" aria-describedby="amount-minimum amount-choose-error"' : ' aria-describedby="amount-minimum"';
-  const describedBy = ` aria-describedby="amount-minimum${errKey && !choice ? ' amount-error' : ''}"`;
+  const describedBy = ` aria-describedby="amount-hint amount-minimum${errKey && !choice ? ' amount-error' : ''}"`;
   const invalid = errKey && !choice ? ' aria-invalid="true"' : '';
   // The nothing-chosen state is the served script's markup: the same element and id, inside the fieldset.
   const choiceHtml = choice ? `\n      <p id="amount-choose-error" class="error">${x(errKey)}</p>` : '';
@@ -111,7 +111,8 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
       <p id="amount-minimum" class="instruction">${x('topup.minimum')}</p>${presets}
       <label><input type="radio" name="amount" value="other"${otherChecked}> ${x('topup.other')}</label>
       <label for="amount-other">${x('topup.other-label')}</label>
-      <input id="amount-other" name="other" type="text" inputmode="numeric" value="${esc(otherText)}"${describedBy}${invalid}>${errHtml}${choiceHtml}
+      <input id="amount-other" name="other" type="text" inputmode="numeric" value="${esc(otherText)}"${describedBy}${invalid}>
+      <p id="amount-hint" class="instruction">${x('topup.other-hint')}</p>${errHtml}${choiceHtml}
     </fieldset>
     <button type="submit"${disabled}>${x('topup.continue')}</button>${statusHtml}
   </form>

@@ -110,7 +110,7 @@ EU line, shown under the confirm button only while its switch is on. The key's v
 
 The line's wording passes a legal review before it ships. Nothing more about withdrawal law is stated in this document.
 
-Proposed key names, under the `topup` group: `topup.legend`, `topup.other`, `topup.minimum`, `topup.error.minimum`, `topup.error.limit`, `topup.error.refused`, `topup.error.format`, `topup.status.sending`, `topup.review.pay`, `topup.review.credit`, `topup.review.expiry`, `topup.review.confirm`, `topup.eu.line`.
+Proposed key names, under the `topup` group: `topup.legend`, `topup.other`, `topup.other-hint`, `topup.minimum`, `topup.error.minimum`, `topup.error.limit`, `topup.error.refused`, `topup.error.format`, `topup.status.sending`, `topup.review.pay`, `topup.review.credit`, `topup.review.expiry`, `topup.review.confirm`, `topup.eu.line`.
 
 ### 3.3 Money
 

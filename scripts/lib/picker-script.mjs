@@ -37,7 +37,7 @@ function clearError() {
   set.setAttribute("aria-describedby", "amount-minimum");
   set.removeAttribute("tabindex");
   field.removeAttribute("aria-invalid");
-  field.setAttribute("aria-describedby", "amount-minimum");
+  field.setAttribute("aria-describedby", "amount-hint amount-minimum");
 }
 
 // Shows the field error without moving focus: choosing Other is a radio change, not a submit.
@@ -46,9 +46,11 @@ function showFieldError(key) {
   var p = el("p", CFG.copy[key]);
   p.id = "amount-error";
   p.className = "error";
-  field.insertAdjacentElement("afterend", p);
+  // The error goes under the hint, which sits directly under the field.
+  var hint = document.getElementById("amount-hint");
+  (hint || field).insertAdjacentElement("afterend", p);
   field.setAttribute("aria-invalid", "true");
-  field.setAttribute("aria-describedby", "amount-minimum amount-error");
+  field.setAttribute("aria-describedby", "amount-hint amount-minimum amount-error");
 }
 
 // Continue's error: the same element, then focus goes to the field.

@@ -41,7 +41,7 @@ test('blocks Continue and ties the minimum error to the amount field for 1999 mi
   assert.equal(r.ok, false);
   assert.equal(r.code, 'format');
   const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '19' }, limitMinor: null, env: {}, error: { code: 'below_minimum', field: 'amount' } });
-  assert.match(html, /aria-describedby="amount-minimum amount-error"/);
+  assert.match(html, /aria-describedby="amount-hint amount-minimum amount-error"/);
   assert.match(html, /id="amount-error"[^>]*>[^<]*The minimum is \$20\./);
   assert.equal(parseOther('19', { limitMinor: null }).code, 'below_minimum');
   assert.equal(MINIMUM_MINOR, 2000);
@@ -66,7 +66,7 @@ test('blocks Continue and ties the above-limit error to the amount field once th
   assert.equal(r.ok, false);
   assert.equal(r.code, 'above_limit');
   const html = renderPicker({ copy: EN, chosen: { kind: 'other', text: '501' }, limitMinor: LIMIT_500, env: {}, error: { code: 'above_limit', field: 'amount' } });
-  assert.match(html, /aria-describedby="amount-minimum amount-error"/);
+  assert.match(html, /aria-describedby="amount-hint amount-minimum amount-error"/);
   assert.match(html, /This amount is above the purchase limit\. Choose a lower amount\./);
 });
 
@@ -222,7 +222,7 @@ test('marks the Other field invalid with aria-invalid while it carries an error'
 test('ties the minimum instruction to the Other field by aria-describedby', () => {
   const html = renderPicker({ copy: EN, chosen: null, limitMinor: null, env: {} });
   assert.match(html, /<p id="amount-minimum" class="instruction">The minimum is \$20\.<\/p>/);
-  assert.match(html, /<input id="amount-other"[^>]*aria-describedby="amount-minimum"/);
+  assert.match(html, /<input id="amount-other"[^>]*aria-describedby="amount-hint amount-minimum"/);
 });
 
 
@@ -355,7 +355,7 @@ function pickerDom(radioValue, fieldValue) {
     e.focus = () => { doc.focused = e; };
     e.remove = () => { if (doc.byId[e.id] === e) delete doc.byId[e.id]; };
     e.replaceWith = n => { doc.replaced.push({ old: e, new: n }); };
-    e.insertAdjacentElement = (pos, n) => { doc.inserted.push({ pos, n }); if (n.id) doc.byId[n.id] = n; return n; };
+    e.insertAdjacentElement = (pos, n) => { doc.inserted.push({ pos, n, on: e }); if (n.id) doc.byId[n.id] = n; return n; };
     e.click = () => { for (const f of e.listeners.click || []) f({ preventDefault() {} }); };
     return e;
   };
@@ -384,6 +384,8 @@ function pickerDom(radioValue, fieldValue) {
   section.querySelector = form.querySelector;
   doc.querySelector = sel => (sel === '.amount-picker form' ? form : null);
   doc.byId['amount-other'] = field;
+  doc.byId['amount-hint'] = mk('p');
+  doc.byId['amount-hint'].id = 'amount-hint';
   return { doc, form, field, section, fieldset, radios };
 }
 
@@ -435,7 +437,7 @@ test('the built picker script shows the minimum error, tied to the field, for Ot
   const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('other', '19')));
   assert.equal(dom.field.attrs['aria-invalid'], 'true');
   assert.equal(dom.doc.byId['amount-error'].textContent, EN['topup.error.minimum']);
-  assert.equal(dom.field.attrs['aria-describedby'], 'amount-minimum amount-error');
+  assert.equal(dom.field.attrs['aria-describedby'], 'amount-hint amount-minimum amount-error');
   assert.equal(dom.doc.replaced.length, 0, 'no review while the amount is refused');
 });
 
@@ -1015,7 +1017,7 @@ test('shows the field error again when the customer chooses Other with kept text
   assert.ok(err, 'the field error is shown');
   assert.equal(err.textContent, EN['topup.error.minimum'], 'the message is the one for the kept text');
   assert.equal(dom.field.attrs['aria-invalid'], 'true', 'the field is marked invalid');
-  assert.equal(dom.field.attrs['aria-describedby'], 'amount-minimum amount-error', 'the error is tied to the field');
+  assert.equal(dom.field.attrs['aria-describedby'], 'amount-hint amount-minimum amount-error', 'the error is tied to the field');
   assert.equal(dom.doc.focused, null, 'choosing Other does not move focus to the field');
 });
 
@@ -1037,4 +1039,23 @@ test('shows no field error when the customer is still composing an amount with a
   assert.equal(dom.doc.byId['amount-error'] ?? null, null, 'no error while composing');
   assert.equal(dom.field.attrs['aria-invalid'] ?? null, null, 'the field is not marked invalid while composing');
   assert.equal(otherChecked(dom), true, 'Other is selected by the composition');
+});
+
+// Section 6, row 42: the hint is visible text under the amount field, in the field's description first.
+test('includes the topup.other-hint copy in the amount field description when the page loads', () => {
+  const html = renderPicker({ copy: EN });
+  const hint = EN['topup.other-hint'];
+  assert.equal(typeof hint, 'string', 'the catalogue carries topup.other-hint');
+  assert.ok(html.includes(`<p id="amount-hint" class="instruction">${hint}</p>`), 'the hint is a paragraph under the field');
+  assert.ok(html.indexOf('id="amount-hint"') > html.indexOf('id="amount-other"'), 'the hint comes after the field');
+  assert.match(html, /<input id="amount-other"[^>]*aria-describedby="amount-hint amount-minimum"/, 'the hint id is first in the field description');
+  const dom = chooseOtherRadio(pickerRunFor('2000', '19'));
+  assert.equal(dom.field.attrs['aria-describedby'], 'amount-hint amount-minimum amount-error', 'the served script keeps the hint first while an error shows');
+  assert.equal(dom.doc.inserted.at(-1).on.id, 'amount-hint', 'the error goes under the hint');
+});
+
+test('the Thai hint holds the value of topup.other, with the same no-break space and the Thai quotation marks', () => {
+  const hint = TH['topup.other-hint'];
+  assert.ok(hint.includes(TH['topup.other']), 'the Thai hint contains the value of topup.other');
+  assert.equal(hint, 'พิมพ์จำนวนเงินเป็นดอลลาร์เต็มเพื่อเลือก “อื่น\u00a0ๆ”', 'the Thai hint is the line of the design');
 });
