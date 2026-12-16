@@ -278,7 +278,7 @@ test('the test entry reads a .yaml workflow as well as a .yml one', async () => 
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
-// N3 (kw339 review): the test entry's reader of the workflow files. A comment line names no test; a bare file name names none, only a path with a slash does.
+// The test entry's reader of the workflow files. A comment line names no test; a bare file name names none, only a path with a slash does.
 // The fixture is a throwaway folder made here, and the reader runs on it, so the rows never read this repository's own workflows.
 test('namedTests skips a comment line that names a test file', async () => {
   const { namedTests } = await import('./test.mjs');
