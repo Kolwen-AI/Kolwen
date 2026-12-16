@@ -264,10 +264,12 @@ const check = (dir, extra) => childOf(dir, extra, ['--check']);
 
 test('the test copy carries only the tracked files: an ignored file planted in the root is left out', () => {
   const root = mkdtempSync(join(tmpdir(), 'amount-picker-fixture-'));
-  const sandbox = mkdtempSync(join(tmpdir(), 'amount-picker-git-'));
-  mkdirSync(join(sandbox, 'home'));
-  writeFileSync(join(sandbox, 'home', 'empty.gitconfig'), '');
+  let sandbox;
   try {
+    sandbox = builtFolder(tmpdir(), 'amount-picker-git-', dir => {
+      mkdirSync(join(dir, 'home'));
+      writeFileSync(join(dir, 'home', 'empty.gitconfig'), '');
+    });
     const git = args => spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 60000, env: gitSandboxEnv(sandbox) });
     assert.equal(git(['init', '-q']).status, 0, 'git init');
     writeFileSync(join(root, '.gitignore'), '.dev.vars\n');
@@ -279,7 +281,7 @@ test('the test copy carries only the tracked files: an ignored file planted in t
       assert.equal(existsSync(join(dir, 'tracked.txt')), true, 'a tracked file is copied');
       assert.equal(existsSync(join(dir, '.dev.vars')), false, 'an ignored file is not copied');
     } finally { rmSync(dir, { recursive: true, force: true }); }
-  } finally { rmSync(root, { recursive: true, force: true }); rmSync(sandbox, { recursive: true, force: true }); }
+  } finally { rmSync(root, { recursive: true, force: true }); if (sandbox) rmSync(sandbox, { recursive: true, force: true }); }
 });
 
 // Item A (red first): the Thai build's picker carries the Thai error text from the catalogue, not the English.
