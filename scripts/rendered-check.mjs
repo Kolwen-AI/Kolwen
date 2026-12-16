@@ -742,14 +742,14 @@ async function legPage(page, lang, lines, failures, path) {
       reached.add(p.value);
       record('picker', p, await targets());
       // The group is one Tab stop: the arrow keys walk the rest, and each arrow press checks the radio it lands on.
-      for (let k = 1; k < radioValues.length; k++) {
+      const walk = arrowWalk(radioValues, p.value);
+      for (let k = 0; k < walk.presses; k++) {
         await pressKey(page, 'ArrowDown');
         const q = await probe();
         if (q && q.type === 'radio') { reached.add(q.value); record('picker', q, await targets()); }
       }
-      // Leave a preset checked, so Continue can submit: from the Other radio the arrow wraps to the first preset.
-      const now = await probe();
-      if (now && now.value === 'other') await pressKey(page, 'ArrowDown');
+      // Leave a preset checked, so Continue can submit: when the walk ends on Other, one more press returns to the radio Tab landed on, a preset.
+      if (walk.finalPress) await pressKey(page, 'ArrowDown');
       continue;
     }
     record('picker', p, await targets());
@@ -783,6 +783,15 @@ async function legPage(page, lang, lines, failures, path) {
 
 // Pure: the expected values the arrow walk did not reach.
 export const missingReach = (expected, reached) => expected.filter(v => !reached.has(v));
+// Pure: the ArrowDown presses that walk one radio group from the radio Tab landed on, as the browser moves: the next radio in document order,
+// wrapping from the last to the first. The presses reach every other radio once. finalPress is true when the radio the walk ends on is Other,
+// so one more press returns to the landed radio, which is a preset wherever Other sits.
+export function arrowWalk(values, landed) {
+  const start = values.indexOf(landed);
+  if (start < 0) throw new RangeError('arrowWalk: ' + landed + ' is not a radio of the group');
+  const end = (start + values.length - 1) % values.length;
+  return { presses: values.length - 1, finalPress: values[end] === 'other' };
+}
 // Pure: the required Tab stops (by key) the walk did not reach.
 export const missingTab = (expected, reached) => expected.filter(k => !reached.has(k));
 

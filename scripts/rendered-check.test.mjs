@@ -1606,3 +1606,46 @@ test('the own-folder helper makes a folder, removes that folder, and refuses one
     assert.equal(existsSync(other), true, 'and it stays');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+// The picker's arrow walk: ArrowDown moves to the next radio of the group in document order and wraps from the last to the first. The leg must reach every radio from any start.
+// Each test runs the walk the leg would run on a model of that browser rule, and checks what the walk visits and what it leaves checked, not the arithmetic of the code.
+async function arrowOutcome(values, landed) {
+  const { arrowWalk } = await import('./rendered-check.mjs');
+  assert.equal(typeof arrowWalk, 'function', 'rendered-check exports arrowWalk');
+  const walk = arrowWalk(values, landed);
+  let idx = values.indexOf(landed);
+  const visited = [values[idx]];
+  for (let k = 0; k < walk.presses; k++) { idx = (idx + 1) % values.length; visited.push(values[idx]); }
+  if (walk.finalPress) idx = (idx + 1) % values.length;
+  return { visited, checked: values[idx] };
+}
+
+test('the arrow walk from the first radio visits every radio once, and leaves a preset checked when Other is last', async () => {
+  const values = ['20', '50', '100', 'other'];
+  const { visited, checked } = await arrowOutcome(values, '20');
+  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
+  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
+});
+
+test('the arrow walk from a pre-checked preset visits every radio once, and leaves a preset checked', async () => {
+  const values = ['20', '50', '100', 'other'];
+  const { visited, checked } = await arrowOutcome(values, '50');
+  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
+  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
+});
+
+test('the arrow walk from Other itself visits every radio once, and leaves a preset checked', async () => {
+  const values = ['20', '50', '100', 'other'];
+  const { visited, checked } = await arrowOutcome(values, 'other');
+  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
+  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
+});
+
+test('the arrow walk leaves a preset checked when Other sits in the middle, from a preset on either side of it', async () => {
+  const values = ['20', 'other', '50', '100'];
+  for (const landed of ['20', '50']) {
+    const { visited, checked } = await arrowOutcome(values, landed);
+    assert.deepEqual([...visited].sort(), [...values].sort(), `from ${landed}: every radio is visited, and none twice`);
+    assert.notEqual(checked, 'other', `from ${landed}: the radio left checked is a preset`);
+  }
+});
