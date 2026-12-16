@@ -81,12 +81,12 @@ export function reportedByFile(lines, root = ROOT) {
 }
 
 // Pure: the problems the reports show. expected maps each listed file to the names it declares; reported maps it to the names it reported.
-// A file whose reports hold only its own file name, or none, exited before its tests ran, whatever its exit code.
+// A file whose reports hold only its own file name, as the path it was given or the base name, or none, exited before its tests ran, whatever its exit code.
 export function missingNames(expected, reported) {
   const problems = [];
   for (const file of Object.keys(expected)) {
     const got = reported[file] || [];
-    if (got.every(n => n === basename(file))) { problems.push(`${file}: reported no test of its own`); continue; }
+    if (got.every(n => n === file || n === basename(file))) { problems.push(`${file}: reported no test of its own`); continue; }
     for (const name of expected[file]) if (!got.includes(name)) problems.push(`${file}: missing test: ${name}`);
   }
   return problems;

@@ -345,6 +345,7 @@ test('expectedNames reads each plain-string top-level test, decodes its escapes,
 test('missingNames names each test a file declared and did not report', async () => {
   const { missingNames } = await entryModule();
   assert.deepEqual(missingNames({ 'scripts/a.test.mjs': ['one', 'two'] }, { 'scripts/a.test.mjs': ['one'] }), ['scripts/a.test.mjs: missing test: two']);
+  assert.deepEqual(missingNames({ 'scripts/a.test.mjs': ['one'] }, { 'scripts/a.test.mjs': ['scripts/a.test.mjs'] }), ['scripts/a.test.mjs: reported no test of its own'], 'a file reported by its path, with no test of its own, is named');
 });
 
 test('missingNames calls a file that reported only its own file name, or nothing, one that reported no test of its own', async () => {
