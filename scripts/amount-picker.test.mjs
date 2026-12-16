@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import {
   MINIMUM_MINOR, parseOther, serverRefusalMessage, refusalForCode, startCheckout,
-  pageSwitchOn, euLineSwitchOn, renderPicker,
+  renderPicker,
 } from './lib/amount-picker.mjs';
 
 const LIMIT_500 = 50000; // $500 purchase limit, minor units (an assumed value for these tests)
@@ -295,7 +295,7 @@ test('the Thai picker shows the Thai minimum error from the catalogue, never the
 // Item B (red first): the page script is one inline script with no src and no network call, and it runs the lib's own parse rule and stub.
 test('the page script is an inline script with no src, no network call, no eval and no inline handler', () => {
   const script = pickerScriptHtml({ copy: EN, euOn: false });
-  assert.match(script, /^<script>/);
+  assert.ok(script.startsWith('<script>'));
   assert.doesNotMatch(script, /<script[^>]*\bsrc\s*=/i);
   for (const bad of [/\bfetch\s*\(/, /XMLHttpRequest/, /\beval\s*\(/, /new Function/, /\bon[a-z]+\s*=/]) assert.doesNotMatch(script, bad);
 });
@@ -400,7 +400,7 @@ const submit = dom => { for (const f of dom.form.listeners.submit || []) f({ pre
 
 // The picker script of a built page: the one inline script that holds the picker's config.
 function pickerScriptBody(html) {
-  const body = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).find(b => b.includes('var CFG'));
+  const body = inlineScripts(html).find(b => b.includes('var CFG'));
   assert.ok(body, 'the built page carries the picker script');
   return body;
 }
@@ -755,7 +755,7 @@ test('an unchanged solid 2px blue outline and no shadow is not a visible focus',
 // Item (e1), red first: with the page switch off, a removal that fails is one FAIL line naming the file, and the build exits non-zero before any page is written.
 test('a switch-off removal that fails names its file, and the build writes no page', async () => {
   const { join } = await import('node:path');
-  const { rmSync: rm, mkdirSync: mk } = await import('node:fs');
+  const { mkdirSync: mk } = await import('node:fs');
   const dir = copyTree();
   try {
     mk(join(dir, 'web', 'top-up.html'), { recursive: true }); // a directory where the page would be: its removal fails
@@ -872,7 +872,7 @@ test('the fieldset is described by the minimum, and by the minimum and the error
 // Item (h1), red first: the removal count's sentence takes a plural by count.
 test('two failed removals say "2 removals failed"', async () => {
   const { join } = await import('node:path');
-  const { rmSync: rm, mkdirSync: mk } = await import('node:fs');
+  const { mkdirSync: mk } = await import('node:fs');
   const dir = copyTree();
   try {
     mk(join(dir, 'web', 'top-up.html'), { recursive: true });
