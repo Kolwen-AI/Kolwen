@@ -316,3 +316,74 @@ test('the test entry with no workflows folder prints one plain sentence and exit
     assert.doesNotMatch(r.stderr, /ENOENT|\n\s+at /, 'prints no stack');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// The test entry judges a wave by the tests each file reports, not by its exit code alone: a file that exits early still exits 0.
+const entryModule = () => import('./test.mjs');
+const EXITS_AT_IMPORT = "import test from 'node:test';\nprocess.exit(0);\ntest('the first test', () => {});\n";
+const EXITS_IN_SECOND = "import test from 'node:test';\ntest('first', () => {});\ntest('second', () => { process.exit(0); });\n";
+const HEALTHY = "import test from 'node:test';\ntest('runs', () => {});\ntest('skipped one', { skip: 'why' }, () => {});\n";
+// A fixture folder of the given files, removed by the caller.
+function fixtureRoot(files) {
+  const dir = mkdtempSync(join(tmpdir(), 'wave-fixture-'));
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+  return dir;
+}
+
+test('expectedNames reads each plain-string top-level test, decodes its escapes, and leaves out a template name and an indented call', async () => {
+  const { expectedNames } = await entryModule();
+  const source = [
+    "import test from 'node:test';",
+    "test('plain name', () => {});",
+    "test(\"double 'quoted' name\", () => {});",
+    "test('an escaped \\'quote\\' and a tab\\t', () => {});",
+    'test(`template ${1}`, () => {});',
+    "  test('indented is not top-level', () => {});",
+  ].join('\n');
+  assert.deepEqual(expectedNames(source), ['plain name', "double 'quoted' name", "an escaped 'quote' and a tab\t"]);
+});
+
+test('missingNames names each test a file declared and did not report', async () => {
+  const { missingNames } = await entryModule();
+  assert.deepEqual(missingNames({ 'scripts/a.test.mjs': ['one', 'two'] }, { 'scripts/a.test.mjs': ['one'] }), ['scripts/a.test.mjs: missing test: two']);
+});
+
+test('missingNames calls a file that reported only its own file name, or nothing, one that reported no test of its own', async () => {
+  const { missingNames } = await entryModule();
+  assert.deepEqual(missingNames({ 'scripts/b.test.mjs': ['x'] }, { 'scripts/b.test.mjs': ['b.test.mjs'] }), ['scripts/b.test.mjs: reported no test of its own']);
+  assert.deepEqual(missingNames({ 'scripts/c.test.mjs': [] }, {}), ['scripts/c.test.mjs: reported no test of its own']);
+});
+
+test('missingNames passes a file whose every declared test was reported, a skipped one included', async () => {
+  const { missingNames } = await entryModule();
+  assert.deepEqual(missingNames({ 'scripts/d.test.mjs': ['runs', 'skipped one'] }, { 'scripts/d.test.mjs': ['runs', 'skipped one'] }), []);
+});
+
+test('a wave whose file exits at import fails, though node exits 0, and names the file', async () => {
+  const { runWaves } = await entryModule();
+  const root = fixtureRoot({ 'exits-at-import.test.mjs': EXITS_AT_IMPORT });
+  try {
+    const r = runWaves(['exits-at-import.test.mjs'], root);
+    assert.equal(r.failed, 1, JSON.stringify(r));
+    assert.deepEqual(r.problems, ['exits-at-import.test.mjs: reported no test of its own']);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a wave whose file exits in its second test fails, and names the file', async () => {
+  const { runWaves } = await entryModule();
+  const root = fixtureRoot({ 'exits-in-second.test.mjs': EXITS_IN_SECOND });
+  try {
+    const r = runWaves(['exits-in-second.test.mjs'], root);
+    assert.equal(r.failed, 1, JSON.stringify(r));
+    assert.deepEqual(r.problems, ['exits-in-second.test.mjs: reported no test of its own']);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a wave of a healthy file with a skipped test passes, with no problem', async () => {
+  const { runWaves } = await entryModule();
+  const root = fixtureRoot({ 'healthy.test.mjs': HEALTHY });
+  try {
+    const r = runWaves(['healthy.test.mjs'], root);
+    assert.equal(r.failed, 0, JSON.stringify(r));
+    assert.deepEqual(r.problems, []);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

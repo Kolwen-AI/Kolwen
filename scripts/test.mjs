@@ -2,13 +2,16 @@
 // Node built-ins only. Before any test runs it fails loud, printing each problem, if a listed file is not on disk
 // or a tracked (or untracked, not ignored) *.test.mjs is named by no workflow.
 // Usage: node scripts/test.mjs [--list] [-h|--help]   (--list checks and prints the list, runs nothing)
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMainModule } from './lib/entry-guard.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+// The reporter that writes one JSON line per test; a file URL, because a Windows path with a drive letter is not a module specifier.
+const REPORTER = pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'lib', 'test-report.mjs')).href;
 const SOLO = 'scripts/rendered-check.test.mjs'; // the longest file runs as a wave of its own
 const TEST_TIMEOUT_MS = 600000; // passed to node --test as --test-timeout
 const WAVE_TIMEOUT_MS = 3600000; // a kill bound for one whole wave, so a hung child cannot hold the run
@@ -44,16 +47,78 @@ export function checkSet(listed, tracked = trackedTests(), root = ROOT) {
   return problems;
 }
 
-function runWaves(listed) {
+// The top-level tests a file declares with a plain string: a line that begins with test( and a quoted name. A template name is not expected by name.
+export function expectedNames(source) {
+  const names = [];
+  for (const m of source.matchAll(/^test\((?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")/gm)) names.push(unescapeName(m[1] ?? m[2]));
+  return names;
+}
+
+const ESCAPES = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', '0': '\0' };
+function unescapeName(text) {
+  return text.replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|[\s\S])/g, (m, e) => {
+    if (e.length > 1 && e[0] === 'u') return String.fromCodePoint(parseInt(e.replace(/[u{}]/g, ''), 16));
+    if (e.length === 3 && e[0] === 'x') return String.fromCharCode(parseInt(e.slice(1), 16));
+    return ESCAPES[e] ?? e;
+  });
+}
+
+// The file a reported event ran in, as a path relative to the root with forward slashes. Both sides are resolved through the real path, so a short name matches.
+const realOf = p => { try { return realpathSync.native(p); } catch { return resolve(p); } };
+const relOf = (root, file) => relative(realOf(root), realOf(file)).split(sep).join('/');
+
+// Pure: the reported names, per file, from the reporter's JSON lines.
+export function reportedByFile(lines, root = ROOT) {
+  const out = {};
+  const cache = new Map();
+  for (const line of lines) {
+    if (!line.trim()) continue;
+    const e = JSON.parse(line);
+    if (!cache.has(e.file)) cache.set(e.file, relOf(root, e.file));
+    (out[cache.get(e.file)] ||= []).push(e.name);
+  }
+  return out;
+}
+
+// Pure: the problems the reports show. expected maps each listed file to the names it declares; reported maps it to the names it reported.
+// A file whose reports hold only its own file name, or none, exited before its tests ran, whatever its exit code.
+export function missingNames(expected, reported) {
+  const problems = [];
+  for (const file of Object.keys(expected)) {
+    const got = reported[file] || [];
+    if (got.every(n => n === basename(file))) { problems.push(`${file}: reported no test of its own`); continue; }
+    for (const name of expected[file]) if (!got.includes(name)) problems.push(`${file}: missing test: ${name}`);
+  }
+  return problems;
+}
+
+// Runs each wave, then judges it by its exit code and by the tests each file reported. Returns the problems as plain lines.
+export function runWaves(listed, root = ROOT) {
   const rest = listed.filter(p => p !== SOLO);
   const waves = [listed.includes(SOLO) ? [SOLO] : [], rest].filter(w => w.length > 0);
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT; // a run inside a test would otherwise report to its parent
+  const problems = [];
   let failed = 0;
   for (const wave of waves) {
-    const r = spawnSync(process.execPath, ['--test', `--test-timeout=${TEST_TIMEOUT_MS}`, ...wave],
-      { cwd: ROOT, stdio: 'inherit', timeout: WAVE_TIMEOUT_MS });
-    if (r.error || r.status !== 0) { failed++; process.stderr.write(`wave failed: ${wave.join(' ')}${r.error ? ' (' + r.error.message + ')' : ''}\n`); }
+    const dir = mkdtempSync(join(tmpdir(), 'wave-report-'));
+    try {
+      const report = join(dir, 'report.jsonl');
+      const r = spawnSync(process.execPath, ['--test', `--test-timeout=${TEST_TIMEOUT_MS}`,
+        '--test-reporter=spec', '--test-reporter-destination=stdout',
+        `--test-reporter=${REPORTER}`, `--test-reporter-destination=${report}`, ...wave],
+      { cwd: root, env, stdio: ['ignore', 'inherit', 'inherit'], timeout: WAVE_TIMEOUT_MS });
+      const waveProblems = [];
+      if (r.error || r.status !== 0) waveProblems.push(`wave failed: ${wave.join(' ')}${r.error ? ' (' + r.error.message + ')' : ''}`);
+      const expected = {};
+      for (const f of wave) expected[f] = expectedNames(readFileSync(join(root, f), 'utf8'));
+      const lines = existsSync(report) ? readFileSync(report, 'utf8').split(/\r?\n/) : [];
+      waveProblems.push(...missingNames(expected, reportedByFile(lines, root)));
+      if (waveProblems.length) failed++;
+      problems.push(...waveProblems);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
   }
-  return { ran: listed.length, waves: waves.length, failed };
+  return { ran: listed.length, waves: waves.length, failed, problems };
 }
 
 function main(argv) {
@@ -71,7 +136,8 @@ function main(argv) {
     process.stdout.write(`files listed ${listed.length}, files run 0, waves 0\n`);
     return 0;
   }
-  const { ran, waves, failed } = runWaves(listed);
+  const { ran, waves, failed, problems: waveProblems } = runWaves(listed);
+  for (const p of waveProblems) process.stderr.write(p + '\n');
   process.stdout.write(`files listed ${listed.length}, files run ${ran}, waves ${waves}\n`);
   return failed ? 1 : 0;
 }
