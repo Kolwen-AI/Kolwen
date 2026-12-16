@@ -1,6 +1,6 @@
 # Amount picker: design
 
-Status: design only. Nothing here is built yet. The build follows on its own branch, dark: it is built behind a page switch and an EU line switch, both off by default, and ships when the page switch is flipped.
+Status: the picker is built and dark on the feature branch. It sits behind a page switch and an EU line switch, both off by default, and nothing is served until the page switch is turned on. The billing service is not designed here.
 
 Scope: the control that lets a customer choose how much prepaid usage credit to buy, and the same control reused for a reload amount. It does not design the switches for pay-as-you-go, the monthly cap or auto-reload, and it does not design the billing service.
 
@@ -31,8 +31,8 @@ Decided since the first draft (section 7 gives each in full):
 ## 1. Purpose and status
 
 - The picker is one control. It asks for one amount and passes that amount on.
-- It is design only. No code, page or key exists for it yet.
-- The build follows on its own branch, dark: built behind the page switch and the EU line switch, both off by default.
+- It is built and dark. The component, its parser and the served script are in `scripts/lib/`, the page is `web-src/pages/topup.html`, and its `topup.*` keys are in `web-src/i18n/`. Nothing is served until the page switch is turned on.
+- It stays behind the page switch and the EU line switch, both off by default. The billing service is not designed here, and section 6 still has typing rows that no test in `scripts/amount-picker.test.mjs` carries yet.
 - Until then the pricing page keeps its current text: the purchase terms are a draft pending legal review, and nothing can be bought yet.
 
 ## 2. Where it lives
