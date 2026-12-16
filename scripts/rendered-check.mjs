@@ -815,6 +815,8 @@ export function judgeTyping34(s) {
 // The reads come from the browser (Accessibility.getPartialAXTree per radio). A radio not read, or read with no checked state, is a FAIL.
 export function judgeRadios41(reads, groupCount) {
   const fails = [];
+  const others = reads.filter(r => r.value === "other").length;
+  if (others !== 1) fails.push("exactly one radio is Other, found " + others);
   if (reads.length !== groupCount) fails.push("read " + reads.length + " radios of " + groupCount + " in the group");
   const unread = reads.filter(r => r.role !== "radio" || r.checked === undefined).length;
   if (unread) fails.push(unread + " radio(s) not read as a radio with a checked state");
@@ -838,18 +840,33 @@ async function typingPage(page, lang, lines, failures, path, url) {
   const fail = (row, why) => { const line = "FAIL focus " + lang + " typing: " + row + ": " + why.join("; "); lines.push(line); failures.push({ page: path, lang, check: "focus", detail: line }); };
   const pass = (row, state) => lines.push("FOCUS typing " + lang + " " + row + " " + JSON.stringify(state));
   const radioValues = await page.evaluate(`(${legRadioValues.toString()})()`);
-  // Keeps focus and the caret in the amount field when typing selects Other: a preset chosen, focus in the field, typed "19", the caret moved one left, one more character typed there.
-  await page.evaluate(`(() => { document.querySelector('input[name=amount][value="2000"]').click(); document.getElementById("amount-other").focus(); })()`);
+  // Keeps focus and the caret in the amount field when typing selects Other: 19 typed, the preset chosen again, the caret set after the 1, then 5 typed there.
+  await page.goto(url);
+  await pause(300);
+  await page.evaluate(`document.getElementById("amount-other").focus()`);
   await typeKey(page, "1"); await typeKey(page, "9");
-  // ArrowLeft is not in the key table of rendered-header.mjs, so its key code is given here.
-  await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37, nativeVirtualKeyCode: 37 });
-  await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37, nativeVirtualKeyCode: 37 });
+  await page.evaluate(`(() => { document.querySelector('input[name=amount][value="2000"]').click(); document.getElementById("amount-other").focus(); })()`);
+  await page.evaluate(`(() => { var f = document.getElementById("amount-other"); f.focus(); f.setSelectionRange(1, 1); })()`);
   await typeKey(page, "5");
   const s34 = await page.evaluate(`(() => { var f = document.getElementById("amount-other"); return { focusIsField: document.activeElement === f, selectionStart: f.selectionStart, selectionEnd: f.selectionEnd, value: f.value, otherChecked: !!document.querySelector('input[name=amount][value="other"]').checked }; })()`);
   const state34 = { ...s34, caretAfter: 2, expectedValue: "159" };
   const why34 = judgeTyping34(state34);
   if (why34.length) fail(TYPING_34, why34); else pass(TYPING_34, state34);
   // Row 41: a preset chosen before, then typing selects Other; the browser reads every radio of the group.
+  // Keeps focus and the caret in the amount field when typing removes an error: Continue shows the error, then one character is typed inside the text.
+  await page.goto(url);
+  await pause(300);
+  await page.evaluate(`document.getElementById("amount-other").focus()`);
+  await typeKey(page, "1"); await typeKey(page, "9");
+  await pressKey(page, "Enter");
+  await pause(200);
+  await page.evaluate(`(() => { var f = document.getElementById("amount-other"); f.focus(); f.setSelectionRange(1, 1); })()`);
+  await typeKey(page, "5");
+  const sH1 = await page.evaluate(`(() => { var f = document.getElementById("amount-other"); return { focusIsField: document.activeElement === f, selectionStart: f.selectionStart, selectionEnd: f.selectionEnd, value: f.value, otherChecked: !!document.querySelector('input[name=amount][value="other"]').checked }; })()`);
+  const stateH1 = { ...sH1, caretAfter: 2, expectedValue: "159" };
+  const whyH1 = judgeTyping34(stateH1);
+  const H1_ROW = "keeps focus and the caret in the amount field when typing removes an error";
+  if (whyH1.length) fail(H1_ROW, whyH1); else pass(H1_ROW, stateH1);
   // Exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other: a fresh load, a preset chosen, typed once.
   await page.goto(url);
   await pause(300);

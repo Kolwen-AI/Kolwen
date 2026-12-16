@@ -1712,6 +1712,7 @@ const RADIOS_OK = [{ value: '2000', role: 'radio', checked: false }, { value: '5
 test('exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other', () => {
   assert.deepEqual(judgeRadios41(RADIOS_OK, 5), [], 'the state a correct page exposes passes');
   assert.match(judgeRadios41(RADIOS_OK.slice(0, 4), 5).join(), /read 4 radios of 5/, 'a radio not read fails, it is never a pass');
+  assert.match(judgeRadios41([], 0).join(), /exactly one radio is Other/, 'an empty group fails: no radio is Other');
   assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: true } : r)), 5).join(), /preset 5000 is checked/, 'a preset still checked fails');
   assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === 'other' ? { ...r, checked: false } : r)), 5).join(), /Other is not checked/, 'Other not checked fails');
   assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: undefined } : r)), 5).join(), /1 radio\(s\) not read/, 'a radio without a checked state fails');

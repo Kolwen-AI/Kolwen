@@ -1194,6 +1194,7 @@ test('adds no text to any live region when typing removes an error', () => {
   assert.equal(dom.doc.inserted.length, inserted, 'no node is added to the page');
 });
 
+// The caret is read in the browser by the focus leg, which carries this row's caret; this stub has no caret.
 test('keeps focus and the caret in the amount field when typing removes an error', () => {
   const dom = submit(pickerRunFor('other', '19'));
   dom.doc.focused = dom.field;
