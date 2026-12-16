@@ -373,8 +373,9 @@ test('a wave whose file exits in its second test fails, and names the file', asy
   const root = fixtureRoot({ 'exits-in-second.test.mjs': EXITS_IN_SECOND });
   try {
     const r = runWaves(['exits-in-second.test.mjs'], root);
+    // Whether the first test's report arrives before the exit is platform-dependent, so only the file and the failure are asserted.
     assert.equal(r.failed, 1, JSON.stringify(r));
-    assert.deepEqual(r.problems, ['exits-in-second.test.mjs: reported no test of its own']);
+    assert.ok(r.problems.some(p => p.startsWith('exits-in-second.test.mjs: ')), JSON.stringify(r.problems));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
@@ -385,5 +386,16 @@ test('a wave of a healthy file with a skipped test passes, with no problem', asy
     const r = runWaves(['healthy.test.mjs'], root);
     assert.equal(r.failed, 0, JSON.stringify(r));
     assert.deepEqual(r.problems, []);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+// A wave with a test that really fails: the entry fails the wave, though every name is reported.
+test('a wave holding a really failing test fails, with a problem that says the wave failed', async () => {
+  const { runWaves } = await entryModule();
+  const root = fixtureRoot({ 'fails.test.mjs': "import test from 'node:test';\ntest('red on purpose', () => { throw new Error('red on purpose'); });\n" });
+  try {
+    const r = runWaves(['fails.test.mjs'], root);
+    assert.equal(r.failed, 1, JSON.stringify(r));
+    assert.ok(r.problems.some(p => p.startsWith('wave failed: fails.test.mjs')), JSON.stringify(r.problems));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

@@ -21,7 +21,8 @@ export function makeOwnFolder(root, prefix) {
 export function builtFolder(root, prefix, build) {
   const dir = makeOwnFolder(root, prefix);
   try { build(dir); } catch (e) {
-    try { removeOwnFolder(dir); } catch { /* a failing removal never hides the build's error */ }
+    // A failing removal never hides the build's error, but it is named on stderr, so the folder it leaves is not silent.
+    try { removeOwnFolder(dir); } catch (removal) { process.stderr.write(`could not remove ${dir}: ${removal.code || removal.message}\n`); }
     throw e;
   }
   return dir;

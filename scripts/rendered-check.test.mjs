@@ -1678,3 +1678,23 @@ test('builtFolder returns a folder that exists when the build succeeds, and the 
     assert.equal(existsSync(dir), false, 'the caller removes the folder it was given');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test('builtFolder writes one stderr line naming the folder when its removal fails, and still rethrows the build error', async () => {
+  const { builtFolder } = await import('./lib/temp-copy.mjs');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(tmpdir(), 'built-root-'));
+  const realWrite = process.stderr.write;
+  let captured = '';
+  try {
+    const boom = new Error('the build failed');
+    let made = null;
+    // The build removes its own folder, so the removal that follows finds nothing and fails.
+    process.stderr.write = chunk => { captured += String(chunk); return true; };
+    assert.throws(() => builtFolder(root, 'built-', dir => { made = dir; rmSync(dir, { recursive: true, force: true }); throw boom; }), e => e === boom);
+    process.stderr.write = realWrite;
+    assert.ok(made, 'the build received its folder');
+    assert.equal(captured.split('\n').filter(l => l.includes(made)).length, 1, 'one stderr line names the folder: ' + captured);
+  } finally { process.stderr.write = realWrite; rmSync(root, { recursive: true, force: true }); }
+});
