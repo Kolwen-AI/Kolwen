@@ -85,7 +85,8 @@ export function reportedByFile(lines, root = ROOT) {
 export function missingNames(expected, reported) {
   const problems = [];
   for (const file of Object.keys(expected)) {
-    const got = reported[file] || [];
+    // Windows reports a file as scripts\x.test.mjs: compare it as the slash form the list names
+    const got = (reported[file] || []).map(n => n.split(String.fromCharCode(92)).join('/'));
     if (got.every(n => n === file || n === basename(file))) { problems.push(`${file}: reported no test of its own`); continue; }
     for (const name of expected[file]) if (!got.includes(name)) problems.push(`${file}: missing test: ${name}`);
   }

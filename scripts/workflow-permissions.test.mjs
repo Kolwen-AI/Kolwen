@@ -352,6 +352,7 @@ test('missingNames names each test a file declared and did not report', async ()
 test('missingNames calls a file that reported only its own file name, or nothing, one that reported no test of its own', async () => {
   const { missingNames } = await entryModule();
   assert.deepEqual(missingNames({ 'scripts/b.test.mjs': ['x'] }, { 'scripts/b.test.mjs': ['b.test.mjs'] }), ['scripts/b.test.mjs: reported no test of its own']);
+  assert.deepEqual(missingNames({ 'scripts/e.test.mjs': ['x'] }, { 'scripts/e.test.mjs': ['scripts\\e.test.mjs'] }), ['scripts/e.test.mjs: reported no test of its own'], 'a Windows path names the same file');
   assert.deepEqual(missingNames({ 'scripts/c.test.mjs': [] }, {}), ['scripts/c.test.mjs: reported no test of its own']);
 });
 

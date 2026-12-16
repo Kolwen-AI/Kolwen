@@ -32,7 +32,7 @@ Decided since the first draft (section 7 gives each in full):
 
 - The picker is one control. It asks for one amount and passes that amount on.
 - It is built and dark. The component, its parser and the served script are in `scripts/lib/`, the page is `web-src/pages/topup.html`, and its `topup.*` keys are in `web-src/i18n/`. Nothing is served until the page switch is turned on.
-- It stays behind the page switch and the EU line switch, both off by default. The billing service is not designed here, and section 6 still has typing rows that no test in `scripts/amount-picker.test.mjs` carries yet; rows 34 and 41 are carried by the browser leg in `scripts/rendered-check.mjs`.
+- It stays behind the page switch and the EU line switch, both off by default. The billing service is not designed here, and section 6 still has typing rows that no test in `scripts/amount-picker.test.mjs` carries yet; rows 34 and 41 are carried by the browser leg in `scripts/rendered-check.mjs`. No workflow runs that leg, so its run, `node scripts/rendered-check.mjs --only focus`, is a named step before the page switch is turned on.
 - The pricing page is not changed by this design: the purchase terms are a draft pending legal review, and nothing can be bought yet.
 
 ## 2. Where it lives
@@ -94,7 +94,7 @@ Each text below becomes a key in both language files, following the rule in `CON
 - Server-refused message: **"We could not use this amount. Choose again."**
 - Malformed-entry message, shown as the field error: **"Enter whole dollars, for example 50."**
 - Submitting status: **"Sending your choice."**
-- Hint under the amount field, shown from page load in every state, the error going under it: **"Type a whole-dollar amount to choose Other."** (English, `topup.other-hint`), and **"พิมพ์จำนวนเงินเป็นดอลลาร์เต็มเพื่อเลือก “อื่น ๆ”"** (Thai). The hint is visible text, not a live region, and it is the first id in the field's description.
+- Hint under the amount field, shown from page load in every state of the picker, the error going under it: **"Type a whole-dollar amount to choose Other."** (English, `topup.other-hint`), and **"พิมพ์จำนวนเงินเป็นดอลลาร์เต็มเพื่อเลือก “อื่น ๆ”"** (Thai). The hint is visible text, not a live region, and it is the first id in the field's description.
 
 Review page lines:
 
