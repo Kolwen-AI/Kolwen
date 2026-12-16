@@ -24,9 +24,10 @@ name: Coverage
 #
 # NAMED DIVERGENCES FROM THE CANON (templates/published-code/.github/workflows/coverage.yml,
 # blob c193fc16d05e), each with its reason where it lives:
-#   1. GATE. The canon gates every step on scripts/test.mjs, the runner this room does not
-#      have: its roster lives in ci.yml, enumerated and fail-loud. Gated here on
-#      .github/workflows/ci.yml instead, so the job runs. ci.yml stays the authority on WHICH
+#   1. GATE. The canon gates every step on scripts/test.mjs. This room has that entry, and it
+#      runs the tests the workflows name in waves, but this job runs one coverage pass over the
+#      tracked tests, not those waves. Gated here on .github/workflows/ci.yml instead, so the
+#      job runs. ci.yml stays the authority on WHICH
 #      tests must pass; this workflow only reports coverage.
 #   2. FILE LIST. The canon's runner discovers *.test.* files by glob on disk. This run takes
 #      the tracked test files (git ls-files) minus the two heavy files, which get their own steps:
