@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contentHash, contentOf } from './sitemap-lastmod.mjs';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const CHECK = join(dirname(fileURLToPath(import.meta.url)), 'sitemap-lastmod.mjs');
 const PAST = '2026-10-01';
@@ -21,17 +22,17 @@ const page = ({ title = 'Home', desc = 'About Kolwen', en = 'Hello there.', th =
 // urls: [{ path, lastmod }] (path '/' or '/pricing'); the page file is index.html or <name>.html. pages: { 'index.html': html }.
 // record: 'auto' writes the record from `recordPages` (default: the same pages); null writes none; an object is written as given.
 function fixture({ pages, urls, changefreq = false, record = 'auto', recordPages = pages, recordUrls = urls }) {
-  const root = mkdtempSync(join(tmpdir(), 'sitemap-lastmod-'));
-  mkdirSync(join(root, 'web'), { recursive: true });
-  mkdirSync(join(root, 'scripts', 'lib'), { recursive: true });
-  for (const [file, html] of Object.entries(pages)) writeFileSync(join(root, 'web', file), html);
-  writeFileSync(join(root, 'web', 'sitemap.xml'), sitemapXml(urls, changefreq));
-  if (record === 'auto') {
-    const r = {};
-    for (const u of recordUrls) { const file = u.path === '/' ? 'index.html' : u.path.slice(1) + '.html'; r[ORIGIN + u.path] = { page: 'web/' + file, sha256: contentHash(recordPages[file]), lastmod: u.lastmod }; }
-    writeFileSync(join(root, 'scripts', 'lib', 'sitemap-content.json'), JSON.stringify(r, null, 2) + '\n');
-  } else if (record) writeFileSync(join(root, 'scripts', 'lib', 'sitemap-content.json'), JSON.stringify(record, null, 2) + '\n');
-  return root;
+  return builtFolder(tmpdir(), 'sitemap-lastmod-', root => {
+    mkdirSync(join(root, 'web'), { recursive: true });
+    mkdirSync(join(root, 'scripts', 'lib'), { recursive: true });
+    for (const [file, html] of Object.entries(pages)) writeFileSync(join(root, 'web', file), html);
+    writeFileSync(join(root, 'web', 'sitemap.xml'), sitemapXml(urls, changefreq));
+    if (record === 'auto') {
+      const r = {};
+      for (const u of recordUrls) { const file = u.path === '/' ? 'index.html' : u.path.slice(1) + '.html'; r[ORIGIN + u.path] = { page: 'web/' + file, sha256: contentHash(recordPages[file]), lastmod: u.lastmod }; }
+      writeFileSync(join(root, 'scripts', 'lib', 'sitemap-content.json'), JSON.stringify(r, null, 2) + '\n');
+    } else if (record) writeFileSync(join(root, 'scripts', 'lib', 'sitemap-content.json'), JSON.stringify(record, null, 2) + '\n');
+  });
 }
 function sitemapXml(urls, changefreq) {
   const rows = urls.map(u => `\t<url>\n\t\t<loc>${ORIGIN}${u.path}</loc>\n\t\t<lastmod>${u.lastmod}</lastmod>${changefreq ? '\n\t\t<changefreq>weekly</changefreq>' : ''}\n\t</url>\n`).join('');

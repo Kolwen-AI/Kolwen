@@ -12,6 +12,7 @@ import { htmlTokens } from './lib/html-tokens.mjs';
 import { catalogueProblems, bcp47Problem, loadCatalogue, parseValue, valueJson, withCatalogue, usedKeys, MARKUP } from './lib/i18n-catalogue.mjs';
 import { templateProblems, usageProblems, renderTemplate, slotsOf } from './lib/page-template.mjs';
 import { renderSitePages, SITE_PAGES, syncBlocksAt, pageNoteHtml, siteFooterHtml, siteHeaderHtml, topupCopy } from './lib/legal-render.mjs';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -345,9 +346,9 @@ const TREE = ['scripts/legal-pages.mjs', 'scripts/lib/legal-render.mjs', 'script
   // the Thai pages, each in its own file (web/th/), and the Thai legal documents' pages
   ...SITE_PAGES.map(p => p.file.replace('web/', 'web/th/')), 'web/th/terms.html', 'web/th/privacy.html', 'web/th/refund.html', 'web/th/changelog.html'];
 function copyTree() {
-  const dir = mkdtempSync(join(tmpdir(), 'i18n-catalogue-'));
-  for (const f of TREE) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
-  return dir;
+  return builtFolder(tmpdir(), 'i18n-catalogue-', dir => {
+    for (const f of TREE) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
+  });
 }
 const childEnv = dir => { const home = join(dir, '.sandbox-home'); mkdirSync(home, { recursive: true }); return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home }; };
 const run = (dir, ...args) => spawnSync(process.execPath, ['--max-old-space-size=2048', join(dir, 'scripts/legal-pages.mjs'), ...(args.length ? args : ['--check'])], { encoding: 'utf8', timeout: 60000, cwd: dir, env: childEnv(dir) });

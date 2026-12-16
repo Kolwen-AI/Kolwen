@@ -11,6 +11,7 @@ import { facesOf, inRange } from './lib/font-coverage.mjs';
 import { reEscape } from './lib/re-escape.mjs';
 import { htmlPages } from './lib/web-files.mjs';
 import { renderedChars } from './lib/rendered-text.mjs';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'web');
@@ -121,14 +122,14 @@ test('the list of deployed files is recursive: a font under web/fonts is listed,
 // surface-check reads the tracked files with git, so it runs in a throwaway repository of them.
 const childEnv = dir => { const home = join(dir, '.sandbox-home'); mkdirSync(home, { recursive: true }); return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home }; };
 function surfaceCopy() {
-  const dir = mkdtempSync(join(tmpdir(), 'surface-fonts-'));
-  const env = childEnv(dir);
-  const files = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).stdout.split('\0').filter(Boolean);
-  for (const f of files) { if (!existsSync(join(ROOT, f))) continue; mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
-  // the font files this unit adds may not be tracked yet when the test runs in a working tree: copy what is on disk under web/fonts too
-  for (const f of filesUnder(join(WEB, 'fonts'))) { mkdirSync(dirname(join(dir, rel(f))), { recursive: true }); writeFileSync(join(dir, rel(f)), readFileSync(f)); }
-  for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
-  return dir;
+  return builtFolder(tmpdir(), 'surface-fonts-', dir => {
+    const env = childEnv(dir);
+    const files = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).stdout.split('\0').filter(Boolean);
+    for (const f of files) { if (!existsSync(join(ROOT, f))) continue; mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
+    // the font files this unit adds may not be tracked yet when the test runs in a working tree: copy what is on disk under web/fonts too
+    for (const f of filesUnder(join(WEB, 'fonts'))) { mkdirSync(dirname(join(dir, rel(f))), { recursive: true }); writeFileSync(join(dir, rel(f)), readFileSync(f)); }
+    for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
+  });
 }
 const surface = dir => spawnSync(process.execPath, ['--max-old-space-size=2048', join(dir, 'scripts/surface-check.mjs')], { encoding: 'utf8', timeout: 120000, cwd: dir, env: childEnv(dir) });
 const track = (dir, f) => spawnSync('git', ['add', '-A'], { cwd: dir, env: childEnv(dir), timeout: 60000 });

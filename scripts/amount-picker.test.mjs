@@ -17,6 +17,7 @@ import {
   MINIMUM_MINOR, parseOther, serverRefusalMessage, refusalForCode, startCheckout,
   pageSwitchOn, euLineSwitchOn, renderPicker,
 } from './lib/amount-picker.mjs';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const LIMIT_500 = 50000; // $500 purchase limit, minor units (an assumed value for these tests)
 
@@ -236,19 +237,19 @@ function gitSandboxEnv(sandbox) {
 }
 
 function copyTree(root = ROOT) {
-  const dir = mkdtempSync(join(tmpdir(), 'amount-picker-'));
-  mkdirSync(join(dir, 'home'));
-  writeFileSync(join(dir, 'home', 'empty.gitconfig'), '');
-  const listed = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000, env: gitSandboxEnv(dir) });
-  if (listed.status !== 0) throw new Error('git ls-files failed in the copy root');
-  for (const rel of listed.stdout.split('\0').filter(Boolean)) {
-    const from = join(root, rel);
-    if (!existsSync(from)) continue; // a tracked file deleted in the work tree is not copied
-    const to = join(dir, rel);
-    mkdirSync(dirname(to), { recursive: true });
-    cpSync(from, to);
-  }
-  return dir;
+  return builtFolder(tmpdir(), 'amount-picker-', dir => {
+    mkdirSync(join(dir, 'home'));
+    writeFileSync(join(dir, 'home', 'empty.gitconfig'), '');
+    const listed = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000, env: gitSandboxEnv(dir) });
+    if (listed.status !== 0) throw new Error('git ls-files failed in the copy root');
+    for (const rel of listed.stdout.split('\0').filter(Boolean)) {
+      const from = join(root, rel);
+      if (!existsSync(from)) continue; // a tracked file deleted in the work tree is not copied
+      const to = join(dir, rel);
+      mkdirSync(dirname(to), { recursive: true });
+      cpSync(from, to);
+    }
+  });
 }
 // Each child gets its own home and temp folder inside the copy, so nothing it writes reaches the machine's profile; the heap is capped.
 const envWith = (dir, extra) => {

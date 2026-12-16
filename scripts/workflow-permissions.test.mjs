@@ -10,18 +10,19 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const childEnv = dir => { const home = join(dir, '.sandbox-home'); mkdirSync(home, { recursive: true }); return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home }; };
 
 // The tracked files of this tree in a throwaway repository (surface-check reads the tracked files with git).
 function surfaceCopy() {
-  const dir = mkdtempSync(join(tmpdir(), 'rule11-'));
-  const env = childEnv(dir);
-  const files = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).stdout.split('\0').filter(Boolean);
-  for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
-  for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
-  return dir;
+  return builtFolder(tmpdir(), 'rule11-', dir => {
+    const env = childEnv(dir);
+    const files = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).stdout.split('\0').filter(Boolean);
+    for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
+    for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
+  });
 }
 // One probe workflow, staged so that git lists it, then the real gate on the copy. Returns the exit status and the output.
 function gateWith(dir, yaml) {
@@ -241,9 +242,9 @@ test('rule 11 reads a CRLF workflow: a clean job passes, and a job that does not
 // The test entry (scripts/test.mjs): its list is built from the workflows, and its checks run before any test. Each leg runs the exported
 // pure parts on a fixture tree under the OS temp folder, which the leg removes itself; the entry is imported, so nothing runs.
 function entryFixture(files) {
-  const root = mkdtempSync(join(tmpdir(), 'test-entry-'));
-  for (const [p, body] of Object.entries(files)) { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), body); }
-  return root;
+  return builtFolder(tmpdir(), 'test-entry-', root => {
+    for (const [p, body] of Object.entries(files)) { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), body); }
+  });
 }
 
 test('the test entry reports a test file a workflow names that is missing on disk', async () => {
@@ -324,9 +325,9 @@ const EXITS_IN_SECOND = "import test from 'node:test';\ntest('first', () => {});
 const HEALTHY = "import test from 'node:test';\ntest('runs', () => {});\ntest('skipped one', { skip: 'why' }, () => {});\n";
 // A fixture folder of the given files, removed by the caller.
 function fixtureRoot(files) {
-  const dir = mkdtempSync(join(tmpdir(), 'wave-fixture-'));
-  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
-  return dir;
+  return builtFolder(tmpdir(), 'wave-fixture-', dir => {
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+  });
 }
 
 test('expectedNames reads each plain-string top-level test, decodes its escapes, and leaves out a template name and an indented call', async () => {

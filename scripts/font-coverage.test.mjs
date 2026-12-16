@@ -36,6 +36,7 @@ import { glyphSets, coverageGaps, facesOf, fileUrlsOf, asksForLayoutFeature, THA
 import { cutSet, BASELINE } from './font-subset.mjs';
 import * as fontSubset from './font-subset.mjs';
 import * as fontCoverage from './lib/font-coverage.mjs';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'web');
@@ -183,10 +184,10 @@ test('a font re-cut keeps fonts.css in step with the file it renames: a styleshe
 
 // A copy of the scripts and web folders, so the subsetter can run on a stylesheet this test edits without touching the real web/.
 function siteCopy() {
-  const dir = mkdtempSync(join(tmpdir(), 'font-site-'));
-  cpSync(join(ROOT, 'scripts'), join(dir, 'scripts'), { recursive: true });
-  cpSync(join(ROOT, 'web'), join(dir, 'web'), { recursive: true });
-  return dir;
+  return builtFolder(tmpdir(), 'font-site-', dir => {
+    cpSync(join(ROOT, 'scripts'), join(dir, 'scripts'), { recursive: true });
+    cpSync(join(ROOT, 'web'), join(dir, 'web'), { recursive: true });
+  });
 }
 // One hash for a folder's files and their names, so an unchanged folder compares equal and a changed, added or removed file does not. Each file is read from the entry the walk
 // returned, with no stat before the read (CodeQL js/file-system-race): a file that vanishes mid-walk fails the read loudly rather than hashing a stale answer.
@@ -652,10 +653,10 @@ test('every font file carries every character the pages render inside its unicod
 
 // A copy of web/ in a temp folder, with a function to edit it. The copy shares no file with the real tree.
 function webCopy(edit) {
-  const dir = mkdtempSync(join(tmpdir(), 'font-coverage-'));
-  cpSync(WEB, join(dir, 'web'), { recursive: true });
-  edit(join(dir, 'web'));
-  return dir;
+  return builtFolder(tmpdir(), 'font-coverage-', dir => {
+    cpSync(WEB, join(dir, 'web'), { recursive: true });
+    edit(join(dir, 'web'));
+  });
 }
 
 test('RED PROOF: a page that renders a character the cut files dropped fails the check naming the character, the face and the page', () => {
