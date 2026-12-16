@@ -7,7 +7,7 @@ import { t as catalogueText } from './lib/i18n-catalogue.mjs';
 import { TEXT_KEYS, PRESETS, amountText, parseOther as parseOtherLib, startCheckout as startCheckoutLib } from './lib/amount-picker.mjs';
 import { pickerScriptHtml } from './lib/picker-script.mjs';
 import { inlineScripts, cspHash } from './lib/csp-hashes.mjs';
-import { readFileSync, existsSync, mkdtempSync, rmSync, cpSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, rmSync, cpSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
@@ -1058,4 +1058,50 @@ test('the Thai hint holds the value of topup.other, with the same no-break space
   const hint = TH['topup.other-hint'];
   assert.ok(hint.includes(TH['topup.other']), 'the Thai hint contains the value of topup.other');
   assert.equal(hint, 'พิมพ์จำนวนเงินเป็นดอลลาร์เต็มเพื่อเลือก “อื่น\u00a0ๆ”', 'the Thai hint is the line of the design');
+});
+
+// The review's three lines, the pages that link to the top-up page, and the review with the EU line switch off.
+const reviewOrder = copy => [copy['topup.review.pay'].replace('[amount]', '$50'), copy['topup.review.credit'].replace('[amount]', '$50'), copy['topup.review.expiry']];
+
+test('shows the review page with "Amount: $50 (before any tax)", the credit granted and the 12-month expiry', () => {
+  for (const [html, copy] of [[builtTopup(), EN], [builtThai(), TH]]) {
+    const dom = submit(runPicker(pickerScriptBody(html), pickerDom('5000', '')));
+    assert.deepEqual(reviewLines(dom.doc.replaced[0].new), reviewOrder(copy), 'the amount, the credit and the expiry lines, in that order, from the catalogue');
+  }
+});
+
+// Every file under a folder, relative to it, from the folder's own listing.
+const filesUnder = dir => readdirSync(dir, { recursive: true, withFileTypes: false }).map(String).filter(f => statSync(join(dir, f)).isFile());
+
+test('builds no page, serves none and links to none from any page when the page switch is off', () => {
+  const dir = copyTree();
+  try {
+    const built = build(dir, {});
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    const pages = filesUnder(join(dir, 'web')).filter(f => f.endsWith('.html'));
+    assert.ok(pages.includes('pricing.html') && pages.includes(join('th', 'pricing.html')), 'the walk read both languages\' pricing pages: ' + pages.length + ' pages');
+    for (const f of [...pages, 'sitemap.xml']) assert.doesNotMatch(readFileSync(join(dir, 'web', f), 'utf8'), /top-up/, f + ' names the top-up page');
+    assert.equal(filesUnder(join(dir, 'web')).some(f => f.includes('top-up')), false, 'no top-up file is served');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const on = copyTree();
+  try {
+    const built = build(on, { KOLWEN_TOPUP: '1' });
+    assert.equal(built.status, 0, built.stdout + built.stderr);
+    const named = filesUnder(join(on, 'web')).filter(f => f.endsWith('.html') && /top-up/.test(readFileSync(join(on, 'web', f), 'utf8')));
+    assert.deepEqual(named.sort(), [join('th', 'top-up.html'), 'top-up.html'].sort(), 'with the switch on, only the two top-up pages name the path');
+  } finally { rmSync(on, { recursive: true, force: true }); }
+});
+
+// A review element as a plain shape: tag, class, id, attributes, tab stop, text and children, in order.
+const shapeOf = el => ({ tag: el.tag, className: el.className, id: el.id, attrs: { ...el.attrs }, tabIndex: el.tabIndex, text: el.textContent, children: el.children.map(shapeOf) });
+
+test('leaves the review page whole, with no other element moved, when the EU line switch is off', () => {
+  for (const [offHtml, onHtml] of [[builtTopup(), builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })], [builtThai(), builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })]]) {
+    const off = shapeOf(submit(runPicker(pickerScriptBody(offHtml), pickerDom('5000', ''))).doc.replaced[0].new);
+    const onRaw = submit(runPicker(pickerScriptBody(onHtml), pickerDom('5000', ''))).doc.replaced[0].new;
+    assert.equal(reviewEuLines(onRaw).length, 1, 'the switch-on review carries the one EU line');
+    const on = shapeOf(onRaw);
+    const onMinusEu = { ...on, children: on.children.filter(c => !(c.tag === 'p' && c.className === 'eu-line')) };
+    assert.deepEqual(off, onMinusEu, 'the switch-off review equals the switch-on review minus the EU line');
+  }
 });
