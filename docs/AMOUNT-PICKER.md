@@ -32,7 +32,7 @@ Decided since the first draft (section 7 gives each in full):
 
 - The picker is one control. It asks for one amount and passes that amount on.
 - It is built and dark. The component, its parser and the served script are in `scripts/lib/`, the page is `web-src/pages/topup.html`, and its `topup.*` keys are in `web-src/i18n/`. Nothing is served until the page switch is turned on.
-- It stays behind the page switch and the EU line switch, both off by default. The billing service is not designed here, and section 6 still has typing rows that no test in `scripts/amount-picker.test.mjs` carries yet.
+- It stays behind the page switch and the EU line switch, both off by default. The billing service is not designed here, and section 6 still has typing rows that no test in `scripts/amount-picker.test.mjs` carries yet; rows 34 and 41 are carried by the browser leg in `scripts/rendered-check.mjs`.
 - Until the page switch is turned on, the pricing page keeps its current text: the purchase terms are a draft pending legal review, and nothing can be bought yet.
 
 ## 2. Where it lives

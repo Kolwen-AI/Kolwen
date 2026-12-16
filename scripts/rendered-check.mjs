@@ -800,6 +800,78 @@ function legRadioValues() {
   return [...document.querySelectorAll('input[type=radio][name=amount]')].map(r => r.value);
 }
 
+// ---- Typing (the typing rows of section 6 of the amount picker design): the same leg, on a fresh load of each page after its walk.
+// Pure judge for the typing row that keeps focus and the caret in the amount field when typing selects Other: focus stays in the field, the caret stands
+// right after the character typed (not at the end of the text), the value is what was typed, and Other is checked. Returns the reasons it fails.
+export function judgeTyping34(s) {
+  const fails = [];
+  if (!s.focusIsField) fails.push("focus left the amount field");
+  if (s.selectionStart !== s.caretAfter || s.selectionEnd !== s.caretAfter) fails.push("caret at " + s.selectionStart + "-" + s.selectionEnd + ", expected " + s.caretAfter);
+  if (s.value !== s.expectedValue) fails.push("value " + JSON.stringify(s.value) + ", expected " + JSON.stringify(s.expectedValue));
+  if (!s.otherChecked) fails.push("Other is not checked");
+  return fails;
+}
+// Pure judge for the typing row that exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other.
+// The reads come from the browser (Accessibility.getPartialAXTree per radio). A radio not read, or read with no checked state, is a FAIL.
+export function judgeRadios41(reads, groupCount) {
+  const fails = [];
+  if (reads.length !== groupCount) fails.push("read " + reads.length + " radios of " + groupCount + " in the group");
+  const unread = reads.filter(r => r.role !== "radio" || r.checked === undefined).length;
+  if (unread) fails.push(unread + " radio(s) not read as a radio with a checked state");
+  for (const r of reads) {
+    if (r.checked === undefined) continue;
+    if (r.value === "other" && r.checked !== true) fails.push("Other is not checked in the accessibility tree");
+    if (r.value !== "other" && r.checked !== false) fails.push("preset " + r.value + " is checked in the accessibility tree");
+  }
+  return fails;
+}
+const TYPING_34 = "keeps focus and the caret in the amount field when typing selects Other";
+const TYPING_41 = "exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other";
+// One key press that types one character, through Input.dispatchKeyEvent, as the browser sees a key.
+async function typeKey(page, ch) {
+  await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: ch, text: ch, unmodifiedText: ch });
+  await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: ch });
+}
+async function typingPage(page, lang, lines, failures, path, url) {
+  await page.goto(url);
+  await pause(300);
+  const fail = (row, why) => { const line = "FAIL focus " + lang + " typing: " + row + ": " + why.join("; "); lines.push(line); failures.push({ page: path, lang, check: "focus", detail: line }); };
+  const pass = (row, state) => lines.push("FOCUS typing " + lang + " " + row + " " + JSON.stringify(state));
+  const radioValues = await page.evaluate(`(${legRadioValues.toString()})()`);
+  // Keeps focus and the caret in the amount field when typing selects Other: a preset chosen, focus in the field, typed "19", the caret moved one left, one more character typed there.
+  await page.evaluate(`(() => { document.querySelector('input[name=amount][value="2000"]').click(); document.getElementById("amount-other").focus(); })()`);
+  await typeKey(page, "1"); await typeKey(page, "9");
+  // ArrowLeft is not in the key table of rendered-header.mjs, so its key code is given here.
+  await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37, nativeVirtualKeyCode: 37 });
+  await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37, nativeVirtualKeyCode: 37 });
+  await typeKey(page, "5");
+  const s34 = await page.evaluate(`(() => { var f = document.getElementById("amount-other"); return { focusIsField: document.activeElement === f, selectionStart: f.selectionStart, selectionEnd: f.selectionEnd, value: f.value, otherChecked: !!document.querySelector('input[name=amount][value="other"]').checked }; })()`);
+  const state34 = { ...s34, caretAfter: 2, expectedValue: "159" };
+  const why34 = judgeTyping34(state34);
+  if (why34.length) fail(TYPING_34, why34); else pass(TYPING_34, state34);
+  // Row 41: a preset chosen before, then typing selects Other; the browser reads every radio of the group.
+  // Exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other: a fresh load, a preset chosen, typed once.
+  await page.goto(url);
+  await pause(300);
+  await page.evaluate(`(() => { document.querySelector('input[name=amount][value="2000"]').click(); document.getElementById("amount-other").focus(); })()`);
+  await typeKey(page, "1");
+  const doc = await page.send("DOM.getDocument", { depth: 0 });
+  const { nodeIds } = await page.send("DOM.querySelectorAll", { nodeId: doc.root.nodeId, selector: "input[type=radio][name=amount]" });
+  const reads = [];
+  for (const nodeId of nodeIds) {
+    const { attributes } = await page.send("DOM.getAttributes", { nodeId });
+    const attrs = {};
+    for (let i = 0; i + 1 < attributes.length; i += 2) attrs[attributes[i]] = attributes[i + 1];
+    const { nodes } = await page.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false });
+    const node = nodes && nodes[0];
+    const prop = node && (node.properties || []).find(p => p.name === "checked");
+    const checked = prop ? (prop.value.value === true || prop.value.value === "true") : undefined;
+    reads.push({ value: attrs.value, role: node && node.role ? node.role.value : undefined, checked });
+  }
+  const why41 = judgeRadios41(reads, radioValues.length);
+  if (why41.length) fail(TYPING_41, why41); else pass(TYPING_41, reads);
+  return { radioValues };
+}
 // The focus leg: a copy of the tree, served, both languages. A language that throws is one FAIL line and the other language still runs.
 // The copy is removed in every case, even when the server's close rejects (the close error is rethrown after the removal).
 export async function focusLeg(browser, root, { makeCopy = switchOnCopy } = {}) {
@@ -816,6 +888,7 @@ export async function focusLeg(browser, root, { makeCopy = switchOnCopy } = {}) 
         await page.goto(server.origin + path);
         await pause(300);
         const judged = await legPage(page, lang, lines, failures, path);
+        await typingPage(page, lang, lines, failures, path, server.origin + path);
         lines.push('COUNT focus ' + lang + ' ' + judged + ' controls judged');
       } catch (e) {
         const line = 'FAIL focus ' + lang + ' page: the leg threw, so its readings are missing: ' + reportField(String(e && e.message ? e.message : e)).slice(0, 160);

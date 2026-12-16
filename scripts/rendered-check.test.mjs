@@ -1698,3 +1698,21 @@ test('builtFolder writes one stderr line naming the folder when its removal fail
     assert.equal(captured.split('\n').filter(l => l.includes(made)).length, 1, 'one stderr line names the folder: ' + captured);
   } finally { process.stderr.write = realWrite; rmSync(root, { recursive: true, force: true }); }
 });
+
+// The typing judges of the focus leg: the pure judge of each typing row of section 6 of the amount picker design, by the row's own name.
+import { judgeTyping34, judgeRadios41 } from './rendered-check.mjs';
+const GOOD_34 = { focusIsField: true, selectionStart: 2, selectionEnd: 2, caretAfter: 2, value: '159', expectedValue: '159', otherChecked: true };
+test('keeps focus and the caret in the amount field when typing selects Other', () => {
+  assert.deepEqual(judgeTyping34(GOOD_34), [], 'the state a correct page leaves passes');
+  assert.match(judgeTyping34({ ...GOOD_34, selectionStart: 3, selectionEnd: 3 }).join(), /caret at 3-3, expected 2/, 'a caret at the end of the text fails');
+  assert.match(judgeTyping34({ ...GOOD_34, focusIsField: false }).join(), /focus left the amount field/, 'focus that left the field fails');
+  assert.match(judgeTyping34({ ...GOOD_34, otherChecked: false }).join(), /Other is not checked/, 'Other not checked fails');
+});
+const RADIOS_OK = [{ value: '2000', role: 'radio', checked: false }, { value: '5000', role: 'radio', checked: false }, { value: '10000', role: 'radio', checked: false }, { value: '20000', role: 'radio', checked: false }, { value: 'other', role: 'radio', checked: true }];
+test('exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other', () => {
+  assert.deepEqual(judgeRadios41(RADIOS_OK, 5), [], 'the state a correct page exposes passes');
+  assert.match(judgeRadios41(RADIOS_OK.slice(0, 4), 5).join(), /read 4 radios of 5/, 'a radio not read fails, it is never a pass');
+  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: true } : r)), 5).join(), /preset 5000 is checked/, 'a preset still checked fails');
+  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === 'other' ? { ...r, checked: false } : r)), 5).join(), /Other is not checked/, 'Other not checked fails');
+  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: undefined } : r)), 5).join(), /1 radio\(s\) not read/, 'a radio without a checked state fails');
+});
