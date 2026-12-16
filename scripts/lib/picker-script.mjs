@@ -117,6 +117,19 @@ form.addEventListener("submit", function (e) {
   }
   review(amountMinor);
 });
+
+// Typing in the amount field selects Other, through the same check as choosing its radio. No focus, no click and no write to the field.
+function chooseOther() {
+  var other = form.querySelector('input[name=amount][value="other"]');
+  if (other && !other.checked) other.checked = true;
+}
+field.addEventListener("input", function () {
+  if (field.value !== "") chooseOther();
+});
+// Choosing a preset clears the field's error and keeps the typed text.
+form.addEventListener("change", function (e) {
+  if (e.target && e.target.name === "amount" && e.target.value !== "other") clearError();
+});
 })();
 </script>`;
 }

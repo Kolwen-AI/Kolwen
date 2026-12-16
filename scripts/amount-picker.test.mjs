@@ -367,9 +367,19 @@ function pickerDom(radioValue, fieldValue) {
   const field = mk('input');
   field.id = 'amount-other';
   field.value = fieldValue;
-  const radios = ['2000', '5000', '10000', '20000', 'other'].map(v => ({ value: v, checked: v === radioValue, focus() {} }));
+  // The radios form one group: checking one unchecks the others, as the browser does.
+  let groupChecked = radioValue;
+  const radios = ['2000', '5000', '10000', '20000', 'other'].map(v => ({
+    value: v, name: 'amount', focus() {}, listeners: {},
+    addEventListener(t, f) { (this.listeners[t] ||= []).push(f); },
+    get checked() { return groupChecked === v; },
+    set checked(x) { if (x) groupChecked = v; else if (groupChecked === v) groupChecked = null; },
+  }));
   const fieldset = mk('fieldset');
-  form.querySelector = sel => (sel === 'fieldset' ? fieldset : sel === 'input[name=amount]:checked' ? radios.find(r => r.checked) || null : null);
+  form.querySelector = sel => (sel === 'fieldset' ? fieldset
+    : sel === 'input[name=amount]:checked' ? radios.find(r => r.checked) || null
+    : sel === 'input[name=amount][value="other"]' ? radios.find(r => r.value === 'other') || null
+    : null);
   form.closest = sel => (sel === 'section' ? section : null);
   section.querySelector = form.querySelector;
   doc.querySelector = sel => (sel === '.amount-picker form' ? form : null);
@@ -943,4 +953,51 @@ test('refuses a full-width character that is not a digit with the malformed-entr
   const r = parseOtherLib('\uFF13\uFF21', { limitMinor: null });
   assert.equal(r.ok, false);
   assert.equal(r.messageKey, 'topup.error.format');
+});
+
+// Section 6, rows 33 to 43 (the ones written here): typing in the amount field selects Other, on the built script in the stub.
+const typeInto = (dom, text, extra = {}) => {
+  dom.field.value = text;
+  for (const f of dom.field.listeners.input || []) f({ inputType: 'insertText', isComposing: false, ...extra });
+  return dom;
+};
+const pickerRunFor = (radioValue, fieldValue) => runPicker(pickerScriptBody(pickerScriptHtml({ copy: EN, euOn: false })), pickerDom(radioValue, fieldValue));
+const otherChecked = dom => dom.radios.find(r => r.value === 'other').checked;
+
+test('selects Other and clears the preset when the customer types into the amount field', () => {
+  const dom = typeInto(pickerRunFor('2000', ''), '3');
+  assert.equal(otherChecked(dom), true, 'Other is selected');
+  assert.equal(dom.radios[0].checked, false, 'the preset is cleared');
+});
+
+test('selects nothing when the amount field only receives focus', () => {
+  const dom = pickerRunFor(null, '');
+  for (const f of dom.field.listeners.focus || []) f({});
+  assert.equal(dom.radios.some(r => r.checked), false, 'no radio is checked by focus alone');
+});
+
+test('keeps Other selected when the customer empties the amount field', () => {
+  const dom = typeInto(typeInto(pickerRunFor(null, ''), '3'), '');
+  assert.equal(otherChecked(dom), true, 'Other stays selected after the field is emptied');
+});
+
+test('selects Other on paste and on the first input of a composition', () => {
+  assert.equal(otherChecked(typeInto(pickerRunFor(null, ''), '35', { inputType: 'insertFromPaste' })), true, 'paste selects Other');
+  assert.equal(otherChecked(typeInto(pickerRunFor(null, ''), '3', { inputType: 'insertCompositionText', isComposing: true })), true, 'the first composition input selects Other');
+});
+
+test('keeps the typed text, removes its error and sends the preset when a preset is chosen', () => {
+  const dom = submit(pickerRunFor('other', '5'));
+  assert.ok(dom.doc.byId['amount-error'], 'the minimum error is shown first');
+  const preset = dom.radios[1];
+  preset.checked = true;
+  for (const f of dom.form.listeners.change || []) f({ target: preset });
+  assert.equal(dom.doc.byId['amount-error'] ?? null, null, 'the field error is removed when a preset is chosen');
+  assert.equal(dom.field.value, '5', 'the typed text is kept');
+});
+
+test('adds no text to any live region when the customer types into the amount field', () => {
+  const dom = typeInto(pickerRunFor(null, ''), '3');
+  assert.equal(dom.doc.inserted.length, 0, 'nothing is inserted into the page');
+  assert.equal(dom.doc.replaced.length, 0, 'nothing is replaced on the page');
 });
