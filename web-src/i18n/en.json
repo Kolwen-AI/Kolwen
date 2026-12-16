@@ -164,13 +164,13 @@
       "description": "The providers that process data for Kolwen, what each one does and where."
     },
     "title": "Subprocessors",
-    "intro": "These are the providers that process personal data of Kolwen's customers on Kolwen's behalf: what each one does, where it processes the data, the basis for any transfer abroad, and the data processing agreement it is under. Paddle is listed for transparency: it acts as its own controller for purchase data. Each row takes effect on the day that row's provider first holds a customer's data. Until then the row says so.",
+    "intro": "These are the providers that process personal data of Kolwen's customers on Kolwen's behalf: what each one does, where it processes the data, the transfer terms its own agreement offers, and the data processing agreement it is under. Paddle is listed for transparency: it acts as its own controller for purchase data. The transfer column states what each provider's own agreement offers, not the basis Kolwen relies on for a transfer. Each row takes effect on the day that row's provider first holds a customer's data. Until then the row says so.",
     "columns": {
       "provider": "Provider",
       "purpose": "Purpose",
       "data": "Personal data",
       "where": "Where it is processed",
-      "basis": "Transfer basis",
+      "basis": "Transfer terms in the provider's agreement",
       "retention": "How long it is kept",
       "dpa": "Data processing agreement",
       "from": "From"
