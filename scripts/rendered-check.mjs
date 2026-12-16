@@ -48,9 +48,10 @@
 // Usage: node scripts/rendered-check.mjs [--web <dir>] [--only reflow,zoom,csp,theme,contrast,lineheight,measure,glyphs,skip,header,keys] [--no-headers]
 import { isMainModule } from './lib/entry-guard.mjs'; // by real path: a run through a junction or a symlink still runs
 import { fileURLToPath } from 'node:url';
+import { appendFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { htmlPages } from './lib/web-files.mjs';
-import { findRoute, launchBrowser, foreignCookies, EXIT_NOT_RUN_HERE, NAME_NOT_RESOLVED } from './lib/browser.mjs';
+import { findRoute, launchBrowser, foreignCookies, EXIT_NOT_RUN_HERE, NAME_NOT_RESOLVED, startTimings, startLine, startSummary } from './lib/browser.mjs';
 import { READING } from './lib/layout-tokens.mjs';
 import { parseColor } from './lib/contrast.mjs';
 import { reportField } from './lib/report-field.mjs';
@@ -939,6 +940,16 @@ export async function runChecks({ webDir, browser, checks, headers, root, focusO
   return got;
 }
 
+// One line per browser start (each attempt), on stdout, and the same rows in the step summary when GITHUB_STEP_SUMMARY names a file. A write failure is reported on stderr only.
+let printedStarts = 0;
+function reportStarts() {
+  const recs = startTimings.slice(printedStarts);
+  printedStarts = startTimings.length;
+  for (const r of recs) console.log(startLine(r));
+  const summary = process.env.GITHUB_STEP_SUMMARY;
+  if (recs.length && summary) { try { appendFileSync(summary, startSummary(recs)); } catch (e) { console.error('rendered-check: the step summary could not be written: ' + reportField(e && e.message ? e.message : e)); } }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const take = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
@@ -960,7 +971,8 @@ async function main() {
     }
     return;
   }
-  const browser = await launchBrowser({ route });
+  let browser;
+  try { browser = await launchBrowser({ route }); } finally { reportStarts(); }
   try {
     const { failures, measured, notes } = await runChecks({ webDir, browser, checks, headers: !args.includes('--no-headers'), root });
     for (const f of failures) console.log(failLine(f));
