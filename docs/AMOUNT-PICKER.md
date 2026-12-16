@@ -94,6 +94,7 @@ Each text below becomes a key in both language files, following the rule in `CON
 - Server-refused message: **"We could not use this amount. Choose again."**
 - Malformed-entry message, shown as the field error: **"Enter whole dollars, for example 50."**
 - Submitting status: **"Sending your choice."**
+- Hint under the amount field, shown from page load in every state, the error going under it: **"Type a whole-dollar amount to choose Other."** (English, `topup.other-hint`), and **"พิมพ์จำนวนเงินเป็นดอลลาร์เต็มเพื่อเลือก “อื่น ๆ”"** (Thai). The hint is visible text, not a live region, and it is the first id in the field's description.
 
 Review page lines:
 
