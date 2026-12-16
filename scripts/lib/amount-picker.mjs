@@ -48,8 +48,10 @@ export const euLineSwitchOn = env => (env && env.KOLWEN_TOPUP_EU) === '1';
 // Codes: 'format' (not whole dollars, or unusable), 'below_minimum', 'above_limit'. messageKey is a TEXT_KEYS entry.
 export function parseOther(text, { limitMinor } = {}) {
   const fail = (code, messageKey) => ({ ok: false, code, messageKey });
-  const digits = String(text ?? '');
-  if (digits === '') return fail('format', 'topup.error.format');
+  const raw = String(text ?? '');
+  if (raw === '') return fail('format', 'topup.error.format');
+  // Rule 2: full-width (U+FF10 to U+FF19) and Thai (U+0E50 to U+0E59) digits read as the ASCII digit of the same value. Nothing else is mapped.
+  const digits = raw.replace(/[０-９๐-๙]/g, c => String.fromCharCode(48 + (c.charCodeAt(0) & 0xF)));
   if (!/^[0-9]+$/.test(digits)) return fail('format', 'topup.error.format');
   if (digits.length > 1 && digits[0] === '0') return fail('format', 'topup.error.format');
   const limitKnown = Number.isSafeInteger(limitMinor);

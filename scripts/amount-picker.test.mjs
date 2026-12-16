@@ -925,3 +925,22 @@ test('a focused control below the opacity floor is not visibly focused, and one 
   assert.equal(focusVisible(at(0.33), unfocused), true, 'opacity 0.33 passes the floor, and the outline counts as today');
   assert.equal(focusVisible(at(0.01), unfocused), false, 'opacity 0.01 is refused');
 });
+
+// Section 6, rows 24 to 27: the digits. Full-width and Thai digits read as their ASCII value; nothing else is mapped.
+test('accepts full-width digits in the Other amount as whole dollars', () => {
+  assert.deepEqual(parseOtherLib('\uFF13\uFF15', { limitMinor: null }), { ok: true, amountMinor: 3500 });
+});
+
+test('accepts Thai digits in the Other amount as whole dollars', () => {
+  assert.deepEqual(parseOtherLib('\u0E53\u0E55', { limitMinor: null }), { ok: true, amountMinor: 3500 });
+});
+
+test('accepts a mix of ASCII and full-width digits in the Other amount', () => {
+  assert.deepEqual(parseOtherLib('3\uFF15', { limitMinor: null }), { ok: true, amountMinor: 3500 });
+});
+
+test('refuses a full-width character that is not a digit with the malformed-entry message', () => {
+  const r = parseOtherLib('\uFF13\uFF21', { limitMinor: null });
+  assert.equal(r.ok, false);
+  assert.equal(r.messageKey, 'topup.error.format');
+});
