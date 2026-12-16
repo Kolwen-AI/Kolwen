@@ -4,13 +4,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reEscape } from './lib/re-escape.mjs';
 import { READING } from './lib/layout-tokens.mjs';
 import { sectionIds, headingText } from './lib/legal-render.mjs';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 // CodeRabbit 4638814826: a slug collision fails the render. A positional suffix would give a later heading a new fragment, and a heading inserted above would move an existing one.
 test('CodeRabbit 4638814826: two headings that slug alike fail the render, and a heading inserted above them is refused, so no fragment moves', () => {
@@ -781,13 +782,14 @@ test('the CLI: a style-src-elem without the hashes fails --check naming it, --wr
 });
 
 // surface-check rule 13 judges the EFFECTIVE directive too. It reads the tracked files with git, so it runs in a throwaway repository of them.
-function surfaceCopy() {
-  const dir = mkdtempSync(join(tmpdir(), 'surface-'));
-  const env = childEnv(dir);
-  const files = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).stdout.split('\0').filter(Boolean);
-  for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
-  for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
-  return dir;
+// The folder is removed when the copy or a git step throws (builtFolder); a test may pass its own list of files.
+function surfaceCopy(list) {
+  return builtFolder(tmpdir(), 'surface-', dir => {
+    const env = childEnv(dir);
+    const files = list ?? spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).stdout.split('\0').filter(Boolean);
+    for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
+    for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
+  });
 }
 const surface = dir => spawnSync(process.execPath, ['--max-old-space-size=2048', join(dir, 'scripts/surface-check.mjs')], { encoding: 'utf8', timeout: 120000, cwd: dir, env: childEnv(dir) });
 
@@ -1405,4 +1407,18 @@ test('surface-check rule 13 hashes the <style> of a shipped SVG: a policy withou
     const b = surface(dir);
     assert.equal(b.status, 0, 'the committed policy passes: ' + b.stdout + b.stderr);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// surfaceCopy removes the folder it made when a listed file cannot be read, and the read error comes back to the caller.
+test('surfaceCopy removes the folder it made when a listed file cannot be read, and throws that read error', () => {
+  const own = mkdtempSync(join(tmpdir(), 'surface-own-'));
+  const saved = { TEMP: process.env.TEMP, TMP: process.env.TMP, TMPDIR: process.env.TMPDIR };
+  try {
+    for (const k of Object.keys(saved)) process.env[k] = own;
+    assert.throws(() => surfaceCopy(['no/such/file.txt']), /ENOENT/);
+    assert.deepEqual(readdirSync(own), [], 'no folder is left in the temp folder');
+  } finally {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    rmSync(own, { recursive: true, force: true });
+  }
 });

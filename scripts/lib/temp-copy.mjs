@@ -17,6 +17,16 @@ export function makeOwnFolder(root, prefix) {
   }
 }
 
+// Makes a folder, runs build(folder), and returns the folder for its caller to remove. When build throws, the folder is removed and the same error is rethrown.
+export function builtFolder(root, prefix, build) {
+  const dir = makeOwnFolder(root, prefix);
+  try { build(dir); } catch (e) {
+    try { removeOwnFolder(dir); } catch { /* a failing removal never hides the build's error */ }
+    throw e;
+  }
+  return dir;
+}
+
 export function removeOwnFolder(path) {
   if (!made.has(path)) throw new Error('refused: this module did not make ' + path);
   const base = made.get(path);

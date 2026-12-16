@@ -1649,3 +1649,32 @@ test('the arrow walk leaves a preset checked when Other sits in the middle, from
     assert.notEqual(checked, 'other', `from ${landed}: the radio left checked is a preset`);
   }
 });
+
+test('builtFolder removes its folder and rethrows the same error when the build throws', async () => {
+  const { builtFolder } = await import('./lib/temp-copy.mjs');
+  const { mkdtempSync, existsSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(tmpdir(), 'built-root-'));
+  try {
+    const boom = new Error('the build failed');
+    let made = null;
+    assert.throws(() => builtFolder(root, 'built-', dir => { made = dir; throw boom; }), e => e === boom);
+    assert.ok(made, 'the build received its folder');
+    assert.equal(existsSync(made), false, 'the folder is removed');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('builtFolder returns a folder that exists when the build succeeds, and the caller removes it', async () => {
+  const { builtFolder, removeOwnFolder } = await import('./lib/temp-copy.mjs');
+  const { mkdtempSync, existsSync, rmSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(tmpdir(), 'built-root-'));
+  try {
+    const dir = builtFolder(root, 'built-', d => { writeFileSync(join(d, 'x.txt'), 'x'); });
+    assert.equal(existsSync(join(dir, 'x.txt')), true, 'the built file is there');
+    removeOwnFolder(dir);
+    assert.equal(existsSync(dir), false, 'the caller removes the folder it was given');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
