@@ -61,6 +61,8 @@ function main(argv) {
   const bad = argv.filter(a => !known.has(a));
   if (bad.length) { process.stderr.write(`unknown flag: ${bad.join(' ')}\n${USAGE}\n`); return 2; }
   if (argv.includes('-h') || argv.includes('--help')) { process.stdout.write(USAGE + '\n'); return 0; }
+  // No workflows folder means nothing names a test: say so in one line, rather than let readdirSync throw a stack.
+  if (!existsSync(join(ROOT, '.github', 'workflows'))) { process.stderr.write('no .github/workflows folder here, so no workflow names a test and none was run\n'); return 1; }
   const listed = [...namedTests()].sort();
   const problems = checkSet(listed);
   if (problems.length) { for (const p of problems) process.stderr.write(p + '\n'); process.stderr.write('no test was run: fix the list first\n'); return 1; }

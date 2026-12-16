@@ -277,3 +277,42 @@ test('the test entry reads a .yaml workflow as well as a .yml one', async () => 
     assert.ok(namedTests(root).has('scripts/yaml-only.test.mjs'), 'a test named only in a .yaml workflow is in the list');
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+// N3 (kw339 review): the test entry's reader of the workflow files. A comment line names no test; a bare file name names none, only a path with a slash does.
+// The fixture is a throwaway folder made here, and the reader runs on it, so the rows never read this repository's own workflows.
+test('namedTests skips a comment line that names a test file', async () => {
+  const { namedTests } = await import('./test.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'n3-comment-'));
+  try {
+    mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+    writeFileSync(join(dir, '.github/workflows/w.yml'), '# node scripts/quiet.test.mjs\n      - run: node scripts/loud.test.mjs\n');
+    const named = namedTests(dir);
+    assert.equal(named.has('scripts/quiet.test.mjs'), false, 'a comment line names no test');
+    assert.equal(named.has('scripts/loud.test.mjs'), true, 'a command line names its test');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('namedTests names only a test path with a slash, never a bare test file name', async () => {
+  const { namedTests } = await import('./test.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'n3-slash-'));
+  try {
+    mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+    writeFileSync(join(dir, '.github/workflows/w.yml'), '      - run: node probe.test.mjs\n      - run: node scripts/slashed.test.mjs\n');
+    const named = namedTests(dir);
+    assert.equal(named.has('probe.test.mjs'), false, 'a bare file name is not named');
+    assert.equal(named.has('scripts/slashed.test.mjs'), true, 'a path with a slash is named');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the test entry with no workflows folder prints one plain sentence and exits non-zero, with no stack', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'n3-bare-'));
+  try {
+    mkdirSync(join(dir, 'scripts/lib'), { recursive: true });
+    writeFileSync(join(dir, 'scripts/test.mjs'), readFileSync(join(ROOT, 'scripts/test.mjs')));
+    writeFileSync(join(dir, 'scripts/lib/entry-guard.mjs'), readFileSync(join(ROOT, 'scripts/lib/entry-guard.mjs')));
+    const r = spawnSync(process.execPath, [join(dir, 'scripts/test.mjs')], { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL', cwd: dir, env: childEnv(dir) });
+    assert.notEqual(r.status, 0, 'exits non-zero');
+    assert.match(r.stderr, /workflows/, 'names the missing folder');
+    assert.doesNotMatch(r.stderr, /ENOENT|\n\s+at /, 'prints no stack');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

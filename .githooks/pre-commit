@@ -1,5 +1,5 @@
 #!/bin/sh
-# This room's hook differs from the canon's published-code skeleton: the room has its test entry, scripts/test.mjs (the tests the workflows name, in waves), but this hook does not run it, because the whole set takes about 27 minutes; its gate is the secret gate, then surface-check.
+# This room's hook differs from the canon's published-code skeleton: the room has its test entry, scripts/test.mjs (the tests the workflows name, in waves), but this hook does not run it, because the whole set is too long for a hook; its gate is the secret gate, then surface-check.
 # Repo gate — wired as BOTH pre-commit and pre-push (identical bytes).
 # Runs the secret scan, then the same fail-loud check CI runs (.github/workflows/ci.yml, `surface` job).
 #
