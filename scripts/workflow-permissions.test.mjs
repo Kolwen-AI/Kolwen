@@ -325,7 +325,7 @@ const HEALTHY = "import test from 'node:test';\ntest('runs', () => {});\ntest('s
 // A fixture folder of the given files, removed by the caller.
 function fixtureRoot(files) {
   const dir = mkdtempSync(join(tmpdir(), 'wave-fixture-'));
-  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+  for (const [name, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, name)), { recursive: true }); writeFileSync(join(dir, name), text); }
   return dir;
 }
 
@@ -358,15 +358,17 @@ test('missingNames calls a file that reported only its own file name, or nothing
 test('missingNames passes a file whose every declared test was reported, a skipped one included', async () => {
   const { missingNames } = await entryModule();
   assert.deepEqual(missingNames({ 'scripts/d.test.mjs': ['runs', 'skipped one'] }, { 'scripts/d.test.mjs': ['runs', 'skipped one'] }), []);
+  const withBackslash = 'a' + String.fromCharCode(92) + 'b';
+  assert.deepEqual(missingNames({ 'scripts/f.test.mjs': [withBackslash] }, { 'scripts/f.test.mjs': [withBackslash] }), [], 'a test whose own name holds a backslash is reported under that name');
 });
 
 test('a wave whose file exits at import fails, though node exits 0, and names the file', async () => {
   const { runWaves } = await entryModule();
-  const root = fixtureRoot({ 'exits-at-import.test.mjs': EXITS_AT_IMPORT });
+  const root = fixtureRoot({ 'sub/exits-at-import.test.mjs': EXITS_AT_IMPORT });
   try {
-    const r = runWaves(['exits-at-import.test.mjs'], root);
+    const r = runWaves(['sub/exits-at-import.test.mjs'], root);
     assert.equal(r.failed, 1, JSON.stringify(r));
-    assert.deepEqual(r.problems, ['exits-at-import.test.mjs: reported no test of its own']);
+    assert.deepEqual(r.problems, ['sub/exits-at-import.test.mjs: reported no test of its own']);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

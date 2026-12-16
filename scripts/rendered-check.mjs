@@ -45,7 +45,7 @@
 //            same-language header button now shown, and leave the scroll position unchanged; the language already shown changes neither. LIMIT: the scroll is 200 px into the page, so a page shorter
 //            than 300 px fails as "cannot be read" rather than passing.
 //   Not checked here (C1 to C4 list them): the dark and light schemes for the header checks (default scheme only), the Tab after Enter into main, axe and the Nu checker, text spacing at 320 px, visual order after wrapping, the footer's language toggle, a throwing localStorage, and keyboard traps.
-// Usage: node scripts/rendered-check.mjs [--web <dir>] [--only reflow,zoom,csp,theme,contrast,lineheight,measure,glyphs,skip,header,keys] [--no-headers]
+// Usage: node scripts/rendered-check.mjs [--web <dir>] [--only reflow,zoom,csp,theme,contrast,lineheight,measure,glyphs,skip,header,keys,focus] [--no-headers]
 import { isMainModule } from './lib/entry-guard.mjs'; // by real path: a run through a junction or a symlink still runs
 import { fileURLToPath } from 'node:url';
 import { appendFileSync } from 'node:fs';
@@ -955,7 +955,7 @@ function reportStarts() {
 async function main() {
   const args = process.argv.slice(2);
   const take = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  if (args.includes('-h') || args.includes('--help')) { console.log('usage: node scripts/rendered-check.mjs [--web <dir>] [--only ' + ALL_CHECKS.join(',') + '] [--no-headers]\n  renders every page of web/ in a headless Chromium-family browser (on Windows the one inside WSL), in both languages: 320 px reflow, 200% text, no CSP violation, and the reading theme (ground, contrast per colour scheme, line heights, line length). KOLWEN_BROWSER names the binary.'); return; }
+  if (args.includes('-h') || args.includes('--help')) { console.log('usage: node scripts/rendered-check.mjs [--web <dir>] [--only ' + [...ALL_CHECKS, ...LEG_CHECKS].join(',') + '] [--no-headers]\n  renders every page of web/ in a headless Chromium-family browser (on Windows the one inside WSL), in both languages: 320 px reflow, 200% text, no CSP violation, and the reading theme (ground, contrast per colour scheme, line heights, line length). KOLWEN_BROWSER names the binary.'); return; }
   const known = new Set(['--web', '--only', '--no-headers', '-h', '--help']);
   const bad = args.find((a, i) => a.startsWith('-') && !known.has(a));
   if (bad) { console.error('unknown argument ' + bad); process.exitCode = 2; return; }
