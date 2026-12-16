@@ -1,6 +1,6 @@
 # Amount picker: design
 
-Status: the picker is built and dark on the feature branch. It sits behind a page switch and an EU line switch, both off by default, and nothing is served until the page switch is turned on. The billing service is not designed here.
+Status: the picker is built and dark. It sits behind a page switch and an EU line switch, both off by default, and nothing is served until the page switch is turned on. The billing service is not designed here.
 
 Scope: the control that lets a customer choose how much prepaid usage credit to buy, and the same control reused for a reload amount. It does not design the switches for pay-as-you-go, the monthly cap or auto-reload, and it does not design the billing service.
 
@@ -33,7 +33,7 @@ Decided since the first draft (section 7 gives each in full):
 - The picker is one control. It asks for one amount and passes that amount on.
 - It is built and dark. The component, its parser and the served script are in `scripts/lib/`, the page is `web-src/pages/topup.html`, and its `topup.*` keys are in `web-src/i18n/`. Nothing is served until the page switch is turned on.
 - It stays behind the page switch and the EU line switch, both off by default. The billing service is not designed here, and section 6 still has typing rows that no test in `scripts/amount-picker.test.mjs` carries yet.
-- Until then the pricing page keeps its current text: the purchase terms are a draft pending legal review, and nothing can be bought yet.
+- Until the page switch is turned on, the pricing page keeps its current text: the purchase terms are a draft pending legal review, and nothing can be bought yet.
 
 ## 2. Where it lives
 
@@ -88,7 +88,7 @@ Removed from the first draft: every state that rested on the monthly cap, includ
 
 Each text below becomes a key in both language files, following the rule in `CONTRIBUTING.md` (keys by page, in `web-src/i18n/en.json` and `web-src/i18n/th.json`, each a whole sentence). The Thai text is written later, by the site's own rule for Thai text. It is not written in this document.
 
-- The page keeps its own catalogue group, `topup`. The catalogue keys below sit in that group (for example `topup.legend`, `topup.other`, `topup.other.hint`, `topup.minimum`), not under `pricing`. The error, status, review and EU-line texts are keys in the same group.
+- The page keeps its own catalogue group, `topup`. The catalogue keys below sit in that group (for example `topup.legend`, `topup.other`, `topup.other-hint`, `topup.minimum`), not under `pricing`. The error, status, review and EU-line texts are keys in the same group.
 - Minimum message, shown before entry as an instruction and again as the error: **"The minimum is $20."**
 - Above-limit message, shown only when the limit is known: **"This amount is above the purchase limit. Choose a lower amount."** It names no number, so it reads the same whether or not the limit is known.
 - Server-refused message: **"We could not use this amount. Choose again."**
@@ -254,7 +254,7 @@ For the switches and the currency:
 
 28. `'builds the picker page in a test build, never deployed, when the page switch is on'`
 29. `'builds no page, serves none and links to none from any page when the page switch is off'`
-30. `'shows the EU line under the confirm button when the EU line switch is on'`
+30. `'with the EU line switch on, the served review shows the EU line under the confirm button'`
 31. `'leaves the review page whole, with no other element moved, when the EU line switch is off'`
 32. `'offers USD only and shows no currency choice on the picker'`
 
@@ -269,7 +269,7 @@ For typing in the amount field, in section 3.1:
 39. `'shows the field error again when the customer chooses Other with kept text that fails the parser'`
 40. `'shows no field error when the customer is still composing an amount with an input method'`
 41. `'exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other'`
-42. `'includes the topup.other.hint copy in the amount field description when the page loads'`
+42. `'includes the topup.other-hint copy in the amount field description when the page loads'`
 43. `'adds no text to any live region when the customer types into the amount field'`
 
 ## 7. Decisions
