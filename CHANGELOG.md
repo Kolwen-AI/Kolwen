@@ -212,7 +212,7 @@ the pointer to it.
 - The token helpers under `tools/` accept only `GITHUB_READ_TOKEN_KOLWEN_AI` and `GITHUB_TOKEN`; the bare old name `GITHUB_READ_TOKEN` is refused, with a refusal leg in the node and PowerShell tool tests.
 
 - A Dependabot pull request whose only change is a patch or minor bump of `wrangler` merges by itself once the checks the `main` ruleset requires have passed (`.github/workflows/dependabot-auto-merge.yml`). Every other bump waits for the maintainer. A merge made this way starts no new workflow run, so `deploy-check` does not start from it by itself; for that reason `deploy-check` now also runs once a day.
-- The Terms and the pricing page now state that bought credit expires 12 months after purchase, as the owner decided on 2026-11-28; this replaces the earlier "does not expire". The Terms passages are held pending counsel; the pricing page shows its text, marked pending counsel. The order in which credit is used, the treatment of a remainder below one cent and the rounding of a refund change with it.
+- The Terms and the pricing page now state that bought credit expires 12 months after purchase, as the owner decided on 2026-11-28; this replaces the earlier "does not expire". The Terms passages are held pending counsel; the pricing page shows its text, marked pending counsel. The order in which credit is used and the treatment of a remainder below one cent change with it, and the pricing page now names how a refund is rounded.
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 
@@ -361,7 +361,7 @@ the pointer to it.
   credits", "Limits on keys"), not by separate files, because the surface check's legal-gap rule reads only `PRIVACY.md` and
   `TERMS.md`.
 - `TERMS.md` also carries the enforcement process for a customer's fault as due process (notice, suspension rather
-  than termination, a window to answer, a written decision, one appeal to a human, a register of cases; and chargebacks). The Thai 7-day cancellation right is
+  than termination, a window to answer, a written decision, one appeal to a human, a register of cases). The Thai 7-day cancellation right is
   written in both languages in `legal/thai-7day-clause.md`, outside `TERMS.md`; it appears in `TERMS.md` only when
   `legal/legal-state.json` says a trigger has been met (see the `legal/` bullet below). Until then the refunds above are
   the live rule.
