@@ -40,7 +40,8 @@ function clearError() {
   field.setAttribute("aria-describedby", "amount-minimum");
 }
 
-function showError(key) {
+// Shows the field error without moving focus: choosing Other is a radio change, not a submit.
+function showFieldError(key) {
   clearError();
   var p = el("p", CFG.copy[key]);
   p.id = "amount-error";
@@ -48,6 +49,11 @@ function showError(key) {
   field.insertAdjacentElement("afterend", p);
   field.setAttribute("aria-invalid", "true");
   field.setAttribute("aria-describedby", "amount-minimum amount-error");
+}
+
+// Continue's error: the same element, then focus goes to the field.
+function showError(key) {
+  showFieldError(key);
   field.focus();
 }
 
@@ -118,7 +124,8 @@ form.addEventListener("submit", function (e) {
   review(amountMinor);
 });
 
-// Typing in the amount field selects Other, through the same check as choosing its radio. No focus, no click and no write to the field.
+// Typing in the amount field selects Other by setting the radio's checked state. No focus, no click and no write to the field.
+// A script's own write fires no change event, so no parse runs here: an error waits for the customer to choose Other.
 function chooseOther() {
   var other = form.querySelector('input[name=amount][value="other"]');
   if (other && !other.checked) other.checked = true;
@@ -127,8 +134,13 @@ field.addEventListener("input", function () {
   if (field.value !== "") chooseOther();
 });
 // Choosing a preset clears the field's error and keeps the typed text.
+// Choosing Other (a radio change) runs the parser on the kept text and shows its error, without moving focus. An empty field shows none.
 form.addEventListener("change", function (e) {
-  if (e.target && e.target.name === "amount" && e.target.value !== "other") clearError();
+  if (!e.target || e.target.name !== "amount") return;
+  if (e.target.value !== "other") { clearError(); return; }
+  var r = field.value === "" ? null : parseOther(field.value, { limitMinor: null });
+  if (!r || r.ok) clearError();
+  else showFieldError(r.messageKey);
 });
 })();
 </script>`;

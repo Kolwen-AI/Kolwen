@@ -1001,3 +1001,40 @@ test('adds no text to any live region when the customer types into the amount fi
   assert.equal(dom.doc.inserted.length, 0, 'nothing is inserted into the page');
   assert.equal(dom.doc.replaced.length, 0, 'nothing is replaced on the page');
 });
+
+// Section 6, rows 39 and 40: choosing Other with kept text shows the parser's error, without moving focus.
+const chooseOtherRadio = dom => {
+  dom.radios[4].checked = true;
+  for (const f of dom.form.listeners.change || []) f({ target: dom.radios[4] });
+  return dom;
+};
+
+test('shows the field error again when the customer chooses Other with kept text that fails the parser', () => {
+  const dom = chooseOtherRadio(pickerRunFor('2000', '19'));
+  const err = dom.doc.byId['amount-error'];
+  assert.ok(err, 'the field error is shown');
+  assert.equal(err.textContent, EN['topup.error.minimum'], 'the message is the one for the kept text');
+  assert.equal(dom.field.attrs['aria-invalid'], 'true', 'the field is marked invalid');
+  assert.equal(dom.field.attrs['aria-describedby'], 'amount-minimum amount-error', 'the error is tied to the field');
+  assert.equal(dom.doc.focused, null, 'choosing Other does not move focus to the field');
+});
+
+test('shows no field error when the customer chooses Other with kept text that parses', () => {
+  const dom = chooseOtherRadio(pickerRunFor('2000', '50'));
+  assert.equal(dom.doc.byId['amount-error'] ?? null, null, 'no error for text that parses');
+  assert.equal(dom.field.attrs['aria-invalid'] ?? null, null, 'the field is not marked invalid');
+});
+
+test('shows no field error when the customer chooses Other with an empty field', () => {
+  const dom = chooseOtherRadio(pickerRunFor('2000', ''));
+  assert.equal(dom.doc.byId['amount-error'] ?? null, null, 'an empty field shows no error');
+});
+
+test('shows no field error when the customer is still composing an amount with an input method', () => {
+  const dom = pickerRunFor(null, '');
+  typeInto(dom, '1', { inputType: 'insertCompositionText', isComposing: true });
+  typeInto(dom, '19', { inputType: 'insertCompositionText', isComposing: true });
+  assert.equal(dom.doc.byId['amount-error'] ?? null, null, 'no error while composing');
+  assert.equal(dom.field.attrs['aria-invalid'] ?? null, null, 'the field is not marked invalid while composing');
+  assert.equal(otherChecked(dom), true, 'Other is selected by the composition');
+});
