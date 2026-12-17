@@ -184,13 +184,23 @@ function review(asked, first) {
   refusal.setAttribute("role", "alert");
   var confirm = el("button", copy["topup.review.confirm"]);
   confirm.type = "button";
-  // Never disabled: a second press while one is being sent is ignored.
+  var askedKey = JSON.stringify(asked);
+  // Never disabled: a second press while one is being sent is ignored, and so is Back.
+  // Settles once: the answer or the time limit, whichever comes first; an answer after that is dropped.
   function settle(r) {
     sending = false;
     status.textContent = "";
     if (r && r.ok) return;
+    // The first screen is written only while this review's choice is still the one on it.
+    var mine = askedKey === quoteKey;
     var next = r && r.code === "quote_changed" ? readQuote(r.quote, asked) : null;
-    if (!next) { refusal.textContent = copy["topup.error.checkout"]; return; }
+    if (!mine) return;
+    if (!next) {
+      // A refused hand-off drops its quote, so that Back and Continue ask the service again.
+      dropQuote();
+      refusal.textContent = copy["topup.error.checkout"];
+      return;
+    }
     current = quote = next;
     fill();
     showTotal(figures(next, false));
@@ -201,7 +211,10 @@ function review(asked, first) {
     sending = true;
     refusal.textContent = "";
     status.textContent = copy["topup.status.sending"];
-    startCheckout({ orderId: orderId, quoteId: current.quote_id }).then(settle, function () { settle(null); });
+    var answered = false;
+    var timer = setTimeout(function () { once(null); }, QUOTE_TIMEOUT_MS);
+    function once(r) { if (answered) return; answered = true; clearTimeout(timer); settle(r); }
+    startCheckout({ orderId: orderId, quoteId: current.quote_id }).then(once, function () { once(null); });
   });
   var back = el("button", copy["topup.review.back"]);
   back.type = "button";
@@ -224,6 +237,7 @@ function review(asked, first) {
   picker.replaceWith(section);
   h1.focus();
   back.addEventListener("click", function () {
+    if (sending) return;
     section.replaceWith(picker);
     var sel = picker.querySelector("input[name=amount]:checked");
     if (sel) sel.focus();

@@ -85,6 +85,8 @@ export function readQuote(answer, asked) {
   if (![answer.amount_minor, answer.credit_minor, answer.tax_minor, answer.total_minor].every(money)) return null;
   if (answer.amount_minor !== asked.amount_minor || answer.currency !== asked.currency || answer.country !== asked.country) return null;
   if (answer.credit_minor !== answer.amount_minor || answer.place_known !== true) return null;
+  // The total is the amount plus the tax: a quote whose figures do not add up is refused, never shown.
+  if (answer.total_minor !== answer.amount_minor + answer.tax_minor) return null;
   return answer;
 }
 

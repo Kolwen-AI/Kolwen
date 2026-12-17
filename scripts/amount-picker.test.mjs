@@ -440,7 +440,7 @@ const reviewed = async (body, dom) => submit(await priced(runPicker(body, dom)))
 function runPicker(body, dom) {
   let orders = 0;
   const send = dom.send || answering();
-  vm.runInContext(body, vm.createContext({ document: dom.doc, AbortSignal, crypto: { randomUUID: () => 'order-' + ++orders }, fetch: (url, init) => { dom.asked.push(JSON.parse(init.body)); return send(url, init); }, ...dom.globals }));
+  vm.runInContext(body, vm.createContext({ document: dom.doc, AbortSignal, setTimeout, clearTimeout, crypto: { randomUUID: () => 'order-' + ++orders }, fetch: (url, init) => { dom.asked.push(JSON.parse(init.body)); return send(url, init); }, ...dom.globals }));
   return dom;
 }
 
@@ -1340,6 +1340,88 @@ test('shows the price before tax on the first screen for the United States, and 
   await priced(run(dom));
   assert.deepEqual(texts(dom.total), ['Price before tax: $20.00', 'Tax is added before you pay.']);
   assert.deepEqual(reviewLines(submit(dom).doc.replaced[0].new), ['Price before tax: $20.00', 'Tax: $2.00', 'Total to pay: $22.00', 'Credit you get: $20.00', EN['topup.review.expiry']]);
+});
+
+// The hand-off's time limit is cut to 20 ms in these tests, so none waits for the real one.
+const shortLimit = body => body.replace(/"quoteTimeoutMs":\d+/, '"quoteTimeoutMs":20');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const hangingCheckout = calls => ({ calls, globals: { spy: a => calls.push({ ...a }) } });
+
+test('ignores Back while a purchase is being sent, and ends the sending at the time limit', async () => {
+  const body = shortLimit(pickerScriptBody(bare())).replace(startCheckoutLib.toString(), 'async function (a) { spy(a); return new Promise(() => {}); }');
+  const dom = Object.assign(pickerDom('2000', ''), hangingCheckout([]));
+  await priced(runPicker(body, dom));
+  submit(dom);
+  const review = dom.doc.replaced[0].new;
+  buttonOf(review, 'topup.review.confirm').click();
+  buttonOf(review, 'topup.review.confirm').click();
+  buttonOf(review, 'topup.review.back').click();
+  assert.equal(dom.calls.length, 1, 'one hand-off, from the first press');
+  assert.equal(dom.doc.replaced.length, 1, 'Back did not go to the picker while the purchase is sent');
+  await sleep(60);
+  assert.equal(roleIn(review, 'status').textContent, '', 'the sending ends at the time limit');
+  assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout']);
+  buttonOf(review, 'topup.review.back').click();
+  assert.equal(dom.doc.replaced.length, 2, 'Back works once the limit has passed');
+});
+
+test('drops an answer to the hand-off that comes after the time limit', async () => {
+  const late = 'async function (a) { await new Promise(r => setTimeout(r, 60)); return { code: "quote_changed", quote: { quote_id: "q_late", amount_minor: 2000, currency: "USD", country: "TH", credit_minor: 2000, tax_minor: 1000, total_minor: 3000, place_known: true } }; }';
+  const body = shortLimit(pickerScriptBody(bare())).replace(startCheckoutLib.toString(), late);
+  const dom = pickerDom('2000', '');
+  await priced(runPicker(body, dom));
+  submit(dom);
+  const review = dom.doc.replaced[0].new;
+  buttonOf(review, 'topup.review.confirm').click();
+  await sleep(100);
+  assert.deepEqual(texts(dom.total), [], 'the time limit dropped the quote, and the late answer writes no figure');
+  assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout'], 'the time limit settled the hand-off once');
+});
+
+test('refuses a quote whose total is not the amount plus the tax', () => {
+  const asked = { amount_minor: 2000, currency: 'USD', country: 'DE', postal_code: '10115' };
+  const good = { quote_id: 'q_1', amount_minor: 2000, currency: 'USD', country: 'DE', credit_minor: 2000, tax_minor: 380, total_minor: 2380, place_known: true };
+  assert.deepEqual(lib.readQuote(good, asked), good);
+  for (const bad of [{ tax_minor: 380, total_minor: 2000 }, { tax_minor: 0, total_minor: 0 }, { tax_minor: 380, total_minor: 9999 }]) {
+    assert.equal(lib.readQuote({ ...good, ...bad }, asked), null, JSON.stringify(bad));
+  }
+});
+
+test('asks for a new quote after a refusal of the hand-off', async () => {
+  const dom = pickerDom('2000', '');
+  await priced(run(dom));
+  submit(dom);
+  const review = dom.doc.replaced[0].new;
+  buttonOf(review, 'topup.review.confirm').click();
+  await tick();
+  const asked = dom.asked.length;
+  submit(dom);
+  assert.equal(dom.asked.length, asked + 1, 'Continue asks the service again, not the refused quote');
+});
+
+test('empties the postal code when the country changes', async () => {
+  const dom = pickerDom('2000', '');
+  dom.country.value = 'US';
+  dom.postal.value = '35001';
+  await priced(run(dom));
+  dom.country.value = 'ES';
+  fire(dom, dom.country);
+  await tick();
+  assert.equal(dom.postal.value, '', 'the code typed for the last country is gone');
+  assert.ok(dom.asked.every(a => a.postal_code !== '35001'), 'no quote is asked with it');
+});
+
+test('asks for an amount in the place of the total when a country is chosen and no amount is, and typing keeps it empty', async () => {
+  const dom = pickerDom(null, '');
+  dom.country.value = 'TH';
+  await priced(run(dom));
+  assert.deepEqual(texts(dom.total), [EN['topup.total.choose-amount']]);
+  typeInto(dom, '5');
+  assert.deepEqual(texts(dom.total), [], 'the place stays empty while the buyer types');
+});
+
+test('the country field names its autocomplete', () => {
+  assert.match(renderPicker({ copy: EN }), /<select id="topup-country" name="country" autocomplete="country">/);
 });
 
 test('asks for the country, and for the postal code only where one is used', async () => {
