@@ -495,7 +495,7 @@ test('profilePath: one fixed folder in the user\'s own cache folder, never in a 
 
 test('nothing in the browser code deletes anything: no rm, rmSync, rmdir, unlink or removeProfile, in code and not only in comments', () => {
   const code = f => readFileSync(join(ROOT, f), 'utf8').split(/\r?\n/).map(l => l.replace(/\/\/.*$/, '')).join('\n');
-  for (const f of ['scripts/lib/browser.mjs', 'scripts/rendered-check.mjs', 'scripts/lib/rendered-header.mjs', 'scripts/lib/static-server.mjs']) {
+  for (const f of ['scripts/lib/browser.mjs', 'scripts/rendered-check.mjs', 'scripts/lib/rendered-header.mjs', 'scripts/lib/rendered-layout.mjs', 'scripts/lib/static-server.mjs']) {
     assert.doesNotMatch(code(f), /\b(rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|removeProfile|runDir|mkdtempSync)\b/, f);
   }
   assert.equal(browserLib.removeProfile, undefined);
@@ -704,7 +704,7 @@ test('foreignCookies: only the served origin\'s own cookies are allowed in a jar
 
 test('nothing clears cookies or the cache browser-wide: no clearBrowserCookies, clearBrowserCache, clearCookies or clearState in the run path', () => {
   const code = f => readFileSync(join(ROOT, f), 'utf8').split(/\r?\n/).map(l => l.replace(/\/\/.*$/, '')).join('\n');
-  for (const f of ['scripts/lib/browser.mjs', 'scripts/rendered-check.mjs', 'scripts/lib/rendered-header.mjs']) assert.doesNotMatch(code(f), /clearBrowserCookies|clearBrowserCache|clearCookies|clearState|clearDataForOrigin/, f);
+  for (const f of ['scripts/lib/browser.mjs', 'scripts/rendered-check.mjs', 'scripts/lib/rendered-header.mjs', 'scripts/lib/rendered-layout.mjs']) assert.doesNotMatch(code(f), /clearBrowserCookies|clearBrowserCache|clearCookies|clearState|clearDataForOrigin/, f);
 });
 
 test('every page lives in a context of its own: it sees nothing of another page\'s storage or cookies or of the default context, a cookie list carries no value, and close() disposes the context', { skip: SKIP }, async () => {
@@ -1718,4 +1718,13 @@ test('exposes Other as checked and every preset as not checked in the accessibil
   assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: true } : r)), 5).join(), /preset 5000 is checked/, 'a preset still checked fails');
   assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === 'other' ? { ...r, checked: false } : r)), 5).join(), /Other is not checked/, 'Other not checked fails');
   assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: undefined } : r)), 5).join(), /1 radio\(s\) not read/, 'a radio without a checked state fails');
+});
+
+for (const [name, plant, finding] of [
+  ['a button inside the billing radio group', h => h.replace('<div class="bperiod" role="radiogroup"', '$&').replace('</label>\n        </div>', '</label>\n        <button type="button">x</button></div>'), /holds 2 radios and 1 other element/],
+  ['a mark that cannot be seen', h => h.replace('</head>', '<style>.bperiod > label::before{visibility:hidden}</style></head>'), /by no mark/],
+]) test(`RED billing: ${name} fails the billing check`, { skip: SKIP }, async () => {
+  const web = copyWeb(w => editPage(w, 'pricing.html', h => { const out = plant(h); assert.notEqual(out, h, 'the plant went in'); return out; }));
+  const { failures } = await run(web, ['billing']);
+  assert.ok(where(failures, 'pricing.html', 'billing').some(f => finding.test(f.detail)), JSON.stringify(failures));
 });

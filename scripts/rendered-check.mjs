@@ -44,8 +44,13 @@
 //   keys     Tab from a fresh load visits the skip link, the mark, Pricing, English and ไทย in that order (C4); Space and Enter on the other language move the html lang and the focus to the
 //            same-language header button now shown, and leave the scroll position unchanged; the language already shown changes neither. LIMIT: the scroll is 200 px into the page, so a page shorter
 //            than 300 px fails as "cannot be read" rather than passing.
+//   lang-url each page names its own address as canonical and carries its alternates and og:locale; the 404 pages carry neither link.
+//   m5       on the terms pages, the section at the top of the window before the other-language link is followed is still in view after.
+//   fragment an address that names a section keeps it through the language link, on the terms and pricing pages.
+//   billing  on the pricing pages, the chosen period has a mark of its own, its group holds only the two periods, and a change moves nothing.
+//   large-text  on a narrow screen at 200% text: one footer column, no footer word cut, no page wider than the screen; and the footer's column counts.
 //   Not checked here (C1 to C4 list them): the dark and light schemes for the header checks (default scheme only), the Tab after Enter into main, axe and the Nu checker, text spacing at 320 px, visual order after wrapping, the footer's language toggle, a throwing localStorage, and keyboard traps.
-// Usage: node scripts/rendered-check.mjs [--web <dir>] [--only reflow,zoom,csp,theme,contrast,lineheight,measure,glyphs,skip,header,keys,focus] [--no-headers]
+// Usage: node scripts/rendered-check.mjs [--web <dir>] [--only reflow,zoom,csp,theme,contrast,lineheight,measure,glyphs,skip,header,keys,billing,large-text,focus] [--no-headers]
 import { isMainModule } from './lib/entry-guard.mjs'; // by real path: a run through a junction or a symlink still runs
 import { fileURLToPath } from 'node:url';
 import { appendFileSync } from 'node:fs';
@@ -55,6 +60,7 @@ import { findRoute, launchBrowser, foreignCookies, EXIT_NOT_RUN_HERE, NAME_NOT_R
 import { READING } from './lib/layout-tokens.mjs';
 import { parseColor } from './lib/contrast.mjs';
 import { reportField } from './lib/report-field.mjs';
+import { billingCheck, largeTextCheck } from './lib/rendered-layout.mjs';
 import { headerChecks, pressKey, pause, charCodesOf, langPath, englishOf } from './lib/rendered-header.mjs';
 import { spawnSync as spawnChildSync } from 'node:child_process';
 import { cpSync as copyFileTreeSync, mkdirSync as makeDir, existsSync as pathExists, writeFileSync as writeTextFile } from 'node:fs';
@@ -65,7 +71,7 @@ import { join as joinPath, dirname as dirOf } from 'node:path';
 import { focusVisible, targetOk } from './lib/focus-visible.mjs';
 export { headerChecks, charCodesOf, langPath, englishOf } from './lib/rendered-header.mjs';
 
-export const ALL_CHECKS = ['reflow', 'zoom', 'csp', 'theme', 'contrast', 'lineheight', 'measure', 'glyphs', 'skip', 'header', 'keys', 'lang-url', 'm5', 'fragment'];
+export const ALL_CHECKS = ['reflow', 'zoom', 'csp', 'theme', 'contrast', 'lineheight', 'measure', 'glyphs', 'skip', 'header', 'keys', 'lang-url', 'm5', 'fragment', 'billing', 'large-text'];
 const READING_CHECKS = ['theme', 'contrast', 'lineheight', 'measure'];
 export const MAX_LATIN_CHARS = 80; // SC 1.4.8 (AAA), the target the reading theme holds itself to
 export const urlPathOf = file => (file === 'index.html' ? '/' : '/' + file.replace(/\.html$/, '').replace(/\/index$/, '/'));
@@ -618,6 +624,9 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
           }
           await page.setColorScheme('');
         }
+        const note = (check, detail) => failures.push({ ...tag, check, detail });
+        if (checks.includes('billing') && (file === 'pricing.html' || file === 'th/pricing.html')) await billingCheck(page, open, tag, note, measured);
+        if (checks.includes('large-text')) await largeTextCheck(page, open, tag, note, measured);
         if (checks.includes('zoom') || checks.includes('csp')) {
           await open(1280);
           if (checks.includes('csp')) {

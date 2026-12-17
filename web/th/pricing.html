@@ -78,6 +78,8 @@
     --kw-size-header-row:2.75rem;
     --kw-size-header:calc(var(--kw-size-header-row) + 2 * var(--kw-space-header-block) + 1px);
     --kw-size-header-switch:2.125rem;
+    --kw-size-footer-column:7.5rem;
+    --kw-space-switch:6px 12px;
     --kw-line-height-body:1.6;
     --kw-line-height-thai:1.65;
     --kw-color-switch-border:rgba(128, 128, 128, 0.7);
@@ -138,18 +140,20 @@
   .legal ul,.legal ol{padding-left:22px;display:flex;flex-direction:column;gap:8px}
   .legal code{font-family:'KW Mono','KW Sans Thai',monospace;font-size:var(--kw-font-size-3);color:var(--txt);overflow-wrap:anywhere}
   .pending{color:var(--quiet) !important;font-style:italic}
-  .bill{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:relative}
-  .bill > input{position:absolute;opacity:0;width:1px;height:1px;margin:0;top:0;scroll-margin-block:.5rem 3rem}
-  .bill > label{font-size:var(--kw-font-size-4);color:var(--quiet);background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
-  .bill > input:checked + label{color:var(--accent2);border-color:rgba(232,131,58,.55);background:rgba(232,131,58,.10)}
-  .bill > input:focus-visible + label{outline:2px solid var(--accent2);outline-offset:2px}
+  .bill{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .bperiod{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .bperiod > input{position:absolute;opacity:0;width:1px;height:1px;margin:0;top:0;scroll-margin-block:.5rem 3rem}
+  .bperiod > label{gap:8px;font-size:var(--kw-font-size-4);color:var(--quiet);background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;cursor:pointer}
+  .bperiod > input:checked + label{color:var(--accent2);border-color:rgba(232,131,58,.55);background:rgba(232,131,58,.10)}
+  .bperiod > label::before{content:"";flex:none;box-sizing:border-box;width:.875em;height:.875em;border:1px solid currentColor;border-radius:50%}
+  .bperiod > input:checked + label::before{border-width:.3125em}
+  .bperiod > input:focus-visible + label{outline:2px solid var(--accent2);outline-offset:2px}
   .bill .pcards{flex-basis:100%;display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-top:6px}
   @media (min-width:640px){.bill .pcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (min-width:1024px){.bill .pcards{grid-template-columns:repeat(4,minmax(0,1fr))}}
   @media (min-width:640px){.wide-card{--pw:min(var(--kw-size-container-wide),100cqw - 2 * var(--kw-space-inset-inline));width:var(--pw);margin-inline:calc((100% - var(--pw)) / 2)}}
   @media (min-width:640px){.wide-card > :not(.bill):not(.plans-wrap){max-width:calc(var(--kw-size-container-reading) - 2 * var(--kw-space-inset-inline));margin-inline:auto}}
-  .bill > input[value="y"]:checked ~ .pcards .mo{display:none}
-  .bill > input[value="m"]:checked ~ .pcards .yr{display:none}
+  .bill:has(input[value="y"]:checked) .mo,.bill:has(input[value="m"]:checked) .yr{display:none}
   .pcard{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px 18px;display:flex;flex-direction:column;gap:8px}
   .pcard h3{font-size:var(--kw-font-size-9);font-weight:600;color:var(--txt);font-family:inherit;text-transform:none;letter-spacing:0}
   .faq h3{font-size:var(--kw-font-size-7);font-weight:600;color:var(--txt);font-family:inherit;text-transform:none;letter-spacing:0}
@@ -166,8 +170,9 @@
   .site-header a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
   .site-header .hmark{gap:10px;font-weight:700;font-size:var(--kw-font-size-header-name);letter-spacing:.01em;margin-right:auto}
   .site-header .hglyph,.site-footer .fglyph{flex:none;display:block;fill:var(--accent,var(--amber,#e8833a))}
+  main{overflow-wrap:break-word}
   .lswitch{display:inline-flex;align-items:center;gap:6px}
-  .lswitch a,.lswitch [aria-current="page"]{font-size:var(--kw-font-size-header-switch);color:inherit;border:1px solid var(--kw-color-switch-border);border-radius:8px;padding:6px 12px;min-height:var(--kw-size-header-switch);display:inline-flex;align-items:center;text-decoration:none}
+  .lswitch a,.lswitch [aria-current="page"]{font-size:var(--kw-font-size-header-switch);color:inherit;border:1px solid var(--kw-color-switch-border);border-radius:8px;padding:var(--kw-space-switch);min-height:var(--kw-size-header-switch);display:inline-flex;align-items:center;text-decoration:none}
   .lswitch a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
   .lswitch [aria-current="page"]{border-color:currentColor;font-weight:600}
   .site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -178,13 +183,14 @@
   .site-footer{display:block;margin-top:var(--kw-space-footer-offset);padding-block:var(--kw-space-footer-top) var(--kw-space-footer-end);padding-inline:var(--kw-space-gutter-inline);border-top:1px solid rgba(128,128,128,.35);font-size:var(--kw-font-size-4);line-height:1.7}
   .site-footer .fwrap{width:100%;max-width:var(--kw-size-container-wide);margin:0 auto;display:flex;flex-direction:column;gap:28px}
   .site-footer .fbrand{display:flex;align-items:center;gap:10px;margin:0;font-size:var(--kw-font-size-10);font-weight:700;letter-spacing:.01em}
-  .site-footer .fgroups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 18px}
+  .site-footer .fgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--kw-size-footer-column),40%)),1fr));gap:24px 18px}
   @media (min-width:640px){.site-footer .fgroups{grid-template-columns:repeat(3,minmax(0,1fr))}}
   @media (min-width:1024px){.site-footer .fgroups{grid-template-columns:repeat(5,minmax(0,1fr))}}
   .site-footer .fgroup{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
   .site-footer .fh{font-size:var(--kw-font-size-1);letter-spacing:.04em;text-transform:uppercase;margin:0}
   .site-footer a{color:inherit;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:5px 0;min-height:32px;overflow-wrap:anywhere}
   .site-footer a:hover{text-decoration-thickness:2px}
+  .site-footer .lswitch a{padding:var(--kw-space-switch);min-height:var(--kw-size-header-switch)}
   .site-footer .fbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(128,128,128,.25);padding-top:16px}
   .fine{font-size:var(--kw-font-size-1);margin:0}
 /* site-footer-css:end */
@@ -217,14 +223,16 @@
       <h2 id="plans-title"><span id="s-1"></span>แผน</h2>
       <p>ชื่อแผนคือ Lite, Standard, Premium และ Exclusive</p>
       <p>การเรียกเก็บเงิน: รายเดือน หรือรายปี (จ่ายสิบเดือน ได้ใช้สิบสองเดือน)</p>
-      <div class="bill" role="radiogroup" aria-label="การเรียกเก็บเงิน">
+      <div class="bill">
+        <div class="bperiod" role="radiogroup" aria-label="การเรียกเก็บเงิน">
         <input type="radio" name="bill-th" id="bill-m-th" value="m" checked><label for="bill-m-th">รายเดือน</label>
         <input type="radio" name="bill-th" id="bill-y-th" value="y"><label for="bill-y-th">รายปี</label>
+        </div>
         <div class="pcards">
           <div class="pcard">
             <h3>Lite</h3>
             <span class="badge">เปิดภายหลัง</span>
-            <p class="price"><span class="mo">$8 <small>ต่อเดือน</small></span><span class="yr">$80 <small>ต่อปี</small></span></p>
+            <p class="price"><span class="mo">$8 <small>ต่อเดือน</small></span> <span class="yr">$80 <small>ต่อปี</small></span></p>
             <p>นับการใช้งานภายในแต่ละช่วงการใช้งาน</p>
             <ul>
               <li>โควตาโทเค็น 0.4 เท่าของ Standard</li>
@@ -238,7 +246,7 @@
           <div class="pcard">
             <h3>Standard</h3>
             <span class="badge">เปิดก่อน</span>
-            <p class="price"><span class="mo">$20 <small>ต่อเดือน</small></span><span class="yr">$200 <small>ต่อปี</small></span></p>
+            <p class="price"><span class="mo">$20 <small>ต่อเดือน</small></span> <span class="yr">$200 <small>ต่อปี</small></span></p>
             <p>นับการใช้งานภายในแต่ละช่วงการใช้งาน</p>
             <p>ทุกอย่างใน Lite และเพิ่ม:</p>
             <ul>
@@ -249,7 +257,7 @@
           <div class="pcard">
             <h3>Premium</h3>
             <span class="badge">เปิดภายหลัง</span>
-            <p class="price"><span class="mo">$100 <small>ต่อเดือน</small></span><span class="yr">$1,000 <small>ต่อปี</small></span></p>
+            <p class="price"><span class="mo">$100 <small>ต่อเดือน</small></span> <span class="yr">$1,000 <small>ต่อปี</small></span></p>
             <p>นับการใช้งานภายในแต่ละช่วงการใช้งาน</p>
             <p>ทุกอย่างใน Standard และเพิ่ม:</p>
             <ul>
@@ -260,7 +268,7 @@
           <div class="pcard">
             <h3>Exclusive</h3>
             <span class="badge">เปิดภายหลัง</span>
-            <p class="price"><span class="mo">$200 <small>ต่อเดือน</small></span><span class="yr">$2,000 <small>ต่อปี</small></span></p>
+            <p class="price"><span class="mo">$200 <small>ต่อเดือน</small></span> <span class="yr">$2,000 <small>ต่อปี</small></span></p>
             <p>นับการใช้งานภายในแต่ละช่วงการใช้งาน</p>
             <p>ทุกอย่างใน Premium และเพิ่ม:</p>
             <ul>
