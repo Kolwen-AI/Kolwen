@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -426,4 +426,81 @@ test('a wave holding a really failing test fails, with a problem that says the w
     assert.equal(r.failed, 1, JSON.stringify(r));
     assert.ok(r.problems.some(p => p.startsWith('wave failed: fails.test.mjs')), JSON.stringify(r.problems));
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+// Git hands its own variables (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE) to a hook that runs in a linked worktree. A wave that inherits them sends every
+// git call of a fixture test to the repository they name, not to the fixture's own folder. These rows plant the variables at a throwaway repository made
+// here, never at this repository's own .git, and run a fixture through the entry that runs git init, config, commit and tag in a folder of its own.
+const withoutGit = env => Object.fromEntries(Object.entries(env).filter(([k]) => !/^git_/i.test(k)));
+// Every file under dir, by its path relative to dir, with its bytes.
+function snapshotTree(dir, rel = '') {
+  const out = {};
+  for (const e of readdirSync(join(dir, rel), { withFileTypes: true })) {
+    const p = rel ? rel + '/' + e.name : e.name;
+    if (e.isDirectory()) Object.assign(out, snapshotTree(dir, p));
+    else out[p] = readFileSync(join(dir, p));
+  }
+  return out;
+}
+const GIT_FIXTURE = [
+  "import test from 'node:test';",
+  "import assert from 'node:assert/strict';",
+  "import { spawnSync } from 'node:child_process';",
+  "import { mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';",
+  "import { tmpdir } from 'node:os';",
+  "import { join } from 'node:path';",
+  "test('git works in a folder of its own', () => {",
+  "  const own = mkdtempSync(join(tmpdir(), 'git-fixture-own-'));",
+  "  try {",
+  "    const git = (...args) => { const r = spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...args], { cwd: own, encoding: 'utf8', timeout: 60000 }); assert.equal(r.status, 0, 'git ' + args.join(' ') + ': ' + r.stderr); };",
+  "    git('init', '-q');",
+  "    git('config', 'user.name', 'Fixture');",
+  "    git('config', 'user.email', 'fixture@example.invalid');",
+  "    writeFileSync(join(own, 'a.txt'), 'a\\n');",
+  "    git('add', 'a.txt');",
+  "    git('commit', '-q', '-m', 'fixture commit');",
+  "    git('tag', 'fixture-tag');",
+  "    assert.ok(existsSync(join(own, '.git', 'refs', 'tags', 'fixture-tag')), 'the tag is in the fixture folder');",
+  "  } finally { rmSync(own, { recursive: true, force: true }); }",
+  "});",
+  '',
+].join('\n');
+
+test("a wave run with git's own variables planted leaves the repository they name byte for byte as it was", async () => {
+  const { runWaves } = await entryModule();
+  const planted = mkdtempSync(join(tmpdir(), 'planted-repo-'));
+  const root = fixtureRoot({ 'git-fixture.test.mjs': GIT_FIXTURE });
+  const names = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE'];
+  const saved = Object.fromEntries(names.map(n => [n, process.env[n]]));
+  try {
+    const env = withoutGit(process.env);
+    writeFileSync(join(planted, 'seed.txt'), 'seed\n');
+    for (const args of [['init', '-q'], ['add', 'seed.txt'], ['-c', 'user.name=Seed', '-c', 'user.email=seed@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'seed']]) {
+      assert.equal(spawnSync('git', args, { cwd: planted, env, timeout: 60000 }).status, 0, 'git ' + args.join(' '));
+    }
+    const gitDir = join(planted, '.git');
+    const before = snapshotTree(gitDir);
+    process.env.GIT_DIR = gitDir;
+    process.env.GIT_WORK_TREE = planted;
+    process.env.GIT_INDEX_FILE = join(gitDir, 'index');
+    let r;
+    try { r = runWaves(['git-fixture.test.mjs'], root, { output: 'ignore' }); } finally {
+      for (const n of names) { if (saved[n] === undefined) delete process.env[n]; else process.env[n] = saved[n]; }
+    }
+    const after = snapshotTree(gitDir);
+    assert.deepEqual(Object.keys(after).sort(), Object.keys(before).sort(), 'the planted git folder gained or lost no file');
+    for (const p of Object.keys(before)) assert.ok(before[p].equals(after[p]), 'the planted git folder changed: ' + p);
+    assert.equal(r.failed, 0, JSON.stringify(r));
+    assert.deepEqual(r.problems, []);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(planted, { recursive: true, force: true });
+  }
+});
+
+test("the wave environment drops every name that starts with GIT_ in any letter case, and NODE_TEST_CONTEXT, and keeps the rest", async () => {
+  const { waveEnv } = await entryModule();
+  const source = { GIT_DIR: 'd', Git_Work_Tree: 'w', git_index_file: 'i', GIT_CONFIG_PARAMETERS: 'c', NODE_TEST_CONTEXT: 'child', PATH: 'p', MY_GIT_DIR: 'kept', GITHUB_ACTIONS: 'true' };
+  assert.deepEqual(waveEnv(source), { PATH: 'p', MY_GIT_DIR: 'kept', GITHUB_ACTIONS: 'true' });
+  assert.equal(source.GIT_DIR, 'd', 'the source is not changed');
 });
