@@ -1015,7 +1015,32 @@ test('keeps the typed text, removes its error and sends the preset when a preset
   for (const f of dom.form.listeners.change || []) f({ target: preset });
   assert.equal(dom.doc.byId['amount-error'] ?? null, null, 'the field error is removed when a preset is chosen');
   assert.equal(dom.field.value, '5', 'the typed text is kept');
+  submit(dom);
+  const review = lineOfReview(dom);
+  assert.ok(review.includes('Amount: $50 (before any tax)'), 'the review shows the preset amount');
+  assert.ok(review.includes('Credit granted: $50'), 'the review grants the preset credit');
+  assert.ok(!review.some(l => /\$5\b/.test(l)), 'the review shows no text with the typed amount');
 });
+
+test('a valid typed amount does not win over a preset chosen after it: the review says the preset amount', () => {
+  const dom = typeInto(pickerRunFor(null, ''), '35');
+  const preset = dom.radios[1];
+  preset.checked = true;
+  for (const f of dom.form.listeners.change || []) f({ target: preset });
+  submit(dom);
+  const review = lineOfReview(dom);
+  assert.ok(review.includes('Amount: $50 (before any tax)'), 'the review says $50');
+  assert.ok(!review.some(l => /\$35\b/.test(l)), 'the review does not say $35');
+});
+
+test('an amount equal to the purchase limit passes, and one dollar more is refused', () => {
+  assert.deepEqual(parseOther('500', { limitMinor: LIMIT_500 }), { ok: true, amountMinor: 50000 });
+  assert.equal(parseOther('501', { limitMinor: LIMIT_500 }).code, 'above_limit');
+  assert.equal(parseOther('501', { limitMinor: LIMIT_500 }).messageKey, 'topup.error.limit');
+});
+
+// The review lines the picker last put on the page, from the page's own replace call.
+const lineOfReview = dom => reviewLines(dom.doc.replaced[0].new);
 
 test('adds no text to any live region when the customer types into the amount field', () => {
   const dom = typeInto(pickerRunFor(null, ''), '3');
