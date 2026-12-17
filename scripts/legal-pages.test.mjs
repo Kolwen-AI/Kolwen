@@ -317,6 +317,24 @@ test('--check passes on the committed pages', () => {
   try { const r = check(dir); assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /22 pages \(each in English and Thai/); } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('a heading one page cannot take is one problem beside the others: only its files are left out, and --write writes nothing', () => {
+  const bad = s => s.replace('## Refunds', '## Limits on keys\n\nx\n\n## Refunds').replace('unused credits at the price paid', 'unused credits at half the price paid');
+  const i = inputs();
+  const broken = renderPages({ ...i, terms: bad(i.terms) });
+  assert.match(broken.problems.join('\n'), /web\/terms\.html: .*limits-on-keys/);
+  assert.match(broken.problems.join('\n'), /refund row R2: the TERMS\.md passage changed/);
+  assert.ok(!broken.pages['web/terms.html'] && !broken.pages['web/th/terms.html'], 'the terms files are left out');
+  assert.ok(broken.pages['web/privacy.html'], 'the privacy page is rendered');
+  const dir = copyTree();
+  try {
+    edit(dir, 'TERMS.md', bad);
+    const before = readFileSync(join(dir, 'web/privacy.html'), 'utf8') + readFileSync(join(dir, 'web/refund.html'), 'utf8');
+    const r = check(dir, '--write');
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.equal(readFileSync(join(dir, 'web/privacy.html'), 'utf8') + readFileSync(join(dir, 'web/refund.html'), 'utf8'), before, 'no page was written');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
 test('--check fails, naming the page, when one word of a statement in a source changes; --write puts it right', () => {
   const dir = copyTree();
   try {
