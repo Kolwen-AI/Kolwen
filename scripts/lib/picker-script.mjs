@@ -1,7 +1,7 @@
 // The picker's page script (docs/AMOUNT-PICKER.md section 4.3): one inline script that the generator hashes into the page's CSP.
 // It runs the parse rule and the stub of amount-picker.mjs, serialised from that same source, so the browser and the tests share one copy of each.
 // No src, no eval, no inline handler, and one request, to this site's quote route: the page's own form and buttons are wired with addEventListener here.
-import { MINIMUM_MINOR, UNKNOWN_LIMIT_DIGITS, COUNTRIES_POSTAL, COUNTRIES_SOLD, QUOTE_TIMEOUT_MS, centsText, getQuote, parseOther, readQuote, startCheckout } from './amount-picker.mjs';
+import { MINIMUM_MINOR, UNKNOWN_LIMIT_DIGITS, COUNTRIES_POSTAL, COUNTRIES_SOLD, QUOTE_TIMEOUT_MS, centsText, getQuote, openPayment, parseOther, readQuote, startCheckout } from './amount-picker.mjs';
 
 // JSON that cannot close the script element or break out of it: the characters that matter are written as \u escapes.
 const ESC = String.fromCharCode(92) + 'u';
@@ -20,6 +20,7 @@ var MINIMUM_MINOR = CFG.minimumMinor;
 var UNKNOWN_LIMIT_DIGITS = CFG.unknownDigits;
 var parseOther = (${parseOther.toString()});
 var startCheckout = (${startCheckout.toString()});
+var openPayment = (${openPayment.toString()});
 var centsText = (${centsText.toString()});
 var readQuote = (${readQuote.toString()});
 var getQuote = (${getQuote.toString()});
@@ -103,7 +104,8 @@ function refresh(again) {
       // The buyer may be anywhere on the page: the alert region says it once, unseen there, and focus stays.
       var said = el("p", CFG.copy[refused.key]);
       said.className = "unseen";
-      alertBox.appendChild(said);
+      said.id = refused.id + "-said";
+      alertBox.replaceChildren(said);
       return;
     }
     if (r && refused) { clearPlaceError(refused.node, refused.id); refused = null; }
@@ -115,6 +117,9 @@ function refresh(again) {
 function clearPlaceError(node, id) {
   var old = document.getElementById(id);
   if (old) old.remove();
+  // the unseen copy in the alert region goes with the visible error; another error there stays
+  var said = document.getElementById(id + "-said");
+  if (said) said.remove();
   node.removeAttribute("aria-invalid");
   node.removeAttribute("aria-describedby");
 }
@@ -196,7 +201,12 @@ function review(asked, first) {
   function settle(r) {
     sending = false;
     status.textContent = "";
-    if (r && r.ok) return;
+    // An accepted hand-off uses up the quote (one quote makes one order) and opens the payment, for an answer in time only.
+    if (r && r.ok && typeof r.transactionId === "string" && r.transactionId) {
+      if (askedKey === quoteKey) dropQuote();
+      openPayment(r.transactionId);
+      return;
+    }
     // The first screen is written only while this review's choice is still the one on it.
     // The review writes its own message and figures every time; only the first screen is held to this choice.
     var mine = askedKey === quoteKey;

@@ -1454,6 +1454,74 @@ test('the country field names its autocomplete', () => {
   assert.match(renderPicker({ copy: EN }), /<select id="topup-country" name="country" autocomplete="country">/);
 });
 
+// The served checkout and window opener replaced by stubs that report to the test.
+const accepting = (body, answer) => body
+  .replace(startCheckoutLib.toString(), 'async function (a) { spy(a); return ' + answer + '; }')
+  .replace(/function openPayment\([^)]*\) \{[^}]*\}/, 'function openPayment(id) { opened(id); }');
+const watching = () => {
+  const calls = [], opened = [];
+  return { calls, opened, globals: { spy: a => calls.push({ ...a }), opened: id => opened.push(id) } };
+};
+const sent = async (body, extra) => {
+  const dom = Object.assign(pickerDom('2000', ''), extra);
+  await priced(runPicker(body, dom));
+  submit(dom);
+  const review = dom.doc.replaced[0].new;
+  buttonOf(review, 'topup.review.confirm').click();
+  await tick();
+  return { dom, review };
+};
+
+test('says a refused place once when a second place is refused, and nothing once a place is accepted', async () => {
+  const send = async (url, init) => {
+    const asked = JSON.parse(init.body);
+    const bad = asked.postal_code === '99999' || asked.postal_code === '88888';
+    return { status: bad ? 400 : 200, json: async () => (bad ? { code: 'postal_code_unknown' } : quoteFor(asked)) };
+  };
+  const dom = pickerDom('2000', '');
+  dom.country.value = 'US';
+  await priced(run(dom, { send }));
+  // the postal field's own change, as the browser sends it: it clears no error by itself
+  const code = async value => { dom.postal.value = value; fire(dom, dom.postal); await tick(); };
+  await code('99999');
+  assert.deepEqual(texts(dom.alertBox), [EN['topup.error.postal-refused']]);
+  await code('88888');
+  assert.deepEqual(texts(dom.alertBox), [EN['topup.error.postal-refused']], 'one copy, not two');
+  await code('10001');
+  assert.deepEqual(texts(dom.alertBox), [], 'nothing is left beside a total');
+  await code('99999');
+  dom.country.value = 'TH';
+  fire(dom, dom.country);
+  await tick();
+  assert.deepEqual(texts(dom.alertBox), [], 'a change of country takes the copy with the error');
+});
+
+test('asks for a new quote on Back after a refusal, and after a hand-off that was accepted', async () => {
+  const seen = watching();
+  const { dom, review } = await sent(accepting(pickerScriptBody(bare()), '{ ok: true, transactionId: "txn_1" }'), seen);
+  buttonOf(review, 'topup.review.confirm').click();
+  await tick();
+  assert.deepEqual(seen.calls[1], seen.calls[0], 'the same review keeps its order id and its quote id');
+  const asked = dom.asked.length;
+  submit(dom);
+  assert.equal(dom.asked.length, asked + 1, 'Continue asks a new quote: the accepted one is used up');
+});
+
+test('opens the payment once for an answer in time, and never for an answer after the limit', async () => {
+  const inTime = watching();
+  await sent(accepting(pickerScriptBody(bare()), '{ ok: true, transactionId: "txn_1" }'), inTime);
+  assert.deepEqual(inTime.opened, ['txn_1']);
+  const late = watching();
+  const lateBody = accepting(shortLimit(pickerScriptBody(bare())), 'new Promise(r => setTimeout(() => r({ ok: true, transactionId: "txn_2" }), 60))');
+  await sent(lateBody, late);
+  await sleep(100);
+  assert.deepEqual(late.opened, [], 'the time limit settled the hand-off first');
+  const noId = watching();
+  const { review } = await sent(accepting(pickerScriptBody(bare()), '{ ok: true }'), noId);
+  assert.deepEqual(noId.opened, []);
+  assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout'], 'an ok with no transaction id is a refusal');
+});
+
 test('asks for the country, and for the postal code only where one is used', async () => {
   const dom = pickerDom('2000', '');
   dom.country.value = '';

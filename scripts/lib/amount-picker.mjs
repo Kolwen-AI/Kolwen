@@ -77,6 +77,11 @@ export async function startCheckout({ orderId, quoteId }) {
   return { ok: false, code: 'not_open' };
 }
 
+// The stub that opens the provider's payment window (section 4.3): it does nothing until the checkout is wired.
+export function openPayment(transactionId) {
+  void transactionId;
+}
+
 // The quote's answer (section 4.4), or null: every field has its type, the money is safe integers of zero or more, the amount, currency and country are the ones asked for, the credit is the whole amount, and the service recognised the place.
 export function readQuote(answer, asked) {
   if (!answer || typeof answer !== 'object') return null;
