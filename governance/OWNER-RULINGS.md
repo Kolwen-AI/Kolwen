@@ -37,6 +37,7 @@
 | Heading sizes on the legal pages | The body text is 18 px. The third-level heading is 21 px, the second-level heading 24 px and the page title 30 px. | 2026-10-20 | BB-208 (ก) | the legal pages (terms, privacy, refund, changelog) | none |
 | The font files' source | The fonts kolwen.com serves are cut only from IBM's official release of IBM Plex, under the SIL Open Font License. | 2026-10-20 | BB-207 (ก) | the font files served by kolwen.com | none |
 | The Uses page | The Uses page says Kolwen is available only as a cloud service for now. A use outside the filed classes appears there only after its filing is made. | 2026-10-20 | BB-205 (ก) | the Uses page (not published) | none |
+| Retiring a model version | Notice of at least 90 days before a model version is retired; the price stays locked until the day it is retired; a model id always names the same weights. | 2026-11-23 | BB-559 (1) | the TERMS draft (not yet published as settled; for the lawyer) | none |
 
 ## Open values
 
@@ -47,7 +48,7 @@
 | Flagged-content period | open | BB-276, lawyer |
 | Worker request-log period and purpose | open; the owner sets it | owner |
 | Tax-record period | open; waits on the lawyer | lawyer |
-| Terms placeholders "[N months]" and "[M]" | open; the owner's values | owner |
+| Terms placeholder "[N months]" | open; the owner's values | owner |
 | Regional prices | open; not published | owner |
 | Price-change wording | open for the lawyer, kept as "[pending legal review]" | BB-180 (2), lawyer |
 

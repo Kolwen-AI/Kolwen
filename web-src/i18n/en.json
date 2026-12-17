@@ -29,7 +29,8 @@
     "plans": {
       "title": "Plans",
       "names": "The plans are named Lite, Standard, Premium and Exclusive.",
-      "billing": "Billing: Monthly, or Yearly (pay for ten months, get twelve)."
+      "billing": "Billing: Monthly, or Yearly (pay for ten months, get twelve).",
+      "windows": "Usage is counted within each usage window."
     },
     "billing": {
       "label": "Billing",
