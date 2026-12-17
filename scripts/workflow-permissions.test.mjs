@@ -527,7 +527,7 @@ function shapeProblems(ci, coverage) {
   holds(!starts.includes('pull_request'), 'coverage has no pull_request trigger');
   const matrix = job => blockOf(blockOf(ci, job, 2), 'matrix', 6);
   holds(is(matrix('rendered'), '      matrix:', '        node: [24]'), 'rendered is Node 24 alone');
-  holds(is(matrix('surface'), '      matrix:', "        node: ${{ fromJSON(github.event_name == 'pull_request' && '[24]' || '[22, 24, 26]') }}"), 'surface is Node 24 on a pull request and three lines otherwise');
+  holds(is(matrix('surface'), '      matrix:', "        node: ${{ fromJSON(github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && '[24]' || '[22, 24, 26]') }}"), 'surface is Node 24 on a pull request and three lines otherwise');
   holds(is(blockOf(blockOf(ci, 'on', 0), 'pull_request', 2), '  pull_request:', '    branches: [main]'), 'ci.yml runs on a pull request with no paths filter');
   const gate = blockOf(ci, 'all-green', 2);
   holds(gate.split('\n').includes('    if: always()'), 'all-green runs whatever its needs did');
@@ -552,6 +552,7 @@ test('each part of that pull request shape is seen when it breaks', () => {
     ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [main]\n    paths-ignore: [docs/**]'],
     ['all-green runs whatever its needs did', 'ci', '    if: always()', '    if: success()'],
     ['all-green needs every other job', 'ci', ', lockfile-install]', ']'],
+    ['surface is Node 24 on a pull request and three lines otherwise', 'ci', " && github.event.pull_request.user.login != 'dependabot[bot]'", ''],
     ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [next]'],
     ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [main]\n    types: [labeled]'],
     ['rendered is Node 24 alone', 'ci', 'node: [24]', 'node: [24]\n        include:\n          - node: 22'],

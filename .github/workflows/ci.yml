@@ -10,6 +10,7 @@ name: CI
 #
 # Named: two jobs run on fewer Node lines than the house's matrix rule (every LTS line). `rendered` runs on Node 24 alone, and `surface` runs on Node 24
 # alone on a pull request and on 22, 24 and 26 on main: with all three lines, `all-green` came after 8.1 and 12.7 minutes on two pull requests.
+# A Dependabot pull request keeps all three in `surface`, since its merge starts no run on main.
 
 on:
   push:
@@ -74,7 +75,8 @@ jobs:
       fail-fast: false
       matrix:
         # A pull request runs Node 24 alone: one took 464 s on 22 and 279 s on 26 beside 366 s on 24. main runs all three after the merge; a newer push to main cancels an older run.
-        node: ${{ fromJSON(github.event_name == 'pull_request' && '[24]' || '[22, 24, 26]') }}
+        # A Dependabot pull request keeps all three: its own merge, made with the workflow's token, starts no run on main.
+        node: ${{ fromJSON(github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && '[24]' || '[22, 24, 26]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30 # run cf9edd3 (one run): the job took 753 s on 22, 263 s on 24 and 343 s on 26. Clocks: 10 s setup + 600 s shared step + 900 s page-claims = 1510 s, inside 1800 s
     steps:
