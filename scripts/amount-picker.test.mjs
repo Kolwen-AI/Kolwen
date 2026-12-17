@@ -232,8 +232,27 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The git children of these tests get their own profile and temp folder, and read no global or system git config: GIT_CONFIG_GLOBAL points at an empty file in that home, and GIT_CONFIG_NOSYSTEM is set.
 function gitSandboxEnv(sandbox) {
   const home = join(sandbox, 'home');
-  return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, GIT_CONFIG_GLOBAL: join(home, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
+  return { ...withoutGitNames(process.env), HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, GIT_CONFIG_GLOBAL: join(home, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
 }
+// A hook's git children inherit GIT_DIR, GIT_INDEX_FILE and friends from the caller: those would point a fixture's git at the caller's repository, so every GIT_ name is dropped, in any letter case.
+function withoutGitNames(source) {
+  return Object.fromEntries(Object.entries(source).filter(([name]) => !/^GIT_/i.test(name)));
+}
+
+test('the git children of these tests get no git name from the caller, and TMPDIR inside the sandbox', () => {
+  const sandbox = join(tmpdir(), 'amount-picker-env-probe');
+  const saved = { GIT_DIR: process.env.GIT_DIR, GIT_INDEX_FILE: process.env.GIT_INDEX_FILE, GIT_WORK_TREE: process.env.GIT_WORK_TREE };
+  process.env.GIT_DIR = 'caller-dir';
+  process.env.GIT_INDEX_FILE = 'caller-index';
+  process.env.GIT_WORK_TREE = 'caller-tree';
+  try {
+    const env = gitSandboxEnv(sandbox);
+    assert.deepEqual(Object.keys(env).filter(k => /^GIT_/i.test(k)).sort(), ['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM']);
+    assert.equal(env.TMPDIR, join(sandbox, 'home'));
+  } finally {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});
 
 function copyTree(root = ROOT) {
   const dir = mkdtempSync(join(tmpdir(), 'amount-picker-'));
@@ -252,7 +271,7 @@ function copyTree(root = ROOT) {
 }
 // Each child gets its own home and temp folder inside the copy, so nothing it writes reaches the machine's profile; the heap is capped.
 const envWith = (dir, extra) => {
-  const e = { ...process.env, HOME: join(dir, 'home'), USERPROFILE: join(dir, 'home'), TEMP: join(dir, 'home'), TMP: join(dir, 'home'), ...extra };
+  const e = { ...withoutGitNames(process.env), HOME: join(dir, 'home'), USERPROFILE: join(dir, 'home'), TEMP: join(dir, 'home'), TMP: join(dir, 'home'), TMPDIR: join(dir, 'home'), ...extra };
   if (!('KOLWEN_TOPUP' in extra)) delete e.KOLWEN_TOPUP;
   if (!('KOLWEN_TOPUP_EU' in extra)) delete e.KOLWEN_TOPUP_EU;
   return e;
