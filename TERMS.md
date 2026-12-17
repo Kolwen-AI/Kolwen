@@ -72,6 +72,8 @@ in what they unlock. A **subscription** renews until you cancel it. **Credits** 
 Kolwen's own metered service: they are used only at Kolwen, cannot be moved to anyone else, and cannot
 be cashed out.
 
+A refund under Refunds is not a cash-out.
+
 [pending legal review] **Credit expires 12 months after purchase.** Credit you buy with money expires 12 months after the day you buy it, and Kolwen shows the expiry date of each purchase clearly in your account. Kolwen warns you by email 30 days and 7 days before credit expires, and the credit nearest its expiry date is used first. Kolwen charges no dormancy fee (a fee because credit or an account is unused).
 
 > [รอที่ปรึกษากฎหมาย] **เครดิตหมดอายุเมื่อครบ 12 เดือนหลังวันซื้อ** เครดิตที่คุณซื้อด้วยเงินหมดอายุเมื่อครบ 12 เดือนนับจากวันที่ซื้อ และ Kolwen แสดงวันหมดอายุของการซื้อแต่ละครั้งไว้ชัดเจนในบัญชีของคุณ Kolwen แจ้งเตือนทางอีเมลก่อนเครดิตหมดอายุ 30 วันและ 7 วัน และเครดิตที่ใกล้หมดอายุที่สุดถูกใช้ก่อน Kolwen ไม่คิดค่าธรรมเนียมเพราะเครดิตหรือบัญชีไม่ถูกใช้งาน (dormancy fee)
@@ -184,7 +186,11 @@ as a process, not a summary punishment: see "Acceptable use and how it is enforc
 Kolwen gives **30 days' notice** of a material change, by email to the address on your account **and** by
 a banner on the site and in the app. A change forced by law, security or abuse prevention takes effect
 at once. If you reject a changed term, you may end the contract and you are refunded the unused part, as
-in "Ending the contract". At your first sign-in after a change takes effect, you see a one-time screen to
+in "Ending the contract".
+
+This does not apply to a change of price, which has its own rule; that rule waits for legal review.
+
+At your first sign-in after a change takes effect, you see a one-time screen to
 review and accept it. A public dated record of each change to these Terms is kept. If an email bounces,
 that is logged and the in-app screen carries the notice.
 

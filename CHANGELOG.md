@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The pricing and terms pages now say what is decided and what is not: how long a live subscription keeps its price after a rise, which is not set yet; prices outside the United States are shown with tax once regional prices are published; a change of price has its own rule, still waiting for legal review; a refund of credit is set out in its own sentences; and the home page's warning about impersonators says what Kolwen will never ask for, first contact included.
 - The privacy page now says the Worker writes its line about the alert on each run with a result the owner has not yet been told of, not only when the result changes, and the logging page says the same. The status page says the Worker checks the fourteen pages in its sitemap. The home page lists PyPI beside npm, and its warning names channels, not accounts. The Thai pages say the same, and the Thai list of subprocessors names the merchant of record as the refund and terms pages do. The index of the owner’s rulings records that the United States plan prices are set and regional prices are not yet published.
 - The incident plan aims to post the first public notice of a SEV-1 or SEV-2 incident within one hour of the confirmed impact, and each update within one hour of the one before it. It gains a notice template in English and Thai.
 - The Terms passage on credit below one cent, held for legal review, is worded anew in both languages.

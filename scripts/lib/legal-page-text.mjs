@@ -62,6 +62,16 @@ export const THAI_OWED = {
 // A TEXT passage whose Thai twin is supplied here. The English must equal the source passage (checked at render, so a source edit cannot drift from it).
 export const TEXT_TWINS = [
   {
+    anchor: "This does not apply to a change of",
+    en: "This does not apply to a change of price, which has its own rule; that rule waits for legal review.",
+    th: "ข้อนี้ไม่ใช้กับการเปลี่ยนราคา ซึ่งมีกฎของตัวเอง และกฎนั้นรอที่ปรึกษากฎหมายตรวจ",
+  },
+  {
+    anchor: "A refund under Refunds is not a cash-out.",
+    en: "A refund under Refunds is not a cash-out.",
+    th: "การคืนเงินตามหัวข้อการคืนเงินไม่ถือเป็นการแลกเป็นเงินสด",
+  },
+  {
     anchor: "The site itself writes nothing to your browser's",
     en: "The site itself writes nothing to your browser's storage and sets no cookie. It keeps no language choice: English and Thai are two addresses, and the switch between them is a link. An earlier version kept your language choice in your browser's localStorage, under one key, kolwen-lang. Each page now tries to remove that one key when it loads. The attempt works only where the page's script runs and your browser lets it reach localStorage. If scripts or storage are blocked, or the removal fails, the key stays, and you can delete it yourself in your browser's site data settings. No page reads or writes that key, and our pages do nothing else with your browser's storage.",
     th: "ตัวเว็บไซต์เองไม่เขียนสิ่งใดลงในที่เก็บข้อมูลของเบราว์เซอร์ของคุณ และไม่ตั้งคุกกี้ ไม่จำภาษาที่คุณเลือก ภาษาอังกฤษกับภาษาไทยเป็นสองที่อยู่แยกกัน และการสลับระหว่างสองภาษาเป็นเพียงลิงก์ เวอร์ชันก่อนหน้าเคยจำภาษาที่คุณเลือกไว้ใน localStorage ของเบราว์เซอร์ภายใต้คีย์เดียวคือ kolwen-lang ตอนนี้ทุกหน้าจะพยายามลบคีย์นั้นเมื่อโหลดหน้า การลบทำงานได้เฉพาะเมื่อสคริปต์ของหน้าทำงานและเบราว์เซอร์อนุญาตให้หน้าเข้าถึง localStorage หากสคริปต์หรือที่เก็บข้อมูลถูกบล็อก หรือการลบล้มเหลว คีย์จะยังอยู่ และคุณลบเองได้ในการตั้งค่าข้อมูลเว็บไซต์ของเบราว์เซอร์ ไม่มีหน้าใดอ่านหรือเขียนคีย์นั้น และหน้าของเราไม่ทำสิ่งอื่นใดกับที่เก็บข้อมูลของเบราว์เซอร์",
