@@ -5,7 +5,7 @@
 > counsel decides. Companion to `PRIVACY.md`, which is published on the same footing.
 >
 > **Where things live.** This one file carries the Terms, the acceptable-use and enforcement process,
-> and the licence terms for a key or subscription, so the legal-gap markers below are all checked in one
+> and the licence terms for a subscription, so the legal-gap markers below are all checked in one
 > place. The list of prohibited conduct and the end-user licence for any downloadable software are NOT
 > written here: they are open decisions, named where they would sit.
 
@@ -36,7 +36,7 @@ Outputs is drafted below.
 
 ## Who you are contracting with
 
-Payment for a key, a subscription or credits is taken by Paddle as the merchant of record, under
+Payment for a subscription or credits is taken by Paddle as the merchant of record, under
 Paddle's own buyer terms. These Terms cover the licence to use Kolwen and Kolwen's own policies; the
 purchase contract itself sits with Paddle.
 
@@ -64,11 +64,9 @@ opted in to. Without that press, it does not.
 it under the Thai Copyright Act's human-author requirement is counsel's reading. The "if any" wording is
 there so the assignment works in a country where an Output carries none.**
 
-## Keys, subscriptions and credits
+## Subscriptions and credits
 
-A **key** is a time-boxed licence to use Kolwen, sold once through Paddle. It gives you exactly what a
-subscriber has for the same number of days: key and subscription differ in how they are paid for, not
-in what they unlock. A **subscription** renews until you cancel it. **Credits** are prepaid units of
+A **subscription** renews until you cancel it. **Credits** are prepaid units of
 Kolwen's own metered service: they are used only at Kolwen, cannot be moved to anyone else, and cannot
 be cashed out.
 
@@ -82,10 +80,6 @@ A refund under Refunds is not a cash-out.
 
 > [รอที่ปรึกษากฎหมาย] **ยอดเติมขั้นต่ำ** จำนวนเครดิตที่น้อยที่สุดที่คุณซื้อได้ในการซื้อหนึ่งครั้งคือ **[ยอดเติมขั้นต่ำ]**
 
-A key is a licence to consume, not a thing you own. It is **non-transferable and binds to your account
-when you activate it.** Before activation a key can be given as a gift; after activation it is yours
-alone.
-
 ## How usage is counted
 
 [pending legal review] **Order of use.** Kolwen uses your plan's usage allowance first. After that it uses your prepaid credits, the credit nearest its expiry date first. When you reach a limit of your plan, Kolwen draws on your credits only if you have turned on the setting that allows it. That setting is off until you turn it on.
@@ -93,7 +87,7 @@ alone.
 > [รอที่ปรึกษากฎหมาย] **ลำดับการใช้** Kolwen ใช้โควตาการใช้งานของแผนของคุณก่อน หลังจากนั้นจึงใช้เครดิตเติมเงินของคุณ โดยใช้เครดิตที่ใกล้หมดอายุที่สุดก่อน เมื่อคุณถึงขีดจำกัดของแผน Kolwen จะหักเครดิตต่อก็ต่อเมื่อคุณเปิดการตั้งค่าที่อนุญาตไว้เท่านั้น และการตั้งค่านี้ปิดอยู่จนกว่าคุณจะเปิดเอง
 
 [pending legal review] This section applies to metered use, billed against credits at the prices per
-million tokens Kolwen publishes; a key or subscription is paid for by its own price and carries no
+million tokens Kolwen publishes; a subscription is paid for by its own price and carries no
 per-request charge. Kolwen counts the tokens of each request it accepts at Kolwen's own gateway, as the
 request passes through it. Your usage page lists each request we counted and the charge for it, and the
 charge on that page is the charge we take. The records we count from are available to you on request.
@@ -119,26 +113,11 @@ cache is not a price rise.
 
 **GAP 14—[pending legal review]: counsel confirms the clause.**
 
-## Limits on keys
-
-These limits exist to stop bulk buying for resale, and are set at what one household should need.
-
-- **2 keys per order.**
-- **4 keys per account per sale window, or per rolling 30 days** (all key lengths counted together).
-- **A key adds time to your account** (keys stack), up to a **36-month ceiling**.
-- **An unredeemed key expires 12 months after purchase.**
-
-**GAP 5—[pending legal review]: whether a ban on reselling a time-boxed key is enforceable under Thai
-law as it is under EU law (the CJEU's UsedSoft ruling, C-128/11, treats it as enforceable for a
-time-boxed key) is counsel's reading.**
-
 ## Refunds
 
 Paddle's refund policy is the floor: you ask Paddle, and Paddle decides within its own policy. Kolwen
 adds to it:
 
-- **An unredeemed key is refunded in full within 14 days of purchase.** Nothing was used, so the key is
-  simply voided.
 - [pending legal review] **A subscription starts at once, on your consent.** A refund inside the first billing period deducts
   the days that have passed since your subscription started, counted from the start time recorded on
   your Paddle receipt and in your Kolwen account, and the records we count from are available to you on
@@ -165,13 +144,13 @@ immediate-start consent works as the basis for deducting days used.**
 
 ## Ending the contract
 
-**By Kolwen without cause.** Kolwen refunds the unused part: a key's remaining days, a subscription's
+**By Kolwen without cause.** Kolwen refunds the unused part: a subscription's
 remaining current period, and unused credits at the price paid.
 
-[pending legal review] **By Kolwen without cause.** Kolwen refunds the unused part: a key's remaining days, a subscription's
+[pending legal review] **By Kolwen without cause.** Kolwen refunds the unused part: a subscription's
 remaining current period, and unused credits bought with money at the price paid, as the bullet "a refund Kolwen owes" in "Refunds" says.
 
-> [รอที่ปรึกษากฎหมาย] **เมื่อ Kolwen ยุติสัญญาโดยไม่มีเหตุ** Kolwen คืนส่วนที่ยังไม่ได้ใช้ ได้แก่ วันที่เหลือของคีย์ ช่วงเวลาที่เหลือของรอบปัจจุบันของการสมัครสมาชิก และเครดิตที่ซื้อด้วยเงินและยังไม่ได้ใช้ตามราคาที่จ่าย ตามที่ข้อ "การคืนเงินที่ Kolwen ต้องจ่าย" ในหัวข้อ "Refunds" ระบุ
+> [รอที่ปรึกษากฎหมาย] **เมื่อ Kolwen ยุติสัญญาโดยไม่มีเหตุ** Kolwen คืนส่วนที่ยังไม่ได้ใช้ ได้แก่ ช่วงเวลาที่เหลือของรอบปัจจุบันของการสมัครสมาชิก และเครดิตที่ซื้อด้วยเงินและยังไม่ได้ใช้ตามราคาที่จ่าย ตามที่ข้อ "การคืนเงินที่ Kolwen ต้องจ่าย" ในหัวข้อ "Refunds" ระบุ
 
 **By Kolwen for your fault** (a breach of the acceptable-use process below). This runs
 as a process, not a summary punishment: see "Acceptable use and how it is enforced".
@@ -198,7 +177,7 @@ that is logged and the in-app screen carries the notice.
 
 ## Price changes
 
-[pending legal review] This section governs a change to the price of a subscription, a key or credits.
+[pending legal review] This section governs a change to the price of a subscription or credits.
 For a rejected price change it applies in place of "Ending the contract" and of the sentence about
 rejecting a changed term in "Changes to these Terms". Every other change to these Terms is handled as
 "Changes to these Terms" says.
@@ -207,15 +186,15 @@ rejecting a changed term in "Changes to these Terms". Every other change to thes
   least **30 days' notice**, by email to the address on your account **and** in the app.
 - [pending legal review] **When it takes effect.** A price rise takes effect at the first renewal on or
   after the later of the day the 30 days' notice ends and the day the hold in "A price you already pay"
-  ends. Never inside a period you have already paid for, never on a key you have already bought, and
-  never on prepaid credit you have already bought: those keep the price you paid. For a key or credits,
+  ends. Never inside a period you have already paid for, and
+  never on prepaid credit you have already bought: those keep the price you paid. For credits,
   a new price applies only to a purchase made after the notice ends.
 - [pending legal review] **Your acceptance.** Where the law of the place where you live requires your
   consent to a price rise, the new price applies only after you accept it. If you do not accept, your
   subscription ends at the end of the period you have paid for.
 - [pending legal review] **If you reject a price change.** You may end the subscription, and Kolwen
   refunds only the charges taken after the effective date of the change. Nothing paid before that date
-  is refunded because of a rejected price change, and that includes the unused part of a key.
+  is refunded because of a rejected price change.
 - [pending legal review] **A price you already pay.** An existing subscriber keeps the price they pay
   for at least **[N months]**, and no price rise takes effect before that hold ends. When a rise takes
   effect is set only by "When it takes effect".
@@ -261,9 +240,9 @@ and this section does not guess at it beyond those entries.
 
 > [รอที่ปรึกษากฎหมาย] **การนำ Outputs ไปใช้ฝึกโมเดล** คุณจะนำผลลัพธ์ที่ได้จากบริการ (Outputs) หรือข้อมูลที่ได้มาจาก Outputs นั้น ไปใช้เพื่อ train, fine-tune หรือ distil โมเดล AI หรือเพื่อสร้างชุดข้อมูล (dataset) สำหรับการนั้น โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษรจาก Kolwen ล่วงหน้าไม่ได้ หากต้องการขออนุญาต ให้เขียนถึง permissions@kolwen.com และระบุว่าคุณจะ train โมเดลใด เพื่อวัตถุประสงค์ใด และด้วย Outputs จำนวนเท่าใด Kolwen จะตอบเป็นลายลักษณ์อักษรภายใน 10 วันทำการ การที่ Kolwen ไม่ตอบไม่ถือเป็นการอนุญาต ข้อนี้ไม่จำกัดสิ่งที่คุณทำกับ Output ในฐานะงานของคุณเอง คุณใช้ เผยแพร่ และขาย Output นั้นได้ และใช้เป็น input ให้ฟีเจอร์ของผลิตภัณฑ์ของคุณเองได้
 
-[pending legal review] **Resale.** You may not resell Kolwen, a key or credits, or access to any of them, without Kolwen's prior written authorisation. To ask for it, write to permissions@kolwen.com.
+[pending legal review] **Resale.** You may not resell Kolwen or credits, or access to either, without Kolwen's prior written authorisation. To ask for it, write to permissions@kolwen.com.
 
-> [รอที่ปรึกษากฎหมาย] **การขายต่อ** คุณจะขายต่อ Kolwen, key, เครดิต หรือสิทธิเข้าใช้สิ่งใดสิ่งหนึ่งเหล่านี้ โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษรจาก Kolwen ล่วงหน้าไม่ได้ หากต้องการขออนุญาต ให้เขียนถึง permissions@kolwen.com
+> [รอที่ปรึกษากฎหมาย] **การขายต่อ** คุณจะขายต่อ Kolwen หรือเครดิต หรือสิทธิเข้าใช้สิ่งใดสิ่งหนึ่งเหล่านี้ โดยไม่ได้รับอนุญาตเป็นลายลักษณ์อักษรจาก Kolwen ล่วงหน้าไม่ได้ หากต้องการขออนุญาต ให้เขียนถึง permissions@kolwen.com
 
 [pending legal review] **Decisions about people.** If you use Kolwen in work whose results affect a person's health, legal matters, finances or employment, a person must review the result before any decision about that person is made. Kolwen is not the decision-maker.
 
@@ -273,18 +252,17 @@ What is written is how Kolwen acts when it believes a customer
 has broken a rule, which is a process, in this order:
 
 1. **Notice.** Kolwen tells you which clause it believes you broke and gives a summary of the evidence.
-2. **Suspension, not termination,** while the case is open. If the product is a key, its clock of days
-   stops for the whole case.
+2. **Suspension, not termination,** while the case is open.
 3. **A window to answer.** You have **14 business days** to answer the notice. If the window closes with no
    answer, the case is still decided, as step 4 says.
 4. **A written decision,** within **7 business days** after your answer or, if you give no answer, within
    **7 business days** after the 14 business days close, on the evidence Kolwen holds. Either the case is
-   dismissed and the account and its key are restored in full, or it is upheld. An upheld decision does not
-   end the contract at once: the account stays suspended, and the key's clock stays stopped, through the
+   dismissed and the account is restored in full, or it is upheld. An upheld decision does not
+   end the contract at once: the account stays suspended through the
    appeal window of step 5 and through any appeal.
 5. **One appeal to a human** against an upheld decision. You have **30 business days** after the written
    decision to file it, through **appeals@kolwen.com**, and Kolwen answers within **14 business days**. If
-   the appeal succeeds, the account and its key are restored in full.
+   the appeal succeeds, the account is restored in full.
 6. **A register of cases** is kept, so that the same conduct draws the same answer.
 
 [pending legal review] The contract is terminated, with no refund except the refund of credit bought with money that "Refunds" sets out, only when the appeal is dismissed or the 30 business days pass with no appeal filed.
@@ -299,7 +277,7 @@ answer or the 14 business days close, whichever comes first, and while your 30-b
 written decision until you file the appeal or the 30 business days close, whichever comes first. Only the days outside those windows count
 toward the 90. If Kolwen misses a deadline of its own (the 7 business days for the decision, the
 14 business days for the appeal answer, or the 90-day ceiling), the suspension, including one that follows
-an upheld decision, is lifted and the key comes back into use. If a deadline of yours lapses (the 14 business days to answer, or the 30 business days to
+an upheld decision, is lifted. If a deadline of yours lapses (the 14 business days to answer, or the 30 business days to
 appeal), the case proceeds to its next step.
 
 [pending legal review] **Chargebacks run on Paddle's track.** A bank dispute is handled through Paddle as merchant of record,
@@ -312,14 +290,14 @@ directly.
 > รายการพฤติกรรมที่ห้ามยังไม่ได้เขียน มีบางข้อที่ร่างไว้และรอที่ปรึกษากฎหมาย จนกว่าที่ปรึกษาจะอ่าน หน้าที่เผยแพร่จะยังไม่แสดงข้อเหล่านั้น เป็นเรื่องที่เจ้าของและที่ปรึกษากฎหมายต้องตัดสิน และหัวข้อนี้ไม่เดาแทน
 > สิ่งที่เขียนไว้คือวิธีที่ Kolwen ปฏิบัติเมื่อเห็นว่าลูกค้าฝ่าฝืนกฎ ตามลำดับนี้
 > 1. แจ้งข้อกำหนดที่เห็นว่าฝ่าฝืน พร้อมสรุปพยานหลักฐาน
-> 2. ระงับบัญชี ไม่ใช่เลิกสัญญา ระหว่างที่เคสยังเปิด ถ้าสินค้าเป็นคีย์ นาฬิกานับวันของคีย์หยุดตลอดทั้งเคส
+> 2. ระงับบัญชี ไม่ใช่เลิกสัญญา ระหว่างที่เคสยังเปิด
 > 3. ลูกค้ามีเวลา **14 วันทำการ** เพื่อตอบข้อแจ้ง หากครบกำหนดโดยลูกค้าไม่ตอบ เคสยังคงถูกตัดสินตามข้อ 4
 > 4. คำตัดสินเป็นลายลักษณ์อักษรภายใน **7 วันทำการ** หลังลูกค้าตอบ หรือหากลูกค้าไม่ตอบ ภายใน **7 วันทำการ**
->    หลัง 14 วันทำการสิ้นสุดลง โดยพิจารณาจากหลักฐานที่ Kolwen มี ยกคำร้องและคืนบัญชีกับคีย์เต็มที่ หรือยืนตาม
->    คำตัดสินที่ยืนตามไม่ทำให้สัญญาสิ้นสุดทันที บัญชียังถูกระงับและนาฬิกานับวันของคีย์ยังหยุดตลอดช่วงเวลายื่นอุทธรณ์ตามข้อ 5
+>    หลัง 14 วันทำการสิ้นสุดลง โดยพิจารณาจากหลักฐานที่ Kolwen มี ยกคำร้องและคืนบัญชีเต็มที่ หรือยืนตาม
+>    คำตัดสินที่ยืนตามไม่ทำให้สัญญาสิ้นสุดทันที บัญชียังถูกระงับตลอดช่วงเวลายื่นอุทธรณ์ตามข้อ 5
 >    และตลอดการอุทธรณ์
 > 5. อุทธรณ์ต่อมนุษย์ได้หนึ่งครั้งเมื่อคำตัดสินยืนตาม ภายใน **30 วันทำการ** หลังคำตัดสิน ผ่าน **appeals@kolwen.com** และ Kolwen
->    ตอบภายใน **14 วันทำการ** หากอุทธรณ์สำเร็จ คืนบัญชีกับคีย์เต็มที่ สัญญาจะสิ้นสุดโดยไม่คืนเงิน เว้นแต่การคืนเครดิตที่ซื้อด้วยเงินตามที่หัวข้อ "Refunds" กำหนด ก็ต่อเมื่ออุทธรณ์ถูกยกเท่านั้น
+>    ตอบภายใน **14 วันทำการ** หากอุทธรณ์สำเร็จ คืนบัญชีเต็มที่ สัญญาจะสิ้นสุดโดยไม่คืนเงิน เว้นแต่การคืนเครดิตที่ซื้อด้วยเงินตามที่หัวข้อ "Refunds" กำหนด ก็ต่อเมื่ออุทธรณ์ถูกยกเท่านั้น
 >    หรือครบ 30 วันทำการโดยไม่มีการยื่นอุทธรณ์
 > 6. เก็บทะเบียนเคส เพื่อให้พฤติกรรมเดียวกันได้คำตอบเดียวกัน
 >
@@ -327,7 +305,7 @@ directly.
 > และไม่ใช้วันหยุดของธนาคาร
 >
 > **เพดานและผลของการพลาดกำหนด** เพดานของเคสคือ **90 วันตามปฏิทิน** ของเวลาฝั่ง Kolwen เอง นับจากวันที่แจ้ง การนับหยุดชั่วคราวระหว่างที่หน้าต่าง 14 วันทำการสำหรับตอบของลูกค้ายังเปิดอยู่ ตั้งแต่วันที่แจ้งจนกว่าลูกค้าจะตอบหรือครบ 14 วันทำการ แล้วแต่อย่างใดมาก่อน และระหว่างที่หน้าต่าง 30 วันทำการสำหรับยื่นอุทธรณ์ของลูกค้ายังเปิดอยู่ ตั้งแต่วันที่มีคำตัดสินเป็นลายลักษณ์อักษรจนกว่าลูกค้าจะยื่นอุทธรณ์หรือครบ 30 วันทำการ แล้วแต่อย่างใดมาก่อน นับเฉพาะวันนอกหน้าต่างเหล่านั้นเข้าเพดาน 90 วัน หาก Kolwen พลาดกำหนดของตนเอง
-> (7 วันทำการสำหรับคำตัดสิน 14 วันทำการสำหรับตอบอุทธรณ์ หรือเพดาน 90 วัน) การระงับ รวมถึงการระงับที่ต่อเนื่องจากคำตัดสินที่ยืนตาม จะหลุดและคีย์กลับมาใช้ได้ หากกำหนดของลูกค้าหมดลง
+> (7 วันทำการสำหรับคำตัดสิน 14 วันทำการสำหรับตอบอุทธรณ์ หรือเพดาน 90 วัน) การระงับ รวมถึงการระงับที่ต่อเนื่องจากคำตัดสินที่ยืนตาม จะหลุด หากกำหนดของลูกค้าหมดลง
 > (14 วันทำการสำหรับตอบ หรือ 30 วันทำการสำหรับอุทธรณ์) เคสเดินต่อไปยังขั้นถัดไป
 >
 > [รอที่ปรึกษากฎหมาย] **การเรียกเงินคืนผ่านธนาคาร (chargeback)** ดำเนินตามขั้นตอนของ Paddle ข้อพิพาทกับธนาคารจัดการผ่าน Paddle ในฐานะผู้ขายตามกฎหมาย
@@ -337,8 +315,7 @@ directly.
 
 **GAP 9—[pending legal review]: counsel confirms the notice duties before suspension or termination
 (consumer law favours notice first), the definition of a business day against the Civil and Commercial
-Code (ss.193/1, 193/4 and 193/8), how the 90-calendar-day ceiling, which now pauses during your answer and appeal-filing windows, sits with business-day counting and
-a key clock that stops for the whole case, and, as a question only: if Kolwen misses a deadline of its own while an appeal runs, does the case end in the customer's favour, or does only the suspension lift while the appeal continues.**
+Code (ss.193/1, 193/4 and 193/8), how the 90-calendar-day ceiling, which now pauses during your answer and appeal-filing windows, sits with business-day counting, and, as a question only: if Kolwen misses a deadline of its own while an appeal runs, does the case end in the customer's favour, or does only the suspension lift while the appeal continues.**
 
 <!-- legal-state:thai-7day:begin -->
 <!-- legal-state:thai-7day:end -->

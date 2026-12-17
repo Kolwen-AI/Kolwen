@@ -452,7 +452,7 @@ const GIT_FIXTURE = [
   "test('git works in a folder of its own', () => {",
   "  const own = mkdtempSync(join(tmpdir(), 'git-fixture-own-'));",
   "  try {",
-  "    const git = (...args) => { const r = spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...args], { cwd: own, encoding: 'utf8', timeout: 60000 }); assert.equal(r.status, 0, 'git ' + args.join(' ') + ': ' + r.stderr); };",
+  "    const git = (...args) => { const r = spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'maintenance.auto=false', ...args], { cwd: own, encoding: 'utf8', timeout: 60000 }); assert.equal(r.status, 0, 'git ' + args.join(' ') + ': ' + r.stderr); };",
   "    git('init', '-q');",
   "    git('config', 'user.name', 'Fixture');",
   "    git('config', 'user.email', 'fixture@example.invalid');",
@@ -475,9 +475,10 @@ test("a wave run with git's own variables planted leaves the repository they nam
   try {
     const env = withoutGit(process.env);
     writeFileSync(join(planted, 'seed.txt'), 'seed\n');
-    for (const args of [['init', '-q'], ['add', 'seed.txt'], ['-c', 'user.name=Seed', '-c', 'user.email=seed@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'seed']]) {
+    for (const args of [['init', '-q'], ['add', 'seed.txt'], ['-c', 'user.name=Seed', '-c', 'user.email=seed@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'maintenance.auto=false', 'commit', '-q', '-m', 'seed']]) {
       assert.equal(spawnSync('git', args, { cwd: planted, env, timeout: 60000 }).status, 0, 'git ' + args.join(' '));
     }
+    // the seed commit runs no background maintenance, so the folder is still when it is listed
     const gitDir = join(planted, '.git');
     const before = snapshotTree(gitDir);
     process.env.GIT_DIR = gitDir;
