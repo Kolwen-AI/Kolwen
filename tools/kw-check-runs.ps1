@@ -3,7 +3,7 @@
 Defines Assert-GreenRuns and Assert-HumanAuthor, the checks the merge refusal applies to a commit's check runs and to a pull request's author.
 
 .DESCRIPTION
-A library: dot-source it to define Assert-GreenRuns and Assert-HumanAuthor. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot] (every Dependabot bump waits for the maintainer's own merge), and for a pull request whose author login cannot be read (it fails closed). No parameter bypasses either check. This script has no -Version switch because it has no version of its own.
+A library: dot-source it to define Assert-GreenRuns and Assert-HumanAuthor. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot] (this tool never merges one), and for a pull request whose author login cannot be read (it fails closed). No parameter bypasses either check. This script has no -Version switch because it has no version of its own.
 
 .EXAMPLE
 . .\tools\kw-check-runs.ps1; Assert-GreenRuns -Runs $runs

@@ -28,6 +28,7 @@
 | The share card's weight budget | The designer's weight budget for the share card and the band images stands. A heavier image needs an exception, which is written as a rule. | 2026-10-20 | BB-212 (ก) | the share card and the band images on kolwen.com | none |
 | The Thai phrase on the Uses page | The Thai for "metered by plan" is "วัดปริมาณการใช้งานตามแผน", the reading that carries the English meaning in full. | 2026-10-20 | BB-206 (ก) | the Uses page (not published) | none |
 | What each plan includes | The pricing page lists what each plan includes, cost-free lines only. | 2026-10-15 | BB-171 (ก) | the pricing page | none |
+| The United States plan prices | The four monthly prices, and a yearly price of ten times the monthly one, are set and shown, with every buy button off. | 2026-10-05 | owner ruling, 2026-10-05 | the pricing page | none |
 | One price-change clause | One price-change clause goes into the TERMS draft, kept as recommended. | 2026-10-16 | BB-180 (2) | the TERMS draft (not yet published) | none |
 | Scope rule F-1: a free manual is not a new good | A free manual or config template bundled with the product needs no new filing. | 2026-09-02 | F-1, the project's scope rules | the public scope rules | none |
 | The publication pause beyond the filed classes | The public scope may not outgrow the pending classes 9 and 42. Adding goods needs a new filing, which the owner makes. The pause guards publication, never building. | 2026-08-25 | the project's scope rules, owner hold of 2026-08-25 | every public surface, announcements and registry metadata included | none |
@@ -47,7 +48,7 @@
 | Worker request-log period and purpose | open; the owner sets it | owner |
 | Tax-record period | open; waits on the lawyer | lawyer |
 | Terms placeholders "[N months]" and "[M]" | open; the owner's values | owner |
-| Prices | open, set by the owner | owner |
+| Regional prices | open; not published | owner |
 | Price-change wording | open for the lawyer, kept as "[pending legal review]" | BB-180 (2), lawyer |
 
 ## Provisional legal reading (open, lawyer unsigned)
