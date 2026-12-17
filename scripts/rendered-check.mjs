@@ -380,12 +380,19 @@ async function measureFragmentSwitch(page, origin, path, width) {
 }
 // K-179: a fragment landing, then the switch, in the browser. From `path#fragment` the language link is focused (the keyboard path) and activated (Enter is a click). The
 // other address must carry the same fragment. The numbers say why it does not: where the target sits, and how far the page can scroll.
-async function measureFragmentLanding(page, origin, path, width, fragment) {
+// `move` is a page expression run after the landing (the page grows, or the reader scrolls); `there` is then the last section heading above the top edge.
+async function measureFragmentLanding(page, origin, path, width, fragment, move) {
   await page.setViewport(width, 800);
   // Leave the document first: a fragment jump within the same document fires no load event, so goto would wait for one that never comes.
   await page.goto('about:blank');
   await page.goto(origin + path + '#' + fragment);
   const before = await page.evaluate(`(() => { const h = document.getElementById(String.fromCharCode(${charCodesOf(fragment)})); const max = document.documentElement.scrollHeight - window.innerHeight; return { scrollY: window.scrollY, max, target: h ? h.getBoundingClientRect().top : null, vh: window.innerHeight }; })()`);
+  let there = null;
+  if (move) {
+    await page.evaluate(move);
+    await pause(200);
+    there = await page.evaluate(`(() => { window.dispatchEvent(new Event('scroll')); return [...document.querySelectorAll('main h2[id]')].filter(h => h.getBoundingClientRect().top < 1).map(h => h.id).pop() || null; })()`);
+  }
   await page.evaluate(`document.querySelector('a.lang-link').focus()`);
   await pressKey(page, 'Enter');
   const want = langPath(englishOf(path), /^\/th(\/|$)/.test(path) ? 'en' : 'th');
@@ -393,7 +400,7 @@ async function measureFragmentLanding(page, origin, path, width, fragment) {
   for (let i = 0; i < 60 && now !== want; i++) { await pause(150); now = await page.evaluate('location.pathname'); }
   if (now !== want) return { before, error: `the other-language link did not open ${reportField(want)} (the address is ${reportField(String(now))})` };
   await pause(200);
-  return { before, hash: await page.evaluate('location.hash') };
+  return { before, there, hash: await page.evaluate('location.hash') };
 }
 // K-181: a keyboard switch from `path#compare-title` writes the section into the link; Back restores that page, and a POINTER switch at the top (a real mouse press, detail 1)
 // must open the other language at its top. A stale href from the first switch would open the section instead: the check reads the address the pointer switch opens.
@@ -509,13 +516,18 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
         // An old link to a section that was folded into another lands on an alias: the switch must carry the id of the section itself.
         if (checks.includes('fragment') && (file === 'terms.html' || file === 'th/terms.html')) {
           // [the address's fragment, the section's own id]: the last short section of the page cannot scroll to the top.
-          for (const [old, own] of [['limits-on-keys', 'subscriptions-and-credits'], ['s-9', 'subscriptions-and-credits'], ['status-of-this-document', 'status-of-this-document'], ['s-18', 'status-of-this-document']]) {
+          // After the landing: the page grows 5 px, as it can when the fonts arrive; the reader goes to the end; the reader goes back up (own null: the section at that place).
+          const grow = `(() => { const f = document.querySelector('footer'); f.style.paddingBottom = parseFloat(getComputedStyle(f).paddingBottom) + 5 + 'px'; })()`;
+          const toEnd = `window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`;
+          const up = `window.scrollBy({ top: -3000, behavior: 'instant' })`;
+          for (const [old, own, move] of [['limits-on-keys', 'subscriptions-and-credits'], ['s-9', 'subscriptions-and-credits'], ['status-of-this-document', 'status-of-this-document'], ['s-18', 'status-of-this-document'],
+            ['status-of-this-document', 'status-of-this-document', grow], ['refunds', 'retention', toEnd], ['status-of-this-document', null, up]]) {
             let r;
-            try { r = await measureFragmentLanding(page, server.origin, path, 1280, old); }
+            try { r = await measureFragmentLanding(page, server.origin, path, 1280, old, move); }
             catch (e) { r = { error: threwDetail(e) }; }
             measured.push({ ...tag, check: 'fragment', step: 'old link', width: 1280, ...r });
             if (r.error) failures.push({ ...tag, check: 'fragment', detail: `from ${path}#${old}: ${r.error}` });
-            else if (r.hash !== '#' + own) failures.push({ ...tag, check: 'fragment', detail: `from ${path}#${old}, the language switch (focus, then Enter) opens ${reportField(r.hash || 'no fragment')}, not #${own}` });
+            else if (r.hash !== '#' + (own || r.there) || (!own && r.there === old)) failures.push({ ...tag, check: 'fragment', detail: `from ${path}#${old}${move === grow ? ', after the page grew 5 px' : move ? ', after a scroll' : ''}, the language switch (focus, then Enter) opens ${reportField(r.hash || 'no fragment')}, not #${own || r.there}` });
           }
         }
         if (checks.includes('fragment') && (file === 'pricing.html' || file === 'th/pricing.html')) {

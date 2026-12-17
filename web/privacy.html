@@ -302,9 +302,9 @@
     var found = null, hs = document.querySelectorAll('main h2[id]');
     // An old fragment's empty span can sit a few pixels above its heading, so a landing on it is measured from the span.
     for (var i = 0; i < hs.length; i++) { var old = hs[i].querySelector('span[id]'); if (hs[i].getBoundingClientRect().top < 1 || (old && old.getBoundingClientRect().top < 1)) found = hs[i].id; else break; }
-    // At the bottom of the page the last short section cannot reach the top, so the section the address names wins while its heading is on screen.
+    // A last short section cannot reach the top (asked of the heading, not of the scroll position, which fonts arriving late can move), so the section the address names wins while its heading is on screen.
     var h = document.getElementById(hashSection() || ''), at = h && h.getBoundingClientRect().top;
-    return h && at > 0 && at < window.innerHeight && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1 ? h.id : found;
+    return h && at > 0 && at < window.innerHeight && at + window.scrollY > document.documentElement.scrollHeight - window.innerHeight + 1 ? h.id : found;
   }
   // K-179: focusing the language link (Tab) scrolls the page to the top, where no section is above, so the last section read while nothing had the link's focus is kept. A
   // keyboard activation (detail 0) uses it when the live read is empty; a mouse click reads the live section only, as before.
