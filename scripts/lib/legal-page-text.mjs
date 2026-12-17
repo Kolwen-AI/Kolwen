@@ -2,6 +2,7 @@
 //
 // Everything a page shows is one of three things: a source passage shown as written, a pending line standing in for a held passage, or
 // a line below. Nothing below states a legal conclusion: each line is a status, a fact the repository backs, or a pending line.
+// One exception, by name: the refund page's R7-CREDIT gives the refund rules for bought credit, in words drafted for that page and not yet reviewed, under the pending marker.
 // Every pending line begins with the counsel-pending marker of its language, and render() refuses a pending row that does not.
 
 export const MARK_EN = '[pending legal review]';
@@ -97,7 +98,7 @@ export const PENDING_LINES = [
   },
 ];
 
-// The refund page: rows in order. kind 'text' is a statement shown as written; kind 'pending' is a pending line whose content is a status.
+// The refund page: rows in order. kind 'text' is a statement shown as written; kind 'pending' is a pending line whose content is a status (R7-CREDIT alone gives a draft rule, as the header says).
 // A row with `from` (the first eight words of a TERMS.md passage) IS that passage: its English is the passage's text and it follows the passage's hold,
 // so the refund page cannot keep promising what the terms page no longer says. `en` then records the wording the Thai `th` was written against.
 export const REFUND_ROWS = [
@@ -134,8 +135,13 @@ export const REFUND_ROWS = [
   },
   {
     id: 'R7', kind: 'pending',
-    en: MARK_EN + ' The refund rule for days used after the first 7 days, and the refund window for unused prepaid credits, are waiting for review.',
-    th: MARK_TH + ' กฎการคืนเงินเกี่ยวกับวันที่ใช้ไปหลัง 7 วันแรก และช่วงเวลาขอคืนเงินสำหรับเครดิตที่ยังไม่ได้ใช้ รอการตรวจสอบ',
+    en: MARK_EN + ' The refund rule for days used after the first 7 days is waiting for review.',
+    th: MARK_TH + ' กฎการคืนเงินเกี่ยวกับวันที่ใช้ไปหลัง 7 วันแรก รอการตรวจสอบ',
+  },
+  {
+    id: 'R7-CREDIT', kind: 'pending',
+    en: MARK_EN + ' Within 14 days of buying credit with money, you can ask for a refund of the part you have not used, at the price you paid; a refund you ask for is rounded down to the whole cent. Credit you have already used and promotional credit are not refunded. With no 14-day limit, Kolwen refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract without cause or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow.',
+    th: MARK_TH + ' ภายใน 14 วันหลังซื้อเครดิตด้วยเงิน คุณขอคืนเงินส่วนที่ยังไม่ได้ใช้ได้ ตามราคาที่คุณจ่าย การคืนเงินที่คุณขอปัดลงเป็นเซนต์เต็มหน่วย เครดิตที่ใช้ไปแล้วและเครดิตโปรโมชันไม่คืน โดยไม่มีกำหนด 14 วัน Kolwen คืนเงินส่วนที่ยังไม่ได้ใช้ ตามราคาที่คุณจ่าย เมื่อ Kolwen ปิดบัญชีของคุณ ยุติสัญญาโดยไม่มีเหตุ หรือปิดบริการ หรือเมื่อคุณยุติสัญญาเพราะไม่ยอมรับการเปลี่ยนแปลงข้อกำหนดที่ไม่ใช่การเปลี่ยนแปลงราคา และปัดยอดรวมของการคืนเงินนั้นขึ้นหนึ่งครั้งเป็นเซนต์เต็มหน่วย ถ้า Kolwen ปิดบัญชีเพราะคุณฝ่าฝืนกฎการใช้งาน Kolwen หักจากเงินคืนนั้นได้เฉพาะรายการที่ข้อกำหนดอนุญาต',
   },
   {
     // Shown while the legal-state record says the Thai 7-day clause is not in force; replaced by the dated clause when it is.
