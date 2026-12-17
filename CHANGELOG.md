@@ -41,7 +41,7 @@ commit body rather than to a released entry.
   main, so it returned a line, and did so before this sitting. The page now names the check that
   does return nothing, `grep -nE '^[[:space:]]*"main"' wrangler.jsonc`, and states what the config
   declares, which now includes an empty `previews` block. The claim itself, that the Worker has no
-  `main` entry point and so runs no code of ours, was and is true.
+  `main` entry point and so runs no code of ours, was true then. Since #96 the Worker has an entry point, `worker/index.mjs`, and the same check returns one line; the privacy page says so.
 
 - **Two commit messages state that this repository stores its text files with CRLF line endings.
   They are wrong.** The commits are `220cc55` and `f632501`. The claim was already retracted in
@@ -112,6 +112,8 @@ the pointer to it.
 
 ### Changed
 
+- The privacy page now says the Worker writes its line about the alert on each run with a result the owner has not yet been told of, not only when the result changes, and the logging page says the same. The status page says the Worker checks the fourteen pages in its sitemap. The home page lists PyPI beside npm, and its warning names channels, not accounts. The Thai pages say the same, and the Thai list of subprocessors names the merchant of record as the refund and terms pages do. The index of the owner’s rulings records that the United States plan prices are set and regional prices are not yet published.
+- The incident plan aims to post the first public notice of a SEV-1 or SEV-2 incident within one hour of the confirmed impact, and each update within one hour of the one before it. It gains a notice template in English and Thai.
 - The Terms passage on credit below one cent, held for legal review, is worded anew in both languages.
 - The `ws` override is removed from `package.json`, and Wrangler is pinned at 4.172.1. Its `miniflare` now declares `ws` 8.23.1 itself, so the override had no work left.
 - The pricing page and the refund page say, in both languages, when credit bought with money is refunded and how each refund is rounded, as the draft Terms do. The wording stays marked as waiting for legal review. It gives a held draft by its rules, which is an exception to the topic-only rule below.
