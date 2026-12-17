@@ -109,14 +109,9 @@
     },
     "buy": {
       "title": "Ways to buy",
-      "shapes": "Three product shapes. None can be bought yet.",
+      "shapes": "Two product shapes. Neither can be bought yet.",
       "draft": "These purchase terms are a draft and are pending legal review.",
       "subscription": "{#strong}Subscription.{/strong} Monthly or yearly, renewing until you cancel. It starts at once on your consent. [pending legal review] The refund rule for a subscription is waiting for review.",
-      "key": "{#strong}Time key.{/strong} Prepaid, bought once, for 7, 30, 90 or 365 days. A key gives exactly what a subscriber of the same plan has for the same number of days.",
-      "key-time": "A key adds time to your account, up to 36 months.",
-      "key-refund": "An unredeemed key is refundable in full within 14 days of purchase, and expires 12 months after purchase. [pending legal review]",
-      "key-limits": "2 keys per order, and 4 per account per sale window or per rolling 30 days.",
-      "key-bind": "A key is non-transferable and binds to your account when you activate it. [pending legal review]",
       "credits": "{#strong}Usage credits.{/strong} Prepaid units of Kolwen’s own metered service. They are used only at Kolwen and cannot be moved to anyone else or cashed out. [pending legal review] The owner has decided that credit bought with money expires 12 months after purchase, with the expiry date shown in your account and email warnings 30 days and 7 days before. It carries no dormancy fee (a fee because credit or an account is unused). The owner has also decided that, within 14 days of buying credit, you can ask for a refund of the part you have not used, at the price you paid; credit you have used and promotional credit are not refunded. A refund you ask for is rounded down to the whole cent. With no 14-day limit, Kolwen also refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract without cause or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow. This is preliminary until counsel reads the Terms."
     },
     "setting": {
@@ -240,19 +235,19 @@
     "item": {
       "terms": {
         "name": "Terms",
-        "text": ": the licence to use Kolwen and Kolwen's own policies."
+        "text": ": what can be refunded, and how to ask."
       },
       "privacy": {
         "name": "Privacy",
-        "text": ": what kolwen.com does with data today, and which parts change when the assistant ships."
+        "text": ": what can be refunded, and how to ask."
       },
       "refund": {
         "name": "Refunds",
-        "text": ": an unredeemed key is refunded in full within 14 days of purchase."
+        "text": ": what can be refunded, and how to ask."
       },
       "accessibility": {
         "name": "Accessibility",
-        "text": ": how the site is built and checked, and how to report a problem."
+        "text": ": what can be refunded, and how to ask."
       }
     }
   },

@@ -82,7 +82,7 @@ cases. The requirements below are how the support surface behaves around that pr
    **7 business days** for Kolwen's written decision, **30 business days** for the customer to file an appeal, and
    **14 business days** for Kolwen to answer it. If one of Kolwen's own deadlines passes (the 7 business days for
    the decision, the 14 business days for the appeal answer, or the 90-day ceiling, which is 90 calendar days of
-   Kolwen's own time), the suspension is lifted and the key comes back into use, as `TERMS.md` states under its
+   Kolwen's own time), the suspension is lifted, as `TERMS.md` states under its
    ceiling paragraph. The ID rules
    are in "Case IDs and the case status page", below.
 4. **One case across support, safety and billing, with one keeper.** Every door sees the same case and its ID. Every case names its keeper, and every door and every mail lands with that keeper, never in a shared pool. No door sends the
