@@ -11,13 +11,13 @@
   },
   "https://kolwen.com/pricing": {
     "page": "web/pricing.html",
-    "sha256": "ce526a3691b04b7223de35183b0463564fb72c08aa8f0e4f611da3e1d2fb25af",
-    "lastmod": "2026-11-24"
+    "sha256": "64ce407b09cbb12fc939192fdf34ab7817a91f8939ffbb4065575c8135ab35e9",
+    "lastmod": "2026-12-17"
   },
   "https://kolwen.com/th/pricing": {
     "page": "web/th/pricing.html",
-    "sha256": "a182b12dbb9e181e7fade2496d678135f1813480f26973e43df014a09bf6cc24",
-    "lastmod": "2026-11-24"
+    "sha256": "3421c4ade311bb43b02ecc923127b471c9c98b763cdf95292f4dacbbf38b4793",
+    "lastmod": "2026-12-17"
   },
   "https://kolwen.com/terms": {
     "page": "web/terms.html",
@@ -31,13 +31,13 @@
   },
   "https://kolwen.com/privacy": {
     "page": "web/privacy.html",
-    "sha256": "70c8e8b8cbfd566c5dd3bf67575a0fe65658e2ba96b7e403142f0182ab600a0e",
-    "lastmod": "2026-11-22"
+    "sha256": "2532e983e5bbe8ea67659165a6d1cf739965bf2dd7e8ed528fc6b9f7b3a6ce44",
+    "lastmod": "2026-12-17"
   },
   "https://kolwen.com/th/privacy": {
     "page": "web/th/privacy.html",
-    "sha256": "e26d5308c75f8fb728d393130c3bcfcdca6191ddd40b0a0332e2ccd2c6f11576",
-    "lastmod": "2026-11-22"
+    "sha256": "b3f17919614e1982053554e9852bb1bbe45e428d8fd888a848e5ca2939daa8ec",
+    "lastmod": "2026-12-17"
   },
   "https://kolwen.com/refund": {
     "page": "web/refund.html",
@@ -51,13 +51,13 @@
   },
   "https://kolwen.com/changelog": {
     "page": "web/changelog.html",
-    "sha256": "f97b14491e24ead0f12bdbc5cc662c8b24f5e49f645b9591550710af3a0b9915",
-    "lastmod": "2026-12-10"
+    "sha256": "601a39d21c027214fcf11540739d6359e8f6e5871fa614d6b0983eb9c8381bc0",
+    "lastmod": "2026-12-17"
   },
   "https://kolwen.com/th/changelog": {
     "page": "web/th/changelog.html",
-    "sha256": "0162bf6f39bc99bfcc2af79abe40617e569f00e8af67bc6c5043e6b52f4a39e9",
-    "lastmod": "2026-12-10"
+    "sha256": "3c42811ad32dcc1cdfe872d04f853e0202ec639d42bf27cf612a3475d9d54455",
+    "lastmod": "2026-12-17"
   },
   "https://kolwen.com/accessibility": {
     "page": "web/accessibility.html",
