@@ -8,16 +8,18 @@ const guard = async (check, fail, body) => {
   catch (e) { fail(check, 'the check threw, so its readings are missing: ' + reportField(String(e && e.message ? e.message : e)).slice(0, 160)); }
 };
 
-// The two labels of the billing period, the plan cards, and what the radio group holds.
+// The two labels of the billing period, the plan cards, and what the radio group holds. A mark counts only if it can be seen, and the group holds nothing but its two radios and their labels.
 const BILLING = `(() => {
   const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); };
   const inputs = [...document.querySelectorAll('.bill input[type="radio"]')];
   const group = document.querySelector('.bill[role="radiogroup"], .bill [role="radiogroup"]');
+  const own = new Set([...inputs, ...inputs.map(i => i.nextElementSibling)]);
+  const seen = (l, s) => l.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && s.content !== 'none' && s.display !== 'none' && s.visibility === 'visible' && Number(s.opacity) > 0;
   return {
-    labels: inputs.map(i => { const l = i.nextElementSibling, s = getComputedStyle(l, '::before'); return { checked: i.checked, mark: s.content === 'none' ? 0 : parseFloat(s.borderTopWidth), top: Math.round(l.getBoundingClientRect().top) }; }),
+    labels: inputs.map(i => { const l = i.nextElementSibling, s = getComputedStyle(l, '::before'); return { checked: i.checked, mark: seen(l, s) ? parseFloat(s.borderTopWidth) : 0, top: Math.round(l.getBoundingClientRect().top) }; }),
     boxes: [...inputs.map(i => box(i.nextElementSibling)), ...[...document.querySelectorAll('.pcard')].map(box)].join(';'),
     radios: group ? group.querySelectorAll('input[type="radio"]').length : 0,
-    cards: group ? group.querySelectorAll('.pcard').length : 0,
+    others: group ? [...group.querySelectorAll('*')].filter(e => !own.has(e)).map(e => e.tagName.toLowerCase()) : [],
   };
 })()`;
 
@@ -31,14 +33,14 @@ export async function billingCheck(page, open, tag, fail, measured) {
       await page.evaluate(`document.querySelector('.bill input[value="y"]').click()`);
       const yearly = await page.evaluate(BILLING);
       const where = on ? 'with forced colours' : 'with forced colours off';
-      measured.push({ ...tag, check: 'billing', forced: on, monthly: monthly.labels, yearly: yearly.labels, radios: monthly.radios, cards: monthly.cards });
+      measured.push({ ...tag, check: 'billing', forced: on, monthly: monthly.labels, yearly: yearly.labels, radios: monthly.radios, others: monthly.others });
       for (const r of [monthly, yearly]) {
         const chosen = r.labels.find(l => l.checked), other = r.labels.find(l => !l.checked);
         if (r.labels.length !== 2 || !chosen || !other || !(other.mark >= 1 && chosen.mark - other.mark >= 2)) fail('billing', `${where}, the chosen billing period differs from the other by no mark (${r.labels.map(l => l.mark + 'px').join(' and ')})`);
         if (r.labels.length === 2 && r.labels[0].top !== r.labels[1].top) fail('billing', `${where}, the two billing labels are on two rows at 320 px`);
       }
       if (monthly.boxes !== yearly.boxes) fail('billing', `${where}, changing the billing period moves a label or a plan card`);
-      if (monthly.radios !== 2 || monthly.cards !== 0) fail('billing', `the billing radio group holds ${monthly.radios} radios and ${monthly.cards} plan cards, not two radios and no card`);
+      if (monthly.radios !== 2 || monthly.others.length) fail('billing', `the billing radio group holds ${monthly.radios} radios and ${monthly.others.length} other element(s) (${reportField(monthly.others.slice(0, 4).join(' '))}), not two radios, their labels and nothing else`);
     }
     await forced(page, false);
   });
@@ -104,11 +106,9 @@ export async function largeTextCheck(page, open, tag, fail, measured) {
       await page.setViewport(width, 800);
       await page.evaluate(`document.documentElement.style.removeProperty('font-size')`);
       await pause(50);
-      const withRule = await page.evaluate(LINES);
-      await page.evaluate(`document.querySelector('main').style.overflowWrap = 'normal'`);
-      const without = await page.evaluate(LINES);
-      await page.evaluate(`document.querySelector('main').style.overflowWrap = ''`);
-      if (withRule !== without) fail('large-text', `at ${width} px and 100% text, letting a long word break changes a line of the page`);
+      // Both readings in one evaluate, so nothing the page does later (the status line's answer) can come between them.
+      const changed = await page.evaluate(`(() => { const main = document.querySelector('main'), withRule = ${LINES}; main.style.overflowWrap = 'normal'; const without = ${LINES}; main.style.overflowWrap = ''; return withRule !== without; })()`);
+      if (changed) fail('large-text', `at ${width} px and 100% text, letting a long word break changes a line of the page`);
     }
   });
 }

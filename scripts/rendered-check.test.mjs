@@ -1719,3 +1719,12 @@ test('exposes Other as checked and every preset as not checked in the accessibil
   assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === 'other' ? { ...r, checked: false } : r)), 5).join(), /Other is not checked/, 'Other not checked fails');
   assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: undefined } : r)), 5).join(), /1 radio\(s\) not read/, 'a radio without a checked state fails');
 });
+
+for (const [name, plant, finding] of [
+  ['a button inside the billing radio group', h => h.replace('<div class="bperiod" role="radiogroup"', '$&').replace('</label>\n        </div>', '</label>\n        <button type="button">x</button></div>'), /holds 2 radios and 1 other element/],
+  ['a mark that cannot be seen', h => h.replace('</head>', '<style>.bperiod > label::before{visibility:hidden}</style></head>'), /by no mark/],
+]) test(`RED billing: ${name} fails the billing check`, { skip: SKIP }, async () => {
+  const web = copyWeb(w => editPage(w, 'pricing.html', h => { const out = plant(h); assert.notEqual(out, h, 'the plant went in'); return out; }));
+  const { failures } = await run(web, ['billing']);
+  assert.ok(where(failures, 'pricing.html', 'billing').some(f => finding.test(f.detail)), JSON.stringify(failures));
+});

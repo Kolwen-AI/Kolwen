@@ -7,7 +7,7 @@
 //
 // EVERY NUMBER IS THE HOUSE'S OWN. No standard sets a type scale, a container width, a gutter or a breakpoint (the library rows PM-24 to PM-26 find none). Most of the numbers below are the sizes the
 // pages already used; the reading body (font.size.body, 18 px, the owner 2026-10-19, PR #57) and the reading ladder (font.size.reading-h3, -h2 and -title, 21, 24 and 30 px, the owner's BB-208 of
-// 2026-10-20) are the owner's own choices, named where they are defined, never legacy measurements. All are written in rem at the browser default of 16px (so a visitor's own text size scales them,
+// 2026-10-20) are the owner's own choices, named where they are defined, never legacy measurements. All but space.switch (px, its line says why) are written in rem at the browser default of 16px (so a visitor's own text size scales them,
 // SC 1.4.4), and WCAG sets only the two bones the formula must not break:
 //  - text never scales by viewport units alone (SC 1.4.4, failure F94): every fluid size below is a clamp() whose bounds are rem and whose preferred term carries a rem term as well;
 //  - the page reflows at 320 CSS px with no scrolling in two directions (SC 1.4.10): the containers are maximums, never widths.
@@ -96,6 +96,10 @@ export const TOKENS = {
   'size.header-row': rem(44),
   'size.header': 'calc(var(--kw-size-header-row) + 2 * var(--kw-space-header-block) + 1px)',
   'size.header-switch': rem(34),
+  // The footer's columns: never narrower than this below the three-column width, so large text takes one.
+  'size.footer-column': rem(120),
+  // The language switch's padding, in the header and in the footer. In px on purpose: it does not grow with the visitor's text size, as it never did.
+  'space.switch': '6px 12px',
   // Line heights: the Latin body text (the house's 1.6, at least the 1.5 of SC 1.4.8) and the Thai text of a reading page (1.65: at 1.5 the tallest marks of the bold face collide).
   'line-height.body': '1.6',
   'line-height.thai': '1.65',
