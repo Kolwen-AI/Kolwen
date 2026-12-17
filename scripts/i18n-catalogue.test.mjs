@@ -426,7 +426,7 @@ test('the CLI: a third language file is checked and renders no page', () => {
 
 test('the CLI: a catalogue the code cannot read is reported as the catalogue, never as a module that could not be loaded or a stack trace', () => {
   for (const [what, fn, re] of [
-    ['a key the shared blocks need, missing from both languages', dir => { for (const l of ['en', 'th']) edit(dir, `web-src/i18n/${l}.json`, s => { const o = JSON.parse(s); delete o.shared.footer.note; return JSON.stringify(o, null, 2); }); }, /FAIL the legal pages could not be rendered: .*shared\.footer\.note/],
+    ['a key the shared blocks need, missing from both languages', dir => { for (const l of ['en', 'th']) edit(dir, `web-src/i18n/${l}.json`, s => { const o = JSON.parse(s); delete o.shared.footer.note; return JSON.stringify(o, null, 2); }); }, /FAIL web\/terms\.html: i18n: .*shared\.footer\.note/],
     ['an en.json that is not JSON', dir => writeFileSync(join(dir, 'web-src/i18n/en.json'), '{'), /FAIL catalogue en\.json: is not valid JSON/],
   ]) {
     const dir = copyTree();
