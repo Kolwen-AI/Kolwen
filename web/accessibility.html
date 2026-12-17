@@ -195,7 +195,9 @@ a{color:var(--amber)}
     var found = null, hs = document.querySelectorAll('main h2[id]');
     // An old fragment's empty span can sit a few pixels above its heading, so a landing on it is measured from the span.
     for (var i = 0; i < hs.length; i++) { var old = hs[i].querySelector('span[id]'); if (hs[i].getBoundingClientRect().top < 1 || (old && old.getBoundingClientRect().top < 1)) found = hs[i].id; else break; }
-    return found;
+    // At the bottom of the page the last short section cannot reach the top, so the section the address names wins while its heading is on screen.
+    var h = document.getElementById(hashSection() || ''), at = h && h.getBoundingClientRect().top;
+    return h && at > 0 && at < window.innerHeight && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1 ? h.id : found;
   }
   // K-179: focusing the language link (Tab) scrolls the page to the top, where no section is above, so the last section read while nothing had the link's focus is kept. A
   // keyboard activation (detail 0) uses it when the live read is empty; a mouse click reads the live section only, as before.
@@ -218,19 +220,28 @@ a{color:var(--amber)}
     for (var j = 0; j < links.length; j++) links[j].href = links[j].href.split('#')[0];
   });
   // The status page is the one page with a [data-status] element. It reads /status.json, the last health check the Worker stored, and writes the state, the time and one row per
-  // probed page as text: the numbers, paths and times come from the data, and every word on the page comes from the catalogue. Without the fetch the page keeps its unavailable line.
+  // probed page as text: the numbers, paths and times come from the data, and every word on the page comes from the catalogue. It says it is asking until it has an answer, and that the result could not be loaded only after a failure or ten seconds.
   if (document.querySelector('[data-status]')) {
-    fetch('/status.json', { cache: 'no-store' })
+    showState('loading');
+    var stop = new AbortController();
+    setTimeout(function () { stop.abort(); }, 10000);
+    fetch('/status.json', { cache: 'no-store', signal: stop.signal })
       .then(function (res) { if (!res.ok) throw new Error('status ' + res.status); return res.json(); })
       .then(showStatus)
-      .catch(function () { /* the page keeps its unavailable line */ });
+      .catch(function () { showState('unavailable'); });
+  }
+
+  function showState(state) {
+    var lines = document.querySelectorAll('[data-state]');
+    for (var i = 0; i < lines.length; i++) lines[i].hidden = lines[i].getAttribute('data-state') !== state;
   }
 
   function showStatus(data) {
+    // A record with no probes, or an ok that is not true or false, is not a good check.
+    if (data.checked && !(data.probes.length && data.probes.every(function (p) { return typeof p.ok === 'boolean'; }))) throw new Error('bad record');
     var state = 'none';
     if (data.checked) state = data.probes.every(function (p) { return p.ok; }) ? 'ok' : 'failing';
-    var lines = document.querySelectorAll('[data-state]');
-    for (var i = 0; i < lines.length; i++) lines[i].hidden = lines[i].getAttribute('data-state') !== state;
+    showState(state);
     if (!data.checked) return;
     var times = document.querySelectorAll('[data-fill="checked"]');
     for (var j = 0; j < times.length; j++) { times[j].textContent = data.checked; times[j].setAttribute('datetime', data.checked); }

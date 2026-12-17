@@ -171,6 +171,17 @@ async function keysCheck(page, origin, path, lang, tag, fail, measured) {
   const st = await page.evaluate('document.documentElement.lang');
   if (st !== other) fail('keys', `Enter on the ${other} link opens a page whose html lang is "${reportField(String(st))}"`);
   measured.push({ ...tag, check: 'keys', press: 'Enter ' + 'lang:' + other, lang: st, path: now });
+  // On a small screen the billing radios are 1 px and see-through, so their label must be wholly in view when Tab reaches them.
+  if (englishOf(path) !== '/pricing') return;
+  await freshLoad(page, origin, path, lang, 320, 640);
+  let box = null;
+  for (let i = 0; i < 40 && !box; i++) {
+    await pressKey(page, 'Tab');
+    box = await page.evaluate(`(() => { const a = document.activeElement; if (!a || !a.matches('.bill > input')) return null; const r = a.nextElementSibling.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), vw: window.innerWidth, vh: window.innerHeight }; })()`);
+  }
+  measured.push({ ...tag, check: 'keys', billing: box });
+  if (!box) fail('keys', 'Tab does not reach the billing choice at 320x640');
+  else if (box.top < 0 || box.left < 0 || box.bottom > box.vh || box.right > box.vw) fail('keys', `at 320x640 the focused billing label is out of view (top ${box.top}, bottom ${box.bottom}, in ${box.vw}x${box.vh})`);
 }
 
 export const charCodesOf = s => s.split('').map(c => c.charCodeAt(0)).join(',');

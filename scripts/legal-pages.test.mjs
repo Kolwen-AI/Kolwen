@@ -434,6 +434,23 @@ test('the changelog page shows every passage of CHANGELOG.md as written, with no
   assert.deepEqual(shown, c.items.filter(x => x.kind === 'passage').map(p => escText(plain(p.text))));
 });
 
+// The text of a document whose language is not Thai where it is written: each element takes its own lang, else its parent's.
+function thaiOutsideThai(html, base) {
+  const stack = [base], found = [];
+  for (const [, close, tag, attrs, text] of html.matchAll(/<(\/?)([a-z][a-z0-9]*)([^>]*)>|([^<]+)/gi)) {
+    if (text) { if (/[\u0E00-\u0E7F]/.test(text) && stack.at(-1) !== 'th') found.push(text.trim()); }
+    else if (close) stack.pop();
+    else if (!/^(?:br|img|input|hr|meta|link|wbr)$/i.test(tag) && !attrs.endsWith('/')) stack.push(/\blang="([^"]+)"/.exec(attrs)?.[1] || stack.at(-1));
+  }
+  return found;
+}
+
+test('every run of Thai on the two changelog pages is marked as Thai', () => {
+  const { pages } = renderPages(inputs());
+  assert.deepEqual(thaiOutsideThai(docEn(pages['web/changelog.html']), 'en'), []);
+  assert.deepEqual(thaiOutsideThai(docEn(pages['web/th/changelog.html']), 'th'), []);
+});
+
 test('the Thai view of the changelog says the log is kept in English; the English view and the legal pages carry no such line', () => {
   const { pages } = renderPages(inputs());
   const line = 'บันทึกการเปลี่ยนแปลงนี้เขียนเป็นภาษาอังกฤษ';

@@ -508,13 +508,14 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
         }
         // An old link to a section that was folded into another lands on an alias: the switch must carry the id of the section itself.
         if (checks.includes('fragment') && (file === 'terms.html' || file === 'th/terms.html')) {
-          for (const old of ['limits-on-keys', 's-9']) {
+          // [the address's fragment, the section's own id]: the last short section of the page cannot scroll to the top.
+          for (const [old, own] of [['limits-on-keys', 'subscriptions-and-credits'], ['s-9', 'subscriptions-and-credits'], ['status-of-this-document', 'status-of-this-document'], ['s-18', 'status-of-this-document']]) {
             let r;
             try { r = await measureFragmentLanding(page, server.origin, path, 1280, old); }
             catch (e) { r = { error: threwDetail(e) }; }
             measured.push({ ...tag, check: 'fragment', step: 'old link', width: 1280, ...r });
             if (r.error) failures.push({ ...tag, check: 'fragment', detail: `from ${path}#${old}: ${r.error}` });
-            else if (r.hash !== '#subscriptions-and-credits') failures.push({ ...tag, check: 'fragment', detail: `from ${path}#${old}, the language switch (focus, then Enter) opens ${reportField(r.hash || 'no fragment')}, not #subscriptions-and-credits` });
+            else if (r.hash !== '#' + own) failures.push({ ...tag, check: 'fragment', detail: `from ${path}#${old}, the language switch (focus, then Enter) opens ${reportField(r.hash || 'no fragment')}, not #${own}` });
           }
         }
         if (checks.includes('fragment') && (file === 'pricing.html' || file === 'th/pricing.html')) {

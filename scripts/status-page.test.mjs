@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+import { SCRIPT } from './lib/legal-render.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => readFileSync(join(ROOT, f), 'utf8');
@@ -43,4 +45,44 @@ test('the "no check yet" line is in each language, in its own file (ORDER 1017j:
   // the row labels are each language's own: FAIL in the English file, ไม่ผ่าน in the Thai one
   assert.match(html, /data-mark="fail" hidden>FAIL</, 'English row label');
   assert.match(thHtml, /data-mark="fail" hidden>ไม่ผ่าน</, 'Thai row label');
+});
+
+const STATES = ['static', 'loading', 'unavailable', 'none', 'ok', 'failing'];
+for (const f of ['web/status.html', 'web/th/status.html']) test(`before the script runs the status page (${f}) shows only the line that says it needs the script, inside one live region that holds every line`, () => {
+  const html = read(f);
+  const region = [...html.matchAll(/<div role="status">([\s\S]*?)<\/div>/g)];
+  assert.equal(region.length, 1, 'one live region');
+  const lines = [...region[0][1].matchAll(/<p class="line" data-state="(\w+)"( hidden)?>/g)];
+  assert.deepEqual(lines.map(m => m[1]), STATES);
+  assert.deepEqual(lines.filter(m => !m[2]).map(m => m[1]), ['static']);
+  assert.equal([...html.matchAll(/data-state="/g)].length, STATES.length, 'no line stands outside the region');
+});
+
+// The page script in node:vm against a stub that holds the six lines; fetch and setTimeout are handed in.
+async function statusRun(fetch) {
+  const lines = STATES.map(state => ({ state, hidden: state !== 'static', getAttribute: () => state }));
+  const timers = [];
+  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : []), getElementById: () => null, activeElement: null };
+  vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} }, fetch, AbortController, setTimeout: (f, ms) => timers.push({ f, ms }) });
+  const settle = () => new Promise(r => setImmediate(r));
+  await settle();
+  return { timers, settle, shown: () => lines.filter(l => !l.hidden).map(l => l.state).join() };
+}
+const answers = (data, ok = true) => async () => ({ ok, status: ok ? 200 : 500, json: async () => data });
+
+test('the status page says it is asking until it has an answer, and says it could not be loaded only after a failure or ten seconds', async () => {
+  const waiting = await statusRun((url, init) => new Promise((resolve, reject) => init.signal.addEventListener('abort', () => reject(new Error('aborted')))));
+  assert.equal(waiting.shown(), 'loading');
+  assert.deepEqual(waiting.timers.map(t => t.ms), [10000]);
+  waiting.timers[0].f();
+  await waiting.settle();
+  assert.equal(waiting.shown(), 'unavailable');
+  assert.equal((await statusRun(answers({}, false))).shown(), 'unavailable');
+  assert.equal((await statusRun(answers({ checked: '2026-01-01T00:00:00Z', probes: [{ path: '/', ok: true }] }))).shown(), 'ok');
+});
+
+test('a record with no probes, or with an ok that is not true or false, does not read as a good one', async () => {
+  for (const probes of [[], [{ path: '/', ok: 'false' }], [{ path: '/' }]]) {
+    assert.equal((await statusRun(answers({ checked: '2026-01-01T00:00:00Z', probes }))).shown(), 'unavailable', JSON.stringify(probes));
+  }
 });
