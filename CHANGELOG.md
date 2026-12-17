@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The subprocessors page's transfer column states the transfer terms each provider's own agreement offers, and says it is not the basis Kolwen relies on.
 - The chargeback paragraph of the Terms now waits for legal review, in English and Thai, and so does the chargeback ground under "Ending the contract". The public terms pages show a pending line in the place of each.
 - Replaced below: no workflow merged a Dependabot pull request. The Dependabot auto-merge workflow no longer enables auto-merge for patch or minor bumps, so every bump, major included, waits for the maintainer's review and merge. Its check keeps its name and only reads the bump's metadata.
 - The merge tool refuses a pull request by `dependabot[bot]`, and a pull request whose author login it cannot read ("merge refused, pull request #N has no author login, so its author cannot be checked"), before it writes the merge. The tool does not merge a Dependabot pull request; the workflow's lone wrangler carve-out does (see the auto-merge bullet below), and no option bypasses either refusal.
@@ -212,6 +213,7 @@ the pointer to it.
 - The token helpers under `tools/` accept only `GITHUB_READ_TOKEN_KOLWEN_AI` and `GITHUB_TOKEN`; the bare old name `GITHUB_READ_TOKEN` is refused, with a refusal leg in the node and PowerShell tool tests.
 
 - A Dependabot pull request whose only change is a patch or minor bump of `wrangler` merges by itself once the checks the `main` ruleset requires have passed (`.github/workflows/dependabot-auto-merge.yml`). Every other bump waits for the maintainer. A merge made this way starts no new workflow run, so `deploy-check` does not start from it by itself; for that reason `deploy-check` now also runs once a day.
+- The Terms and the pricing page now state that bought credit expires 12 months after purchase, as the owner decided on 2026-11-28; this replaces the earlier "does not expire". The Terms passages are held pending counsel; the pricing page shows its text, marked pending counsel. The order in which credit is used and the treatment of a remainder below one cent change with it, and the pricing page now names how a refund you ask for is rounded.
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 
@@ -360,7 +362,7 @@ the pointer to it.
   credits", "Limits on keys"), not by separate files, because the surface check's legal-gap rule reads only `PRIVACY.md` and
   `TERMS.md`.
 - `TERMS.md` also carries the enforcement process for a customer's fault as due process (notice, suspension rather
-  than termination, a window to answer, a written decision, one appeal to a human, a register of cases; and chargebacks). The Thai 7-day cancellation right is
+  than termination, a window to answer, a written decision, one appeal to a human, a register of cases). The Thai 7-day cancellation right is
   written in both languages in `legal/thai-7day-clause.md`, outside `TERMS.md`; it appears in `TERMS.md` only when
   `legal/legal-state.json` says a trigger has been met (see the `legal/` bullet below). Until then the refunds above are
   the live rule.

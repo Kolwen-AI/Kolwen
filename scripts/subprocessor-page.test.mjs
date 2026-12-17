@@ -252,3 +252,24 @@ test('K-152b: a single-quoted link to the twin address, inside the twin page\'s 
     assert.ok(hits.includes('web/subprocessors.html href="/th/subprocessors"'), 'the single-quoted link is reported: ' + JSON.stringify(hits));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+// The transfer column says what the provider's own agreement offers, in both languages; no column label calls it the basis.
+const plainApostrophes = s => s.replace(/&#(?:39|x27);|&apos;/gi, "'");
+const NEW_HEADING = { 'web/subprocessors.html': "Transfer terms in the provider's agreement", 'web/th/subprocessors.html': 'ข้อกำหนดการโอนข้อมูลในข้อตกลงของผู้ให้บริการ' };
+const NEW_SENTENCE = { 'web/subprocessors.html': "The transfer column states what each provider's own agreement offers, not the basis Kolwen relies on for a transfer.", 'web/th/subprocessors.html': 'คอลัมน์การโอนข้อมูลระบุสิ่งที่ข้อตกลงของผู้ให้บริการแต่ละรายมีให้ ไม่ใช่ฐานที่ Kolwen อาศัยในการโอนข้อมูล' };
+const OLD_BASIS = ['Transfer basis', 'ฐานการโอนข้อมูล'];
+
+test('the transfer column is headed by its agreement terms, and the page says it is not the basis, in both languages', () => {
+  for (const page of Object.keys(NEW_HEADING)) {
+    const text = plainApostrophes(read(page));
+    assert.ok(text.includes(NEW_HEADING[page]), `${page} heads the transfer column with its agreement terms`);
+    assert.ok(text.includes(NEW_SENTENCE[page]), `${page} says the column is not the basis Kolwen relies on`);
+  }
+});
+
+test('no column label of either subprocessor page calls the transfer column the basis', () => {
+  for (const page of Object.keys(NEW_HEADING)) {
+    const labels = [...read(page).matchAll(/<(th|dt)\b[^>]*>([\s\S]*?)<\/\1>/g)].map(m => m[2]);
+    for (const old of OLD_BASIS) assert.ok(!labels.some(l => l.includes(old)), `${page} still labels the column "${old}"`);
+  }
+});
