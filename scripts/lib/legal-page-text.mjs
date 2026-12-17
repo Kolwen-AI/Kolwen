@@ -134,8 +134,13 @@ export const REFUND_ROWS = [
   },
   {
     id: 'R7', kind: 'pending',
-    en: MARK_EN + ' The refund rule for days used after the first 7 days, and the refund window for unused prepaid credits, are waiting for review.',
-    th: MARK_TH + ' กฎการคืนเงินเกี่ยวกับวันที่ใช้ไปหลัง 7 วันแรก และช่วงเวลาขอคืนเงินสำหรับเครดิตที่ยังไม่ได้ใช้ รอการตรวจสอบ',
+    en: MARK_EN + ' The refund rule for days used after the first 7 days is waiting for review.',
+    th: MARK_TH + ' กฎการคืนเงินเกี่ยวกับวันที่ใช้ไปหลัง 7 วันแรก รอการตรวจสอบ',
+  },
+  {
+    id: 'R7-CREDIT', kind: 'pending',
+    en: MARK_EN + ' Within 14 days of buying credit with money, you can ask for a refund of the part you have not used, at the price you paid; a refund you ask for is rounded down to the whole cent. Credit you have already used and promotional credit are not refunded. With no 14-day limit, Kolwen refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract without cause or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow.',
+    th: MARK_TH + ' ภายใน 14 วันหลังซื้อเครดิตด้วยเงิน คุณขอคืนเงินส่วนที่ยังไม่ได้ใช้ได้ ตามราคาที่คุณจ่าย การคืนเงินที่คุณขอปัดลงเป็นเซนต์เต็มหน่วย เครดิตที่ใช้ไปแล้วและเครดิตโปรโมชันไม่คืน โดยไม่มีกำหนด 14 วัน Kolwen คืนเงินส่วนที่ยังไม่ได้ใช้ ตามราคาที่คุณจ่าย เมื่อ Kolwen ปิดบัญชีของคุณ ยุติสัญญาโดยไม่มีเหตุ หรือปิดบริการ หรือเมื่อคุณยุติสัญญาเพราะไม่ยอมรับการเปลี่ยนแปลงข้อกำหนดที่ไม่ใช่การเปลี่ยนแปลงราคา และปัดยอดรวมของการคืนเงินนั้นขึ้นหนึ่งครั้งเป็นเซนต์เต็มหน่วย ถ้า Kolwen ปิดบัญชีเพราะคุณฝ่าฝืนกฎการใช้งาน Kolwen หักจากเงินคืนนั้นได้เฉพาะรายการที่ข้อกำหนดอนุญาต',
   },
   {
     // Shown while the legal-state record says the Thai 7-day clause is not in force; replaced by the dated clause when it is.
