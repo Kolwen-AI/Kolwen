@@ -40,4 +40,4 @@ Bugs and feature discussion belong in Issues.
 
 Repository contents: all rights reserved—see [LICENSE](LICENSE). No model weights have been released, Kolwen Fern included; if and when they are, each release will carry its own license.
 
-Portions generated with AI assistance, reviewed by the maintainer. Copyright (c) 2026 HetCreep—see [NOTICE](NOTICE).
+Portions generated with AI assistance, under the maintainer's direction. Copyright (c) 2026 HetCreep—see [NOTICE](NOTICE).
