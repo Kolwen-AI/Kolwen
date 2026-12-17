@@ -8,8 +8,12 @@ export const UNKNOWN_LIMIT_DIGITS = 7; // $9,999,999: the suggested bound while 
 // Every catalogue key the picker and the review page show (section 3.2). `[amount]` in a review line is replaced by the dollar amount.
 export const TEXT_KEYS = [
   'topup.amount', 'topup.legend', 'topup.other', 'topup.other-label', 'topup.other-hint', 'topup.minimum', 'topup.continue',
-  'topup.error.minimum', 'topup.error.limit', 'topup.error.refused', 'topup.error.format', 'topup.error.choose', 'topup.status.sending',
-  'topup.review.heading', 'topup.review.pay', 'topup.review.credit', 'topup.review.expiry', 'topup.review.confirm', 'topup.review.back',
+  'topup.country', 'topup.country-choose', 'topup.postal', 'topup.no-script',
+  'topup.error.minimum', 'topup.error.limit', 'topup.error.refused', 'topup.error.format', 'topup.error.choose',
+  'topup.error.country', 'topup.error.postal', 'topup.error.checkout', 'topup.status.sending',
+  'topup.total.choose', 'topup.total.working', 'topup.total.failed', 'topup.total.changed', 'topup.total.pay', 'topup.total.tax-included',
+  'topup.total.credit', 'topup.total.before-tax', 'topup.total.tax', 'topup.total.tax-later',
+  'topup.review.heading', 'topup.review.expiry', 'topup.review.estimate', 'topup.review.confirm', 'topup.review.back',
   'topup.eu.line',
 ];
 
@@ -122,7 +126,7 @@ export const centsText = (format, minorText) => {
   return format.replace('[amount]', () => d.slice(0, -2) + '.' + d.slice(-2));
 };
 
-export function renderPicker({ chosen = null, error = null, submitting = false, copy } = {}) {
+export function renderPicker({ chosen = null, error = null, copy } = {}) {
   const x = key => esc(need(copy, key));
   const presetChecked = minor => (chosen && chosen.kind === 'preset' && chosen.amountMinor === minor ? ' checked' : '');
   const otherChecked = chosen && chosen.kind === 'other' ? ' checked' : '';
@@ -138,10 +142,14 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
   // The nothing-chosen state is the served script's markup: the same element and id, inside the fieldset.
   const choiceHtml = choice ? `\n      <p id="amount-choose-error" class="error">${x(errKey)}</p>` : '';
   const presets = PRESETS.map(p => `\n      <label><input type="radio" name="amount" value="${p.minor}"${presetChecked(p.minor)}> ${esc(amountText(need(copy, 'topup.amount'), String(p.minor)))}</label>`).join('');
-  const statusHtml = submitting ? `\n  <p role="status">${x('topup.status.sending')}</p>` : '';
-  const disabled = submitting ? ' disabled' : '';
   return `<section class="amount-picker">
   <form method="post" action="#" novalidate>
+    <label for="topup-country">${x('topup.country')}</label>
+    <select id="topup-country" name="country"><option value="">${x('topup.country-choose')}</option></select>
+    <div id="topup-postal-row" hidden>
+      <label for="topup-postal">${x('topup.postal')}</label>
+      <input id="topup-postal" name="postal_code" type="text" autocomplete="postal-code">
+    </div>
     <fieldset${fieldsetAttrs}>
       <legend>${x('topup.legend')}</legend>
       <p id="amount-minimum" class="instruction">${x('topup.minimum')}</p>${presets}
@@ -149,8 +157,11 @@ export function renderPicker({ chosen = null, error = null, submitting = false, 
       <label for="amount-other">${x('topup.other-label')}</label>
       <input id="amount-other" name="other" type="text" inputmode="numeric" value="${esc(otherText)}"${describedBy}${invalid}>
       <p id="amount-hint" class="instruction">${x('topup.other-hint')}</p>${errHtml}${choiceHtml}
+      <div id="amount-alert" role="alert"></div>
     </fieldset>
-    <button type="submit"${disabled}>${x('topup.continue')}</button>${statusHtml}
+    <div id="topup-total" role="status"><p>${x('topup.total.choose')}</p></div>
+    <button id="topup-continue" type="button">${x('topup.continue')}</button>
   </form>
+  <noscript><p>${x('topup.no-script')}</p></noscript>
 </section>`;
 }

@@ -1,7 +1,7 @@
 // The picker's page script (docs/AMOUNT-PICKER.md section 4.3): one inline script that the generator hashes into the page's CSP.
 // It runs the parse rule and the stub of amount-picker.mjs, serialised from that same source, so the browser and the tests share one copy of each.
-// No src, no network call, no eval, no inline handler: the page's own form and buttons are wired with addEventListener here.
-import { MINIMUM_MINOR, UNKNOWN_LIMIT_DIGITS, amountText, parseOther, startCheckout } from './amount-picker.mjs';
+// No src, no eval, no inline handler, and one request, to this site's quote route: the page's own form and buttons are wired with addEventListener here.
+import { MINIMUM_MINOR, UNKNOWN_LIMIT_DIGITS, COUNTRIES_POSTAL, COUNTRIES_SOLD, QUOTE_TIMEOUT_MS, centsText, getQuote, parseOther, readQuote, startCheckout } from './amount-picker.mjs';
 
 // JSON that cannot close the script element or break out of it: the characters that matter are written as \u escapes.
 const ESC = String.fromCharCode(92) + 'u';
@@ -11,7 +11,7 @@ const safeJson = value => JSON.stringify(value).replace(SPECIAL, c => ESC + c.ch
 export function pickerScriptHtml({ copy, euOn }) {
   // The EU line's text is served only while its switch is on: with it off the page data carries no trace of the unreviewed line.
   const shown = euOn ? copy : Object.fromEntries(Object.entries(copy).filter(([k]) => k !== 'topup.eu.line'));
-  const config = safeJson({ copy: shown, euOn: Boolean(euOn), minimumMinor: MINIMUM_MINOR, unknownDigits: UNKNOWN_LIMIT_DIGITS });
+  const config = safeJson({ copy: shown, euOn: Boolean(euOn), minimumMinor: MINIMUM_MINOR, unknownDigits: UNKNOWN_LIMIT_DIGITS, sold: COUNTRIES_SOLD, postal: COUNTRIES_POSTAL, quoteTimeoutMs: QUOTE_TIMEOUT_MS });
   return `<script>
 (function () {
 "use strict";
@@ -20,14 +20,102 @@ var MINIMUM_MINOR = CFG.minimumMinor;
 var UNKNOWN_LIMIT_DIGITS = CFG.unknownDigits;
 var parseOther = (${parseOther.toString()});
 var startCheckout = (${startCheckout.toString()});
-var amountText = (${amountText.toString()});
+var centsText = (${centsText.toString()});
+var readQuote = (${readQuote.toString()});
+var getQuote = (${getQuote.toString()});
+var QUOTE_TIMEOUT_MS = CFG.quoteTimeoutMs;
 var form = document.querySelector(".amount-picker form");
 var field = document.getElementById("amount-other");
-if (!form || !field) return;
+var country = document.getElementById("topup-country");
+var postalRow = document.getElementById("topup-postal-row");
+var postal = document.getElementById("topup-postal");
+var totalPlace = document.getElementById("topup-total");
+var alertBox = document.getElementById("amount-alert");
+var button = document.getElementById("topup-continue");
+var quote = null, quoteKey = "", asking = 0, pending = false;
 
 function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
 
+function needsPostal() { return CFG.postal.indexOf(country.value) >= 0; }
+
+// The amount chosen right now in cents, or null while there is none.
+function amountNow() {
+  var chosen = form.querySelector("input[name=amount]:checked");
+  if (!chosen) return null;
+  if (chosen.value !== "other") return parseInt(chosen.value, 10);
+  var r = parseOther(field.value, { limitMinor: null });
+  return r.ok ? r.amountMinor : null;
+}
+
+// What a quote is asked for, or null until the amount and the place are whole.
+function askedNow() {
+  var amountMinor = amountNow();
+  var code = needsPostal() ? postal.value.trim() : null;
+  if (amountMinor === null || !country.value || code === "") return null;
+  return { amount_minor: amountMinor, currency: "USD", country: country.value, postal_code: code };
+}
+
+// The figures of section 3.6, for the first screen or for the review.
+function figures(q, onReview) {
+  function line(key, minor) { var money = centsText(CFG.copy["topup.amount"], minor); return CFG.copy[key].replace("[amount]", function () { return money; }); }
+  var credit = line("topup.total.credit", q.credit_minor);
+  var pay = line("topup.total.pay", q.total_minor);
+  if (q.country !== "US") return [pay, line("topup.total.tax-included", q.tax_minor), credit];
+  var before = line("topup.total.before-tax", q.amount_minor);
+  return onReview ? [before, line("topup.total.tax", q.tax_minor), pay, credit] : [before, CFG.copy["topup.total.tax-later"]];
+}
+
+function showTotal(lines) { totalPlace.replaceChildren.apply(totalPlace, lines.map(function (t) { return el("p", t); })); }
+
+// The figures of an earlier choice go at once.
+function dropQuote() {
+  if (!quoteKey) return;
+  quoteKey = ""; quote = null; pending = false; asking++;
+  showTotal([]);
+}
+
+// Ask when the choice is whole and has changed. An answer to an earlier choice is dropped.
+function refresh(again) {
+  var asked = askedNow();
+  var key = asked ? JSON.stringify(asked) : "";
+  if (!again && key === quoteKey) { if (!key && !country.value) showTotal([CFG.copy["topup.total.choose"]]); return; }
+  quoteKey = key; quote = null; pending = Boolean(asked);
+  var mine = ++asking;
+  if (!asked) { showTotal(country.value ? [] : [CFG.copy["topup.total.choose"]]); return; }
+  showTotal([CFG.copy["topup.total.working"]]);
+  getQuote(asked).then(function (r) {
+    if (mine !== asking) return;
+    pending = false;
+    if (r && r.code) {
+      quoteKey = ""; showTotal([]);
+      if (r.code === "country_not_offered") placeError(country, "country-error", "topup.error.country");
+      else placeError(postal, "postal-error", "topup.error.postal");
+      return;
+    }
+    quote = r;
+    showTotal(r ? figures(r, false) : [CFG.copy["topup.total.failed"]]);
+  });
+}
+
+function clearPlaceError(node, id) {
+  var old = document.getElementById(id);
+  if (old) old.remove();
+  node.removeAttribute("aria-invalid");
+  node.removeAttribute("aria-describedby");
+}
+
+function placeError(node, id, key) {
+  clearPlaceError(node, id);
+  var p = el("p", CFG.copy[key]);
+  p.id = id;
+  p.className = "error";
+  node.insertAdjacentElement("afterend", p);
+  node.setAttribute("aria-invalid", "true");
+  node.setAttribute("aria-describedby", id);
+}
+
 function clearError() {
+  alertBox.replaceChildren();
   var old = document.getElementById("amount-error");
   if (old) old.remove();
   var oldChoice = document.getElementById("amount-choose-error");
@@ -40,15 +128,16 @@ function clearError() {
   field.setAttribute("aria-describedby", "amount-hint amount-minimum");
 }
 
-// Shows the field error without moving focus: choosing Other is a radio change, not a submit.
-function showFieldError(key) {
+// Shows the field error without moving focus. Choosing Other announces it, so it goes into the alert region; Continue moves focus to the field, which says it.
+function showFieldError(key, announce) {
   clearError();
   var p = el("p", CFG.copy[key]);
   p.id = "amount-error";
   p.className = "error";
   // The error goes under the hint, which sits directly under the field.
   var hint = document.getElementById("amount-hint");
-  (hint || field).insertAdjacentElement("afterend", p);
+  if (announce) alertBox.appendChild(p);
+  else (hint || field).insertAdjacentElement("afterend", p);
   field.setAttribute("aria-invalid", "true");
   field.setAttribute("aria-describedby", "amount-hint amount-minimum amount-error");
 }
@@ -72,28 +161,56 @@ function showChoiceError() {
   set.focus();
 }
 
-function review(amountMinor) {
+function review(asked, first) {
   var copy = CFG.copy;
-  var d = amountText(copy["topup.amount"], amountMinor);
+  var current = first;
+  var orderId = crypto.randomUUID();
+  var sending = false;
   var section = el("section");
   section.className = "review";
   var h1 = el("h1", copy["topup.review.heading"]);
   h1.tabIndex = -1;
   var ul = el("ul");
-  ul.appendChild(el("li", copy["topup.review.pay"].replace("[amount]", () => d)));
-  ul.appendChild(el("li", copy["topup.review.credit"].replace("[amount]", () => d)));
-  ul.appendChild(el("li", copy["topup.review.expiry"]));
+  function fill() {
+    ul.replaceChildren.apply(ul, figures(current, true).concat(copy["topup.review.expiry"]).map(function (t) { return el("li", t); }));
+  }
+  fill();
+  var status = el("p");
+  status.setAttribute("role", "status");
+  var refusal = el("p");
+  refusal.setAttribute("role", "alert");
   var confirm = el("button", copy["topup.review.confirm"]);
   confirm.type = "button";
-  confirm.addEventListener("click", function () { void startCheckout(amountMinor, "USD"); });
+  // Never disabled: a second press while one is being sent is ignored.
+  function settle(r) {
+    sending = false;
+    status.textContent = "";
+    if (r && r.ok) return;
+    var next = r && r.code === "quote_changed" ? readQuote(r.quote, asked) : null;
+    if (!next) { refusal.textContent = copy["topup.error.checkout"]; return; }
+    current = quote = next;
+    fill();
+    showTotal(figures(next, false));
+    refusal.textContent = copy["topup.total.changed"];
+  }
+  confirm.addEventListener("click", function () {
+    if (sending) return;
+    sending = true;
+    refusal.textContent = "";
+    status.textContent = copy["topup.status.sending"];
+    startCheckout({ orderId: orderId, quoteId: current.quote_id }).then(settle, function () { settle(null); });
+  });
   var back = el("button", copy["topup.review.back"]);
   back.type = "button";
   back.setAttribute("data-action", "back");
   section.appendChild(h1);
   section.appendChild(ul);
+  section.appendChild(el("p", copy["topup.review.estimate"]));
   section.appendChild(confirm);
   // DRAFT, pending legal review: the EU line passes a legal review before it ships. Shown only while its switch is on.
   section.appendChild(back);
+  section.appendChild(status);
+  section.appendChild(refusal);
   // the EU line comes after the Confirm and Back row, so the row keeps its place whether or not the line shows
   if (CFG.euOn) {
     var eu = el("p", copy["topup.eu.line"]);
@@ -110,20 +227,33 @@ function review(amountMinor) {
   });
 }
 
+// The countries, named by the browser in the page's language and sorted by that name. None is preselected.
+var lang = (document.documentElement && document.documentElement.lang) || "en";
+var names = new Intl.DisplayNames([lang], { type: "region" });
+CFG.sold.map(function (code) { return [names.of(code) || code, code]; })
+  .sort(function (a, b) { return a[0].localeCompare(b[0], lang); })
+  .forEach(function (c) { var o = el("option", c[0]); o.value = c[1]; country.appendChild(o); });
+postalRow.hidden = !needsPostal();
+// Only now does Continue submit: before the script runs, a press or Enter posts nothing.
+button.type = "submit";
+
 form.addEventListener("submit", function (e) {
   e.preventDefault();
   clearError();
+  clearPlaceError(country, "country-error");
+  clearPlaceError(postal, "postal-error");
+  if (!country.value) { placeError(country, "country-error", "topup.error.country"); country.focus(); return; }
+  if (needsPostal() && !postal.value.trim()) { placeError(postal, "postal-error", "topup.error.postal"); postal.focus(); return; }
   var chosen = form.querySelector("input[name=amount]:checked");
   if (!chosen) { showChoiceError(); return; }
-  var amountMinor;
   if (chosen.value === "other") {
     var r = parseOther(field.value, { limitMinor: null });
     if (!r.ok) { showError(r.messageKey); return; }
-    amountMinor = r.amountMinor;
-  } else {
-    amountMinor = parseInt(chosen.value, 10);
   }
-  review(amountMinor);
+  var asked = askedNow();
+  var same = JSON.stringify(asked) === quoteKey;
+  if (same && quote) review(asked, quote);
+  else if (!(same && pending)) refresh(true);
 });
 
 // Typing in the amount field selects Other by setting the radio's checked state. No focus, no click and no write to the field.
@@ -136,15 +266,26 @@ function chooseOther() {
 field.addEventListener("input", function () {
   clearError();
   if (field.value !== "") chooseOther();
+  var asked = askedNow();
+  if (quoteKey && (!asked || JSON.stringify(asked) !== quoteKey)) dropQuote();
 });
+postal.addEventListener("input", function () { clearPlaceError(postal, "postal-error"); dropQuote(); });
 // Choosing a preset clears the field's error and keeps the typed text.
 // Choosing Other (a radio change) runs the parser on the kept text and shows its error, without moving focus. An empty field shows none.
+// Every change of the amount, the country or the postal code asks for the total again.
 form.addEventListener("change", function (e) {
-  if (!e.target || e.target.name !== "amount") return;
-  if (e.target.value !== "other") { clearError(); return; }
-  var r = field.value === "" ? null : parseOther(field.value, { limitMinor: null });
-  if (!r || r.ok) clearError();
-  else showFieldError(r.messageKey);
+  var t = e.target;
+  if (!t) return;
+  if (t.name === "country") {
+    postalRow.hidden = !needsPostal();
+    clearPlaceError(country, "country-error");
+    clearPlaceError(postal, "postal-error");
+  } else if (t.name === "amount") {
+    var r = t.value !== "other" || field.value === "" ? null : parseOther(field.value, { limitMinor: null });
+    if (!r || r.ok) clearError();
+    else showFieldError(r.messageKey, true);
+  }
+  refresh(false);
 });
 })();
 </script>`;
