@@ -452,7 +452,7 @@ const GIT_FIXTURE = [
   "test('git works in a folder of its own', () => {",
   "  const own = mkdtempSync(join(tmpdir(), 'git-fixture-own-'));",
   "  try {",
-  "    const git = (...args) => { const r = spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...args], { cwd: own, encoding: 'utf8', timeout: 60000 }); assert.equal(r.status, 0, 'git ' + args.join(' ') + ': ' + r.stderr); };",
+  "    const git = (...args) => { const r = spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'maintenance.auto=false', ...args], { cwd: own, encoding: 'utf8', timeout: 60000 }); assert.equal(r.status, 0, 'git ' + args.join(' ') + ': ' + r.stderr); };",
   "    git('init', '-q');",
   "    git('config', 'user.name', 'Fixture');",
   "    git('config', 'user.email', 'fixture@example.invalid');",

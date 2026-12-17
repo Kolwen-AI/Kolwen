@@ -592,6 +592,8 @@ export function sectionIds(html, legacy = {}) {
   const aliasOf = new Map();
   for (const [id, text] of Object.entries(legacy)) aliasOf.set(text, [...(aliasOf.get(text) || []), id]);
   const used = new Map([...html.matchAll(/\sid="([^"]+)"/g)].map(m => [m[1], 'an id already on the page']));
+  // An old fragment of this page is taken too: a heading that slugs to one is a collision, not a second element with that id.
+  for (const [id, text] of Object.entries(legacy)) used.set(id, text);
   return html.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g, (m, attrs, inner) => {
     const text = headingText(inner);
     const span = (aliasOf.get(text) || []).map(id => `<span id="${id}"></span>`).join('');

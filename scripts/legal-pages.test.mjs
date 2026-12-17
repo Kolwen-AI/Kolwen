@@ -63,6 +63,11 @@ test('the four old fragments of the two former /terms sections all land on Subsc
   }
 });
 
+test('a heading that slugs to an old link name of its page is refused', () => {
+  const page = '<main><h2>Subscriptions and credits</h2><h2>Limits on keys</h2></main>';
+  assert.throws(() => sectionIdsFor('/terms', 'en', page), /limits-on-keys/);
+});
+
 test('K-169: each legacy s-N fragment still reaches the section it reached, on both pages', () => {
   for (const [path, langs] of Object.entries(K169_LEGACY)) {
     for (const lang of ['en', 'th']) {
