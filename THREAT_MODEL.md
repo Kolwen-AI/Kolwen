@@ -20,8 +20,7 @@ small script of ours (`worker/index.mjs`): it hands every unmatched path to the 
 Every page carries one inline script, the same on each, which the policy admits by its one hash. `web/index.html` also carries a JSON-LD data block, which the Content Security Policy does not govern. The policy also admits Cloudflare's Web Analytics script from `static.cloudflareinsights.com`, which Cloudflare's edge adds to the pages; it is not in this tree. The pages load their fonts from the site itself,
 under `web/fonts/`.
 
-The name reservations are `py/` (the `kolwen` package on PyPI, whose only source, `py/src/kolwen/__init__.py`, holds a docstring and a version string and no code) and an npm name. The npm package is
-published from outside this tree, so its code is not here.
+The name reservations are `py/` (the `kolwen` package on PyPI, whose only source, `py/src/kolwen/__init__.py`, holds a docstring and a version string and no code) and `npm/` (the `kolwen` package on npm, whose only source, `npm/index.js`, prints one line and holds no other code); `.github/workflows/publish-npm.yml` publishes it.
 
 ## 2. Surfaces
 
@@ -46,7 +45,7 @@ published from outside this tree, so its code is not here.
 | Link checks | `.github/workflows/link-check.yml`, `.github/workflows/front-door-links.yml` | `link-check.yml` checks that inline relative links and anchors in the repository's Markdown resolve, and checks heading fragments only in Markdown targets. It does not read reference-style links, raw HTML links or autolinks, and does not check a fragment on any other file. `front-door-links.yml` fetches the outside links of the five front doors and fails on one that no longer answers at the page it names. A redirect passes when its final address contains the link's last path segment, so a redirect to an unrelated page can pass; a one-segment link may land on a site root; a sign-in page whose query names the asked page passes without that test. An image on a host that times out, or answers 5xx or 429, is a warning. |
 | Live check | `.github/workflows/deploy-check.yml` | Runs `post-deploy-check.mjs` against the live site when a push to `main` changes `web/`, `wrangler.jsonc`, `package.json`, `package-lock.json` or the check itself, once a day, and on demand. |
 | Dependency updates | `.github/dependabot.yml`, `.github/workflows/dependabot-auto-merge.yml` | Version updates. One workflow merges a Dependabot bump only when it is a patch or minor bump of `wrangler` alone, after the required checks pass; each other patch or minor bump is reviewed and merged by AI agents under the maintainer's rules, once the checks pass and the review leaves no finding open, and a major bump waits for the maintainer. |
-| Publishing | `.github/workflows/publish-pypi.yml`, `py/pyproject.toml` | Publishes the Python package on a `py-v*` tag or a manual run, with OIDC trusted publishing. No API token is stored. |
+| Publishing | `.github/workflows/publish-pypi.yml`, `py/pyproject.toml`, `.github/workflows/publish-npm.yml`, `npm/package.json` | Publishes the Python package on a `py-v*` tag or a manual run, and the npm package on an `npm-v*` tag, with OIDC trusted publishing. No API token is stored. |
 | Build pins | `package.json`, `package-lock.json`, `py/requirements-build.in`, `py/requirements-build.txt` | Wrangler on the npm side, with no `overrides` entry; hatchling, hash-pinned, on the Python side. |
 | Brand images | `brand/make-brand.mjs` | Regenerates the brand images that `web/` serves. |
 
@@ -56,7 +55,7 @@ published from outside this tree, so its code is not here.
   outside this tree. The Worker's bindings are `ASSETS`, `EMAIL` and the `ALERT_FROM` variable, with
   no payment or customer binding; `wrangler.jsonc` says each binding must be audited before it is added.
 - Accounts and identity. They are not built.
-- Work on any branch other than `main` is not published to `kolwen.com` or to PyPI. A pull request's branch can be built by Cloudflare to a public preview URL with no access gate (`docs/DEPLOY.md`, "Previews"). A preview serves the same static files from that branch (it does not inherit the Worker's email binding, alert settings or cron, as the Preview deploys row above states), and gets `X-Robots-Tag: noindex` from `web/_headers` for its static files and from the Worker for every response it builds itself, on `previews.kolwen.com`, where Cloudflare adds no `noindex` of its own (read live on one pull request's preview on 2026-11-21: `x-robots-tag: noindex`). A finding on a preview host is in scope.
+- Work on any branch other than `main` is not published to `kolwen.com`, to PyPI or to npm. A pull request's branch can be built by Cloudflare to a public preview URL with no access gate (`docs/DEPLOY.md`, "Previews"). A preview serves the same static files from that branch (it does not inherit the Worker's email binding, alert settings or cron, as the Preview deploys row above states), and gets `X-Robots-Tag: noindex` from `web/_headers` for its static files and from the Worker for every response it builds itself, on `previews.kolwen.com`, where Cloudflare adds no `noindex` of its own (read live on one pull request's preview on 2026-11-21: `x-robots-tag: noindex`). A finding on a preview host is in scope.
 
 ## 3. Assets, ranked
 

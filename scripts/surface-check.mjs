@@ -903,8 +903,7 @@ const CSP_STATS = { scripts: 0, styles: 0 };
 
 // ── 15. The dropped "no trackers" claim stays off every production page (LWK-273) ──
 // kolwen.com runs Cloudflare Web Analytics, so the footer's "no trackers" (and its Thai twin) was dropped
-// (`94b9415`). Counsel's analytics sentence has not landed, so until it does no page the site serves may say
-// it again.
+// (`94b9415`). The privacy page says that the site counts visits, so no page the site serves may say it again.
 //
 // SCOPE: EVERY tracked `web/*.html` page (WEB_PAGES: home, 404, any preview page, and any page added later). A
 // preview page is not exempt from this rule: the claim is false on a preview page too, and nothing a preview page
@@ -949,7 +948,7 @@ const lineOf = (s, i) => s.slice(0, i).split('\n').length;
     for (const re of CLAIMS) {
       for (const m of s.matchAll(re)) {
         if (pinned(m.index)) continue;
-        note(f, `line ${lineOf(s, m.index)}: says "${m[0].replace(/\s+/g, ' ')}", a claim the site no longer makes (it runs Cloudflare Web Analytics); keep it off until counsel's analytics wording lands`);
+        note(f, `line ${lineOf(s, m.index)}: says "${m[0].replace(/\s+/g, ' ')}", a claim the site no longer makes (it runs Cloudflare Web Analytics, as the privacy page says)`);
       }
     }
   }
