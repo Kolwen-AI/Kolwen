@@ -40,7 +40,7 @@ Decided since the first draft (section 7 gives each in full):
 What exists today:
 
 - `web/pricing.html`, generated from `web-src/pages/` and the keys in `web-src/i18n/`. It has a "Ways to buy" section.
-- No page on the site has a `<form>`.
+- No page that is served has a `<form>`.
 - There is no sign-in and no account page.
 - `web/refund.html` and `TERMS.md` exist. This design does not change them.
 
@@ -62,6 +62,14 @@ The picker itself needs no account surface; whose account receives the credit is
 
 Smallest dark slice: the picker and the review page, served only when the page switch is on, with the EU line switch off.
 
+Before the page switch is turned on, each of these is done. The first is done before the checkout is wired, if that comes earlier.
+
+1. **One purchase for one decision.** Confirm is disabled from its first press until the checkout answers, so a second press starts nothing. The sending status and the server's refusal are on the served page.
+2. **The error on choosing Other is announced.** Choosing Other over kept text that fails the rules shows an error without moving focus. A screen reader is told of it.
+3. **The page without its script.** Continue cannot be pressed until the script runs, and a visitor with scripts off reads why.
+4. **The render check in CI** runs with the page switch on. Today it runs with the switch unset, and a committed top-up page fails it.
+5. **The browser leg** passes: `node scripts/rendered-check.mjs --only focus`.
+
 ## 3. The component
 
 ### 3.1 States
@@ -79,8 +87,8 @@ Smallest dark slice: the picker and the review page, served only when the page s
 | Other above the limit, or longer than the bound | An inline error under the field: the above-limit message (`topup.error.limit`), shown whether or not the limit is known. The field is marked invalid and the error is tied to the field. | Lower the amount, or choose a preset within the limit, which removes the error and keeps the text. Changing the text removes the error. Continue stays blocked while Other is selected and the text fails the rules. |
 | Review shown | The review page: the amount before any tax, the credit granted, the expiry "Credit expires 12 months after purchase.", and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the amount or preset. |
 | Confirm pressed | `startCheckout` is called with the integer minor units and "USD". Until the provider's checkout is wired, the call is a stub: it sends nothing and the page stays on the review page. | Wait, or go back to the picker. |
-| Submitting | Continue or confirm is disabled. A status message says the request is being sent. | Wait. Nothing else changes. |
-| Server refusing | The server-refused message is shown in the same place as a field error, and the picker stays populated. | Choose again. The page does not submit the same refused amount again on its own. |
+| Submitting | Not on the served page until the checkout is wired: the served script has no such state. The design: Continue or confirm is disabled, and a status message says the request is being sent. | Wait. Nothing else changes. |
+| Server refusing | Not on the served page until the checkout is wired: the served script has no such state. The design: the server-refused message is shown in the same place as a field error, and the picker stays populated. | Choose again. The page does not submit the same refused amount again on its own. |
 
 Removed from the first draft: every state that rested on the monthly cap, including "cap unknown, or $0" and "other above the cap". The monthly cap does not bound Other.
 
@@ -90,7 +98,7 @@ Each text below becomes a key in both language files, following the rule in `CON
 
 - The page keeps its own catalogue group, `topup`. The catalogue keys below sit in that group (for example `topup.legend`, `topup.other`, `topup.other-hint`, `topup.minimum`), not under `pricing`. The error, status, review and EU-line texts are keys in the same group.
 - Minimum message, shown before entry as an instruction and again as the error: **"The minimum is $20."**
-- Above-limit message, shown only when the limit is known: **"This amount is above the purchase limit. Choose a lower amount."** It names no number, so it reads the same whether or not the limit is known.
+- Above-limit message, shown for an amount above a known limit and for an entry longer than the bound: **"This amount is above the purchase limit. Choose a lower amount."** It names no number, so it reads the same whether or not the limit is known.
 - Server-refused message: **"We could not use this amount. Choose again."**
 - Malformed-entry message, shown as the field error: **"Enter whole dollars, for example 50."**
 - Submitting status: **"Sending your choice."**
@@ -137,18 +145,18 @@ Each item cites the WCAG 2.2 success criterion by its own number and name.
 - **1.4.3 Contrast (Minimum).** Text in the picker, the review page, the minimum message, the EU line and the errors meets 4.5:1 against its ground in both colour schemes.
 - **1.4.11 Non-text Contrast.** The chosen indicator and the input's border meet 3:1 against their background.
 - **2.1.1 Keyboard.** Tab enters the group on the checked choice, or on the first choice while none is checked. The arrow keys move the selection within the group. Tab leaves the group. Every action works from the keyboard without a pointer.
-- **2.4.3 Focus Order.** On the picker: the group (legend, then choices in order, then the amount field), the Continue button, then the page's next content. When the review page opens, focus moves to its heading. On the review page the focus order is Confirm, then Back. The reading order is the three facts, Confirm, the EU line when its switch is on, then Back.
+- **2.4.3 Focus Order.** On the picker: the group (legend, then choices in order, then the amount field), the Continue button, then the page's next content. When the review page opens, focus moves to its heading. On the review page the focus order is Confirm, then Back. The reading order is the three facts, Confirm, Back, then the EU line when its switch is on, so the row of buttons keeps its place whether or not the line shows.
 - **2.4.7 Focus Visible.** Every focused control shows a visible focus indicator.
 - **2.4.11 Focus Not Obscured (Minimum).** A focused control is not hidden by the page's sticky elements, if the page has any.
 - **2.5.8 Target Size (Minimum).** Each radio choice and button is at least 24 by 24 CSS pixels, or meets the spacing exception.
 - **3.2.1 On Focus.** Focus on any control, the amount field included, changes no selection and submits nothing.
 - **3.2.2 On Input.** Choosing a preset or Other never submits, and never moves focus to a different control. The amount field is always reachable by Tab, so choosing Other does not move focus into it. Typing into the amount field selects Other and clears any preset. It does not submit, and it moves neither focus nor the caret.
-- **3.3.1 Error Identification.** Each error names the field it belongs to, in text.
+- **3.3.1 Error Identification.** Each error is text. It stands under the field or the group it belongs to, is tied to it by `aria-describedby`, and that field or group is marked invalid.
 - **3.3.2 Labels or Instructions.** The minimum is stated before input, in the instruction text tied to the group. The amount field's instruction says that typing an amount selects Other.
 - **3.3.3 Error Suggestion.** The error gives the way out: the minimum error says the minimum; the above-limit error says to choose a lower amount.
 - **3.3.4 Error Prevention (Legal, Financial, Data).** The design uses the Confirmed form: a review page with a confirm control comes before the hand-off, and the customer can go back and correct the amount.
 - **4.1.2 Name, Role, Value.** Each radio has an accessible name, its role, and its checked value. The amount field has its name, its instruction, and its error through `aria-describedby`, pointing at their `id`s. While a preset is selected, the field carries no error and is not marked invalid.
-- **4.1.3 Status Messages.** The submitting status and the server's refusal are announced in a live region, without moving focus. If the server refusal needs the customer to act on the field, focus moves to the field and the message says so.
+- **4.1.3 Status Messages.** Neither is on the served page until the checkout is wired (section 3.1). The submitting status and the server's refusal are announced in a live region, without moving focus. If the server refusal needs the customer to act on the field, focus moves to the field and the message says so.
 
 ### 3.5 The EU line
 

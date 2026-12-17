@@ -112,6 +112,8 @@ the pointer to it.
 
 ### Changed
 
+- The pricing page says that a refund of credit that Kolwen gives when it closes an account or shuts the service down is rounded up once, on its total, to the whole cent. The text stays marked pending counsel.
+- The privacy notice says that Cloudflare's network is worldwide, so a request may be processed on servers outside Thailand. The incident plan's line on the public provider list now names the transfer terms each agreement offers.
 - The subprocessors page's transfer column states the transfer terms each provider's own agreement offers, and says it is not the basis Kolwen relies on.
 - The chargeback paragraph of the Terms now waits for legal review, in English and Thai, and so does the chargeback ground under "Ending the contract". The public terms pages show a pending line in the place of each.
 - Replaced below: no workflow merged a Dependabot pull request. The Dependabot auto-merge workflow no longer enables auto-merge for patch or minor bumps, so every bump, major included, waits for the maintainer's review and merge. Its check keeps its name and only reads the bump's metadata.

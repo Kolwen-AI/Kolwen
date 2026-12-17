@@ -233,8 +233,27 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // The git children of these tests get their own profile and temp folder, and read no global or system git config: GIT_CONFIG_GLOBAL points at an empty file in that home, and GIT_CONFIG_NOSYSTEM is set.
 function gitSandboxEnv(sandbox) {
   const home = join(sandbox, 'home');
-  return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, GIT_CONFIG_GLOBAL: join(home, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
+  return { ...withoutGitNames(process.env), HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, GIT_CONFIG_GLOBAL: join(home, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
 }
+// A hook's git children inherit GIT_DIR, GIT_INDEX_FILE and friends from the caller: those would point a fixture's git at the caller's repository, so every GIT_ name is dropped, in any letter case.
+function withoutGitNames(source) {
+  return Object.fromEntries(Object.entries(source).filter(([name]) => !/^GIT_/i.test(name)));
+}
+
+test('the git children of these tests get no git name from the caller, and TMPDIR inside the sandbox', () => {
+  const sandbox = join(tmpdir(), 'amount-picker-env-probe');
+  const saved = { GIT_DIR: process.env.GIT_DIR, GIT_INDEX_FILE: process.env.GIT_INDEX_FILE, GIT_WORK_TREE: process.env.GIT_WORK_TREE };
+  process.env.GIT_DIR = 'caller-dir';
+  process.env.GIT_INDEX_FILE = 'caller-index';
+  process.env.GIT_WORK_TREE = 'caller-tree';
+  try {
+    const env = gitSandboxEnv(sandbox);
+    assert.deepEqual(Object.keys(env).filter(k => /^GIT_/i.test(k)).sort(), ['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM']);
+    assert.equal(env.TMPDIR, join(sandbox, 'home'));
+  } finally {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});
 
 function copyTree(root = ROOT) {
   return builtFolder(tmpdir(), 'amount-picker-', dir => {
@@ -253,7 +272,7 @@ function copyTree(root = ROOT) {
 }
 // Each child gets its own home and temp folder inside the copy, so nothing it writes reaches the machine's profile; the heap is capped.
 const envWith = (dir, extra) => {
-  const e = { ...process.env, HOME: join(dir, 'home'), USERPROFILE: join(dir, 'home'), TEMP: join(dir, 'home'), TMP: join(dir, 'home'), ...extra };
+  const e = { ...withoutGitNames(process.env), HOME: join(dir, 'home'), USERPROFILE: join(dir, 'home'), TEMP: join(dir, 'home'), TMP: join(dir, 'home'), TMPDIR: join(dir, 'home'), ...extra };
   if (!('KOLWEN_TOPUP' in extra)) delete e.KOLWEN_TOPUP;
   if (!('KOLWEN_TOPUP_EU' in extra)) delete e.KOLWEN_TOPUP_EU;
   return e;
@@ -373,7 +392,7 @@ function pickerDom(radioValue, fieldValue) {
   // The radios form one group: checking one unchecks the others, as the browser does.
   let groupChecked = radioValue;
   const radios = ['2000', '5000', '10000', '20000', 'other'].map(v => ({
-    value: v, name: 'amount', focus() {}, listeners: {},
+    value: v, name: 'amount', focus() { doc.focused = this; }, listeners: {},
     addEventListener(t, f) { (this.listeners[t] ||= []).push(f); },
     get checked() { return groupChecked === v; },
     set checked(x) { if (x) groupChecked = v; else if (groupChecked === v) groupChecked = null; },
@@ -504,6 +523,32 @@ test('Continue with nothing chosen shows the choice message, tied to the fieldse
   assert.ok(msg, 'the message sits in the fieldset');
   assert.equal(msg.textContent, EN['topup.error.choose']);
   assert.equal(dom.doc.replaced.length, 0, 'no review without a choice');
+});
+
+// Where focus lands after each step: a keyboard or screen-reader user goes on from there.
+test('Continue with a wrong Other amount moves focus to the amount field', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('other', '5')));
+  assert.equal(dom.doc.focused, dom.field, 'focus is on the amount field');
+});
+
+test('Continue with nothing chosen moves focus to the fieldset, which can take it', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom(null, '')));
+  assert.equal(dom.doc.focused, dom.fieldset, 'focus is on the fieldset');
+  assert.equal(dom.fieldset.attrs.tabindex, '-1', 'the fieldset can take focus');
+});
+
+test('the review opens with focus on its heading, which can take it', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
+  const heading = allUnder(dom.doc.replaced[0].new).find(e => e.textContent === EN['topup.review.heading']);
+  assert.ok(heading, 'the review has its heading');
+  assert.equal(dom.doc.focused, heading, 'focus is on the heading');
+  assert.equal(heading.tabIndex, -1, 'the heading can take focus');
+});
+
+test('Back moves focus to the choice that was made', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
+  allUnder(dom.doc.replaced[0].new).find(e => e.attrs['data-action'] === 'back').click();
+  assert.equal(dom.doc.focused, dom.radios[1], 'focus is on the chosen preset');
 });
 
 // Item 4a (outside finding 1): a preset's label is its amount in whole dollars from the review's own formatter; no label is stored and no key is added.
@@ -999,7 +1044,32 @@ test('keeps the typed text, removes its error and sends the preset when a preset
   for (const f of dom.form.listeners.change || []) f({ target: preset });
   assert.equal(dom.doc.byId['amount-error'] ?? null, null, 'the field error is removed when a preset is chosen');
   assert.equal(dom.field.value, '5', 'the typed text is kept');
+  submit(dom);
+  const review = lineOfReview(dom);
+  assert.ok(review.includes('Amount: $50 (before any tax)'), 'the review shows the preset amount');
+  assert.ok(review.includes('Credit granted: $50'), 'the review grants the preset credit');
+  assert.ok(!review.some(l => /\$5\b/.test(l)), 'the review shows no text with the typed amount');
 });
+
+test('a valid typed amount does not win over a preset chosen after it: the review says the preset amount', () => {
+  const dom = typeInto(pickerRunFor(null, ''), '35');
+  const preset = dom.radios[1];
+  preset.checked = true;
+  for (const f of dom.form.listeners.change || []) f({ target: preset });
+  submit(dom);
+  const review = lineOfReview(dom);
+  assert.ok(review.includes('Amount: $50 (before any tax)'), 'the review says $50');
+  assert.ok(!review.some(l => /\$35\b/.test(l)), 'the review does not say $35');
+});
+
+test('an amount equal to the purchase limit passes, and one dollar more is refused', () => {
+  assert.deepEqual(parseOther('500', { limitMinor: LIMIT_500 }), { ok: true, amountMinor: 50000 });
+  assert.equal(parseOther('501', { limitMinor: LIMIT_500 }).code, 'above_limit');
+  assert.equal(parseOther('501', { limitMinor: LIMIT_500 }).messageKey, 'topup.error.limit');
+});
+
+// The review lines the picker last put on the page, from the page's own replace call.
+const lineOfReview = dom => reviewLines(dom.doc.replaced[0].new);
 
 test('adds no text to any live region when the customer types into the amount field', () => {
   const dom = typeInto(pickerRunFor(null, ''), '3');
