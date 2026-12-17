@@ -50,7 +50,8 @@ export function checkSet(listed, tracked = trackedTests(), root = ROOT) {
 // The top-level tests a file declares with a plain string: a line that begins with test( and a quoted name. A template name is not expected by name.
 export function expectedNames(source) {
   const names = [];
-  for (const m of source.matchAll(/^test\((?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")/gm)) names.push(unescapeName(m[1] ?? m[2]));
+  // A name counts only when a comma follows its closing quote: test('a ' + 'b', ...) is not a plain name.
+  for (const m of source.matchAll(/^test\((?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")(?=[ \t]*,)/gm)) names.push(unescapeName(m[1] ?? m[2]));
   return names;
 }
 

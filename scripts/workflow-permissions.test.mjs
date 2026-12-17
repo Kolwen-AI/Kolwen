@@ -343,6 +343,12 @@ test('expectedNames reads each plain-string top-level test, decodes its escapes,
   assert.deepEqual(expectedNames(source), ['plain name', "double 'quoted' name", "an escaped 'quote' and a tab\t"]);
 });
 
+test('expectedNames reads a name only when a comma follows its closing quote, so a joined name is not read', async () => {
+  const { expectedNames } = await entryModule();
+  assert.deepEqual(expectedNames("test('a ' + 'b', () => {});"), []);
+  assert.deepEqual(expectedNames("test('a', () => {});"), ['a']);
+});
+
 test('missingNames names each test a file declared and did not report', async () => {
   const { missingNames } = await entryModule();
   assert.deepEqual(missingNames({ 'scripts/a.test.mjs': ['one', 'two'] }, { 'scripts/a.test.mjs': ['one'] }), ['scripts/a.test.mjs: missing test: two']);
