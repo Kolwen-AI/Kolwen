@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { htmlTokens } from './lib/html-tokens.mjs';
 import { catalogueProblems, bcp47Problem, loadCatalogue, parseValue, valueJson, withCatalogue, usedKeys, MARKUP } from './lib/i18n-catalogue.mjs';
 import { templateProblems, usageProblems, renderTemplate, slotsOf } from './lib/page-template.mjs';
-import { renderSitePages, SITE_PAGES, syncBlocksAt, pageNoteHtml, siteFooterHtml, siteHeaderHtml } from './lib/legal-render.mjs';
+import { renderSitePages, SITE_PAGES, syncBlocksAt, pageNoteHtml, siteFooterHtml, siteHeaderHtml, topupCopy } from './lib/legal-render.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -30,7 +30,7 @@ test('the catalogue is one file per language, en and th at least (a third is che
   for (const f of ['en.json', 'th.json']) assert.ok(Object.keys(files()).includes(f), f + ' is present');
   for (const [name, b] of Object.entries(files())) {
     const top = Object.keys(JSON.parse(b.toString('utf8'))).sort();
-    assert.deepEqual(top, ['accessibility', 'home', 'legal', 'notfound', 'pricing', 'shared', 'status', 'subprocessors'], name + ': keyed by page (home, pricing, notfound, status) plus shared, never by domain');
+    assert.deepEqual(top, ['accessibility', 'home', 'legal', 'notfound', 'pricing', 'shared', 'status', 'subprocessors', 'topup'], name + ': keyed by page (home, pricing, notfound, status, topup) plus shared, never by domain');
   }
   assert.deepEqual(SITE_PAGES.map(p => p.group), ['home', 'pricing', 'notfound', 'status', 'subprocessors', 'legal', 'accessibility']);
   const n = { en: Object.keys(CAT.messages.en).length, th: Object.keys(CAT.messages.th).length };
@@ -41,10 +41,13 @@ test('the catalogue is one file per language, en and th at least (a third is che
 test('the real catalogue, the real templates and their use have no problem', () => {
   assert.deepEqual(catalogueProblems(files()), []);
   for (const [group, src] of Object.entries(TEMPLATES)) assert.deepEqual(templateProblems(src, group), [], group);
-  assert.deepEqual(usageProblems({ templates: TEMPLATES, messages: CAT.messages, codeKeys: usedKeysOfShared() }), []);
+  assert.deepEqual(usageProblems({ templates: TEMPLATES, messages: CAT.messages, codeKeys: codeKeysOfAll() }), []);
 });
 
 // The keys the shared blocks of legal-render.mjs read (the header, the footers, the page note): they are rendered once with a recording catalogue.
+// The page-builder's own keys: the picker page is built only with its switch on, so its keys are read here, not by the shared blocks.
+function usedKeysOfTopup() { return usedKeys(() => { for (const l of ['en', 'th']) topupCopy(l); }); }
+function codeKeysOfAll() { return new Set([...usedKeysOfShared(), ...usedKeysOfTopup()]); }
 function usedKeysOfShared() {
   // Every block is rendered in the context of every page and language it appears on: a block reads the page's language and address (syncBlocksAt).
   const seen = usedKeys(() => { for (const l of ['en', 'th']) { for (const p of SITE_PAGES) for (const b of syncBlocksAt({ lang: l, path: p.path })) b.render(); pageNoteHtml(l); } });
@@ -195,15 +198,15 @@ test('the keys are lowercase ASCII dot-paths, the values are strings, no key rep
   // an empty value: shown by a slot is a problem, shown by none is fine (home.hero.sub is the English document's alone)
   const m = structuredClone(CAT.messages);
   assert.equal(m.th['home.hero.sub'], '', 'the Thai document has no sub paragraph today');
-  assert.deepEqual(usageProblems({ templates: TEMPLATES, messages: m, codeKeys: usedKeysOfShared() }), []);
+  assert.deepEqual(usageProblems({ templates: TEMPLATES, messages: m, codeKeys: codeKeysOfAll() }), []);
   m.en['pricing.title'] = '';
-  assert.ok(usageProblems({ templates: TEMPLATES, messages: m, codeKeys: usedKeysOfShared() }).some(p => /pricing\.title/.test(p) && /empty string in en/.test(p)), 'empty where the English region shows it');
+  assert.ok(usageProblems({ templates: TEMPLATES, messages: m, codeKeys: codeKeysOfAll() }).some(p => /pricing\.title/.test(p) && /empty string in en/.test(p)), 'empty where the English region shows it');
   const th = structuredClone(CAT.messages);
   th.th['pricing.title'] = '';
-  assert.ok(usageProblems({ templates: TEMPLATES, messages: th, codeKeys: usedKeysOfShared() }).some(p => /pricing\.title/.test(p) && /empty string in th/.test(p)), 'empty where the Thai region shows it');
+  assert.ok(usageProblems({ templates: TEMPLATES, messages: th, codeKeys: codeKeysOfAll() }).some(p => /pricing\.title/.test(p) && /empty string in th/.test(p)), 'empty where the Thai region shows it');
   const sub = structuredClone(CAT.messages);
   sub.en['home.hero.sub'] = '';
-  assert.ok(usageProblems({ templates: TEMPLATES, messages: sub, codeKeys: usedKeysOfShared() }).some(p => /home\.hero\.sub/.test(p) && /empty string in en/.test(p)), 'the English document does show the sub line');
+  assert.ok(usageProblems({ templates: TEMPLATES, messages: sub, codeKeys: codeKeysOfAll() }).some(p => /home\.hero\.sub/.test(p) && /empty string in en/.test(p)), 'the English document does show the sub line');
   // CodeRabbit 4601272459: a slot outside every language region is rendered in each language, so its empty value is checked in each one, not only the default
   const region = { home: '<p>{{home.hero.sub}}</p>' };
   const both = { en: { 'home.hero.sub': 'Hello' }, th: { 'home.hero.sub': '' } };
@@ -289,13 +292,13 @@ test('(f) a template that joins catalogue keys fails: two slots in one text node
 test('(f) a template reads its own page group and the shared one only, and a missing or unused key is named', () => {
   const m = CAT.messages;
   const t = { ...TEMPLATES, home: TEMPLATES.home.replace('{{home.origin}}', '{{pricing.title}}') };
-  assert.ok(usageProblems({ templates: t, messages: m, codeKeys: usedKeysOfShared() }).some(p => /home/.test(p) && /pricing\.title/.test(p) && /own group/.test(p)));
+  assert.ok(usageProblems({ templates: t, messages: m, codeKeys: codeKeysOfAll() }).some(p => /home/.test(p) && /pricing\.title/.test(p) && /own group/.test(p)));
   const missing = { ...TEMPLATES, home: TEMPLATES.home.replace('{{home.origin}}', '{{home.nope}}') };
-  assert.ok(usageProblems({ templates: missing, messages: m, codeKeys: usedKeysOfShared() }).some(p => /home\.nope/.test(p) && /en\.json/.test(p) && /th\.json/.test(p)));
+  assert.ok(usageProblems({ templates: missing, messages: m, codeKeys: codeKeysOfAll() }).some(p => /home\.nope/.test(p) && /en\.json/.test(p) && /th\.json/.test(p)));
   const unused = { ...TEMPLATES, home: TEMPLATES.home.split('{{home.origin}}').join('{{home.disclosure}}') };
-  assert.ok(usageProblems({ templates: unused, messages: m, codeKeys: usedKeysOfShared() }).some(p => /home\.origin/.test(p) && /used by no template/.test(p)));
+  assert.ok(usageProblems({ templates: unused, messages: m, codeKeys: codeKeysOfAll() }).some(p => /home\.origin/.test(p) && /used by no template/.test(p)));
   const region = { ...TEMPLATES, home: TEMPLATES.home.replace('{{lang th}}', '{{lang fr}}') };
-  assert.ok(usageProblems({ templates: region, messages: m, codeKeys: usedKeysOfShared() }).some(p => /fr/.test(p) && /no catalogue/.test(p)));
+  assert.ok(usageProblems({ templates: region, messages: m, codeKeys: codeKeysOfAll() }).some(p => /fr/.test(p) && /no catalogue/.test(p)));
 });
 
 // ── (g) the non-breaking space before the Thai repetition mark (W-I18N-12) ───────────────────────────────────────
@@ -336,7 +339,7 @@ test('the render is a pure function of the templates, the catalogue and the shar
 });
 
 // ── the CLI, against a throwaway copy of the tree ────────────────────────────────────────────────────────────────
-const TREE = ['scripts/legal-pages.mjs', 'scripts/lib/legal-render.mjs', 'scripts/lib/legal-section-legacy.mjs', 'scripts/lib/layout-tokens.mjs', 'scripts/lib/legal-page-text.mjs', 'scripts/lib/legal-state.mjs', 'scripts/lib/legal-holds.json', 'scripts/lib/headers-file.mjs', 'scripts/lib/page-sync.mjs', 'scripts/lib/csp-hashes.mjs', 'scripts/lib/page-claims.mjs',
+const TREE = ['scripts/legal-pages.mjs', 'scripts/lib/legal-render.mjs', 'scripts/lib/amount-picker.mjs', 'scripts/lib/picker-script.mjs', 'scripts/lib/legal-section-legacy.mjs', 'scripts/lib/layout-tokens.mjs', 'scripts/lib/legal-page-text.mjs', 'scripts/lib/legal-state.mjs', 'scripts/lib/legal-holds.json', 'scripts/lib/headers-file.mjs', 'scripts/lib/page-sync.mjs', 'scripts/lib/csp-hashes.mjs', 'scripts/lib/page-claims.mjs',
   'scripts/lib/i18n-catalogue.mjs', 'scripts/lib/page-template.mjs', 'scripts/lib/html-tokens.mjs', 'scripts/lib/rendered-text.mjs', 'scripts/lib/contained-read.mjs', 'scripts/lib/web-files.mjs', 'scripts/lib/html-entities.json', 'TERMS.md', 'PRIVACY.md', 'legal/thai-7day-clause.md', 'legal/legal-state.json', 'legal/controller.json', 'scripts/lib/controller-slot.mjs', 'CHANGELOG.md', 'web/_headers',
   'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/changelog.html', 'web/index.html', 'web/pricing.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/accessibility.html', 'web/legal.html', 'web/band-404.svg', 'web/band-home.svg', 'web-src/i18n/en.json', 'web-src/i18n/th.json', ...SITE_PAGES.map(p => p.template),
   // the Thai pages, each in its own file (web/th/), and the Thai legal documents' pages

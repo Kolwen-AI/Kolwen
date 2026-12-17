@@ -1088,7 +1088,7 @@ test('the WSL route starts only the System32 wsl.exe: KOLWEN_WSL_EXE no longer e
 // Every script that starts itself when it is run has the same guard, from scripts/lib/entry-guard.mjs: run through a
 // junction or a symlink it does what a direct run does, and an import runs nothing. The scripts run in a bare copy of scripts/ (no web/, no git), where each one ends in its own failure line and a
 // code other than 0: so a silent 0 is the guard's doing and nothing else. A script is added to this list when it starts itself, or the first test below fails.
-const SELF_RUNNING = ['address-check', 'availability-log', 'decap-battery', 'font-subset', 'link-check', 'npm-release-guard', 'page-weight', 'rendered-check', 'reply-language-check', 'sitemap-lastmod'];
+const SELF_RUNNING = ['address-check', 'availability-log', 'decap-battery', 'font-subset', 'link-check', 'npm-release-guard', 'page-weight', 'rendered-check', 'reply-language-check', 'sitemap-lastmod', 'test'];
 // The canon's copies, byte for byte: TheColliery/.github owns them, including their entry guard (release-notes.mjs has one; verify-release-shape.mjs calls main() unguarded, a canon fix tracked in #158), so the self-start checks below skip exactly these and no other script.
 // front-door-links.mjs is a canon copy that starts itself, so it sits here and not in SELF_RUNNING: the found list is computed over the own scripts only.
 const CANON_COPIES = ['release-notes.mjs', 'verify-release-shape.mjs', 'lib/release-shape.mjs', 'front-door-links.mjs'];
@@ -1583,4 +1583,137 @@ test('CodeQL #78: an id or language holding a quote, a backslash, a backquote or
     const back = String.fromCharCode(...(charCodesOf(s) === '' ? [] : charCodesOf(s).split(',').map(Number)));
     assert.equal(back, s, JSON.stringify(s));
   }
+});
+
+// Item (a), red first: the own-folder helper makes a folder, removes it, and refuses a folder it did not make.
+test('the own-folder helper makes a folder, removes that folder, and refuses one it did not make', async () => {
+  const { makeOwnFolder, removeOwnFolder } = await import('./lib/temp-copy.mjs');
+  const { mkdtempSync, mkdirSync, existsSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(tmpdir(), 'own-folder-test-'));
+  try {
+    const first = makeOwnFolder(root, 'leg-');
+    const second = makeOwnFolder(root, 'leg-');
+    assert.notEqual(first, second, 'each call makes a new folder');
+    assert.equal(existsSync(first) && existsSync(second), true, 'both exist');
+    removeOwnFolder(first);
+    assert.equal(existsSync(first), false, 'the folder it made is removed');
+    assert.equal(existsSync(second), true, 'the other one stays');
+    const other = join(root, 'not-mine');
+    mkdirSync(other);
+    assert.throws(() => removeOwnFolder(other), /refused/, 'a folder it did not make is refused');
+    assert.equal(existsSync(other), true, 'and it stays');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+// The picker's arrow walk: ArrowDown moves to the next radio of the group in document order and wraps from the last to the first. The leg must reach every radio from any start.
+// Each test runs the walk the leg would run on a model of that browser rule, and checks what the walk visits and what it leaves checked, not the arithmetic of the code.
+async function arrowOutcome(values, landed) {
+  const { arrowWalk } = await import('./rendered-check.mjs');
+  assert.equal(typeof arrowWalk, 'function', 'rendered-check exports arrowWalk');
+  const walk = arrowWalk(values, landed);
+  let idx = values.indexOf(landed);
+  const visited = [values[idx]];
+  for (let k = 0; k < walk.presses; k++) { idx = (idx + 1) % values.length; visited.push(values[idx]); }
+  if (walk.finalPress) idx = (idx + 1) % values.length;
+  return { visited, checked: values[idx] };
+}
+
+test('the arrow walk from the first radio visits every radio once, and leaves a preset checked when Other is last', async () => {
+  const values = ['20', '50', '100', 'other'];
+  const { visited, checked } = await arrowOutcome(values, '20');
+  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
+  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
+});
+
+test('the arrow walk from a pre-checked preset visits every radio once, and leaves a preset checked', async () => {
+  const values = ['20', '50', '100', 'other'];
+  const { visited, checked } = await arrowOutcome(values, '50');
+  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
+  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
+});
+
+test('the arrow walk from Other itself visits every radio once, and leaves a preset checked', async () => {
+  const values = ['20', '50', '100', 'other'];
+  const { visited, checked } = await arrowOutcome(values, 'other');
+  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
+  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
+});
+
+test('the arrow walk leaves a preset checked when Other sits in the middle, from a preset on either side of it', async () => {
+  const values = ['20', 'other', '50', '100'];
+  for (const landed of ['20', '50']) {
+    const { visited, checked } = await arrowOutcome(values, landed);
+    assert.deepEqual([...visited].sort(), [...values].sort(), `from ${landed}: every radio is visited, and none twice`);
+    assert.notEqual(checked, 'other', `from ${landed}: the radio left checked is a preset`);
+  }
+});
+
+test('builtFolder removes its folder and rethrows the same error when the build throws', async () => {
+  const { builtFolder } = await import('./lib/temp-copy.mjs');
+  const { mkdtempSync, existsSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(tmpdir(), 'built-root-'));
+  try {
+    const boom = new Error('the build failed');
+    let made = null;
+    assert.throws(() => builtFolder(root, 'built-', dir => { made = dir; throw boom; }), e => e === boom);
+    assert.ok(made, 'the build received its folder');
+    assert.equal(existsSync(made), false, 'the folder is removed');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('builtFolder returns a folder that exists when the build succeeds, and the caller removes it', async () => {
+  const { builtFolder, removeOwnFolder } = await import('./lib/temp-copy.mjs');
+  const { mkdtempSync, existsSync, rmSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(tmpdir(), 'built-root-'));
+  try {
+    const dir = builtFolder(root, 'built-', d => { writeFileSync(join(d, 'x.txt'), 'x'); });
+    assert.equal(existsSync(join(dir, 'x.txt')), true, 'the built file is there');
+    removeOwnFolder(dir);
+    assert.equal(existsSync(dir), false, 'the caller removes the folder it was given');
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('builtFolder writes one stderr line naming the folder when its removal fails, and still rethrows the build error', async () => {
+  const { builtFolder } = await import('./lib/temp-copy.mjs');
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const root = mkdtempSync(join(tmpdir(), 'built-root-'));
+  const realWrite = process.stderr.write;
+  let captured = '';
+  try {
+    const boom = new Error('the build failed');
+    let made = null;
+    // The build removes its own folder, so the removal that follows finds nothing and fails.
+    process.stderr.write = chunk => { captured += String(chunk); return true; };
+    assert.throws(() => builtFolder(root, 'built-', dir => { made = dir; rmSync(dir, { recursive: true, force: true }); throw boom; }), e => e === boom);
+    process.stderr.write = realWrite;
+    assert.ok(made, 'the build received its folder');
+    assert.equal(captured.split('\n').filter(l => l.includes(made)).length, 1, 'one stderr line names the folder: ' + captured);
+  } finally { process.stderr.write = realWrite; rmSync(root, { recursive: true, force: true }); }
+});
+
+// The typing judges of the focus leg: the pure judge of each typing row of section 6 of the amount picker design, by the row's own name.
+import { judgeTyping34, judgeRadios41 } from './rendered-check.mjs';
+const GOOD_34 = { focusIsField: true, selectionStart: 2, selectionEnd: 2, caretAfter: 2, value: '159', expectedValue: '159', otherChecked: true };
+test('keeps focus and the caret in the amount field when typing selects Other', () => {
+  assert.deepEqual(judgeTyping34(GOOD_34), [], 'the state a correct page leaves passes');
+  assert.match(judgeTyping34({ ...GOOD_34, selectionStart: 3, selectionEnd: 3 }).join(), /caret at 3-3, expected 2/, 'a caret at the end of the text fails');
+  assert.match(judgeTyping34({ ...GOOD_34, focusIsField: false }).join(), /focus left the amount field/, 'focus that left the field fails');
+  assert.match(judgeTyping34({ ...GOOD_34, otherChecked: false }).join(), /Other is not checked/, 'Other not checked fails');
+});
+const RADIOS_OK = [{ value: '2000', role: 'radio', checked: false }, { value: '5000', role: 'radio', checked: false }, { value: '10000', role: 'radio', checked: false }, { value: '20000', role: 'radio', checked: false }, { value: 'other', role: 'radio', checked: true }];
+test('exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other', () => {
+  assert.deepEqual(judgeRadios41(RADIOS_OK, 5), [], 'the state a correct page exposes passes');
+  assert.match(judgeRadios41(RADIOS_OK.slice(0, 4), 5).join(), /read 4 radios of 5/, 'a radio not read fails, it is never a pass');
+  assert.match(judgeRadios41([], 0).join(), /exactly one radio is Other/, 'an empty group fails: no radio is Other');
+  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: true } : r)), 5).join(), /preset 5000 is checked/, 'a preset still checked fails');
+  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === 'other' ? { ...r, checked: false } : r)), 5).join(), /Other is not checked/, 'Other not checked fails');
+  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: undefined } : r)), 5).join(), /1 radio\(s\) not read/, 'a radio without a checked state fails');
 });
