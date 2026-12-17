@@ -10,8 +10,8 @@ export const TEXT_KEYS = [
   'topup.amount', 'topup.legend', 'topup.other', 'topup.other-label', 'topup.other-hint', 'topup.minimum', 'topup.continue',
   'topup.country', 'topup.country-choose', 'topup.postal', 'topup.no-script',
   'topup.error.minimum', 'topup.error.limit', 'topup.error.refused', 'topup.error.format', 'topup.error.choose',
-  'topup.error.country', 'topup.error.postal', 'topup.error.checkout', 'topup.status.sending',
-  'topup.total.choose', 'topup.total.working', 'topup.total.failed', 'topup.total.changed', 'topup.total.pay', 'topup.total.tax-included',
+  'topup.error.country', 'topup.error.postal', 'topup.error.country-refused', 'topup.error.postal-refused', 'topup.error.checkout', 'topup.status.sending',
+  'topup.total.choose', 'topup.total.choose-amount','topup.total.working', 'topup.total.failed', 'topup.total.changed', 'topup.total.pay', 'topup.total.tax-included',
   'topup.total.credit', 'topup.total.before-tax', 'topup.total.tax', 'topup.total.tax-later',
   'topup.review.heading', 'topup.review.expiry', 'topup.review.estimate', 'topup.review.confirm', 'topup.review.back',
   'topup.eu.line',
@@ -147,7 +147,7 @@ export function renderPicker({ chosen = null, error = null, copy } = {}) {
   return `<section class="amount-picker">
   <form method="post" action="#" novalidate>
     <label for="topup-country">${x('topup.country')}</label>
-    <select id="topup-country" name="country"><option value="">${x('topup.country-choose')}</option></select>
+    <select id="topup-country" name="country" autocomplete="country"><option value="">${x('topup.country-choose')}</option></select>
     <div id="topup-postal-row" hidden>
       <label for="topup-postal">${x('topup.postal')}</label>
       <input id="topup-postal" name="postal_code" type="text" autocomplete="postal-code">

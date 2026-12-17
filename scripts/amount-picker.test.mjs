@@ -490,6 +490,7 @@ test('the built picker script goes Back to the picker, and Confirm calls the stu
   const review = dom.doc.replaced[0].new;
   const find = text => allUnder(review).find(e => e.tag === 'button' && e.textContent === text);
   assert.doesNotThrow(() => find(EN['topup.review.confirm']).click(), 'Confirm runs without a fetch in the context');
+  await tick(); // the hand-off settles first: Back is shut only while a purchase is sent
   find(EN['topup.review.back']).click();
   assert.equal(dom.doc.replaced[1].old, review, 'Back replaces the review');
   assert.equal(dom.doc.replaced[1].new, dom.section, 'Back restores the picker section');
@@ -1336,9 +1337,9 @@ test('shows the total, the tax in it and the credit on the first screen for a co
 test('shows the price before tax on the first screen for the United States, and the tax and the total on the review', async () => {
   const dom = pickerDom('2000', '');
   dom.country.value = 'US';
-  dom.postal.value = '10001';
   await priced(run(dom));
-  assert.deepEqual(texts(dom.total), ['Price before tax: $20.00', 'Tax is added before you pay.']);
+  dom.postal.value = '10001'; fire(dom, dom.radios[0]); await tick();
+  assert.deepEqual(texts(dom.total), ['Price before tax: $20.00', 'Tax is added and shown before you pay.']);
   assert.deepEqual(reviewLines(submit(dom).doc.replaced[0].new), ['Price before tax: $20.00', 'Tax: $2.00', 'Total to pay: $22.00', 'Credit you get: $20.00', EN['topup.review.expiry']]);
 });
 
@@ -1385,6 +1386,35 @@ test('refuses a quote whose total is not the amount plus the tax', () => {
   for (const bad of [{ tax_minor: 380, total_minor: 2000 }, { tax_minor: 0, total_minor: 0 }, { tax_minor: 380, total_minor: 9999 }]) {
     assert.equal(lib.readQuote({ ...good, ...bad }, asked), null, JSON.stringify(bad));
   }
+});
+
+test('shows the refusal again when a second press is refused too', async () => {
+  const dom = pickerDom('2000', '');
+  await priced(run(dom));
+  submit(dom);
+  const review = dom.doc.replaced[0].new;
+  buttonOf(review, 'topup.review.confirm').click();
+  await tick();
+  buttonOf(review, 'topup.review.confirm').click();
+  await tick();
+  assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout'], 'the second refusal is written too');
+});
+
+test('shows the figures of a quote_changed answer after a refusal, in the review', async () => {
+  const dom = pickerDom('2000', '');
+  const calls = [];
+  const replies = 'async function (a) { return spy(a) === 1 ? { ok: false, code: "not_open" } : { code: "quote_changed", quote: { quote_id: "q_late", amount_minor: 2000, currency: "USD", country: "TH", credit_minor: 2000, tax_minor: 1000, total_minor: 3000, place_known: true } }; }';
+  const body = pickerScriptBody(bare()).replace(startCheckoutLib.toString(), replies);
+  Object.assign(dom, { globals: { spy: a => calls.push({ ...a }) } });
+  await priced(runPicker(body, dom));
+  submit(dom);
+  const review = dom.doc.replaced[0].new;
+  buttonOf(review, 'topup.review.confirm').click();
+  await tick();
+  buttonOf(review, 'topup.review.confirm').click();
+  await tick();
+  assert.equal(roleIn(review, 'alert').textContent, EN['topup.total.changed']);
+  assert.ok(reviewLines(review).includes('Total to pay: $30.00'), 'the review shows the new figures');
 });
 
 test('asks for a new quote after a refusal of the hand-off', async () => {
@@ -1487,6 +1517,7 @@ test('sends one order id for every press of one review, and a new one for the ne
   confirm.click(); await tick(); confirm.click(); await tick();
   assert.equal(roleIn(first, 'alert').textContent, EN['topup.error.checkout']);
   buttonOf(first, 'topup.review.back').click();
+  submit(dom); await tick(); // a refused quote is asked again on Continue; the second Continue opens the review
   submit(dom);
   buttonOf(dom.doc.replaced[2].new, 'topup.review.confirm').click();
   assert.deepEqual(spy.calls, [{ orderId: 'order-1', quoteId: 'q_2000' }, { orderId: 'order-1', quoteId: 'q_2000' }, { orderId: 'order-2', quoteId: 'q_2000' }]);
@@ -1544,14 +1575,15 @@ test('names every field in error on Continue and moves focus to the first', () =
 });
 
 for (const lang of ['en', 'th']) {
-  for (const [code, id, key] of [['country_not_offered', 'country', 'topup.error.country'], ['postal_code_unknown', 'postal', 'topup.error.postal']]) {
+  for (const [code, id, key] of [['country_not_offered', 'country', 'topup.error.country-refused'], ['postal_code_unknown', 'postal', 'topup.error.postal-refused']]) {
     test(`announces ${code} once without moving focus, and Continue then goes to the field (${lang})`, async () => {
       const copy = copyOf(lang);
       const dom = pickerDom('2000', '');
       dom.country.value = 'DE';
-      dom.postal.value = '10115';
       const body = pickerScriptBody(pickerScriptHtml({ copy, euOn: false }));
       await priced(runPicker(body, Object.assign(dom, { send: answering({ code }, 400) })));
+      // the postal code is typed after the country, so the country change does not clear it
+      dom.postal.value = '10115'; fire(dom, dom.radios[0]); await tick();
       assert.deepEqual(texts(dom.alertBox), [copy[key]], 'the alert region says it');
       assert.equal(dom.doc.focused, null, 'focus stays');
       assert.equal(dom[id].attrs['aria-invalid'], 'true');

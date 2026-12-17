@@ -350,7 +350,9 @@
       "format": "Enter whole dollars, for example 50.",
       "choose": "Choose an amount to continue.",
       "country": "Choose your country.",
+      "country-refused": "We do not sell credit in this country. Choose another country.",
       "postal": "Enter your ZIP or postal code.",
+      "postal-refused": "We do not recognise this code. Check it.",
       "checkout": "We could not open the payment. Nothing has been charged. Try again."
     },
     "status": {
@@ -358,6 +360,7 @@
     },
     "total": {
       "choose": "Choose your country to see the total to pay.",
+      "choose-amount": "Choose an amount to see the total to pay.",
       "working": "Working out the total.",
       "failed": "We could not work out the total. Nothing has been charged. Try again.",
       "changed": "The total has changed. Check it, then confirm again.",
@@ -366,7 +369,7 @@
       "credit": "Credit you get: [amount]",
       "before-tax": "Price before tax: [amount]",
       "tax": "Tax: [amount]",
-      "tax-later": "Tax is added before you pay."
+      "tax-later": "Tax is added and shown before you pay."
     },
     "review": {
       "heading": "Review your purchase",

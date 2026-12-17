@@ -76,14 +76,20 @@ function dropQuote() {
   showTotal([]);
 }
 
+// The place of the total while no quote is asked: the country sentence, then the amount sentence, then nothing (the postal code is what is missing).
+function idlePlace() {
+  if (!country.value) return [CFG.copy["topup.total.choose"]];
+  return amountNow() === null ? [CFG.copy["topup.total.choose-amount"]] : [];
+}
+
 // Ask when the choice is whole and has changed. An answer to an earlier choice is dropped.
 function refresh(again) {
   var asked = askedNow();
   var key = asked ? JSON.stringify(asked) : "";
-  if (!again && key === quoteKey) { if (!key && !country.value) showTotal([CFG.copy["topup.total.choose"]]); return; }
+  if (!again && key === quoteKey) { if (!key) showTotal(idlePlace()); return; }
   quoteKey = key; quote = null; pending = Boolean(asked);
   var mine = ++asking;
-  if (!asked) { showTotal(country.value ? [] : [CFG.copy["topup.total.choose"]]); return; }
+  if (!asked) { showTotal(idlePlace()); return; }
   showTotal([CFG.copy["topup.total.working"]]);
   getQuote(asked).then(function (r) {
     if (mine !== asking) return;
@@ -91,8 +97,8 @@ function refresh(again) {
     if (r && r.code) {
       quoteKey = ""; showTotal([]);
       refused = r.code === "country_not_offered"
-        ? { place: placeNow(), node: country, id: "country-error", key: "topup.error.country" }
-        : { place: placeNow(), node: postal, id: "postal-error", key: "topup.error.postal" };
+        ? { place: placeNow(), node: country, id: "country-error", key: "topup.error.country-refused" }
+        : { place: placeNow(), node: postal, id: "postal-error", key: "topup.error.postal-refused" };
       placeError(refused.node, refused.id, refused.key);
       // The buyer may be anywhere on the page: the alert region says it once, unseen there, and focus stays.
       var said = el("p", CFG.copy[refused.key]);
@@ -192,19 +198,19 @@ function review(asked, first) {
     status.textContent = "";
     if (r && r.ok) return;
     // The first screen is written only while this review's choice is still the one on it.
+    // The review writes its own message and figures every time; only the first screen is held to this choice.
     var mine = askedKey === quoteKey;
     var next = r && r.code === "quote_changed" ? readQuote(r.quote, asked) : null;
-    if (!mine) return;
     if (!next) {
       // A refused hand-off drops its quote, so that Back and Continue ask the service again.
-      dropQuote();
+      if (mine) dropQuote();
       refusal.textContent = copy["topup.error.checkout"];
       return;
     }
-    current = quote = next;
+    current = next;
     fill();
-    showTotal(figures(next, false));
     refusal.textContent = copy["topup.total.changed"];
+    if (mine) { quote = next; showTotal(figures(next, false)); }
   }
   confirm.addEventListener("click", function () {
     if (sending) return;
@@ -289,6 +295,8 @@ field.addEventListener("input", function () {
   if (field.value !== "") chooseOther();
   var asked = askedNow();
   if (quoteKey && (!asked || JSON.stringify(asked) !== quoteKey)) dropQuote();
+  // With a country chosen, the place of the total stays empty while the buyer types.
+  else if (!quoteKey && country.value) showTotal([]);
 });
 postal.addEventListener("input", function () { clearPlaceError(postal, "postal-error"); dropQuote(); });
 // Choosing a preset clears the field's error and keeps the typed text.
@@ -298,6 +306,8 @@ form.addEventListener("change", function (e) {
   var t = e.target;
   if (!t) return;
   if (t.name === "country") {
+    // A code typed for the last country is not an answer for this one.
+    postal.value = "";
     postalRow.hidden = !needsPostal();
     clearPlaceError(country, "country-error");
     clearPlaceError(postal, "postal-error");
