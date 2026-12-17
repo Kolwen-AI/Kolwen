@@ -520,16 +520,18 @@ function blockOf(text, key, indent) {
 function shapeProblems(ci, coverage) {
   const problems = [], holds = (ok, what) => { if (!ok) problems.push(what); };
   const starts = blockOf(coverage, 'on', 0);
-  holds(blockOf(starts, 'push', 2).includes('branches: [main]'), 'coverage starts on a push to main');
+  // Whole blocks, not parts: a filter, a type list or an include written beside an expected line changes the block.
+  const is = (block, ...lines) => block === lines.join('\n');
+  holds(is(blockOf(starts, 'push', 2), '  push:', '    branches: [main]'), 'coverage starts on a push to main');
   holds(blockOf(starts, 'workflow_dispatch', 2) !== '', 'coverage can be started by hand');
   holds(!starts.includes('pull_request'), 'coverage has no pull_request trigger');
-  const matrix = job => (blockOf(ci, job, 2).split('\n').find(l => l.startsWith('        node: ')) || '').slice(14).split('  #')[0];
-  holds(matrix('rendered') === '[24]', 'rendered is Node 24 alone');
-  holds(matrix('surface') === "${{ fromJSON(github.event_name == 'pull_request' && '[24]' || '[22, 24, 26]') }}", 'surface is Node 24 on a pull request and three lines otherwise');
-  const pull = blockOf(blockOf(ci, 'on', 0), 'pull_request', 2);
-  holds(pull !== '' && !pull.includes('paths'), 'ci.yml runs on a pull request with no paths filter');
+  const matrix = job => blockOf(blockOf(ci, job, 2), 'matrix', 6);
+  holds(is(matrix('rendered'), '      matrix:', '        node: [24]'), 'rendered is Node 24 alone');
+  holds(is(matrix('surface'), '      matrix:', "        node: ${{ fromJSON(github.event_name == 'pull_request' && '[24]' || '[22, 24, 26]') }}"), 'surface is Node 24 on a pull request and three lines otherwise');
+  holds(is(blockOf(blockOf(ci, 'on', 0), 'pull_request', 2), '  pull_request:', '    branches: [main]'), 'ci.yml runs on a pull request with no paths filter');
   const gate = blockOf(ci, 'all-green', 2);
   holds(gate.split('\n').includes('    if: always()'), 'all-green runs whatever its needs did');
+  holds(gate.split('\n').includes('    name: all-green'), 'the gate keeps the name all-green');
   const others = blockOf(ci, 'jobs', 0).split('\n').map(l => /^ {2}([\w-]+):/.exec(l)?.[1]).filter(j => j && j !== 'all-green');
   const needs = /^ {4}needs: \[(.*)\]/m.exec(gate)?.[1].split(',').map(j => j.trim()) || [];
   holds(others.length > 0 && others.sort().join() === needs.sort().join(), 'all-green needs every other job');
@@ -550,6 +552,11 @@ test('each part of that pull request shape is seen when it breaks', () => {
     ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [main]\n    paths-ignore: [docs/**]'],
     ['all-green runs whatever its needs did', 'ci', '    if: always()', '    if: success()'],
     ['all-green needs every other job', 'ci', ', lockfile-install]', ']'],
+    ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [next]'],
+    ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [main]\n    types: [labeled]'],
+    ['rendered is Node 24 alone', 'ci', 'node: [24]', 'node: [24]\n        include:\n          - node: 22'],
+    ['coverage starts on a push to main', 'coverage', 'branches: [main]', 'branches: [next] # branches: [main]'],
+    ['the gate keeps the name all-green', 'ci', '    name: all-green', '    name: gate'],
   ]) {
     const texts = { ci: workflowText('ci.yml'), coverage: workflowText('coverage.yml') };
     assert.ok(texts[file].includes(from), 'the line this mutant changes is there: ' + what);
