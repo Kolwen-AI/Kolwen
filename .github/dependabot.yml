@@ -2,7 +2,8 @@ version: 2
 
 # Carries the flock template's `assignees` block: every bump PR is assigned to the maintainer for
 # the notification, so every bump is seen. Only a lone wrangler patch or minor is merged by the
-# dependabot-auto-merge workflow, after the required checks pass; every other bump waits for the maintainer.
+# dependabot-auto-merge workflow, after the required checks pass. Each other patch or minor bump merges after the checks pass
+# and a review, by an AI agent under the maintainer's rules, leaves no finding open; a major bump waits for the maintainer.
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -21,7 +22,7 @@ updates:
     # ONE weekly PR for every action bump, whatever its size. Two PRs that touch the same
     # workflow file race: the first is merged, and the second is then behind main and must be
     # updated before a person can merge it. Any second group re-opens that race, so there is one.
-    # A group holding a major bump is still one pull request, and the maintainer reviews it; the group also
+    # A group holding a major bump is still one pull request, and it waits for the maintainer; the group also
     # keeps every github/codeql-action/* path in step (a split init/analyze bump reds CodeQL).
     groups:
       github-actions:
@@ -38,8 +39,8 @@ updates:
     # DAILY, not weekly (owner ruling, 2026-09-23) -- `package.json` pins wrangler,
     # the tool Workers Previews depends on; a daily schedule catches a patch/minor as
     # soon as it ships rather than waiting up to a week. The dependabot-auto-merge workflow merges a
-    # lone wrangler patch or minor after the required checks pass; every other npm bump waits for the
-    # maintainer, who reviews and merges it.
+    # lone wrangler patch or minor after the required checks pass; every other npm bump follows
+    # the rule at the top of this file.
     schedule:
       interval: daily
     # Version updates only: a newly published npm version is held for 7 days before Dependabot opens its pull request.

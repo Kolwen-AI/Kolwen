@@ -114,6 +114,7 @@ the pointer to it.
 
 - The Terms passage on credit below one cent, held for legal review, is worded anew in both languages.
 - The pricing page and the refund page say, in both languages, when credit bought with money is refunded and how each refund is rounded, as the draft Terms do. The wording stays marked as waiting for legal review, and is the one held draft a page gives by its rules and not by topic only.
+- The security, threat-model, trust, deploy and governance pages say who merges a dependency bump today: a lone `wrangler` patch or minor bump merges by its workflow, each other patch or minor bump after a review by an AI agent under the maintainer's rules, and a major bump waits for the maintainer.
 - The pricing page says that a refund of credit that Kolwen gives when it closes an account or shuts the service down is rounded up once, on its total, to the whole cent. The text stays marked pending counsel.
 - The privacy notice says that Cloudflare's network is worldwide, so a request may be processed on servers outside Thailand. The incident plan's line on the public provider list now names the transfer terms each agreement offers.
 - The subprocessors page's transfer column states the transfer terms each provider's own agreement offers, and says it is not the basis Kolwen relies on.
