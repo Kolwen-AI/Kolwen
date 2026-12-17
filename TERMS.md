@@ -199,15 +199,17 @@ rejecting a changed term in "Changes to these Terms". Every other change to thes
   for at least **[N months]**, and no price rise takes effect before that hold ends. When a rise takes
   effect is set only by "When it takes effect".
 - [pending legal review] **Model versions.** The prices per million tokens published for a model version
-  stay fixed for as long as that version is offered. A new version carries its own price.
+  stay fixed for as long as that version is offered, until the day it is retired. A new version carries
+  its own price. A model id always names the same model weights.
 - [pending legal review] **Retiring a model version.** Kolwen retires a model version only after
-  notice of at least **[M]**, and not before the date it published for that version when it launched.
+  notice of at least **90 days**, and not before the date it published for that version when it launched.
 
 **GAP 11—[pending legal review]: counsel confirms that the opt-in rule where the customer's home
 law requires consent, and the refund of only the charges taken after the effective date, hold under
 Thailand's Unfair Contract Terms Act B.E. 2540 and the law of the place where the customer lives, and
-words the values the owner sets for **[N months]**, including the point from which that hold is
-counted, and for **[M]**.**
+words the value the owner sets for **[N months]**, including the point from which that hold is
+counted; and whether 90 days' notice before a model version is retired is enough in every place Kolwen
+sells.**
 
 ## Limit of liability
 
