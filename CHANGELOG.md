@@ -113,6 +113,7 @@ the pointer to it.
 ### Changed
 
 - The Terms passage on credit below one cent, held for legal review, is worded anew in both languages.
+- The security, threat-model, trust, deploy and governance pages say who merges a dependency bump today: a lone `wrangler` patch or minor bump merges by its workflow, each other patch or minor bump is reviewed and merged by AI agents under the maintainer's rules, and a major bump waits for the maintainer.
 - The pricing page says that a refund of credit that Kolwen gives when it closes an account or shuts the service down is rounded up once, on its total, to the whole cent. The text stays marked pending counsel.
 - The privacy notice says that Cloudflare's network is worldwide, so a request may be processed on servers outside Thailand. The incident plan's line on the public provider list now names the transfer terms each agreement offers.
 - The subprocessors page's transfer column states the transfer terms each provider's own agreement offers, and says it is not the basis Kolwen relies on.
@@ -215,7 +216,7 @@ the pointer to it.
 
 - The token helpers under `tools/` accept only `GITHUB_READ_TOKEN_KOLWEN_AI` and `GITHUB_TOKEN`; the bare old name `GITHUB_READ_TOKEN` is refused, with a refusal leg in the node and PowerShell tool tests.
 
-- A Dependabot pull request whose only change is a patch or minor bump of `wrangler` merges by itself once the checks the `main` ruleset requires have passed (`.github/workflows/dependabot-auto-merge.yml`). Every other bump waits for the maintainer. A merge made this way starts no new workflow run, so `deploy-check` does not start from it by itself; for that reason `deploy-check` now also runs once a day.
+- A Dependabot pull request whose only change is a patch or minor bump of `wrangler` merges by itself once the checks the `main` ruleset requires have passed (`.github/workflows/dependabot-auto-merge.yml`). Every other bump waited for the maintainer until the rule above replaced it. A merge made this way starts no new workflow run, so `deploy-check` does not start from it by itself; for that reason `deploy-check` now also runs once a day.
 - The Terms and the pricing page now state that bought credit expires 12 months after purchase, as the owner decided on 2026-11-28; this replaces the earlier "does not expire". The Terms passages are held pending counsel; the pricing page shows its text, marked pending counsel. The order in which credit is used and the treatment of a remainder below one cent change with it, and the pricing page now names how a refund you ask for is rounded.
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
