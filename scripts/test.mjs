@@ -64,6 +64,14 @@ function unescapeName(text) {
   });
 }
 
+// The last test of a file whose final tests are indented: expectedNames reads column-0 tests only, so an exit 0 after the file's last column-0 test would pass unseen.
+const INDENTED_LAST = { 'scripts/secret-scan.test.mjs': ["two spelled keys glued across a search window's first owned byte are both found"] };
+
+// The names a file declares: its column-0 tests, and the indented one INDENTED_LAST names for it.
+export function expectedFor(file, source) {
+  return [...expectedNames(source), ...(INDENTED_LAST[file] || [])];
+}
+
 // The file a reported event ran in, as a path relative to the root with forward slashes. Both sides are resolved through the real path, so a short name matches.
 const realOf = p => { try { return realpathSync.native(p); } catch { return resolve(p); } };
 const relOf = (root, file) => relative(realOf(root), realOf(file)).split(sep).join('/');
@@ -123,7 +131,7 @@ export function runWaves(listed, root = ROOT) {
       const waveProblems = [];
       if (r.error || r.status !== 0) waveProblems.push(`wave failed: ${wave.join(' ')}${r.error ? ' (' + r.error.message + ')' : ''}`);
       const expected = {};
-      for (const f of wave) expected[f] = expectedNames(readFileSync(join(root, f), 'utf8'));
+      for (const f of wave) expected[f] = expectedFor(f, readFileSync(join(root, f), 'utf8'));
       const lines = existsSync(report) ? readFileSync(report, 'utf8').split(/\r?\n/) : [];
       waveProblems.push(...missingNames(expected, reportedByFile(lines, root)));
       const unread = unreadableCount(lines);

@@ -349,6 +349,16 @@ test('expectedNames reads a name only when a comma follows its closing quote, so
   assert.deepEqual(expectedNames("test('a', () => {});"), ['a']);
 });
 
+test('expectedFor adds the indented last test of secret-scan, which its source holds, and a report without it is a problem', async () => {
+  const { expectedFor, missingNames, expectedNames } = await entryModule();
+  const file = 'scripts/secret-scan.test.mjs';
+  const name = "two spelled keys glued across a search window's first owned byte are both found";
+  const source = readFileSync(join(ROOT, file), 'utf8');
+  assert.ok(source.includes('two spelled keys glued across a search window'), 'the file holds the named test');
+  assert.ok(expectedFor(file, source).includes(name), 'expectedFor names it');
+  assert.deepEqual(missingNames({ [file]: expectedFor(file, source) }, { [file]: expectedNames(source) }), [`${file}: missing test: ${name}`]);
+});
+
 test('missingNames names each test a file declared and did not report', async () => {
   const { missingNames } = await entryModule();
   assert.deepEqual(missingNames({ 'scripts/a.test.mjs': ['one', 'two'] }, { 'scripts/a.test.mjs': ['one'] }), ['scripts/a.test.mjs: missing test: two']);
