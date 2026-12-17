@@ -33,10 +33,12 @@ var totalPlace = document.getElementById("topup-total");
 var alertBox = document.getElementById("amount-alert");
 var button = document.getElementById("topup-continue");
 var quote = null, quoteKey = "", asking = 0, pending = false;
+var refused = null; // the place the service last refused, with the error it gave
 
 function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
 
 function needsPostal() { return CFG.postal.indexOf(country.value) >= 0; }
+function placeNow() { return country.value + " " + (needsPostal() ? postal.value.trim() : ""); }
 
 // The amount chosen right now in cents, or null while there is none.
 function amountNow() {
@@ -88,10 +90,17 @@ function refresh(again) {
     pending = false;
     if (r && r.code) {
       quoteKey = ""; showTotal([]);
-      if (r.code === "country_not_offered") placeError(country, "country-error", "topup.error.country");
-      else placeError(postal, "postal-error", "topup.error.postal");
+      refused = r.code === "country_not_offered"
+        ? { place: placeNow(), node: country, id: "country-error", key: "topup.error.country" }
+        : { place: placeNow(), node: postal, id: "postal-error", key: "topup.error.postal" };
+      placeError(refused.node, refused.id, refused.key);
+      // The buyer may be anywhere on the page: the alert region says it once, unseen there, and focus stays.
+      var said = el("p", CFG.copy[refused.key]);
+      said.className = "unseen";
+      alertBox.appendChild(said);
       return;
     }
+    if (r && refused) { clearPlaceError(refused.node, refused.id); refused = null; }
     quote = r;
     showTotal(r ? figures(r, false) : [CFG.copy["topup.total.failed"]]);
   });
@@ -142,12 +151,6 @@ function showFieldError(key, announce) {
   field.setAttribute("aria-describedby", "amount-hint amount-minimum amount-error");
 }
 
-// Continue's error: the same element, then focus goes to the field.
-function showError(key) {
-  showFieldError(key);
-  field.focus();
-}
-
 function showChoiceError() {
   clearError();
   var set = form.querySelector("fieldset");
@@ -158,7 +161,7 @@ function showChoiceError() {
   set.setAttribute("aria-invalid", "true");
   set.setAttribute("aria-describedby", "amount-minimum amount-choose-error");
   set.setAttribute("tabindex", "-1");
-  set.focus();
+  return set;
 }
 
 function review(asked, first) {
@@ -242,14 +245,18 @@ form.addEventListener("submit", function (e) {
   clearError();
   clearPlaceError(country, "country-error");
   clearPlaceError(postal, "postal-error");
-  if (!country.value) { placeError(country, "country-error", "topup.error.country"); country.focus(); return; }
-  if (needsPostal() && !postal.value.trim()) { placeError(postal, "postal-error", "topup.error.postal"); postal.focus(); return; }
+  // Every field in error is named at once, in page order, and focus goes to the first.
+  var first = null;
+  if (!country.value) { placeError(country, "country-error", "topup.error.country"); first = country; }
+  else if (needsPostal() && !postal.value.trim()) { placeError(postal, "postal-error", "topup.error.postal"); first = postal; }
+  else if (refused && refused.place === placeNow()) { placeError(refused.node, refused.id, refused.key); first = refused.node; }
   var chosen = form.querySelector("input[name=amount]:checked");
-  if (!chosen) { showChoiceError(); return; }
-  if (chosen.value === "other") {
+  if (!chosen) { var set = showChoiceError(); first = first || set; }
+  else if (chosen.value === "other") {
     var r = parseOther(field.value, { limitMinor: null });
-    if (!r.ok) { showError(r.messageKey); return; }
+    if (!r.ok) { showFieldError(r.messageKey); first = first || field; }
   }
+  if (first) { first.focus(); return; }
   var asked = askedNow();
   var same = JSON.stringify(asked) === quoteKey;
   if (same && quote) review(asked, quote);

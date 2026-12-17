@@ -1445,3 +1445,42 @@ test('does nothing on Continue before the script runs, and says why when scripts
   assert.match(html, /<div id="topup-total" role="status">/);
   assert.match(html, /<div id="amount-alert" role="alert"><\/div>/);
 });
+
+test('names every field in error on Continue and moves focus to the first', () => {
+  const dom = pickerDom('other', '19');
+  dom.country.value = '';
+  submit(run(dom));
+  assert.equal(dom.doc.byId['country-error'].textContent, EN['topup.error.country']);
+  assert.equal(dom.doc.byId['amount-error'].textContent, EN['topup.error.minimum']);
+  assert.equal(dom.doc.focused, dom.country);
+  const unchosen = pickerDom(null, '');
+  unchosen.country.value = 'DE';
+  submit(run(unchosen));
+  assert.equal(unchosen.doc.byId['postal-error'].textContent, EN['topup.error.postal']);
+  assert.ok(unchosen.doc.byId['amount-choose-error'], 'the missing choice is named too');
+  assert.equal(unchosen.doc.focused, unchosen.postal);
+});
+
+for (const lang of ['en', 'th']) {
+  for (const [code, id, key] of [['country_not_offered', 'country', 'topup.error.country'], ['postal_code_unknown', 'postal', 'topup.error.postal']]) {
+    test(`announces ${code} once without moving focus, and Continue then goes to the field (${lang})`, async () => {
+      const copy = copyOf(lang);
+      const dom = pickerDom('2000', '');
+      dom.country.value = 'DE';
+      dom.postal.value = '10115';
+      const body = pickerScriptBody(pickerScriptHtml({ copy, euOn: false }));
+      await priced(runPicker(body, Object.assign(dom, { send: answering({ code }, 400) })));
+      assert.deepEqual(texts(dom.alertBox), [copy[key]], 'the alert region says it');
+      assert.equal(dom.doc.focused, null, 'focus stays');
+      assert.equal(dom[id].attrs['aria-invalid'], 'true');
+      assert.equal(dom[id].attrs['aria-describedby'], id + '-error');
+      assert.equal(dom.doc.byId[id + '-error'].textContent, copy[key]);
+      const asked = dom.asked.length;
+      submit(dom);
+      assert.equal(dom.doc.focused, dom[id]);
+      assert.equal(dom.doc.byId[id + '-error'].textContent, copy[key]);
+      assert.deepEqual(texts(dom.alertBox), [], 'not said a second time');
+      assert.equal(dom.asked.length, asked, 'the refused place is not asked again');
+    });
+  }
+}
