@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The held Terms passage on credit below one cent states each rounding once, and says only of a refund Kolwen owes that it leaves nothing below one cent behind.
 - The pricing page says that a refund of credit that Kolwen gives when it closes an account or shuts the service down is rounded up once, on its total, to the whole cent. The text stays marked pending counsel.
 - The privacy notice says that Cloudflare's network is worldwide, so a request may be processed on servers outside Thailand. The incident plan's line on the public provider list now names the transfer terms each agreement offers.
 - The subprocessors page's transfer column states the transfer terms each provider's own agreement offers, and says it is not the basis Kolwen relies on.
