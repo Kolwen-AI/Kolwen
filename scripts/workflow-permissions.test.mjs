@@ -390,7 +390,7 @@ test('a wave whose file exits at import fails, though node exits 0, and names th
   const { runWaves } = await entryModule();
   const root = fixtureRoot({ 'sub/exits-at-import.test.mjs': EXITS_AT_IMPORT });
   try {
-    const r = runWaves(['sub/exits-at-import.test.mjs'], root);
+    const r = runWaves(['sub/exits-at-import.test.mjs'], root, { output: 'ignore' });
     assert.equal(r.failed, 1, JSON.stringify(r));
     assert.deepEqual(r.problems, ['sub/exits-at-import.test.mjs: reported no test of its own']);
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -400,7 +400,7 @@ test('a wave whose file exits in its second test fails, and names the file', asy
   const { runWaves } = await entryModule();
   const root = fixtureRoot({ 'exits-in-second.test.mjs': EXITS_IN_SECOND });
   try {
-    const r = runWaves(['exits-in-second.test.mjs'], root);
+    const r = runWaves(['exits-in-second.test.mjs'], root, { output: 'ignore' });
     // Whether the first test's report arrives before the exit is platform-dependent, so only the file and the failure are asserted.
     assert.equal(r.failed, 1, JSON.stringify(r));
     assert.ok(r.problems.some(p => p.startsWith('exits-in-second.test.mjs: ')), JSON.stringify(r.problems));
@@ -411,7 +411,7 @@ test('a wave of a healthy file with a skipped test passes, with no problem', asy
   const { runWaves } = await entryModule();
   const root = fixtureRoot({ 'healthy.test.mjs': HEALTHY });
   try {
-    const r = runWaves(['healthy.test.mjs'], root);
+    const r = runWaves(['healthy.test.mjs'], root, { output: 'ignore' });
     assert.equal(r.failed, 0, JSON.stringify(r));
     assert.deepEqual(r.problems, []);
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -422,7 +422,7 @@ test('a wave holding a really failing test fails, with a problem that says the w
   const { runWaves } = await entryModule();
   const root = fixtureRoot({ 'fails.test.mjs': "import test from 'node:test';\ntest('red on purpose', () => { throw new Error('red on purpose'); });\n" });
   try {
-    const r = runWaves(['fails.test.mjs'], root);
+    const r = runWaves(['fails.test.mjs'], root, { output: 'ignore' });
     assert.equal(r.failed, 1, JSON.stringify(r));
     assert.ok(r.problems.some(p => p.startsWith('wave failed: fails.test.mjs')), JSON.stringify(r.problems));
   } finally { rmSync(root, { recursive: true, force: true }); }

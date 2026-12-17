@@ -113,7 +113,8 @@ export function missingNames(expected, reported) {
 }
 
 // Runs each wave, then judges it by its exit code and by the tests each file reported. Returns the problems as plain lines.
-export function runWaves(listed, root = ROOT) {
+// output is the child's stdio for stdout and stderr: 'inherit' (the default, the log shows every wave) or 'ignore' (a fixture wave prints nothing into the log).
+export function runWaves(listed, root = ROOT, { output = 'inherit' } = {}) {
   const rest = listed.filter(p => p !== SOLO);
   const waves = [listed.includes(SOLO) ? [SOLO] : [], rest].filter(w => w.length > 0);
   const env = { ...process.env };
@@ -127,7 +128,7 @@ export function runWaves(listed, root = ROOT) {
       const r = spawnSync(process.execPath, ['--test', `--test-timeout=${TEST_TIMEOUT_MS}`,
         '--test-reporter=spec', '--test-reporter-destination=stdout',
         `--test-reporter=${REPORTER}`, `--test-reporter-destination=${report}`, ...wave],
-      { cwd: root, env, stdio: ['ignore', 'inherit', 'inherit'], timeout: WAVE_TIMEOUT_MS });
+      { cwd: root, env, stdio: ['ignore', output, output], timeout: WAVE_TIMEOUT_MS });
       const waveProblems = [];
       if (r.error || r.status !== 0) waveProblems.push(`wave failed: ${wave.join(' ')}${r.error ? ' (' + r.error.message + ')' : ''}`);
       const expected = {};
