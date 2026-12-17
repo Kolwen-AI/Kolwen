@@ -11,19 +11,20 @@ import { htmlPages } from './lib/web-files.mjs';
 import { renderedChars } from './lib/rendered-text.mjs';
 import { fileURLToPath } from 'node:url';
 import { ALMANAC, CEILING_FACTOR, DIVERGENCES, NOT_COUNTED, checkTree, measurePage, metricVerdict, report, staleWarning } from './page-weight.mjs';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MEDIAN = ALMANAC.medianBytes, REQS = ALMANAC.medianRequests;
 
 // A fixture tree: index.html linking an image of `imageBytes` random bytes (incompressible, so counted as itself) and `extraRequests` tiny images.
 function fixture({ imageBytes = 0, extraRequests = 0, html = '' } = {}) {
-  const dir = mkdtempSync(join(tmpdir(), 'page-weight-'));
-  mkdirSync(join(dir, 'img'));
-  const imgs = [];
-  if (imageBytes) { writeFileSync(join(dir, 'img/big.png'), randomBytes(imageBytes)); imgs.push('/img/big.png'); }
-  for (let i = 0; i < extraRequests; i++) { writeFileSync(join(dir, `img/t${i}.png`), Buffer.from([i & 255, 1, 2, 3])); imgs.push(`/img/t${i}.png`); }
-  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body><p>hello</p>${imgs.map(u => `<img src="${u}" alt="">`).join('')}${html}</body></html>`);
-  return dir;
+  return builtFolder(tmpdir(), 'page-weight-', dir => {
+    mkdirSync(join(dir, 'img'));
+    const imgs = [];
+    if (imageBytes) { writeFileSync(join(dir, 'img/big.png'), randomBytes(imageBytes)); imgs.push('/img/big.png'); }
+    for (let i = 0; i < extraRequests; i++) { writeFileSync(join(dir, `img/t${i}.png`), Buffer.from([i & 255, 1, 2, 3])); imgs.push(`/img/t${i}.png`); }
+    writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>t</title></head><body><p>hello</p>${imgs.map(u => `<img src="${u}" alt="">`).join('')}${html}</body></html>`);
+  });
 }
 const gone = dir => rmSync(dir, { recursive: true, force: true });
 const only = rows => { assert.equal(rows.length, 1); return rows[0]; };
@@ -179,9 +180,9 @@ test('the real site: every page passes below the median, the table names every p
 
 // A fixture tree from a map of path -> text or bytes (every folder is made).
 function tree(files) {
-  const dir = mkdtempSync(join(tmpdir(), 'page-weight-t-'));
-  for (const [p, c] of Object.entries(files)) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), c); }
-  return dir;
+  return builtFolder(tmpdir(), 'page-weight-t-', dir => {
+    for (const [p, c] of Object.entries(files)) { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), c); }
+  });
 }
 const urlsOf = row => row.parts.map(p => p.url).sort();
 

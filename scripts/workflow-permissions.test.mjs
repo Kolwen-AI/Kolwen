@@ -10,18 +10,19 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const childEnv = dir => { const home = join(dir, '.sandbox-home'); mkdirSync(home, { recursive: true }); return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home }; };
 
 // The tracked files of this tree in a throwaway repository (surface-check reads the tracked files with git).
 function surfaceCopy() {
-  const dir = mkdtempSync(join(tmpdir(), 'rule11-'));
-  const env = childEnv(dir);
-  const files = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).stdout.split('\0').filter(Boolean);
-  for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
-  for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
-  return dir;
+  return builtFolder(tmpdir(), 'rule11-', dir => {
+    const env = childEnv(dir);
+    const files = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).stdout.split('\0').filter(Boolean);
+    for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
+    for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
+  });
 }
 // One probe workflow, staged so that git lists it, then the real gate on the copy. Returns the exit status and the output.
 function gateWith(dir, yaml) {
@@ -241,9 +242,9 @@ test('rule 11 reads a CRLF workflow: a clean job passes, and a job that does not
 // The test entry (scripts/test.mjs): its list is built from the workflows, and its checks run before any test. Each leg runs the exported
 // pure parts on a fixture tree under the OS temp folder, which the leg removes itself; the entry is imported, so nothing runs.
 function entryFixture(files) {
-  const root = mkdtempSync(join(tmpdir(), 'test-entry-'));
-  for (const [p, body] of Object.entries(files)) { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), body); }
-  return root;
+  return builtFolder(tmpdir(), 'test-entry-', root => {
+    for (const [p, body] of Object.entries(files)) { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), body); }
+  });
 }
 
 test('the test entry reports a test file a workflow names that is missing on disk', async () => {
@@ -324,9 +325,9 @@ const EXITS_IN_SECOND = "import test from 'node:test';\ntest('first', () => {});
 const HEALTHY = "import test from 'node:test';\ntest('runs', () => {});\ntest('skipped one', { skip: 'why' }, () => {});\n";
 // A fixture folder of the given files, removed by the caller.
 function fixtureRoot(files) {
-  const dir = mkdtempSync(join(tmpdir(), 'wave-fixture-'));
-  for (const [name, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, name)), { recursive: true }); writeFileSync(join(dir, name), text); }
-  return dir;
+  return builtFolder(tmpdir(), 'wave-fixture-', dir => {
+    for (const [name, text] of Object.entries(files)) { mkdirSync(dirname(join(dir, name)), { recursive: true }); writeFileSync(join(dir, name), text); }
+  });
 }
 
 test('expectedNames reads each plain-string top-level test, decodes its escapes, and leaves out a template name and an indented call', async () => {
@@ -342,6 +343,22 @@ test('expectedNames reads each plain-string top-level test, decodes its escapes,
   assert.deepEqual(expectedNames(source), ['plain name', "double 'quoted' name", "an escaped 'quote' and a tab\t"]);
 });
 
+test('expectedNames reads a name only when a comma follows its closing quote, so a joined name is not read', async () => {
+  const { expectedNames } = await entryModule();
+  assert.deepEqual(expectedNames("test('a ' + 'b', () => {});"), []);
+  assert.deepEqual(expectedNames("test('a', () => {});"), ['a']);
+});
+
+test('expectedFor adds the indented last test of secret-scan, which its source holds, and a report without it is a problem', async () => {
+  const { expectedFor, missingNames, expectedNames } = await entryModule();
+  const file = 'scripts/secret-scan.test.mjs';
+  const name = "two spelled keys glued across a search window's first owned byte are both found";
+  const source = readFileSync(join(ROOT, file), 'utf8');
+  assert.ok(source.includes('two spelled keys glued across a search window'), 'the file holds the named test');
+  assert.ok(expectedFor(file, source).includes(name), 'expectedFor names it');
+  assert.deepEqual(missingNames({ [file]: expectedFor(file, source) }, { [file]: expectedNames(source) }), [`${file}: missing test: ${name}`]);
+});
+
 test('missingNames names each test a file declared and did not report', async () => {
   const { missingNames } = await entryModule();
   assert.deepEqual(missingNames({ 'scripts/a.test.mjs': ['one', 'two'] }, { 'scripts/a.test.mjs': ['one'] }), ['scripts/a.test.mjs: missing test: two']);
@@ -355,6 +372,13 @@ test('missingNames calls a file that reported only its own file name, or nothing
   assert.deepEqual(missingNames({ 'scripts/c.test.mjs': [] }, {}), ['scripts/c.test.mjs: reported no test of its own']);
 });
 
+test('a report whose last line is cut is read past, and the cut line is one problem of its wave', async () => {
+  const { reportedByFile, unreadableCount } = await entryModule();
+  const lines = ['{"file":"' + join(ROOT, 'scripts/a.test.mjs').split('\\').join('/') + '","name":"one"}', '{"file":"/x/scr'];
+  assert.deepEqual(reportedByFile(lines, ROOT)['scripts/a.test.mjs'], ['one']);
+  assert.equal(unreadableCount(lines), 1);
+});
+
 test('missingNames passes a file whose every declared test was reported, a skipped one included', async () => {
   const { missingNames } = await entryModule();
   assert.deepEqual(missingNames({ 'scripts/d.test.mjs': ['runs', 'skipped one'] }, { 'scripts/d.test.mjs': ['runs', 'skipped one'] }), []);
@@ -366,7 +390,7 @@ test('a wave whose file exits at import fails, though node exits 0, and names th
   const { runWaves } = await entryModule();
   const root = fixtureRoot({ 'sub/exits-at-import.test.mjs': EXITS_AT_IMPORT });
   try {
-    const r = runWaves(['sub/exits-at-import.test.mjs'], root);
+    const r = runWaves(['sub/exits-at-import.test.mjs'], root, { output: 'ignore' });
     assert.equal(r.failed, 1, JSON.stringify(r));
     assert.deepEqual(r.problems, ['sub/exits-at-import.test.mjs: reported no test of its own']);
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -376,7 +400,7 @@ test('a wave whose file exits in its second test fails, and names the file', asy
   const { runWaves } = await entryModule();
   const root = fixtureRoot({ 'exits-in-second.test.mjs': EXITS_IN_SECOND });
   try {
-    const r = runWaves(['exits-in-second.test.mjs'], root);
+    const r = runWaves(['exits-in-second.test.mjs'], root, { output: 'ignore' });
     // Whether the first test's report arrives before the exit is platform-dependent, so only the file and the failure are asserted.
     assert.equal(r.failed, 1, JSON.stringify(r));
     assert.ok(r.problems.some(p => p.startsWith('exits-in-second.test.mjs: ')), JSON.stringify(r.problems));
@@ -387,7 +411,7 @@ test('a wave of a healthy file with a skipped test passes, with no problem', asy
   const { runWaves } = await entryModule();
   const root = fixtureRoot({ 'healthy.test.mjs': HEALTHY });
   try {
-    const r = runWaves(['healthy.test.mjs'], root);
+    const r = runWaves(['healthy.test.mjs'], root, { output: 'ignore' });
     assert.equal(r.failed, 0, JSON.stringify(r));
     assert.deepEqual(r.problems, []);
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -398,7 +422,7 @@ test('a wave holding a really failing test fails, with a problem that says the w
   const { runWaves } = await entryModule();
   const root = fixtureRoot({ 'fails.test.mjs': "import test from 'node:test';\ntest('red on purpose', () => { throw new Error('red on purpose'); });\n" });
   try {
-    const r = runWaves(['fails.test.mjs'], root);
+    const r = runWaves(['fails.test.mjs'], root, { output: 'ignore' });
     assert.equal(r.failed, 1, JSON.stringify(r));
     assert.ok(r.problems.some(p => p.startsWith('wave failed: fails.test.mjs')), JSON.stringify(r.problems));
   } finally { rmSync(root, { recursive: true, force: true }); }

@@ -934,8 +934,9 @@ test('makeResponder: a file inside the root is answered 200 with its own bytes',
 
 test('makeResponder: a file link inside the root that points at a file outside it is answered 404, and the outside file is never served', t => {
   const root = mkdtempSync(join(tmpdir(), 'kolwen-test-link-root-'));
+  copies.push(root);
   const outside = mkdtempSync(join(tmpdir(), 'kolwen-test-link-out-'));
-  copies.push(root, outside);
+  copies.push(outside);
   writeFileSync(join(outside, 'secret.txt'), 'outside');
   try { symlinkSync(join(outside, 'secret.txt'), join(root, 'leak.txt')); } catch { t.skip('this system will not make a file symlink'); return; }
   const r = makeResponder(root, { headers: false })('/leak.txt');
@@ -946,8 +947,9 @@ test('makeResponder: a file link inside the root that points at a file outside i
 
 test('makeResponder: a folder link inside the root that points at a folder outside it is answered 404 for a file in it', t => {
   const root = mkdtempSync(join(tmpdir(), 'kolwen-test-dir-root-'));
+  copies.push(root);
   const outside = mkdtempSync(join(tmpdir(), 'kolwen-test-dir-out-'));
-  copies.push(root, outside);
+  copies.push(outside);
   writeFileSync(join(outside, 'secret.txt'), 'outside');
   try { symlinkSync(outside, join(root, 'linked'), 'junction'); } catch { t.skip('this system will not make a folder link or a junction'); return; } // a junction needs no privilege on Windows
   const r = makeResponder(root, { headers: false })('/linked/secret.txt');

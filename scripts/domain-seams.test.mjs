@@ -505,10 +505,10 @@ test('the seam map is the file the rule reads', () => {
 test('surface-check: a Thai page that cannot be read is named as unreadable, and the gate does not stop with a stack trace', () => {
   const dir = mkdtempSync(join(tmpdir(), 'surface-unread-'));
   const home = join(dir, '.sandbox-home');
-  mkdirSync(home, { recursive: true });
   const env = { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home };
   const run = (cmd, args) => spawnSync(cmd, args, { cwd: dir, env, encoding: 'utf8', timeout: 120000 });
   try {
+    mkdirSync(home, { recursive: true });
     for (const f of tracked) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(f)); }
     for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(run('git', args).status, 0, 'git ' + args[0]);
     // the index still lists web/th/index.html; on disk it is a folder, so the gate's read of it fails
@@ -526,10 +526,10 @@ test('surface-check: a Thai page that cannot be read is named as unreadable, and
 test('surface-check rule 20 runs the seams on a copy of the tree: clean passes, and a planted Set-Cookie header, an orphan page and a missing legal link each fail it', () => {
   const dir = mkdtempSync(join(tmpdir(), 'seams-'));
   const home = join(dir, '.sandbox-home');
-  mkdirSync(home, { recursive: true });
   const env = { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home };
   const run = (cmd, args) => spawnSync(cmd, args, { cwd: dir, env, encoding: 'utf8', timeout: 120000 });
   try {
+    mkdirSync(home, { recursive: true });
     for (const f of tracked) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(f)); }
     for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(run('git', args).status, 0, 'git ' + args[0]);
     const surface = () => run(process.execPath, ['--max-old-space-size=2048', 'scripts/surface-check.mjs']);

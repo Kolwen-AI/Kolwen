@@ -2,12 +2,13 @@
 // and a noindex meta that surface-check rule 16 exempts by name. Read-only: nothing here writes web/ or reaches the network. Run: node --test scripts/subprocessor-page.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodeAttribute } from './lib/rendered-text.mjs';
 import { htmlTokens } from './lib/html-tokens.mjs';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => readFileSync(join(ROOT, f), 'utf8');
@@ -86,13 +87,13 @@ const scanRoot = (root, targets) => {
 };
 // A temporary copy of the parts scanRoot reads; plant(dir) changes the copy, and the caller removes it.
 const copyTree = plant => {
-  const dir = mkdtempSync(join(tmpdir(), 'kolwen-subproc-'));
-  cpSync(join(ROOT, 'web'), join(dir, 'web'), { recursive: true });
-  cpSync(join(ROOT, 'web-src'), join(dir, 'web-src'), { recursive: true });
-  mkdirSync(join(dir, 'scripts', 'lib'), { recursive: true });
-  copyFileSync(join(ROOT, 'scripts', 'lib', 'legal-render.mjs'), join(dir, 'scripts', 'lib', 'legal-render.mjs'));
-  plant(dir);
-  return dir;
+  return builtFolder(tmpdir(), 'kolwen-subproc-', dir => {
+    cpSync(join(ROOT, 'web'), join(dir, 'web'), { recursive: true });
+    cpSync(join(ROOT, 'web-src'), join(dir, 'web-src'), { recursive: true });
+    mkdirSync(join(dir, 'scripts', 'lib'), { recursive: true });
+    copyFileSync(join(ROOT, 'scripts', 'lib', 'legal-render.mjs'), join(dir, 'scripts', 'lib', 'legal-render.mjs'));
+    plant(dir);
+  });
 };
 // Inserts text before the first occurrence of a marker in one file of the copy (no regular expression: the marker is a plain string).
 const plantBefore = (dir, file, marker, add) => {

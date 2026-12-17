@@ -17,6 +17,7 @@ import {
   MINIMUM_MINOR, parseOther, serverRefusalMessage, refusalForCode, startCheckout,
   renderPicker,
 } from './lib/amount-picker.mjs';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const LIMIT_500 = 50000; // $500 purchase limit, minor units (an assumed value for these tests)
 
@@ -255,19 +256,19 @@ test('the git children of these tests get no git name from the caller, and TMPDI
 });
 
 function copyTree(root = ROOT) {
-  const dir = mkdtempSync(join(tmpdir(), 'amount-picker-'));
-  mkdirSync(join(dir, 'home'));
-  writeFileSync(join(dir, 'home', 'empty.gitconfig'), '');
-  const listed = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000, env: gitSandboxEnv(dir) });
-  if (listed.status !== 0) throw new Error('git ls-files failed in the copy root');
-  for (const rel of listed.stdout.split('\0').filter(Boolean)) {
-    const from = join(root, rel);
-    if (!existsSync(from)) continue; // a tracked file deleted in the work tree is not copied
-    const to = join(dir, rel);
-    mkdirSync(dirname(to), { recursive: true });
-    cpSync(from, to);
-  }
-  return dir;
+  return builtFolder(tmpdir(), 'amount-picker-', dir => {
+    mkdirSync(join(dir, 'home'));
+    writeFileSync(join(dir, 'home', 'empty.gitconfig'), '');
+    const listed = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000, env: gitSandboxEnv(dir) });
+    if (listed.status !== 0) throw new Error('git ls-files failed in the copy root');
+    for (const rel of listed.stdout.split('\0').filter(Boolean)) {
+      const from = join(root, rel);
+      if (!existsSync(from)) continue; // a tracked file deleted in the work tree is not copied
+      const to = join(dir, rel);
+      mkdirSync(dirname(to), { recursive: true });
+      cpSync(from, to);
+    }
+  });
 }
 // Each child gets its own home and temp folder inside the copy, so nothing it writes reaches the machine's profile; the heap is capped.
 const envWith = (dir, extra) => {
@@ -282,10 +283,12 @@ const check = (dir, extra) => childOf(dir, extra, ['--check']);
 
 test('the test copy carries only the tracked files: an ignored file planted in the root is left out', () => {
   const root = mkdtempSync(join(tmpdir(), 'amount-picker-fixture-'));
-  const sandbox = mkdtempSync(join(tmpdir(), 'amount-picker-git-'));
-  mkdirSync(join(sandbox, 'home'));
-  writeFileSync(join(sandbox, 'home', 'empty.gitconfig'), '');
+  let sandbox;
   try {
+    sandbox = builtFolder(tmpdir(), 'amount-picker-git-', dir => {
+      mkdirSync(join(dir, 'home'));
+      writeFileSync(join(dir, 'home', 'empty.gitconfig'), '');
+    });
     const git = args => spawnSync('git', args, { cwd: root, encoding: 'utf8', timeout: 60000, env: gitSandboxEnv(sandbox) });
     assert.equal(git(['init', '-q']).status, 0, 'git init');
     writeFileSync(join(root, '.gitignore'), '.dev.vars\n');
@@ -297,7 +300,7 @@ test('the test copy carries only the tracked files: an ignored file planted in t
       assert.equal(existsSync(join(dir, 'tracked.txt')), true, 'a tracked file is copied');
       assert.equal(existsSync(join(dir, '.dev.vars')), false, 'an ignored file is not copied');
     } finally { rmSync(dir, { recursive: true, force: true }); }
-  } finally { rmSync(root, { recursive: true, force: true }); rmSync(sandbox, { recursive: true, force: true }); }
+  } finally { rmSync(root, { recursive: true, force: true }); if (sandbox) rmSync(sandbox, { recursive: true, force: true }); }
 });
 
 // Item A (red first): the Thai build's picker carries the Thai error text from the catalogue, not the English.

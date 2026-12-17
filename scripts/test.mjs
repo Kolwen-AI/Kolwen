@@ -50,7 +50,8 @@ export function checkSet(listed, tracked = trackedTests(), root = ROOT) {
 // The top-level tests a file declares with a plain string: a line that begins with test( and a quoted name. A template name is not expected by name.
 export function expectedNames(source) {
   const names = [];
-  for (const m of source.matchAll(/^test\((?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")/gm)) names.push(unescapeName(m[1] ?? m[2]));
+  // A name counts only when a comma follows its closing quote: test('a ' + 'b', ...) is not a plain name.
+  for (const m of source.matchAll(/^test\((?:'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)")(?=[ \t]*,)/gm)) names.push(unescapeName(m[1] ?? m[2]));
   return names;
 }
 
@@ -63,21 +64,39 @@ function unescapeName(text) {
   });
 }
 
+// The last test of a file whose final tests are indented: expectedNames reads column-0 tests only, so an exit 0 after the file's last column-0 test would pass unseen.
+const INDENTED_LAST = { 'scripts/secret-scan.test.mjs': ["two spelled keys glued across a search window's first owned byte are both found"] };
+
+// The names a file declares: its column-0 tests, and the indented one INDENTED_LAST names for it.
+export function expectedFor(file, source) {
+  return [...expectedNames(source), ...(INDENTED_LAST[file] || [])];
+}
+
 // The file a reported event ran in, as a path relative to the root with forward slashes. Both sides are resolved through the real path, so a short name matches.
 const realOf = p => { try { return realpathSync.native(p); } catch { return resolve(p); } };
 const relOf = (root, file) => relative(realOf(root), realOf(file)).split(sep).join('/');
 
-// Pure: the reported names, per file, from the reporter's JSON lines.
+// Pure: the reported names, per file, from the reporter's JSON lines. A line that is not JSON (a report cut short) is read past; unreadableCount counts it.
 export function reportedByFile(lines, root = ROOT) {
   const out = {};
   const cache = new Map();
   for (const line of lines) {
-    if (!line.trim()) continue;
-    const e = JSON.parse(line);
+    const e = parseReportLine(line);
+    if (!e) continue;
     if (!cache.has(e.file)) cache.set(e.file, relOf(root, e.file));
     (out[cache.get(e.file)] ||= []).push(e.name);
   }
   return out;
+}
+
+// Pure: how many non-empty report lines cannot be parsed. The count is reported; the text of a line never is.
+export function unreadableCount(lines) {
+  return lines.filter(line => line.trim() && !parseReportLine(line)).length;
+}
+
+function parseReportLine(line) {
+  if (!line.trim()) return null;
+  try { return JSON.parse(line); } catch { return null; }
 }
 
 // Pure: the problems the reports show. expected maps each listed file to the names it declares; reported maps it to the names it reported.
@@ -94,7 +113,8 @@ export function missingNames(expected, reported) {
 }
 
 // Runs each wave, then judges it by its exit code and by the tests each file reported. Returns the problems as plain lines.
-export function runWaves(listed, root = ROOT) {
+// output is the child's stdio for stdout and stderr: 'inherit' (the default, the log shows every wave) or 'ignore' (a fixture wave prints nothing into the log).
+export function runWaves(listed, root = ROOT, { output = 'inherit' } = {}) {
   const rest = listed.filter(p => p !== SOLO);
   const waves = [listed.includes(SOLO) ? [SOLO] : [], rest].filter(w => w.length > 0);
   const env = { ...process.env };
@@ -108,13 +128,15 @@ export function runWaves(listed, root = ROOT) {
       const r = spawnSync(process.execPath, ['--test', `--test-timeout=${TEST_TIMEOUT_MS}`,
         '--test-reporter=spec', '--test-reporter-destination=stdout',
         `--test-reporter=${REPORTER}`, `--test-reporter-destination=${report}`, ...wave],
-      { cwd: root, env, stdio: ['ignore', 'inherit', 'inherit'], timeout: WAVE_TIMEOUT_MS });
+      { cwd: root, env, stdio: ['ignore', output, output], timeout: WAVE_TIMEOUT_MS });
       const waveProblems = [];
       if (r.error || r.status !== 0) waveProblems.push(`wave failed: ${wave.join(' ')}${r.error ? ' (' + r.error.message + ')' : ''}`);
       const expected = {};
-      for (const f of wave) expected[f] = expectedNames(readFileSync(join(root, f), 'utf8'));
+      for (const f of wave) expected[f] = expectedFor(f, readFileSync(join(root, f), 'utf8'));
       const lines = existsSync(report) ? readFileSync(report, 'utf8').split(/\r?\n/) : [];
       waveProblems.push(...missingNames(expected, reportedByFile(lines, root)));
+      const unread = unreadableCount(lines);
+      if (unread) waveProblems.push(`report of ${wave.join(' ')}: ${unread} line(s) could not be read`);
       if (waveProblems.length) failed++;
       problems.push(...waveProblems);
     } finally { rmSync(dir, { recursive: true, force: true }); }

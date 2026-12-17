@@ -290,9 +290,9 @@ const FILES = ['web/band-404.svg', 'web/band-home.svg', 'web/accessibility.html'
   // the Thai pages: each in its own file, the same sources and the same shared blocks (ORDER 1017j)
   'web/th/index.html', 'web/th/pricing.html', 'web/th/404.html', 'web/th/status.html', 'web/th/subprocessors.html', 'web/th/legal.html', 'web/th/accessibility.html', 'web/th/terms.html', 'web/th/privacy.html', 'web/th/refund.html', 'web/th/changelog.html'];
 function copyTree() {
-  const dir = mkdtempSync(join(tmpdir(), 'legal-pages-'));
-  for (const f of FILES) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
-  return dir;
+  return builtFolder(tmpdir(), 'legal-pages-', dir => {
+    for (const f of FILES) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
+  });
 }
 // The house shape (scripts/secret-gate.test.mjs): a child of this test sees HOME, USERPROFILE and every temp variable pointing at the test's own folder,
 // so nothing it does can touch the developer's real home or temp.
