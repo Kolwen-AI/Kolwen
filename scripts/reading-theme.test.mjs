@@ -130,8 +130,7 @@ test('the reading ladder is 18, 21, 24 and 30 px: four tokens, taken by the titl
     assert.ok(tokensCss().includes(tokenName(path) + ':' + TOKENS[path]), path + ' ships in the one tokens block');
   }
   const css = readingCss();
-  // the token, capped only where large text meets a narrow screen
-  assert.match(css, /html\[data-job="prose"\] h1\{font-size:min\(var\(--kw-font-size-reading-title\),calc\(\(100vw - 2 \* var\(--kw-space-inset-inline\)\) \/ 5\.2\)\)\}/);
+  assert.match(css, /html\[data-job="prose"\] h1\{font-size:var\(--kw-font-size-reading-title\)\}/);
   assert.match(css, /html\[data-job="prose"\] \.legal h2\{font-size:var\(--kw-font-size-reading-h2\)\}/);
   assert.match(css, /html\[data-job="prose"\] \.legal h3\{font-size:var\(--kw-font-size-reading-h3\)\}/);
   // nothing else moved: the shared rules the other pages use still name their own sizes, and the title token is still the fluid 20 to 24 px

@@ -148,7 +148,7 @@ export function readingCss() {
     `  @media (prefers-color-scheme:dark){${prose}{${cssVars(READING.dark)}}}`,
     `  ${prose} body{background:var(--bg)}`,
     `  ${prose} main{font-size:var(${tokenName('font.size.body')});max-width:calc(var(${tokenName('size.measure.reading')}) + 2 * var(${tokenName('space.inset-inline')}))}`,
-    `  ${prose} h1{font-size:min(var(${tokenName('font.size.reading-title')}),calc((100vw - 2 * var(${tokenName('space.inset-inline')})) / 5.2))}`,
+    `  ${prose} h1{font-size:var(${tokenName('font.size.reading-title')})}`,
     `  ${prose} .legal h2{font-size:var(${tokenName('font.size.reading-h2')})}`,
     `  ${prose} .legal h3{font-size:var(${tokenName('font.size.reading-h3')})}`,
     `  ${prose}[lang="th"] main,${prose}[lang="th"] main *{line-height:var(${tokenName('line-height.thai')})}`,
