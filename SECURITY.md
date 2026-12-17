@@ -37,6 +37,7 @@ This repository is the public face of Kolwen. What ships from it:
   `workers.dev` address is turned off by `workers_dev: false` in `wrangler.jsonc`; it answered 404 when read on 2026-10-04.
 - `py/`—the `kolwen` package published to PyPI, and `.github/workflows/publish-pypi.yml`,
   which publishes it via OIDC Trusted Publishing.
+- `npm/`—the `kolwen` package published to npm, and `.github/workflows/publish-npm.yml`, which publishes it via OIDC Trusted Publishing.
 - `brand/`—`make-brand.mjs` and the committed image assets it generates. Several are served
   directly (`web/favicon.svg`, `web/apple-touch-icon.png`), and a hand-edited asset is a real
   attack: CI regenerates and byte-compares them for exactly that reason.
@@ -50,9 +51,6 @@ This repository is the public face of Kolwen. What ships from it:
   one is released, this scope will be updated.
 - Vulnerabilities in third-party services this repo depends on—Cloudflare, GitHub, PyPI and
   npm. Report those to the vendor.
-- The npm package `kolwen`, which is published from outside this repository. It is ours, so
-  **report it here anyway** through the same private link above—this bullet exists to say the
-  code is not in this tree, not to leave you without a destination.
 - Findings that require a compromised maintainer account or physical access to the maintainer's
   machine, which are outside what any policy here can address.
 
@@ -88,9 +86,9 @@ checkable rather than asserted:
 
 - **Every GitHub Action is pinned to a 40-character commit SHA**, with its human version beside
   it—not a moving tag.
-- **No repository secrets exist.** Publishing to PyPI uses OIDC Trusted Publishing, so there is
-  no long-lived token to steal. The first upload, `kolwen` 0.0.0, predates that
-  workflow and was made by hand; `kolwen` 0.0.1 was published by the workflow.
+- **No repository secrets exist.** Publishing to PyPI and to npm uses OIDC Trusted Publishing, so there is
+  no long-lived token to steal. On PyPI, the first upload, `kolwen` 0.0.0, predates the
+  workflow and was made by hand; `kolwen` 0.0.1 was published by the workflow. On npm, the first upload, `kolwen` 0.0.1, was made by hand; `kolwen` 0.0.2 was published by the workflow.
 - **Workflow permissions are least-privilege**: `contents: read` at the top of every workflow,
   with write scopes narrowed to the single job that needs them.
 - **No `pull_request_target`, no `workflow_run`**, and no attacker-controllable context

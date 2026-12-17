@@ -126,14 +126,10 @@ Detections setting was switched off on 2026-10-07, and Bot Fight Mode is off.
 
 Cloudflare's network is worldwide, so your request may be processed on servers outside Thailand.
 
-**Analytics.** [pending legal review] The site uses Cloudflare Web Analytics, which counts visits
-without cookies and without browser storage. It gives us aggregate statistics only: which page was
+**Analytics.** The site uses Cloudflare Web Analytics, which counts visits
+without cookies and without browser storage. It gives us aggregate statistics only, such as which page was
 viewed, the referring site, the visitor's country and the browser. No one is identified by them. A visitor's ad-blocker can block the counter, so the counts run
 low.
-
-> [รอที่ปรึกษากฎหมาย] เว็บไซต์ใช้ Cloudflare Web Analytics ซึ่งนับการเข้าชมโดยไม่ใช้คุกกี้และไม่เก็บข้อมูลในเบราว์เซอร์
-> ให้เราเห็นเฉพาะสถิติรวม ได้แก่ หน้าที่ถูกเปิด เว็บที่พามา ประเทศของผู้เข้าชม และเบราว์เซอร์ โดยไม่ระบุตัวบุคคลใด
-> ตัวบล็อกโฆษณาอาจบล็อกตัวนับนี้ ตัวเลขจึงอาจต่ำกว่าความจริง
 
 ⚠️ **[pending legal review] What Cloudflare retains, and for how long, is a provider-side setting that leaves no
 trace in this repository. It cannot be measured from here, and it is not stated as fact.** Returned as an
