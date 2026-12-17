@@ -13,7 +13,7 @@
       "title": "Official channels",
       "email": "info@kolwen.com"
     },
-    "warn": "{#b}Beware of impersonators:{/b} Kolwen has no official channels other than the ones on this page. We will never message you asking for personal details, a one-time code, or money.",
+    "warn": "{#b}Beware of impersonators:{/b} Kolwen has no official channels other than the ones on this page. We will never contact you first to ask for personal details or money, and we will never ask for a one-time code.",
     "meta": {
       "title": "Kolwen—verifiable AI, made in Thailand · in development",
       "description": "Kolwen (โคลเวน) — a verifiable AI assistant made in Thailand. In development, not yet available. Answers will ship with sources and a confidence level.",
@@ -51,7 +51,7 @@
       "price-yearly": "$80 {#small}a year{/small}",
       "quota": "0.4x the token quota of Standard",
       "usage": "A usage view that will show how much of each usage window you have used, in percent",
-      "price-lock": "Your price stays the same while your subscription stays live",
+      "price-lock": "If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
       "cancel": "Cancel anytime",
       "export": "Export your data"
     },
@@ -76,10 +76,10 @@
     },
     "yearly": {
       "explain": "Yearly costs ten times the monthly price, so two months are not charged. Lite: $80 a year, where two months at $8 is $16 and twelve months at $8 is $96. Standard: $200 a year, where two months at $20 is $40 and twelve months is $240. Premium: $1,000 a year, where two months at $100 is $200 and twelve months is $1,200. Exclusive: $2,000 a year, where two months at $200 is $400 and twelve months is $2,400. US prices, before tax.",
-      "howto": "To get the yearly price, choose yearly billing for the plan. [pending legal review] The start and end dates of this yearly price and the other conditions of the offer are not set yet."
+      "howto": "To get the yearly price, choose yearly billing for the plan. [pending legal review] The other conditions of the offer are not set yet."
     },
     "soon-note": "Every plan: Coming soon. No quota amount is shown yet.",
-    "tax-note": "US prices are before tax. Outside the US the price shown is the total, tax included. A live subscription keeps its price.",
+    "tax-note": "The prices on this page are US prices, before tax. Outside the US you will see the total with tax included once regional prices are shown. If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
     "compare": {
       "title": "Compare plans",
       "caption": "Compare plans",
@@ -105,7 +105,7 @@
       "refund-q": "Can I get a refund?",
       "refund-a": "See the {#refund}refund page{/refund}. Refund terms are a draft.",
       "tax-q": "What about taxes and regional prices?",
-      "tax-a": "Outside the US the price shown is the total, tax included. In the US prices are shown before tax. Regional prices follow."
+      "tax-a": "The prices on this page are US prices, before tax. Outside the US you will see the total with tax included once regional prices are shown. Regional prices follow."
     },
     "buy": {
       "title": "Ways to buy",
@@ -123,8 +123,8 @@
       "title": "How prices are set",
       "formula": "{#code}price(country, tier) = tier_ratio × 0.358% × mean monthly wage{/code}, rounded.",
       "axis": "Plans differ on one capacity axis: token quota. Against Standard, Lite carries 0.4x, Standard 1x, Premium 5x and Exclusive 10x. No quota amount is shown yet.",
-      "tax": "Outside the US, the price shown is the total, tax included. In the US, prices are shown before tax.",
-      "keeps": "A live subscription keeps its price.",
+      "tax": "The prices on this page are US prices, before tax. Outside the US you will see the total with tax included once regional prices are shown.",
+      "keeps": "If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
       "regional": "Regional prices follow."
     },
     "meta": {
