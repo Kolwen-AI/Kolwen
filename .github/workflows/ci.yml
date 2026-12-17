@@ -7,6 +7,10 @@ name: CI
 # a tree scan), `clone-test` (the decap battery's label source of truth and its self-test),
 # `secret-scan` (the house scanner's own tests, then the scan), `rendered` (the 320 px reflow and 200% text checks in a real headless browser),
 # `windows-tools` (three PowerShell 5.1 witnesses, run on Windows: cr-verify, kw-merge and the CLI surface witness) and `lockfile-install` (`npm ci --ignore-scripts`, proving the lock installs). `all-green` needs all eight and is the stable required context either way.
+#
+# Named: two jobs run on fewer Node lines than the house's matrix rule (every LTS line). `rendered` runs on Node 24 alone, and `surface` runs on Node 24
+# alone on a pull request and on 22, 24 and 26 on main: with all three lines, `all-green` came after 8.1 and 12.7 minutes on two pull requests.
+# A Dependabot pull request keeps all three in `surface`, since its merge starts no run on main.
 
 on:
   push:
@@ -70,7 +74,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
+        # A pull request runs Node 24 alone: one took 464 s on 22 and 279 s on 26 beside 366 s on 24. main runs all three after the merge; a newer push to main cancels an older run.
+        # A Dependabot pull request keeps all three: its own merge, made with the workflow's token, starts no run on main.
+        node: ${{ fromJSON(github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && '[24]' || '[22, 24, 26]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30 # run cf9edd3 (one run): the job took 753 s on 22, 263 s on 24 and 343 s on 26. Clocks: 10 s setup + 600 s shared step + 900 s page-claims = 1510 s, inside 1800 s
     steps:
@@ -92,7 +98,7 @@ jobs:
       # 97 s on 24 and 117 s on 26, with page-claims.test.mjs in its own step below. 600000 ms is 2.5 times the 240 s figure.
       # On Node 24 the 300000 ms flag passed rendered-check.test.mjs in 444 s (run 46543039474, head 3f4e461), so that flag did not end the file there.
       - run: node --test --test-timeout=600000 scripts/accessibility-statement.test.mjs scripts/availability-log.test.mjs scripts/lib/release-shape.test.mjs scripts/release-notes.test.mjs scripts/verify-release-shape.test.mjs scripts/seo-tags.test.mjs scripts/robots-edge.test.mjs scripts/legal-state.test.mjs scripts/legal-pages.test.mjs scripts/address-check.test.mjs scripts/fonts.test.mjs scripts/font-coverage.test.mjs scripts/font-versions.test.mjs scripts/page-weight.test.mjs scripts/html-tokens.test.mjs scripts/coderabbit-config.test.mjs scripts/i18n-catalogue.test.mjs scripts/type-lint.test.mjs scripts/reading-theme.test.mjs scripts/domain-seams.test.mjs scripts/workflow-permissions.test.mjs scripts/dependabot-auto-merge.test.mjs scripts/raw-text.test.mjs scripts/gate-residue.test.mjs scripts/override-watch.test.mjs scripts/sitemap-lastmod.test.mjs scripts/worker-monitor.test.mjs scripts/worker-status.test.mjs scripts/worker-headers.test.mjs scripts/worker-routes.test.mjs scripts/status-page.test.mjs scripts/browser-start.test.mjs scripts/woff2-bounds.test.mjs scripts/pattern-bounds.test.mjs scripts/subprocessor-page.test.mjs scripts/headers-file.test.mjs scripts/contained-read.test.mjs scripts/page-template-slots.test.mjs scripts/page-weight-gaps.test.mjs scripts/npm-release-guard.test.mjs scripts/deadlines.test.mjs tools/ciwait.test.mjs scripts/front-door-links.test.mjs scripts/link-check.test.mjs scripts/amount-picker.test.mjs
-      # page-claims.test.mjs has its own step, so its file time is printed on every Node line (the spec reporter's summary, duration_ms).
+      # page-claims.test.mjs has its own step, so its file time is printed on every Node line that runs (the spec reporter's summary, duration_ms).
       # Run cf9edd3: 506 s on Node 22, 157 s on 24 and 221 s on 26. Its clock, 900000 ms, is 1.78 times the Node 22 figure.
       - run: node --test --test-reporter=spec --test-timeout=900000 scripts/page-claims.test.mjs
       # All seven pages are generated: terms, privacy and refund from TERMS.md, PRIVACY.md and the clause file; the changelog from CHANGELOG.md; home, pricing and 404 from web-src/pages and the language catalogue web-src/i18n. A page edited by hand, a source edited without a re-render, a visible string that is not a catalogue slot, or a key missing in a language, fails here.
@@ -107,7 +113,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
+        # One line: the runner's Chrome draws the page and Node only drives it. Each of three lines took 358 to 503 s on two pull requests.
+        node: [24]
     runs-on: ubuntu-latest
     # Clocks sized 2026-12-02 from 60 completed ci.yml runs of Kolwen-AI/Kolwen (main and pull requests) on GitHub-hosted ubuntu-latest runners: 121 rendered jobs with a node suffix, node 22 n 40, node 24 n 40, node 26 n 41 (17 older runs carry no node suffix and are not counted). Re-derive: list the completed runs (GET /repos/Kolwen-AI/Kolwen/actions/workflows/ci.yml/runs?status=completed&per_page=60), read each run's jobs (GET /actions/runs/<id>/jobs), keep the jobs named rendered; a job's or a step's seconds are its completed_at minus started_at.
     # Job seconds, min / median / max: node 22 340 / 427.5 / 527, node 24 355 / 435.5 / 533, node 26 336 / 410 / 531.
@@ -263,7 +270,7 @@ jobs:
   # so this job does not prove that every optional package of the runner's platform installed. `--ignore-scripts`: no install script runs on
   # the runner, so a package's postinstall step fetches and builds nothing here.
   # Its own job, not a step of `assets`: a different claim, its own clock, and `all-green` gates it through `needs`.
-  # One Node major, 24, the same as `assets`, the room's other single-Node job. This step proves the lock, not a runtime, so the Node
+  # One Node major, 24, the same as `assets` and `rendered`, the other jobs on one Node line here. This step proves the lock, not a runtime, so the Node
   # matrix of the suites does not multiply it; 24 is an LTS line in Maintenance, which the Node matrix rule (node/runtime.md section 6) admits.
   lockfile-install:
     name: lockfile install (npm ci --ignore-scripts, node 24)

@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- A pull request waits for less in CI: it runs the `surface` job on Node 24 alone and no coverage report. A Dependabot pull request still runs `surface` on all three Node lines. The rendered checks now run on Node 24 only, on a pull request and on `main`. `main` still runs `surface` on Node 22, 24 and 26, and the coverage report, which can also be started by hand.
 - The time key is no longer offered. Kolwen dropped it as a product on 2026-12-17, before any was sold: the pricing, refund, legal and terms pages and the draft Terms now speak of subscriptions and credits only. The rules for both are unchanged.
 - The pricing page says that a live subscription keeps its price for at least a set time after a rise, and that this time is not set yet; it shows US prices before tax, with totals for other countries to come. The Terms say that a change of price has its own rule, which waits for legal review, and that a refund is not a cash-out. The yearly price no longer says that its start and end dates are still to be set. The home page's warning about impersonators says that Kolwen never contacts you first to ask for personal details or money, and never asks for a one-time code.
 - The privacy page now says the Worker writes its line about the alert on each run with a result the owner has not yet been told of, not only when the result changes, and the logging page says the same. The status page says the Worker checks the fourteen pages in its sitemap. The home page lists PyPI beside npm, and its warning names channels, not accounts. The Thai pages say the same, and the Thai list of subprocessors names the merchant of record as the refund and terms pages do. The index of the owner’s rulings records that the United States plan prices are set and regional prices are not yet published.
@@ -131,7 +132,7 @@ the pointer to it.
 - The tools witness checks that each network call in a Stop tool sits inside the body of a `try` that has a `catch`; a call inside a function or a script block written in place needs its own such `try`, inside that function or block, and its child run takes a declared switch rather than an environment variable.
 - Dependabot holds a new npm version for seven days after it is published before it opens a pull request. The hold covers version updates only; GitHub does not hold back a security update.
 - Every helper script under `tools/` states its error mode. A failed request prints a `FAIL <tool>: <message>` line and exits 1 (`rerequest` included); `jobdur` reports each failed run and exits 1 at the end. Before, several tools printed the error and exited 0.
-- **The test suites run on Node 22, 24 and 26 on Linux.** Five Node-suite jobs (`surface`, `rendered`, `reply-language`, `clone-test`, `secret-scan`) run once per Node line, and every leg must pass before the merge gate. Three PowerShell tool witnesses run on Windows, in the `windows-tools` job. The byte-identity check of the brand assets stays on one Node line.
+- **The test suites run on Node 22, 24 and 26 on Linux.** Three Node-suite jobs (`reply-language`, `clone-test`, `secret-scan`) run once per Node line; `surface` runs on all three on `main` and on a Dependabot pull request and on Node 24 alone on other pull requests, and `rendered` runs on Node 24 only. Every leg must pass before the merge gate. Three PowerShell tool witnesses run on Windows, in the `windows-tools` job. The byte-identity check of the brand assets stays on one Node line.
 - **The helper scripts under `tools/` have comment-based help and refuse an unknown parameter.** `Get-Help` shows each script's help, and the Windows CI job checks every script for this shape.
 - **The repository moved to the Kolwen-AI organisation.** Its links, badges and package metadata now name `Kolwen-AI/Kolwen`; the published packages keep the old links until the next publish.
 - **The changelog and the served pages name held drafts by topic only, never by their rules or values** (K-211).
@@ -256,7 +257,7 @@ the pointer to it.
 
 ### Added
 
-- A report-only coverage workflow publishes a line-coverage report on pull requests and pushes to `main`. It gates nothing and is not a required check.
+- A report-only coverage workflow publishes a line-coverage report on pushes to `main`, and when started by hand. It gates nothing and is not a required check.
 - `governance/incident-response.md` now holds the incident-response plan and the first drill
   design, both marked preliminary until counsel signs them; no drill has run yet.
 - The plan adds playbooks and drill scenarios for AI-enabled attacks, drawn from final published guidance only; it marks the rows that a newer ISO standard on AI security threats may change, and it stays preliminary.

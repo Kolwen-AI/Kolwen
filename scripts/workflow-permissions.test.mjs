@@ -505,3 +505,63 @@ test("the wave environment drops every name that starts with GIT_ in any letter 
   assert.deepEqual(waveEnv(source), { PATH: 'p', MY_GIT_DIR: 'kept', GITHUB_ACTIONS: 'true' });
   assert.equal(source.GIT_DIR, 'd', 'the source is not changed');
 });
+
+// What a pull request waits for. Plain line reading of the two real workflows: a key's block is its line and every line indented further.
+const workflowText = name => readFileSync(join(ROOT, '.github', 'workflows', name), 'utf8').split('\r\n').join('\n');
+function blockOf(text, key, indent) {
+  const lines = text.split('\n').filter(l => !/^ *(#|$)/.test(l));
+  const head = ' '.repeat(indent) + key + ':';
+  const start = lines.findIndex(l => l === head || l.startsWith(head + ' '));
+  if (start < 0) return '';
+  let end = start + 1;
+  while (end < lines.length && lines[end].search(/[^ ]/) > indent) end++;
+  return lines.slice(start, end).join('\n');
+}
+function shapeProblems(ci, coverage) {
+  const problems = [], holds = (ok, what) => { if (!ok) problems.push(what); };
+  const starts = blockOf(coverage, 'on', 0);
+  // Whole blocks, not parts: a filter, a type list or an include written beside an expected line changes the block.
+  const is = (block, ...lines) => block === lines.join('\n');
+  holds(is(blockOf(starts, 'push', 2), '  push:', '    branches: [main]'), 'coverage starts on a push to main');
+  holds(blockOf(starts, 'workflow_dispatch', 2) !== '', 'coverage can be started by hand');
+  holds(!starts.includes('pull_request'), 'coverage has no pull_request trigger');
+  const matrix = job => blockOf(blockOf(ci, job, 2), 'matrix', 6);
+  holds(is(matrix('rendered'), '      matrix:', '        node: [24]'), 'rendered is Node 24 alone');
+  holds(is(matrix('surface'), '      matrix:', "        node: ${{ fromJSON(github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]' && '[24]' || '[22, 24, 26]') }}"), 'surface is Node 24 on a pull request and three lines otherwise');
+  holds(is(blockOf(blockOf(ci, 'on', 0), 'pull_request', 2), '  pull_request:', '    branches: [main]'), 'ci.yml runs on a pull request with no paths filter');
+  const gate = blockOf(ci, 'all-green', 2);
+  holds(gate.split('\n').includes('    if: always()'), 'all-green runs whatever its needs did');
+  holds(gate.split('\n').includes('    name: all-green'), 'the gate keeps the name all-green');
+  const others = blockOf(ci, 'jobs', 0).split('\n').map(l => /^ {2}([\w-]+):/.exec(l)?.[1]).filter(j => j && j !== 'all-green');
+  const needs = /^ {4}needs: \[(.*)\]/m.exec(gate)?.[1].split(',').map(j => j.trim()) || [];
+  holds(others.length > 0 && others.sort().join() === needs.sort().join(), 'all-green needs every other job');
+  return problems;
+}
+
+test('a pull request waits for less, and all-green still needs every job', () => {
+  assert.deepEqual(shapeProblems(workflowText('ci.yml'), workflowText('coverage.yml')), []);
+});
+
+test('each part of that pull request shape is seen when it breaks', () => {
+  for (const [what, file, from, to] of [
+    ['coverage starts on a push to main', 'coverage', 'branches: [main]', 'branches: [next]'],
+    ['coverage can be started by hand', 'coverage', '  workflow_dispatch:', '  schedule:'],
+    ['coverage has no pull_request trigger', 'coverage', '  workflow_dispatch:', '  workflow_dispatch:\n  pull_request:'],
+    ['rendered is Node 24 alone', 'ci', 'node: [24]', 'node: [22, 24]'],
+    ['surface is Node 24 on a pull request and three lines otherwise', 'ci', "'[24]' || '[22, 24, 26]'", "'[24]' || '[24]'"],
+    ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [main]\n    paths-ignore: [docs/**]'],
+    ['all-green runs whatever its needs did', 'ci', '    if: always()', '    if: success()'],
+    ['all-green needs every other job', 'ci', ', lockfile-install]', ']'],
+    ['surface is Node 24 on a pull request and three lines otherwise', 'ci', " && github.event.pull_request.user.login != 'dependabot[bot]'", ''],
+    ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [next]'],
+    ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [main]\n    types: [labeled]'],
+    ['rendered is Node 24 alone', 'ci', 'node: [24]', 'node: [24]\n        include:\n          - node: 22'],
+    ['coverage starts on a push to main', 'coverage', 'branches: [main]', 'branches: [next] # branches: [main]'],
+    ['the gate keeps the name all-green', 'ci', '    name: all-green', '    name: gate'],
+  ]) {
+    const texts = { ci: workflowText('ci.yml'), coverage: workflowText('coverage.yml') };
+    assert.ok(texts[file].includes(from), 'the line this mutant changes is there: ' + what);
+    texts[file] = texts[file].replace(from, () => to);
+    assert.ok(shapeProblems(texts.ci, texts.coverage).includes(what), 'not seen: ' + what);
+  }
+});
