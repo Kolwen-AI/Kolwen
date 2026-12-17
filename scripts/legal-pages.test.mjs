@@ -910,8 +910,8 @@ test('the footer and the header are outside main on every page, so their width d
 test('the footer grid is 2 columns below 640px, 3 from 640px and 5 from 1024px, by viewport, with nothing else keyed to a width', () => {
   const media = [...FOOTER_CSS.matchAll(/@media \(min-width:(\d+)px\)\{[^{]*\{grid-template-columns:repeat\((\d+),minmax\(0,1fr\)\)\}\}/g)].map(m => [+m[1], +m[2]]);
   assert.deepEqual(media, [[640, 3], [1024, 5]]);
-  // Below 640px the number of columns follows the text size: a column is never narrower than 7.5rem (two on a 320px screen at 100% text, one at 200%).
-  assert.ok(FOOTER_CSS.includes('.site-footer .fgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));'), 'the base follows the text size');
+  // Below 640px the number of columns follows the text size: a column is never narrower than 7.5rem or 40% of the row (two at most; one when two of 7.5rem do not fit).
+  assert.ok(FOOTER_CSS.includes('.site-footer .fgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7.5rem,40%)),1fr));'), 'the base follows the text size');
   assert.equal(count(FOOTER_CSS, '@media'), 2, 'no other media query');
   assert.ok(!/@media/.test(HEADER_CSS), 'the header has no width breakpoint: it wraps');
   for (const [f, html] of Object.entries(eightPages())) assert.ok(css(html).includes(FOOTER_CSS), f + ' carries the same rules');
@@ -920,7 +920,7 @@ test('the footer grid is 2 columns below 640px, 3 from 640px and 5 from 1024px, 
 test('reflow at 320px, structurally: every track may shrink to zero, every link may break anywhere, the header row wraps, and no rule gives the header or the footer a width of its own', () => {
   assert.ok(!/(?<![-\w])(?:min-)?width:\d+(?:px|rem)/.test(FOOTER_CSS.replace(/@media \(min-width:\d+px\)/g, '')), 'no fixed width in the footer rules');
   assert.ok(!/(?<![-\w])(?:min-)?width:\d+(?:px|rem)/.test(HEADER_CSS), 'no fixed width in the header rules');
-  for (const m of FOOTER_CSS.matchAll(/grid-template-columns:([^;}]*)[;}]/g)) assert.match(m[1], /^repeat\((?:\d,minmax\(0,1fr\)|auto-fit,minmax\(min\(100%,7\.5rem\),1fr\))\)$/, 'every track may shrink to the width it has: ' + m[1]);
+  for (const m of FOOTER_CSS.matchAll(/grid-template-columns:([^;}]*)[;}]/g)) assert.match(m[1], /^repeat\((?:\d,minmax\(0,1fr\)|auto-fit,minmax\(min\(100%,max\(7\.5rem,40%\)\),1fr\))\)$/, 'every track may shrink to the width it has: ' + m[1]);
   assert.match(FOOTER_CSS, /\.site-footer a\{[^}]*overflow-wrap:anywhere/);
   assert.match(HEADER_CSS, /\.site-header a\{[^}]*overflow-wrap:anywhere/);
   assert.match(HEADER_CSS, /\.site-header nav\{[^}]*flex-wrap:wrap/);

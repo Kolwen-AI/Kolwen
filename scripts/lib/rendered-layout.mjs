@@ -108,6 +108,17 @@ export async function largeTextCheck(page, open, tag, fail, measured) {
         if (percent === 200 && plain.reach > 0) fail('large-text', `${at}, the page is ${plain.reach} px wider than the screen`);
       }
     }
+    // Between the two phone widths and the desktop, on one page in each language: two columns below 640 px, three from 640, five from 1024.
+    if (tag.page === 'index.html' || tag.page === 'th/index.html') {
+      await page.evaluate(`document.documentElement.style.removeProperty('font-size')`);
+      for (const [width, want] of [[480, 2], [600, 2], [639, 2], [640, 3], [1024, 5]]) {
+        await page.setViewport(width, 800);
+        await pause(50);
+        const { columns } = await page.evaluate(LAYOUT);
+        measured.push({ ...tag, check: 'large-text', step: 'columns', width, columns });
+        if (columns !== want) fail('large-text', `at ${width} px and 100% text, the footer has ${columns} column(s), not ${want}`);
+      }
+    }
     // The rule that lets an overlong word break changes no line at 100% text.
     for (const width of [320, 1280]) {
       await page.setViewport(width, 800);
