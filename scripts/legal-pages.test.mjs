@@ -208,8 +208,8 @@ test('refund rows R1 and R2 are the TERMS.md passages: a changed passage is repo
   const doc = docEn(held.pages['web/refund.html']);
   assert.ok(!doc.includes('refunded in full within 14 days'), 'a held passage is not promised on the refund page');
   assert.equal(count(doc, 'class="t"'), 2);
-  assert.equal(count(doc, 'class="pending"'), 8);
-  assert.match(held.report.join('\n'), /refund rows 9 passages = 2 shown as written \+ 7 pending lines/);
+  assert.equal(count(doc, 'class="pending"'), 9);
+  assert.match(held.report.join('\n'), /refund rows 10 passages = 2 shown as written \+ 8 pending lines/);
 });
 
 test('the pages carry no raw {{token}}, no marker-less pending line, and nothing a production page must not have', () => {
@@ -232,11 +232,11 @@ test('the pages carry no raw {{token}}, no marker-less pending line, and nothing
   }
 });
 
-test('the refund page shows R1 to R9: three statements and six pending lines, and the 7-day clause as one pending line while it is not in force', () => {
+test('the refund page shows R1 to R9 and the bought-credit row: three statements and seven pending lines, and the 7-day clause as one pending line while it is not in force', () => {
   const { pages, report } = renderPages(inputs());
   const doc = docEn(pages['web/refund.html']);
   assert.equal(count(doc, 'class="t"'), 3);
-  assert.equal(count(doc, 'class="pending"'), 7);
+  assert.equal(count(doc, 'class="pending"'), 8);
   assert.match(doc, /Thai 7-day cancellation right is drafted/);
   assert.match(report.join('\n'), /legal\/thai-7day-clause\.md 4 passages = 0 shown as written \+ 4 held \(not in force/);
   assert.ok(!/deducts? the days you used/i.test(doc.replace('deducts the days you used is waiting for review', '')), 'the page promises neither a deduction nor no deduction');
