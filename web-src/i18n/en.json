@@ -235,11 +235,11 @@
     "item": {
       "terms": {
         "name": "Terms",
-        "text": ": what can be refunded, and how to ask."
+        "text": ": the licence to use Kolwen and Kolwen's own policies."
       },
       "privacy": {
         "name": "Privacy",
-        "text": ": what can be refunded, and how to ask."
+        "text": ": what kolwen.com does with data today, and which parts change when the assistant ships."
       },
       "refund": {
         "name": "Refunds",
@@ -247,7 +247,7 @@
       },
       "accessibility": {
         "name": "Accessibility",
-        "text": ": what can be refunded, and how to ask."
+        "text": ": how the site is built and checked, and how to report a problem."
       }
     }
   },
