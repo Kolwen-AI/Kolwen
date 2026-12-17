@@ -1127,7 +1127,7 @@ test('includes the topup.other-hint copy in the amount field description when th
 test('the Thai hint holds the value of topup.other, with the same no-break space and the Thai quotation marks', () => {
   const hint = TH['topup.other-hint'];
   assert.ok(hint.includes(TH['topup.other']), 'the Thai hint contains the value of topup.other');
-  assert.equal(hint, 'พิมพ์จำนวนเงินเป็นดอลลาร์เต็มเพื่อเลือก “อื่น\u00a0ๆ”', 'the Thai hint is the line of the design');
+  assert.equal(hint, 'พิมพ์จำนวนเงินเป็นดอลลาร์ ไม่มีทศนิยม เพื่อเลือก “อื่น\u00a0ๆ”', 'the Thai hint is the line of the design');
 });
 
 // The review's three lines, the pages that link to the top-up page, and the review with the EU line switch off.
