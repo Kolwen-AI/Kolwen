@@ -389,7 +389,7 @@ function pickerDom(radioValue, fieldValue) {
   // The radios form one group: checking one unchecks the others, as the browser does.
   let groupChecked = radioValue;
   const radios = ['2000', '5000', '10000', '20000', 'other'].map(v => ({
-    value: v, name: 'amount', focus() {}, listeners: {},
+    value: v, name: 'amount', focus() { doc.focused = this; }, listeners: {},
     addEventListener(t, f) { (this.listeners[t] ||= []).push(f); },
     get checked() { return groupChecked === v; },
     set checked(x) { if (x) groupChecked = v; else if (groupChecked === v) groupChecked = null; },
@@ -520,6 +520,32 @@ test('Continue with nothing chosen shows the choice message, tied to the fieldse
   assert.ok(msg, 'the message sits in the fieldset');
   assert.equal(msg.textContent, EN['topup.error.choose']);
   assert.equal(dom.doc.replaced.length, 0, 'no review without a choice');
+});
+
+// Where focus lands after each step: a keyboard or screen-reader user goes on from there.
+test('Continue with a wrong Other amount moves focus to the amount field', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('other', '5')));
+  assert.equal(dom.doc.focused, dom.field, 'focus is on the amount field');
+});
+
+test('Continue with nothing chosen moves focus to the fieldset, which can take it', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom(null, '')));
+  assert.equal(dom.doc.focused, dom.fieldset, 'focus is on the fieldset');
+  assert.equal(dom.fieldset.attrs.tabindex, '-1', 'the fieldset can take focus');
+});
+
+test('the review opens with focus on its heading, which can take it', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
+  const heading = allUnder(dom.doc.replaced[0].new).find(e => e.textContent === EN['topup.review.heading']);
+  assert.ok(heading, 'the review has its heading');
+  assert.equal(dom.doc.focused, heading, 'focus is on the heading');
+  assert.equal(heading.tabIndex, -1, 'the heading can take focus');
+});
+
+test('Back moves focus to the choice that was made', () => {
+  const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
+  allUnder(dom.doc.replaced[0].new).find(e => e.attrs['data-action'] === 'back').click();
+  assert.equal(dom.doc.focused, dom.radios[1], 'focus is on the chosen preset');
 });
 
 // Item 4a (outside finding 1): a preset's label is its amount in whole dollars from the review's own formatter; no label is stored and no key is added.
