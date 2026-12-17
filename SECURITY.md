@@ -87,7 +87,7 @@ checkable rather than asserted:
 - **Every GitHub Action is pinned to a 40-character commit SHA**, with its human version beside
   it—not a moving tag.
 - **No repository secrets exist.** Publishing to PyPI and to npm uses OIDC Trusted Publishing, so there is
-  no long-lived token to steal. The first upload, `kolwen` 0.0.0, predates that
+  no long-lived token to steal. On PyPI, the first upload, `kolwen` 0.0.0, predates the
   workflow and was made by hand; `kolwen` 0.0.1 was published by the workflow. On npm, the first upload, `kolwen` 0.0.1, was made by hand; `kolwen` 0.0.2 was published by the workflow.
 - **Workflow permissions are least-privilege**: `contents: read` at the top of every workflow,
   with write scopes narrowed to the single job that needs them.
