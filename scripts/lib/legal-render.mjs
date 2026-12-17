@@ -213,8 +213,8 @@ function refundBody(clauseMd, termsClass, lang, opts) {
 // own style block, between markers.
 // LAYOUT: the header and the footer are children of <body>, not of <main>, so their width does not depend on the page's own column (560px on the home
 // page, 720px elsewhere, which made the same footer lay out in 3 columns on one page and 4 on another). The footer's five groups lay out by VIEWPORT
-// width, the same on every page: 2 columns below 640px, 3 from 640px, 5 in one row from 1024px (the most common points in a read of 12 sites; market
-// practice, not a standard). WCAG 2.2 SC 1.4.10 (reflow at 320px) is the one standard width: every track is minmax(0,1fr), every link may break
+// width, the same on every page: up to 2 columns below 640px (1 when large text leaves no room for two), 3 from 640px, 5 in one row from 1024px (the most common points in a read of 12 sites; market
+// practice, not a standard). WCAG 2.2 SC 1.4.10 (reflow at 320px) is the one standard width: every track may shrink to the width it has, every link may break
 // anywhere, and the header's row wraps, so nothing in either has a width of its own.
 // THE LANGUAGE is the page's own: each file is one language (its <html lang> and its own copies of the header, the footer and the text). A page has one <nav> and one footer,
 // and the switch to the other language is a plain link to that language's copy of the page: no script, no stored choice (W-I18N-07, W-I18N-03).

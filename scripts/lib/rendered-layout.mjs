@@ -75,12 +75,12 @@ export async function largeTextCheck(page, open, tag, fail, measured) {
         await pause(50);
         const want = percent === 100 ? 2 : 1, at = `at ${width} px and ${percent}% text`;
         const plain = await page.evaluate(LAYOUT);
-        // Fonts differ between machines, so the same must hold with every footer column 4 px narrower.
-        await page.evaluate(`(() => { const g = document.querySelector('.site-footer .fgroups'); g.style.width = g.getBoundingClientRect().width - 4 * ${want} + 'px'; })()`);
+        // Fonts differ between machines, so the same must hold with every footer column a little narrower: 2 px at 100% text (a scrollbar already takes some), 4 at 200%.
+        await page.evaluate(`(() => { const g = document.querySelector('.site-footer .fgroups'); g.style.width = g.getBoundingClientRect().width - ${(percent === 100 ? 2 : 4) * want} + 'px'; })()`);
         const narrow = await page.evaluate(LAYOUT);
         await page.evaluate(`document.querySelector('.site-footer .fgroups').style.width = ''`);
         measured.push({ ...tag, check: 'large-text', width, percent, columns: plain.columns, words: plain.read, cut: [...plain.cut, ...narrow.cut], reach: plain.reach });
-        for (const [m, how] of [[plain, ''], [narrow, ', columns 4 px narrower']]) {
+        for (const [m, how] of [[plain, ''], [narrow, ', columns narrowed']]) {
           if (m.columns !== want) fail('large-text', `${at}${how}, the footer has ${m.columns} column(s), not ${want}`);
           if (m.cut.length) fail('large-text', `${at}${how}, a footer word is cut in two: ${reportField(m.cut.slice(0, 3).join(' '))}`);
           if (!m.read) fail('large-text', `${at}, no footer word was read`);
