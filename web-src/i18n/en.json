@@ -361,6 +361,7 @@
     "total": {
       "choose": "Choose your country to see the total to pay.",
       "choose-amount": "Choose an amount to see the total to pay.",
+      "enter-postal": "Enter your ZIP or postal code to see the total to pay.",
       "working": "Working out the total.",
       "failed": "We could not work out the total. Nothing has been charged. Try again.",
       "changed": "The total has changed. Check it, then confirm again.",

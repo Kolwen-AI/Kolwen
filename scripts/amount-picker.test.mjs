@@ -1505,6 +1505,39 @@ test('asks for a new quote on Back after a refusal, and after a hand-off that wa
   const asked = dom.asked.length;
   submit(dom);
   assert.equal(dom.asked.length, asked + 1, 'Continue asks a new quote: the accepted one is used up');
+  // Back asks by itself, after a refusal and after an accepted hand-off.
+  for (const [body, extra] of [[pickerScriptBody(bare()), {}], [accepting(pickerScriptBody(bare()), '{ ok: true, transactionId: "txn_1" }'), watching()]]) {
+    const one = await sent(body, extra);
+    const before = one.dom.asked.length;
+    buttonOf(one.review, 'topup.review.back').click();
+    assert.equal(one.dom.asked.length, before + 1, 'Back asks a new quote');
+  }
+});
+
+test('asks for the postal code in the place of the total when it is what is missing', async () => {
+  const dom = pickerDom('2000', '');
+  dom.country.value = 'US';
+  await priced(run(dom));
+  assert.deepEqual(texts(dom.total), [EN['topup.total.enter-postal']]);
+  dom.postal.value = '1';
+  for (const f of dom.postal.listeners.input || []) f();
+  assert.deepEqual(texts(dom.total), [], 'the place stays empty while the buyer types');
+  dom.postal.value = '';
+  fire(dom, dom.postal);
+  assert.deepEqual(texts(dom.total), [EN['topup.total.enter-postal']]);
+  const noAmount = pickerDom(null, '');
+  noAmount.country.value = 'US';
+  await priced(run(noAmount));
+  assert.deepEqual(texts(noAmount.total), [EN['topup.total.choose-amount']], 'the amount is asked before the code');
+});
+
+test('marks Confirm and Back as disabled to a screen reader while a purchase is being sent', async () => {
+  const body = shortLimit(pickerScriptBody(bare())).replace(startCheckoutLib.toString(), 'async function (a) { return new Promise(() => {}); }');
+  const { review } = await sent(body, {});
+  const marks = () => ['topup.review.confirm', 'topup.review.back'].map(k => buttonOf(review, k).attrs['aria-disabled']);
+  assert.deepEqual(marks(), ['true', 'true']);
+  await sleep(60);
+  assert.deepEqual(marks(), [undefined, undefined], 'the marks go when the sending ends');
 });
 
 test('opens the payment once for an answer in time, and never for an answer after the limit', async () => {

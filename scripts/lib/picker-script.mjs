@@ -77,10 +77,11 @@ function dropQuote() {
   showTotal([]);
 }
 
-// The place of the total while no quote is asked: the country sentence, then the amount sentence, then nothing (the postal code is what is missing).
+// The place of the total while no quote is asked: the country sentence, then the amount sentence, then the postal code sentence.
 function idlePlace() {
   if (!country.value) return [CFG.copy["topup.total.choose"]];
-  return amountNow() === null ? [CFG.copy["topup.total.choose-amount"]] : [];
+  if (amountNow() === null) return [CFG.copy["topup.total.choose-amount"]];
+  return needsPostal() && !postal.value.trim() ? [CFG.copy["topup.total.enter-postal"]] : [];
 }
 
 // Ask when the choice is whole and has changed. An answer to an earlier choice is dropped.
@@ -196,10 +197,12 @@ function review(asked, first) {
   var confirm = el("button", copy["topup.review.confirm"]);
   confirm.type = "button";
   var askedKey = JSON.stringify(asked);
-  // Never disabled: a second press while one is being sent is ignored, and so is Back.
+  // Never disabled: a second press while one is being sent is ignored, and so is Back. Both are marked for a screen reader meanwhile.
   // Settles once: the answer or the time limit, whichever comes first; an answer after that is dropped.
   function settle(r) {
     sending = false;
+    confirm.removeAttribute("aria-disabled");
+    back.removeAttribute("aria-disabled");
     status.textContent = "";
     // An accepted hand-off uses up the quote (one quote makes one order) and opens the payment, for an answer in time only.
     if (r && r.ok && typeof r.transactionId === "string" && r.transactionId) {
@@ -225,6 +228,8 @@ function review(asked, first) {
   confirm.addEventListener("click", function () {
     if (sending) return;
     sending = true;
+    confirm.setAttribute("aria-disabled", "true");
+    back.setAttribute("aria-disabled", "true");
     refusal.textContent = "";
     status.textContent = copy["topup.status.sending"];
     var answered = false;
@@ -255,6 +260,8 @@ function review(asked, first) {
   back.addEventListener("click", function () {
     if (sending) return;
     section.replaceWith(picker);
+    // no quote left (a refusal or an accepted hand-off): the first screen asks again by itself
+    refresh(false);
     var sel = picker.querySelector("input[name=amount]:checked");
     if (sel) sel.focus();
   });
@@ -308,7 +315,11 @@ field.addEventListener("input", function () {
   // With a country chosen, the place of the total stays empty while the buyer types.
   else if (!quoteKey && country.value) showTotal([]);
 });
-postal.addEventListener("input", function () { clearPlaceError(postal, "postal-error"); dropQuote(); });
+postal.addEventListener("input", function () {
+  clearPlaceError(postal, "postal-error");
+  dropQuote();
+  showTotal([]);
+});
 // Choosing a preset clears the field's error and keeps the typed text.
 // Choosing Other (a radio change) runs the parser on the kept text and shows its error, without moving focus. An empty field shows none.
 // Every change of the amount, the country or the postal code asks for the total again.
