@@ -231,6 +231,7 @@ the pointer to it.
 
 ### Fixed
 
+- Switching language after following an old link to a section that was folded into another now keeps your place: the other language opens at the same section.
 - Every outbound call and child-process wait that the repository's deadline scanner reads now has a deadline, so a stalled request ends its check with an error instead of hanging it. The scanner reads Node's `fetch` and child-process waits in the Node scripts, and the `node --test` lines of the workflows; it does not read Python, shell steps in workflows, or `curl.exe` and `wget.exe` run by name. The known sites among those carry their deadlines in place.
 - The tools witness checks the deadline of each PowerShell request in `tools/*.ps1`: `Invoke-RestMethod`, `Invoke-WebRequest`, their 5.1 aliases `irm`, `iwr`, `curl` and `wget`, and a module-qualified name each need their own `-TimeoutSec`; a splatted call is reported. A deadline plant that is expected to pass is clean only when no deadline finding is printed and the mutant exits 0, so a line that breaks the mutant's parse no longer reads as clean; a standing expected-red leg (R1) checks that an unparsable plant is refused.
 - The empty `catch` blocks in the checks now say why they are empty.

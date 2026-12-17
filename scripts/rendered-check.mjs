@@ -506,6 +506,17 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
             for (const p of langUrlProblems(head, path, lang, file)) failures.push({ ...tag, check: 'lang-url', detail: p });
           }
         }
+        // An old link to a section that was folded into another lands on an alias: the switch must carry the id of the section itself.
+        if (checks.includes('fragment') && (file === 'terms.html' || file === 'th/terms.html')) {
+          for (const old of ['limits-on-keys', 's-9']) {
+            let r;
+            try { r = await measureFragmentLanding(page, server.origin, path, 1280, old); }
+            catch (e) { r = { error: threwDetail(e) }; }
+            measured.push({ ...tag, check: 'fragment', step: 'old link', width: 1280, ...r });
+            if (r.error) failures.push({ ...tag, check: 'fragment', detail: `from ${path}#${old}: ${r.error}` });
+            else if (r.hash !== '#subscriptions-and-credits') failures.push({ ...tag, check: 'fragment', detail: `from ${path}#${old}, the language switch (focus, then Enter) opens ${reportField(r.hash || 'no fragment')}, not #subscriptions-and-credits` });
+          }
+        }
         if (checks.includes('fragment') && (file === 'pricing.html' || file === 'th/pricing.html')) {
           for (const width of [1280, 390]) {
             let r;

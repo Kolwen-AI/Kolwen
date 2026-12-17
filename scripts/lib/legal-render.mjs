@@ -455,13 +455,14 @@ export const SCRIPT = `(function () {
   try { localStorage.removeItem('kolwen-lang'); } catch (e) { /* storage may be blocked (a private window, site data cleared): nothing to clear */ }
   function sectionAbove() {
     var found = null, hs = document.querySelectorAll('main h2[id]');
-    for (var i = 0; i < hs.length; i++) { if (hs[i].getBoundingClientRect().top < 1) found = hs[i].id; else break; }
+    // An old fragment's empty span can sit a few pixels above its heading, so a landing on it is measured from the span.
+    for (var i = 0; i < hs.length; i++) { var old = hs[i].querySelector('span[id]'); if (hs[i].getBoundingClientRect().top < 1 || (old && old.getBoundingClientRect().top < 1)) found = hs[i].id; else break; }
     return found;
   }
   // K-179: focusing the language link (Tab) scrolls the page to the top, where no section is above, so the last section read while nothing had the link's focus is kept. A
   // keyboard activation (detail 0) uses it when the live read is empty; a mouse click reads the live section only, as before.
   // The section the page opened at, when its fragment names one, is known before any scroll event (K-179), so it starts the remembered value.
-  function hashSection() { var h = location.hash.slice(1), el = h && document.getElementById(h); return el && el.tagName === 'H2' && el.closest('main') ? h : null; }
+  function hashSection() { var h = location.hash.slice(1), el = h && document.getElementById(h); el = el && el.closest('main h2[id]'); return el ? el.id : null; }
   var links = document.querySelectorAll('a.lang-link'), kept = hashSection();
   function languageFocused() { var a = document.activeElement; return !!a && a.classList.contains('lang-link'); }
   window.addEventListener('scroll', function () { var s = sectionAbove(); if (s || !languageFocused()) kept = s; }, { passive: true });
@@ -706,12 +707,15 @@ export function renderPages(inputs) {
     const P = PAGES[key];
     for (const lang of LANGS) {
       const file = fileOf(P.file, lang);
-      pages[file] = shell({
-        // The English file has the English description; the Thai file has the Thai one when the page has one, and none otherwise (no Thai description exists for the legal pages).
-        lang, title: lang === 'en' ? P.metaTitleEn : P.metaTitleTh, description: lang === 'en' ? P.descEn : (P.descTh || ''), path: P.path, job: P.job,
-        body: docHtml(lang, lang === 'en' ? P.titleEn : P.titleTh, lines[lang].html, draft, lang === 'en' ? '' : (P.noteTh || '')),
-      });
-      contexts[file] = { lang, path: P.path };
+      // A page that cannot be rendered is one problem of its own: it is left out, and every other page is still judged.
+      try {
+        pages[file] = shell({
+          // The English file has the English description; the Thai file has the Thai one when the page has one, and none otherwise (no Thai description exists for the legal pages).
+          lang, title: lang === 'en' ? P.metaTitleEn : P.metaTitleTh, description: lang === 'en' ? P.descEn : (P.descTh || ''), path: P.path, job: P.job,
+          body: docHtml(lang, lang === 'en' ? P.titleEn : P.titleTh, lines[lang].html, draft, lang === 'en' ? '' : (P.noteTh || '')),
+        });
+        contexts[file] = { lang, path: P.path };
+      } catch (e) { problems.push(`${file}: ${e.message}`); }
       problems.push(...lines[lang].errors.map(e => `${file} (${lang}): ${e}`));
     }
     return lines.en.stats;

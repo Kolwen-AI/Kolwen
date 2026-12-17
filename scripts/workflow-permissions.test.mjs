@@ -446,13 +446,17 @@ const GIT_FIXTURE = [
   "import test from 'node:test';",
   "import assert from 'node:assert/strict';",
   "import { spawnSync } from 'node:child_process';",
-  "import { mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';",
+  "import { mkdirSync, mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';",
   "import { tmpdir } from 'node:os';",
   "import { join } from 'node:path';",
   "test('git works in a folder of its own', () => {",
   "  const own = mkdtempSync(join(tmpdir(), 'git-fixture-own-'));",
   "  try {",
-  "    const git = (...args) => { const r = spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'maintenance.auto=false', ...args], { cwd: own, encoding: 'utf8', timeout: 60000 }); assert.equal(r.status, 0, 'git ' + args.join(' ') + ': ' + r.stderr); };",
+  "    // a home of its own, so the person's git settings do not reach it; the GIT_ names stay, since a wave that let them through must show here",
+  "    const home = join(own, '.home');",
+  "    mkdirSync(home);",
+  "    const env = { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home };",
+  "    const git = (...args) => { const r = spawnSync('git', ['-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'maintenance.auto=false', ...args], { cwd: own, env, encoding: 'utf8', timeout: 60000 }); assert.equal(r.status, 0, 'git ' + args.join(' ') + ': ' + r.stderr); };",
   "    git('init', '-q');",
   "    git('config', 'user.name', 'Fixture');",
   "    git('config', 'user.email', 'fixture@example.invalid');",
@@ -470,10 +474,16 @@ test("a wave run with git's own variables planted leaves the repository they nam
   const { runWaves } = await entryModule();
   const planted = mkdtempSync(join(tmpdir(), 'planted-repo-'));
   const root = fixtureRoot({ 'git-fixture.test.mjs': GIT_FIXTURE });
-  const names = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE'];
+  const names = ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE', 'HOME', 'USERPROFILE', 'XDG_CONFIG_HOME'];
+  // The person's own git settings must not reach either fixture: a home whose global pre-commit hook fails is planted for the whole run.
+  const hostile = mkdtempSync(join(tmpdir(), 'hostile-home-'));
   const saved = Object.fromEntries(names.map(n => [n, process.env[n]]));
   try {
-    const env = withoutGit(process.env);
+    mkdirSync(join(hostile, 'hooks'));
+    writeFileSync(join(hostile, 'hooks', 'pre-commit'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+    writeFileSync(join(hostile, '.gitconfig'), '[core]\n\thooksPath = ' + join(hostile, 'hooks').split('\\').join('/') + '\n');
+    process.env.HOME = process.env.USERPROFILE = process.env.XDG_CONFIG_HOME = hostile;
+    const env = withoutGit(childEnv(planted));
     writeFileSync(join(planted, 'seed.txt'), 'seed\n');
     for (const args of [['init', '-q'], ['add', 'seed.txt'], ['-c', 'user.name=Seed', '-c', 'user.email=seed@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'maintenance.auto=false', 'commit', '-q', '-m', 'seed']]) {
       assert.equal(spawnSync('git', args, { cwd: planted, env, timeout: 60000 }).status, 0, 'git ' + args.join(' '));
@@ -496,6 +506,8 @@ test("a wave run with git's own variables planted leaves the repository they nam
   } finally {
     rmSync(root, { recursive: true, force: true });
     rmSync(planted, { recursive: true, force: true });
+    rmSync(hostile, { recursive: true, force: true });
+    for (const n of names) { if (saved[n] === undefined) delete process.env[n]; else process.env[n] = saved[n]; }
   }
 });
 
