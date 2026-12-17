@@ -64,6 +64,20 @@ const LAYOUT = `(() => {
 })()`;
 const LINES = `(() => { const out = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n = walk.nextNode(); n; n = walk.nextNode()) { const r = document.createRange(); r.selectNodeContents(n); for (const b of r.getClientRects()) out.push(Math.round(b.left) + ':' + Math.round(b.top) + ':' + Math.round(b.width)); } return out.join(); })()`;
 
+// Titles that still reach past: one long English word, whose soft hyphen needs a font cut that carries it. A healed one must leave this list.
+const TITLES_PAST = ['subprocessors.html'];
+// A reading page's title: how far it reaches past the screen on its own size (the word break off), and its size against the full reading-title size.
+const TITLE = `(() => {
+  if (document.documentElement.dataset.job !== 'prose') return null;
+  const h = document.querySelector('main h1'), main = document.querySelector('main'), size = () => getComputedStyle(h).fontSize;
+  main.style.overflowWrap = 'normal';
+  const range = document.createRange(); range.selectNodeContents(h);
+  const past = Math.round(Math.max(...[...range.getClientRects()].map(r => r.right)) - document.documentElement.clientWidth);
+  main.style.overflowWrap = '';
+  const now = size(); h.style.fontSize = 'var(--kw-font-size-reading-title)'; const full = size(); h.style.fontSize = '';
+  return { past, now, full };
+})()`;
+
 export async function largeTextCheck(page, open, tag, fail, measured) {
   await guard('large-text', fail, async () => {
     await open(320);
@@ -84,6 +98,12 @@ export async function largeTextCheck(page, open, tag, fail, measured) {
           if (m.columns !== want) fail('large-text', `${at}${how}, the footer has ${m.columns} column(s), not ${want}`);
           if (m.cut.length) fail('large-text', `${at}${how}, a footer word is cut in two: ${reportField(m.cut.slice(0, 3).join(' '))}`);
           if (!m.read) fail('large-text', `${at}, no footer word was read`);
+        }
+        const title = await page.evaluate(TITLE);
+        if (title) {
+          measured.push({ ...tag, check: 'large-text', step: 'title', width, percent, ...title });
+          if (percent === 100 && title.now !== title.full) fail('large-text', `${at}, the page title is ${title.now}, not its full ${title.full}`);
+          if (percent === 200 && (title.past > 0) !== TITLES_PAST.includes(tag.page)) fail('large-text', `${at}, the page title reaches ${title.past} px past the screen${title.past > 0 ? '' : ', and the page is still listed as one that does'}`);
         }
         if (percent === 200 && plain.reach > 0) fail('large-text', `${at}, the page is ${plain.reach} px wider than the screen`);
       }
