@@ -211,7 +211,7 @@ The credit is the amount the customer chooses. Tax, where there is any, is on to
 
 A United States code that does not exist (00000) also gave a tax of $0.00, with no error. So a tax of zero is not proof that no tax is due, and the service has to say whether the place was recognised (section 4.4). The page shows "Tax: $0.00" only on that word.
 
-**While no figure is there.** The page shows a sentence, never a figure: not zero, not the figures of an earlier choice, not the credit as if it were the total. The review page opens only on a quote for exactly the choice on the screen. An answer that comes back for an earlier choice is dropped. Two exceptions, where the place of the total is empty: while the buyer types in the amount field, because typing adds no text to a live region; and after the service has refused the place, because the error stands at its field.
+**While no figure is there.** The page shows a sentence, never a figure: not zero, not the figures of an earlier choice, not the credit as if it were the total. The review page opens only on a quote for exactly the choice on the screen. An answer that comes back for an earlier choice is dropped. Two exceptions, where the place of the total is empty: while the buyer types in the amount field or in the postal code field, because typing adds no text to a live region; and after the service has refused the place, because the error stands at its field.
 
 **A quote is an estimate.** The provider calls the tax of a preview estimated, and makes no promise that its checkout will show the same total. The review page says where the final total stands. If the service finds another total when it makes the transaction, it opens nothing: it returns the new quote, and the buyer confirms again.
 
@@ -267,7 +267,7 @@ The confirm button calls one named function:
 - `orderId`: the id the page made when this review opened (section 3.7).
 - `quoteId`: the id of the quote on the screen. The service knows its amount, place and total; the page sends no money value here.
 
-It only asks the service. It resolves to `{ ok: true, transactionId }`, or to `{ ok: false, code }`. It opens no window: the page does that, for an answer that came in time (section 3.7). The service refuses a second order id on a quote that already has an order. The code `quote_changed` comes with a new `quote`. For a quote that has expired the service answers `quote_changed` with a fresh one, or any other code. Every other code shows the refused hand-off message, and the page drops the quote. A code for an order that is already paid is owed before the checkout is wired (section 2): the refused hand-off message must never be shown for it.
+It only asks the service. It resolves to `{ ok: true, transactionId }`, or to `{ ok: false, code }`. It opens no window: the page does that, by a second named function, `openPayment(transactionId)`, for an answer that came in time (section 3.7). An `ok` without a transaction id opens nothing and is shown as a refusal. Until the checkout is wired `openPayment` is a stub that does nothing. The service refuses a second order id on a quote that already has an order. The code `quote_changed` comes with a new `quote`. For a quote that has expired the service answers `quote_changed` with a fresh one, or any other code. Every other code shows the refused hand-off message, and the page drops the quote. A code for an order that is already paid is owed before the checkout is wired (section 2): the refused hand-off message must never be shown for it.
 
 Until the provider's checkout is wired, the function is a stub. It sends nothing, resolves to `{ ok: false, code: 'not_open' }`, and the page says that the payment could not be opened and nothing was charged.
 
@@ -398,6 +398,7 @@ For the total and the one purchase, in sections 3.6, 3.7 and 4.4:
 75. `'asks for a new quote on Back after a refusal, and after a hand-off that was accepted'`
 76. `'asks for the postal code in the place of the total when it is what is missing'`
 77. `'marks Confirm and Back as disabled to a screen reader while a purchase is being sent'`
+78. `'opens the payment once for an answer in time, and never for an answer after the limit'`
 
 ## 7. Decisions
 
