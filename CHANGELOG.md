@@ -113,6 +113,7 @@ the pointer to it.
 ### Changed
 
 - The Terms passage on credit below one cent, held for legal review, is worded anew in both languages.
+- The `ws` override is removed from `package.json`, and Wrangler is pinned at 4.172.1. Its `miniflare` now declares `ws` 8.23.1 itself, so the override had no work left.
 - The pricing page says that a refund of credit that Kolwen gives when it closes an account or shuts the service down is rounded up once, on its total, to the whole cent. The text stays marked pending counsel.
 - The privacy notice says that Cloudflare's network is worldwide, so a request may be processed on servers outside Thailand. The incident plan's line on the public provider list now names the transfer terms each agreement offers.
 - The subprocessors page's transfer column states the transfer terms each provider's own agreement offers, and says it is not the basis Kolwen relies on.
