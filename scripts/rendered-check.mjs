@@ -775,6 +775,12 @@ async function legPage(page, lang, lines, failures, path) {
     else continue;
     record('review', p, await targets());
   }
+  if (postalBeforeCountry(keys)) {
+    const line = `FAIL focus ${lang} picker ${TAB_LABEL.postal}: reached by Tab before ${TAB_LABEL.country}`;
+    lines.push(line);
+    fail(line);
+    judged++;
+  }
   for (const k of missingTab(['country', 'postal', 'other', 'continue', 'confirm', 'back'], keys)) {
     const line = `FAIL focus ${lang} ${k === 'confirm' || k === 'back' ? 'review' : 'picker'} ${TAB_LABEL[k]}: not reached by Tab`;
     lines.push(line);
@@ -808,6 +814,12 @@ export function arrowWalk(values, landed) {
 }
 // Pure: the required Tab stops (by key) the walk did not reach.
 export const missingTab = (expected, reached) => expected.filter(k => !reached.has(k));
+// reached holds the controls in the order Tab first visited them: the country comes before the postal code (section 6).
+export const postalBeforeCountry = reached => {
+  const order = [...reached];
+  const country = order.indexOf('country'), postal = order.indexOf('postal');
+  return country >= 0 && postal >= 0 && postal < country;
+};
 
 // Runs in the page: the value of every radio in the amount group, in document order.
 function legRadioValues() {

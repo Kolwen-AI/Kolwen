@@ -440,7 +440,7 @@ const reviewed = async (body, dom) => submit(await priced(runPicker(body, dom)))
 function runPicker(body, dom) {
   let orders = 0;
   const send = dom.send || answering();
-  vm.runInContext(body, vm.createContext({ document: dom.doc, AbortSignal, setTimeout, clearTimeout, crypto: { randomUUID: () => 'order-' + ++orders }, fetch: (url, init) => { dom.asked.push(JSON.parse(init.body)); return send(url, init); }, ...dom.globals }));
+  vm.runInContext(body, vm.createContext({ document: dom.doc, AbortSignal, setTimeout, clearTimeout, performance, crypto: { randomUUID: () => 'order-' + ++orders }, fetch: (url, init) => { dom.asked.push(JSON.parse(init.body)); return send(url, init); }, ...dom.globals }));
   return dom;
 }
 
@@ -857,6 +857,14 @@ test('a required Tab stop the walk did not reach is named', async () => {
   assert.equal(typeof missingTab, 'function', 'rendered-check exports missingTab');
   assert.deepEqual(missingTab(['other', 'continue'], new Set(['continue'])), ['other'], 'the amount field was not reached');
   assert.deepEqual(missingTab(['other', 'continue'], new Set(['other', 'continue'])), [], 'a full walk names nothing');
+});
+
+test('a Tab walk that first reaches the postal code before the country is a fault', async () => {
+  const { postalBeforeCountry } = await import('./rendered-check.mjs');
+  assert.equal(typeof postalBeforeCountry, 'function', 'rendered-check exports postalBeforeCountry');
+  assert.equal(postalBeforeCountry(new Set(['postal', 'country', 'other'])), true);
+  assert.equal(postalBeforeCountry(new Set(['country', 'postal', 'other'])), false);
+  assert.equal(postalBeforeCountry(new Set(['other'])), false, 'a control the walk never reached is named elsewhere');
 });
 
 // Item (b), red first: a shadow paints only if it has an offset, a blur or a positive spread; a negative spread with no offset and no blur paints nothing.
@@ -1389,13 +1397,14 @@ test('refuses a quote whose total is not the amount plus the tax', () => {
 });
 
 test('shows the refusal again when a second press is refused too', async () => {
-  const dom = pickerDom('2000', '');
-  await priced(run(dom));
-  submit(dom);
-  const review = dom.doc.replaced[0].new;
+  let release;
+  const spy = spying(n => (n === 1 ? Promise.resolve({ ok: false, code: 'not_open' }) : new Promise(r => { release = r; })));
+  const review = (await spiedReview(spy)).doc.replaced[0].new;
   buttonOf(review, 'topup.review.confirm').click();
   await tick();
   buttonOf(review, 'topup.review.confirm').click();
+  assert.equal(roleIn(review, 'alert').textContent, '', 'the second press empties the alert');
+  release({ ok: false, code: 'not_open' });
   await tick();
   assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout'], 'the second refusal is written too');
 });
@@ -1555,6 +1564,77 @@ test('opens the payment once for an answer in time, and never for an answer afte
   assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout'], 'an ok with no transaction id is a refusal');
 });
 
+test('treats an answer handled after the limit as late, even when the timer has not run', async () => {
+  let clock = 0;
+  const seen = watching();
+  const body = accepting(pickerScriptBody(bare()), '{ ok: true, transactionId: "txn_1" }');
+  const dom = Object.assign(pickerDom('2000', ''), seen);
+  // the clock passes the limit before the answer is handled; the 10 second timer never gets a turn
+  Object.assign(dom.globals, { performance: { now: () => clock }, spy: () => { clock = 10001; } });
+  await priced(runPicker(body, dom));
+  submit(dom);
+  const review = dom.doc.replaced[0].new;
+  buttonOf(review, 'topup.review.confirm').click();
+  await tick();
+  assert.deepEqual(seen.opened, [], 'no payment opens for a late answer');
+  assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout']);
+});
+
+// A quote service that refuses by postal code: the code names the refusal.
+const refusing = codes => async (url, init) => {
+  const asked = JSON.parse(init.body);
+  const code = codes[asked.postal_code];
+  return { status: code ? 400 : 200, json: async () => (code ? { code } : quoteFor(asked)) };
+};
+const typeCode = async (dom, value) => {
+  dom.postal.value = value;
+  for (const f of dom.postal.listeners.input || []) f();
+  fire(dom, dom.postal);
+  await tick();
+};
+
+test('clears the error of one field when the service then refuses the other', async () => {
+  const dom = pickerDom('2000', '');
+  dom.country.value = 'US';
+  await priced(run(dom, { send: refusing({ 11111: 'country_not_offered', 22222: 'postal_code_unknown' }) }));
+  for (const code of ['11111', '22222', '33333']) await typeCode(dom, code);
+  for (const [id, node] of [['country-error', dom.country], ['postal-error', dom.postal]]) {
+    assert.equal(dom.doc.byId[id], undefined, id);
+    assert.equal(node.attrs['aria-invalid'], undefined, id);
+  }
+});
+
+test('shows no total, and asks again on Continue, when the service refuses a code the country does not use', async () => {
+  const send = async () => ({ status: 400, json: async () => ({ code: 'postal_code_unknown' }) });
+  const dom = await priced(run(pickerDom('2000', ''), { send }));
+  assert.deepEqual(texts(dom.total), [EN['topup.total.failed']]);
+  assert.equal(dom.doc.byId['postal-error'], undefined, 'nothing is written to the hidden field');
+  assert.equal(dom.postal.attrs['aria-invalid'], undefined);
+  const asked = dom.asked.length;
+  submit(dom);
+  assert.equal(dom.asked.length, asked + 1);
+});
+
+test('asks for the total again when a field is left as it was before the typing', async () => {
+  const leave = node => { for (const f of node.listeners.blur || []) f(); };
+  const dom = await priced(run(pickerDom('other', '50')));
+  const asked = dom.asked.length;
+  typeInto(dom, '500');
+  typeInto(dom, '50');
+  leave(dom.field);
+  await tick();
+  assert.equal(dom.asked.length, asked + 1, 'the total is asked again');
+  assert.equal(texts(dom.total)[0], 'Total to pay: $55.00');
+  const refused = pickerDom('2000', '');
+  refused.country.value = 'US';
+  await priced(run(refused, { send: refusing({ 99999: 'postal_code_unknown' }) }));
+  await typeCode(refused, '99999');
+  const before = refused.asked.length;
+  leave(refused.field);
+  leave(refused.postal);
+  assert.equal(refused.asked.length, before, 'a refused place is not asked again by leaving a field');
+});
+
 test('asks for the country, and for the postal code only where one is used', async () => {
   const dom = pickerDom('2000', '');
   dom.country.value = '';
@@ -1607,6 +1687,7 @@ test('ignores a second press, keeps Confirm enabled and announces the status whi
   confirm.click(); confirm.click();
   assert.equal(spy.calls.length, 1);
   assert.equal(confirm.disabled, undefined);
+  assert.equal(confirm.attrs.disabled, undefined);
   assert.equal(roleIn(review, 'status').textContent, EN['topup.status.sending']);
 });
 

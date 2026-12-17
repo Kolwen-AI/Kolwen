@@ -96,8 +96,12 @@ function refresh(again) {
   getQuote(asked).then(function (r) {
     if (mine !== asking) return;
     pending = false;
+    // A code refused for a country that uses none names no field on the screen: the total has failed.
+    if (r && r.code === "postal_code_unknown" && !needsPostal()) r = null;
     if (r && r.code) {
       quoteKey = ""; showTotal([]);
+      // the last refusal's error goes first: it may stand at the other field
+      if (refused) clearPlaceError(refused.node, refused.id);
       refused = r.code === "country_not_offered"
         ? { place: placeNow(), node: country, id: "country-error", key: "topup.error.country-refused" }
         : { place: placeNow(), node: postal, id: "postal-error", key: "topup.error.postal-refused" };
@@ -233,8 +237,10 @@ function review(asked, first) {
     refusal.textContent = "";
     status.textContent = copy["topup.status.sending"];
     var answered = false;
+    // The limit is a moment, not only a timer: an answer handled after it is late even if the timer has not run.
+    var deadline = performance.now() + QUOTE_TIMEOUT_MS;
     var timer = setTimeout(function () { once(null); }, QUOTE_TIMEOUT_MS);
-    function once(r) { if (answered) return; answered = true; clearTimeout(timer); settle(r); }
+    function once(r) { if (answered) return; answered = true; clearTimeout(timer); settle(performance.now() > deadline ? null : r); }
     startCheckout({ orderId: orderId, quoteId: current.quote_id }).then(once, function () { once(null); });
   });
   var back = el("button", copy["topup.review.back"]);
@@ -320,6 +326,12 @@ postal.addEventListener("input", function () {
   dropQuote();
   showTotal([]);
 });
+// A field left as it was before the typing sends no change event: leaving it asks again, unless its place is the one just refused.
+function askAgainOnLeave() {
+  if (!totalPlace.children.length && !(refused && refused.place === placeNow())) refresh(false);
+}
+field.addEventListener("blur", askAgainOnLeave);
+postal.addEventListener("blur", askAgainOnLeave);
 // Choosing a preset clears the field's error and keeps the typed text.
 // Choosing Other (a radio change) runs the parser on the kept text and shows its error, without moving focus. An empty field shows none.
 // Every change of the amount, the country or the postal code asks for the total again.
