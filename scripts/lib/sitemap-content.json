@@ -11,22 +11,22 @@
   },
   "https://kolwen.com/pricing": {
     "page": "web/pricing.html",
-    "sha256": "150e7659c7fa7f71d5f957d0f8252b4b2abdebccae3c8eee8c61c572a8254fb8",
+    "sha256": "bbc840a841b2ce3cfb937d45426580568dad7fc11d3a3512e09b6412cdc7ff28",
     "lastmod": "2026-12-17"
   },
   "https://kolwen.com/th/pricing": {
     "page": "web/th/pricing.html",
-    "sha256": "122949a6bc3f1396719b4a9566e13c0814cabcdaa774680c1b5f9b3f4d07d609",
+    "sha256": "942234ee7442d52d4b76c8fc5ee95e325984d046b7bb3abbc53a2d05541b0019",
     "lastmod": "2026-12-17"
   },
   "https://kolwen.com/terms": {
     "page": "web/terms.html",
-    "sha256": "3fbbc1bd1603274d48b8843258948f0af5fc03f17fcf6723aadc4f6598de5a6d",
+    "sha256": "01cd9e0f1eaa40cb12af12c23e46f09ccda218b1a436577f1a37c30e6f9971f5",
     "lastmod": "2026-12-17"
   },
   "https://kolwen.com/th/terms": {
     "page": "web/th/terms.html",
-    "sha256": "83ab56d4fd3abf142764f58c3dd9d157665dc4f34c284d91f093d2f508648936",
+    "sha256": "33b21de18e76048f0bdb8c4ece003acf88b5daa74faff53918c82bde9ef571bb",
     "lastmod": "2026-12-17"
   },
   "https://kolwen.com/privacy": {
@@ -41,22 +41,22 @@
   },
   "https://kolwen.com/refund": {
     "page": "web/refund.html",
-    "sha256": "94feda3b19e99d59c9107d2e8f382d50e51aae4d5a0cd55ad75cdf014a0aaf8f",
+    "sha256": "098ef1d793c94ddd30d0bac47a1822df3d602bed0bccdbd60d69054b9b3a59df",
     "lastmod": "2026-12-17"
   },
   "https://kolwen.com/th/refund": {
     "page": "web/th/refund.html",
-    "sha256": "9f4818a9ed8f65cd8c3cd843ce332498281455a4672b846d3258d3952ce42df4",
+    "sha256": "56631fa262a51889145fe4a1a47b727a0bd97ce32d2a2e2bb934ff9e1684bec3",
     "lastmod": "2026-12-17"
   },
   "https://kolwen.com/changelog": {
     "page": "web/changelog.html",
-    "sha256": "56a2f613eeb058b4ffa0e81b9de132e7b82f34fd19d171e9989366d6ee002e00",
+    "sha256": "db007d4bfdde57d6d419b79e661840f9aa805d90dd4a0b3640e579ff92901c7f",
     "lastmod": "2026-12-17"
   },
   "https://kolwen.com/th/changelog": {
     "page": "web/th/changelog.html",
-    "sha256": "776cbd71b89710ef5b29150c1f638454005d05af6b56ac32315c2cf03be85348",
+    "sha256": "c587f5ea27129a751db2d69d00422756a4dfda3e365a12e75741ac4539c151cb",
     "lastmod": "2026-12-17"
   },
   "https://kolwen.com/accessibility": {
