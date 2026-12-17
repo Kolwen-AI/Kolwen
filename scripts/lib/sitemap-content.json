@@ -41,12 +41,12 @@
   },
   "https://kolwen.com/refund": {
     "page": "web/refund.html",
-    "sha256": "098ef1d793c94ddd30d0bac47a1822df3d602bed0bccdbd60d69054b9b3a59df",
+    "sha256": "d6df0e6a09a95bf010a769198fb330bb358059afa52a7536090aaf0081e472f2",
     "lastmod": "2026-12-17"
   },
   "https://kolwen.com/th/refund": {
     "page": "web/th/refund.html",
-    "sha256": "56631fa262a51889145fe4a1a47b727a0bd97ce32d2a2e2bb934ff9e1684bec3",
+    "sha256": "47fb4d074984840ffe6cd26432347a905e603fc7c78e819b9eff1026bb4fccad",
     "lastmod": "2026-12-17"
   },
   "https://kolwen.com/changelog": {

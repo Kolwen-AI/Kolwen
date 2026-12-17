@@ -134,8 +134,8 @@ export const REFUND_ROWS = [
   },
   {
     id: 'R5', kind: 'pending',
-    en: MARK_EN + " How Paddle's refund policy and the 14-day refund above fit together is waiting for review.",
-    th: MARK_TH + ' วิธีที่นโยบายคืนเงินของ Paddle กับการคืนเงินภายใน 14 วันข้างต้นทำงานร่วมกันนั้น รอการตรวจสอบ',
+    en: MARK_EN + " How Paddle's refund policy and the 14-day refund below fit together is waiting for review.",
+    th: MARK_TH + ' วิธีที่นโยบายคืนเงินของ Paddle กับการคืนเงินภายใน 14 วันด้านล่างทำงานร่วมกันนั้น รอการตรวจสอบ',
   },
   {
     // Neutral by the head's ruling: the page promises neither a deduction nor no deduction.
