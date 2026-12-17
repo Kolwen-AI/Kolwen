@@ -34,8 +34,6 @@ const EXCLUDED = new Map([
 const EXEMPT = [
   { file: 'scripts/front-door-links.test.mjs', match: 'return fetch(u, o);', proof: 'const counting = (u, o) => { calls++; return fetch(u, o); };',
     reason: 'a canon copy (TheColliery/.github): a counting wrapper that forwards the engine\'s own options; scripts/lib/front-door-links.mjs passes a signal on every fetch, and that file is read' },
-  { file: 'scripts/lib/legal-render.mjs', match: "fetch('/status.json'", proof: "fetch('/status.json', { cache: 'no-store' })",
-    reason: 'runs in the reader\'s browser inside the served page script (a string); item 6 binds CLI scripts, gates and release tooling, not a served page' },
   { file: 'scripts/rendered-check.test.mjs', match: "fetch('/', { method: 'HEAD' })", proof: "page.evaluate(`(async () => { const h = await fetch('/', { method: 'HEAD' })",
     reason: 'runs in the headless page through page.evaluate (a string); the page is local and the browser has its own clock' },
   { file: 'scripts/domain-seams.test.mjs', match: 'fetch() { const r = new Response', proof: 'export default { fetch() { const r = new Response',
