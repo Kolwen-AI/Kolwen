@@ -17,6 +17,7 @@ import {
   MINIMUM_MINOR, parseOther, serverRefusalMessage, refusalForCode, startCheckout,
   renderPicker,
 } from './lib/amount-picker.mjs';
+import * as lib from './lib/amount-picker.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 
 const LIMIT_500 = 50000; // $500 purchase limit, minor units (an assumed value for these tests)
@@ -72,14 +73,12 @@ test('blocks Continue and ties the above-limit error to the amount field once th
 });
 
 
-test('calls startCheckout with the integer minor units and "USD" when confirm is pressed', async () => {
+test('the checkout stub takes the order id and the quote id, sends nothing and answers not_open', async () => {
   const calls = [];
   const realFetch = globalThis.fetch;
-  globalThis.fetch = async (...a) => { calls.push(a); throw new Error('no network in this unit'); };
+  globalThis.fetch = async (...a) => { calls.push(a); throw new Error('the stub sends nothing'); };
   try {
-    const out = await startCheckout(2000, 'USD');
-    assert.equal(out.sent, false);
-    assert.equal(out.status, 'stub');
+    assert.deepEqual(await startCheckout({ orderId: 'o1', quoteId: 'q_1' }), { ok: false, code: 'not_open' });
     assert.equal(calls.length, 0);
   } finally { globalThis.fetch = realFetch; }
 });
@@ -1274,4 +1273,47 @@ test('keeps focus and the caret in the amount field when typing removes an error
   typeInto(dom, '190');
   assert.equal(dom.doc.focused, dom.field, 'focus stays in the amount field');
   assert.equal(dom.field.value, '190', 'the text is kept as typed');
+});
+
+// The total to pay (sections 3.6 and 4.4): the figures come from the quote as counts of cents.
+const ASKED = { amount_minor: 2000, currency: 'USD', country: 'DE', postal_code: '10115' };
+const ANSWER = { quote_id: 'q_1', amount_minor: 2000, currency: 'USD', country: 'DE', credit_minor: 2000, tax_minor: 380, total_minor: 2380, place_known: true };
+const answered = (status, body) => async () => ({ status, json: async () => body });
+
+test('shows cents by placing the point, for 5, 70, 380 and 2380', () => {
+  assert.deepEqual(['5', '70', '380', '2380', '0'].map(m => lib.centsText('$[amount]', m)), ['$0.05', '$0.70', '$3.80', '$23.80', '$0.00']);
+});
+
+test('refuses a quote whose amount, currency, country or credit is not the one asked for', () => {
+  assert.deepEqual(lib.readQuote(ANSWER, ASKED), ANSWER);
+  const bad = [
+    { amount_minor: 5000, credit_minor: 5000 }, { currency: 'EUR' }, { country: 'FR' }, { credit_minor: 1620 },
+    { place_known: false }, { place_known: 'true' }, { quote_id: 1 }, { quote_id: '' },
+    { tax_minor: -1 }, { tax_minor: '380' }, { total_minor: 23.8 }, { total_minor: 2 ** 53 }, { total_minor: undefined },
+  ];
+  for (const change of bad) assert.equal(lib.readQuote({ ...ANSWER, ...change }, ASKED), null, JSON.stringify(change));
+  for (const none of [null, undefined, 'x', 3, []]) assert.equal(lib.readQuote(none, ASKED), null);
+});
+
+test('asks for the quote with a POST to the same origin, under a time limit, and gives no quote on any failure', async () => {
+  const sent = [];
+  const got = await lib.getQuote(ASKED, async (url, init) => { sent.push([url, init]); return { status: 200, json: async () => ANSWER }; });
+  assert.deepEqual(got, ANSWER);
+  assert.equal(sent[0][0], '/top-up/quote');
+  assert.equal(sent[0][1].method, 'POST');
+  assert.deepEqual(JSON.parse(sent[0][1].body), ASKED);
+  assert.ok(sent[0][1].signal instanceof AbortSignal);
+  assert.equal(lib.QUOTE_TIMEOUT_MS, 10000);
+  assert.equal(await lib.getQuote(ASKED, answered(404, ANSWER)), null);
+  assert.equal(await lib.getQuote(ASKED, async () => ({ status: 200, json: async () => { throw new SyntaxError('bad'); } })), null);
+  assert.equal(await lib.getQuote(ASKED, async () => { throw new TypeError('offline'); }), null);
+  for (const code of ['country_not_offered', 'postal_code_unknown']) assert.deepEqual(await lib.getQuote(ASKED, answered(400, { code })), { code });
+  assert.equal(await lib.getQuote(ASKED, answered(400, { code: 'amount_above_limit' })), null);
+});
+
+test('lists the countries open to sales without Japan, and those that use a postal code among them', () => {
+  assert.ok(lib.COUNTRIES_SOLD.includes('TH') && lib.COUNTRIES_SOLD.includes('US'));
+  assert.equal(lib.COUNTRIES_SOLD.includes('JP'), false);
+  assert.deepEqual(lib.COUNTRIES_POSTAL, ['AU', 'CA', 'DE', 'ES', 'FR', 'GB', 'IN', 'IT', 'NL', 'US']);
+  for (const c of lib.COUNTRIES_POSTAL) assert.ok(lib.COUNTRIES_SOLD.includes(c), c);
 });
