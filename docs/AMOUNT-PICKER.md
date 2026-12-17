@@ -1,6 +1,6 @@
 # Amount picker: design
 
-Status: design only. Nothing here is built yet. The build follows on its own branch, dark: it is built behind a page switch and an EU line switch, both off by default, and ships when the page switch is flipped.
+Status: the picker is built and dark. It sits behind a page switch and an EU line switch, both off by default, and nothing is served until the page switch is turned on. The billing service is not designed here.
 
 Scope: the control that lets a customer choose how much prepaid usage credit to buy, and the same control reused for a reload amount. It does not design the switches for pay-as-you-go, the monthly cap or auto-reload, and it does not design the billing service.
 
@@ -31,16 +31,16 @@ Decided since the first draft (section 7 gives each in full):
 ## 1. Purpose and status
 
 - The picker is one control. It asks for one amount and passes that amount on.
-- It is design only. No code, page or key exists for it yet.
-- The build follows on its own branch, dark: built behind the page switch and the EU line switch, both off by default.
-- Until then the pricing page keeps its current text: the purchase terms are a draft pending legal review, and nothing can be bought yet.
+- It is built and dark. The component, its parser and the served script are in `scripts/lib/`, the page is `web-src/pages/topup.html`, and its `topup.*` keys are in `web-src/i18n/`. Nothing is served until the page switch is turned on.
+- It stays behind the page switch and the EU line switch, both off by default. The billing service is not designed here, and section 6 still has typing rows that no test in `scripts/amount-picker.test.mjs` carries yet; rows 34 and 41 are carried by the browser leg in `scripts/rendered-check.mjs`. No workflow runs that leg, so its run, `node scripts/rendered-check.mjs --only focus`, is a named step before the page switch is turned on.
+- The pricing page is not changed by this design: the purchase terms are a draft pending legal review, and nothing can be bought yet.
 
 ## 2. Where it lives
 
 What exists today:
 
 - `web/pricing.html`, generated from `web-src/pages/` and the keys in `web-src/i18n/`. It has a "Ways to buy" section.
-- No page on the site has a `<form>`.
+- No page that is served has a `<form>`.
 - There is no sign-in and no account page.
 - `web/refund.html` and `TERMS.md` exist. This design does not change them.
 
@@ -62,24 +62,33 @@ The picker itself needs no account surface; whose account receives the credit is
 
 Smallest dark slice: the picker and the review page, served only when the page switch is on, with the EU line switch off.
 
+Before the page switch is turned on, each of these is done. The first is done before the checkout is wired, if that comes earlier.
+
+1. **One purchase for one decision.** Confirm is disabled from its first press until the checkout answers, so a second press starts nothing. The sending status and the server's refusal are on the served page.
+2. **The error on choosing Other is announced.** Choosing Other over kept text that fails the rules shows an error without moving focus. A screen reader is told of it.
+3. **The page without its script.** Continue cannot be pressed until the script runs, and a visitor with scripts off reads why.
+4. **The render check in CI** runs with the page switch on. Today it runs with the switch unset, and a committed top-up page fails it.
+5. **The browser leg** passes: `node scripts/rendered-check.mjs --only focus`.
+
 ## 3. The component
 
 ### 3.1 States
 
 | State | What the page shows | What the customer can do |
 |---|---|---|
-| Nothing chosen | The four presets and Other, none selected. The minimum message is shown before entry. | Choose a preset, choose Other, or move on without choosing. Moving on without a choice does not submit; the page asks for a choice. |
-| A preset chosen | The preset is selected and its indicator is shown. Other is not selected. | Choose another preset or Other. Continue. |
-| Other open and empty | Other is selected. The amount field is empty and labelled. The minimum message stays visible. | Type a whole-dollar amount, choose a preset instead, or continue (which asks for an amount). |
-| Other below the minimum | An inline error under the field: the minimum message. The field is marked invalid and the error is tied to the field. | Correct the amount, or choose a preset. Continue stays blocked. |
-| Other malformed | An inline error under the field: the malformed-entry message (`topup.error.format`). The field is marked invalid and the error is tied to the field. | Correct the entry, or choose a preset. Continue stays blocked. |
+| Nothing chosen | The four presets and Other, none selected. The minimum message is shown before entry. | Choose a preset, choose Other, or type into the amount field, which selects Other. Or move on without choosing. Moving on without a choice does not submit; the page asks for a choice. |
+| A preset chosen | The preset is selected and its indicator is shown. Other is not selected. | Choose another preset or Other, or type into the amount field, which selects Other and clears the preset. Continue. |
+| A preset chosen, field holds text | The preset is selected and Other is not. The amount field keeps the text the customer typed, with no error, and is not marked invalid. | Continue, which uses the preset. Or choose Other, or type into the field, so that the kept text becomes the amount again. Choosing Other checks it at once; after typing, Continue checks it. |
+| Other open and empty | Other is selected. The amount field is empty and labelled. The minimum message stays visible. The page also reaches this state when the customer empties a field they typed into; Other stays selected. | Type a whole-dollar amount, choose a preset instead, or continue (which asks for an amount). |
+| Other below the minimum | An inline error under the field: the minimum message. The field is marked invalid and the error is tied to the field. | Correct the amount, or choose a preset, which removes the error and keeps the text. Changing the text removes the error. Continue stays blocked while Other is selected and the text fails the rules. |
+| Other malformed | An inline error under the field: the malformed-entry message (`topup.error.format`). The field is marked invalid and the error is tied to the field. | Correct the entry, or choose a preset, which removes the error and keeps the text. Changing the text removes the error. Continue stays blocked while Other is selected and the text fails the rules. |
 | Other valid, limit unknown | Other is selected and the amount is shown as a dollar amount. The page shows no upper bound and no number for the limit. | Continue, or change the amount or preset. The billing service checks the purchase limit and can refuse (see Server refusing). |
 | Other valid, limit known | Other is selected and the amount is shown as a dollar amount. The page has the limit and the amount is within it. | Continue, or change the amount or preset. |
-| Other above the limit, or longer than the bound | An inline error under the field: the above-limit message (`topup.error.limit`), shown whether or not the limit is known. The field is marked invalid and the error is tied to the field. | Lower the amount or choose a preset within the limit. Continue stays blocked. |
+| Other above the limit, or longer than the bound | An inline error under the field: the above-limit message (`topup.error.limit`), shown whether or not the limit is known. The field is marked invalid and the error is tied to the field. | Lower the amount, or choose a preset within the limit, which removes the error and keeps the text. Changing the text removes the error. Continue stays blocked while Other is selected and the text fails the rules. |
 | Review shown | The review page: the amount before any tax, the credit granted, the expiry "Credit expires 12 months after purchase.", and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the amount or preset. |
 | Confirm pressed | `startCheckout` is called with the integer minor units and "USD". Until the provider's checkout is wired, the call is a stub: it sends nothing and the page stays on the review page. | Wait, or go back to the picker. |
-| Submitting | Continue or confirm is disabled. A status message says the request is being sent. | Wait. Nothing else changes. |
-| Server refusing | The server-refused message is shown in the same place as a field error, and the picker stays populated. | Choose again. The page does not submit the same refused amount again on its own. |
+| Submitting | Not on the served page until the checkout is wired: the served script has no such state. The design: Continue or confirm is disabled, and a status message says the request is being sent. | Wait. Nothing else changes. |
+| Server refusing | Not on the served page until the checkout is wired: the served script has no such state. The design: the server-refused message is shown in the same place as a field error, and the picker stays populated. | Choose again. The page does not submit the same refused amount again on its own. |
 
 Removed from the first draft: every state that rested on the monthly cap, including "cap unknown, or $0" and "other above the cap". The monthly cap does not bound Other.
 
@@ -87,12 +96,13 @@ Removed from the first draft: every state that rested on the monthly cap, includ
 
 Each text below becomes a key in both language files, following the rule in `CONTRIBUTING.md` (keys by page, in `web-src/i18n/en.json` and `web-src/i18n/th.json`, each a whole sentence). The Thai text is written later, by the site's own rule for Thai text. It is not written in this document.
 
-- The page keeps its own catalogue group, `topup`. The catalogue keys below sit in that group (for example `topup.legend`, `topup.other`, `topup.minimum`), not under `pricing`. The error, status, review and EU-line texts are keys in the same group.
+- The page keeps its own catalogue group, `topup`. The catalogue keys below sit in that group (for example `topup.legend`, `topup.other`, `topup.other-hint`, `topup.minimum`), not under `pricing`. The error, status, review and EU-line texts are keys in the same group.
 - Minimum message, shown before entry as an instruction and again as the error: **"The minimum is $20."**
-- Above-limit message, shown only when the limit is known: **"This amount is above the purchase limit. Choose a lower amount."** It names no number, so it reads the same whether or not the limit is known.
+- Above-limit message, shown for an amount above a known limit and for an entry longer than the bound: **"This amount is above the purchase limit. Choose a lower amount."** It names no number, so it reads the same whether or not the limit is known.
 - Server-refused message: **"We could not use this amount. Choose again."**
 - Malformed-entry message, shown as the field error: **"Enter whole dollars, for example 50."**
 - Submitting status: **"Sending your choice."**
+- Hint under the amount field, shown from page load in every state of the picker, the error going under it: **"Type a whole-dollar amount to choose Other."** (English, `topup.other-hint`), and **"พิมพ์จำนวนเงินเป็นดอลลาร์เต็มเพื่อเลือก “อื่น ๆ”"** (Thai). The hint is visible text, not a live region, and it is the first id in the field's description.
 
 Review page lines:
 
@@ -109,7 +119,7 @@ EU line, shown under the confirm button only while its switch is on. The key's v
 
 The line's wording passes a legal review before it ships. Nothing more about withdrawal law is stated in this document.
 
-Proposed key names, under the `topup` group: `topup.legend`, `topup.other`, `topup.minimum`, `topup.error.minimum`, `topup.error.limit`, `topup.error.refused`, `topup.error.format`, `topup.status.sending`, `topup.review.pay`, `topup.review.credit`, `topup.review.expiry`, `topup.review.confirm`, `topup.eu.line`.
+Proposed key names, under the `topup` group: `topup.legend`, `topup.other`, `topup.other-hint`, `topup.minimum`, `topup.error.minimum`, `topup.error.limit`, `topup.error.refused`, `topup.error.format`, `topup.status.sending`, `topup.review.pay`, `topup.review.credit`, `topup.review.expiry`, `topup.review.confirm`, `topup.eu.line`.
 
 ### 3.3 Money
 
@@ -119,7 +129,7 @@ Proposed key names, under the `topup` group: `topup.legend`, `topup.other`, `top
 - The page does no float arithmetic. It does not multiply, divide or round a money value.
 - Parsing rule for Other, applied in this order, before any comparison:
   1. Refuse an empty field.
-  2. Refuse anything that is not only the digits 0 to 9. This refuses a non-number, a minus sign, a decimal point and a thousands separator.
+  2. First read each full-width digit (U+FF10 to U+FF19) and each Thai digit (U+0E50 to U+0E59) as the ASCII digit 0 to 9 of the same value; no other character is mapped. Then refuse anything that is not only the digits 0 to 9. This refuses a non-number, a minus sign, a decimal point and a thousands separator.
   3. Refuse a leading zero (`05`).
   4. Refuse a digit string longer than the bound, before any number is made. The bound is the number of whole-dollar digits in the purchase limit, plus one. While the limit is unknown, the bound is seven digits ($9,999,999): a suggestion, chosen because it keeps the value far inside safe integers and refuses absurd input. The server still decides. The refusal uses the above-limit message whether or not the limit is known, so no number is named.
   5. Build the minor-unit value by appending `00` to the digit string, as text. Compare it with the minimum, and with the limit once it is known, in minor units.
@@ -135,17 +145,18 @@ Each item cites the WCAG 2.2 success criterion by its own number and name.
 - **1.4.3 Contrast (Minimum).** Text in the picker, the review page, the minimum message, the EU line and the errors meets 4.5:1 against its ground in both colour schemes.
 - **1.4.11 Non-text Contrast.** The chosen indicator and the input's border meet 3:1 against their background.
 - **2.1.1 Keyboard.** Tab enters the group on the checked choice, or on the first choice while none is checked. The arrow keys move the selection within the group. Tab leaves the group. Every action works from the keyboard without a pointer.
-- **2.4.3 Focus Order.** On the picker: the group (legend, then choices in order, then the amount field), the Continue button, then the page's next content. When the review page opens, focus moves to its heading. On the review page the focus order is Confirm, then Back. The reading order is the three facts, Confirm, the EU line when its switch is on, then Back.
+- **2.4.3 Focus Order.** On the picker: the group (legend, then choices in order, then the amount field), the Continue button, then the page's next content. When the review page opens, focus moves to its heading. On the review page the focus order is Confirm, then Back. The reading order is the three facts, Confirm, Back, then the EU line when its switch is on, so the row of buttons keeps its place whether or not the line shows.
 - **2.4.7 Focus Visible.** Every focused control shows a visible focus indicator.
 - **2.4.11 Focus Not Obscured (Minimum).** A focused control is not hidden by the page's sticky elements, if the page has any.
 - **2.5.8 Target Size (Minimum).** Each radio choice and button is at least 24 by 24 CSS pixels, or meets the spacing exception.
-- **3.2.2 On Input.** Choosing a preset or Other never submits, and never moves focus to a different control. The amount field is always reachable by Tab, so choosing Other does not move focus into it.
-- **3.3.1 Error Identification.** Each error names the field it belongs to, in text.
-- **3.3.2 Labels or Instructions.** The minimum is stated before input, in the instruction text tied to the group.
+- **3.2.1 On Focus.** Focus on any control, the amount field included, changes no selection and submits nothing.
+- **3.2.2 On Input.** Choosing a preset or Other never submits, and never moves focus to a different control. The amount field is always reachable by Tab, so choosing Other does not move focus into it. Typing into the amount field selects Other and clears any preset. It does not submit, and it moves neither focus nor the caret.
+- **3.3.1 Error Identification.** Each error is text. It stands under the field or the group it belongs to, is tied to it by `aria-describedby`, and that field or group is marked invalid.
+- **3.3.2 Labels or Instructions.** The minimum is stated before input, in the instruction text tied to the group. The amount field's instruction says that typing an amount selects Other.
 - **3.3.3 Error Suggestion.** The error gives the way out: the minimum error says the minimum; the above-limit error says to choose a lower amount.
 - **3.3.4 Error Prevention (Legal, Financial, Data).** The design uses the Confirmed form: a review page with a confirm control comes before the hand-off, and the customer can go back and correct the amount.
-- **4.1.2 Name, Role, Value.** Each radio has an accessible name, its role, and its checked value. The amount field has its name and its error through `aria-describedby`, pointing at the error message's `id`.
-- **4.1.3 Status Messages.** The submitting status and the server's refusal are announced in a live region, without moving focus. If the server refusal needs the customer to act on the field, focus moves to the field and the message says so.
+- **4.1.2 Name, Role, Value.** Each radio has an accessible name, its role, and its checked value. The amount field has its name, its instruction, and its error through `aria-describedby`, pointing at their `id`s. While a preset is selected, the field carries no error and is not marked invalid.
+- **4.1.3 Status Messages.** Neither is on the served page until the checkout is wired (section 3.1). The submitting status and the server's refusal are announced in a live region, without moving focus. If the server refusal needs the customer to act on the field, focus moves to the field and the message says so.
 
 ### 3.5 The EU line
 
@@ -243,14 +254,42 @@ For the parser in section 3.3, one case each:
 21. `'refuses a minus sign in the Other amount'`
 22. `'refuses a digit string longer than the digits of the purchase limit plus one once the limit is known'`
 23. `'refuses a digit string longer than seven digits with the above-limit message while the purchase limit is unknown'`
+24. `'accepts full-width digits in the Other amount as whole dollars'`
+25. `'accepts Thai digits in the Other amount as whole dollars'`
+26. `'accepts a mix of ASCII and full-width digits in the Other amount'`
+27. `'refuses a full-width character that is not a digit with the malformed-entry message'`
 
 For the switches and the currency:
 
-24. `'builds the picker page in a test build, never deployed, when the page switch is on'`
-25. `'builds no page, serves none and links to none from any page when the page switch is off'`
-26. `'shows the EU line under the confirm button when the EU line switch is on'`
-27. `'leaves the review page whole, with no other element moved, when the EU line switch is off'`
-28. `'offers USD only and shows no currency choice on the picker'`
+28. `'builds the picker page in a test build, never deployed, when the page switch is on'`
+29. `'builds no page, serves none and links to none from any page when the page switch is off'`
+30. `'with the EU line switch on, the served review shows the EU line under the confirm button'`
+31. `'leaves the review page whole, with no other element moved, when the EU line switch is off'`
+32. `'offers USD only and shows no currency choice on the picker'`
+
+For typing in the amount field, in section 3.1:
+
+33. `'selects Other and clears the preset when the customer types into the amount field'`
+34. `'keeps focus and the caret in the amount field when typing selects Other'`
+35. `'selects nothing when the amount field only receives focus'`
+36. `'keeps Other selected when the customer empties the amount field'`
+37. `'selects Other on paste and on the first input of a composition'`
+38. `'keeps the typed text, removes its error and sends the preset when a preset is chosen'`
+39. `'shows the field error again when the customer chooses Other with kept text that fails the parser'`
+40. `'shows no field error when the customer is still composing an amount with an input method'`
+41. `'exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other'`
+42. `'includes the topup.other-hint copy in the amount field description when the page loads'`
+43. `'adds no text to any live region when the customer types into the amount field'`
+44. `'shows no error when the customer types the first digits of an amount below the minimum'`
+45. `'removes the error Continue showed when the customer changes the amount text'`
+46. `'shows no error before Continue when the changed amount text still fails the rules'`
+47. `'removes the error that choosing Other showed when the customer changes the amount text'`
+48. `'removes the error Continue showed on the first input of a composition'`
+49. `'shows no error when a composition ends on text that fails the rules'`
+50. `'removes the error when the customer pastes, cuts or deletes text in the amount field'`
+51. `'removes the choose-an-amount error when typing selects Other'`
+52. `'adds no text to any live region when typing removes an error'`
+53. `'keeps focus and the caret in the amount field when typing removes an error'`
 
 ## 7. Decisions
 

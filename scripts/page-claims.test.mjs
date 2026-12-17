@@ -14,6 +14,7 @@ import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync, readdirSyn
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { builtFolder } from './lib/temp-copy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const LIB = pathToFileURL(join(ROOT, 'scripts/lib/page-claims.mjs')).href;
@@ -23,13 +24,14 @@ const childEnv = dir => { const home = join(dir, '.sandbox-home'); mkdirSync(hom
 const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 
 // The tracked files of this tree in a throwaway repository (surface-check reads the tracked files with git).
-function surfaceCopy() {
-  const dir = mkdtempSync(join(tmpdir(), 'page-claims-'));
-  const env = childEnv(dir);
-  const files = spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env: childEnv(ROOT) }).stdout.split('\0').filter(Boolean);
-  for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
-  for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
-  return dir;
+// The folder is removed when the copy or a git step throws (builtFolder); a test may pass its own list of files.
+function surfaceCopy(list) {
+  return builtFolder(tmpdir(), 'page-claims-', dir => {
+    const env = childEnv(dir);
+    const files = list ?? spawnSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env: childEnv(ROOT) }).stdout.split('\0').filter(Boolean);
+    for (const f of files) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(join(ROOT, f))); }
+    for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
+  });
 }
 const restage = dir => assert.equal(spawnSync('git', ['add', '-A'], { cwd: dir, env: childEnv(dir), timeout: 60000 }).status, 0);
 const surface = (dir, timeout = 120000) => { const r = spawnSync(process.execPath, ['--max-old-space-size=2048', join(dir, 'scripts/surface-check.mjs')], { encoding: 'utf8', timeout, killSignal: 'SIGKILL', cwd: dir, env: childEnv(dir), maxBuffer: 64 << 20 }); return { ...r, out: (r.stdout || '') + (r.stderr || '') }; };
@@ -881,3 +883,17 @@ test('the floor check refuses a _headers rule that removes any floor header with
   assert.deepEqual(misses, [], 'floor headers whose detach line the floor check did not refuse');
 });
 
+
+// surfaceCopy removes the folder it made when a listed file cannot be read, and the read error comes back to the caller.
+test('surfaceCopy removes the folder it made when a listed file cannot be read, and throws that read error', () => {
+  const own = mkdtempSync(join(tmpdir(), 'page-claims-own-'));
+  const saved = { TEMP: process.env.TEMP, TMP: process.env.TMP, TMPDIR: process.env.TMPDIR };
+  try {
+    for (const k of Object.keys(saved)) process.env[k] = own;
+    assert.throws(() => surfaceCopy(['no/such/file.txt']), /ENOENT/);
+    assert.deepEqual(readdirSync(own), [], 'no folder is left in the temp folder');
+  } finally {
+    for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+    rmSync(own, { recursive: true, force: true });
+  }
+});

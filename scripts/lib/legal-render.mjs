@@ -21,6 +21,8 @@ import { MARK_EN, MARK_TH, PAGES, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDIN
 import { activeSince } from './legal-state.mjs';
 import { CONTROLLER_FILE, validateController, fillController } from './controller-slot.mjs';
 import { t, html as tHtml, escText, escAttr, withCatalogue } from './i18n-catalogue.mjs';
+import { pageSwitchOn, renderPicker, TEXT_KEYS, euLineSwitchOn } from './amount-picker.mjs';
+import { pickerScriptHtml } from './picker-script.mjs';
 import { renderTemplate } from './page-template.mjs';
 import { tokensCss, readingMeta, VIEWPORT_META, JOBS } from './layout-tokens.mjs';
 export { escText, escAttr };
@@ -626,7 +628,7 @@ ${pageNoteHtml(lang)}`;
 // {{block:name}}, so these pages are all generated and none has a part that is kept by hand (the house rule against hand-kept pages). The group is the top-level key of the catalogue that the page reads (with `shared`): a page that
 // moves to another domain keeps its strings. The status page is unannounced (no link, not in the sitemap; it carries no noindex, which surface-check rule 16 refuses on a production page). The subprocessor page is unannounced the same way; it carries the one noindex that rule 16 exempts by name; its reading of /status.json is part of the shared inline page script, which runs it only on a page with [data-status].
 // `path` is the English address of the page (the Thai file's address is /th/ followed by it); null for the 404 page, which has no address of its own.
-export const SITE_PAGES = [
+const BASE_SITE_PAGES = [
   { group: 'home', template: 'web-src/pages/home.html', file: 'web/index.html', path: '/' },
   { group: 'pricing', template: 'web-src/pages/pricing.html', file: 'web/pricing.html', path: '/pricing' },
   { group: 'notfound', template: 'web-src/pages/notfound.html', file: 'web/404.html', path: null },
@@ -636,6 +638,11 @@ export const SITE_PAGES = [
   { group: 'legal', template: 'web-src/pages/legal.html', file: 'web/legal.html', path: '/legal' },
   { group: 'accessibility', template: 'web-src/pages/accessibility.html', file: 'web/accessibility.html', path: '/accessibility' },
 ];
+// The credit-pack picker (docs/AMOUNT-PICKER.md): built only with the page switch on (KOLWEN_TOPUP=1), unannounced: no page links to it and the sitemap does not name it.
+export const TOPUP_PAGE = { group: 'topup', template: 'web-src/pages/topup.html', file: 'web/top-up.html', path: '/top-up' };
+export const SITE_PAGES = pageSwitchOn(process.env) ? [...BASE_SITE_PAGES, TOPUP_PAGE] : BASE_SITE_PAGES;
+// The picker's texts in one language, every key read through the catalogue so the key check counts each one, switch on or off.
+export const topupCopy = lang => Object.fromEntries([...TEXT_KEYS, 'topup.title', 'topup.description', 'topup.heading'].map(k => [k, t(lang, k)]));
 // templates: { group: source }, messages: { lang: { key: value } }. Each page is written twice, once per language, in its own file (fileOf). Returns
 // { pages: { 'web/index.html': html, 'web/th/index.html': html, ... }, contexts: { file: { lang, path } }, problems: [line] }.
 // The shared blocks and the template's slots read the page's language and address; withCatalogue puts the caller's `messages` in place for the whole render.
@@ -650,7 +657,7 @@ export function renderSitePages({ templates, messages }) {
         const ctx = { lang, path: p.path };
         const file = fileOf(p.file, lang);
         try {
-          pages[file] = localizeLinks(sectionIdsFor(p.path, lang, setHtmlLang(renderTemplate(templates[p.group], { lang, messages, blocks: blocksAt(ctx), raw: { style: STYLE, script: pageScriptHtml(), reading: readingMeta() } }), lang)), lang);
+          pages[file] = localizeLinks(sectionIdsFor(p.path, lang, setHtmlLang(renderTemplate(templates[p.group], { lang, messages, blocks: blocksAt(ctx), raw: { style: STYLE, script: p.group === 'topup' ? pageScriptHtml() + '\n' + pickerScriptHtml({ copy: topupCopy(lang), euOn: euLineSwitchOn(process.env) }) : pageScriptHtml(), reading: readingMeta(), picker: p.group === 'topup' ? renderPicker({ copy: topupCopy(lang) }) : '' } }), lang)), lang);
           contexts[file] = ctx;
         } catch (e) { problems.push(`${p.template} (${lang}): ${e.message}`); }
       }

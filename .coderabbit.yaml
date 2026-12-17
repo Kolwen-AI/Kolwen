@@ -98,10 +98,11 @@ reviews:
       instructions: |
         web-src/ holds the sources of the home, pricing and 404 pages: web-src/i18n/<bcp47>.json is the language catalogue, one file per language, and web-src/pages/*.html are the templates that scripts/legal-pages.mjs fills from it. Report a change that breaks any of these:
         - Every string a page shows is a catalogue value. A template holds structure and slots, never a visible literal, and never two slots joined in one text node or attribute; a value is a whole sentence, with markup written as {#name} and {/name} and nothing else in braces.
-        - The catalogue files have the same keys, in both directions; the top-level keys are the page names (home, pricing, notfound) and one shared group, never a domain; keys are lowercase ASCII.
+        - The catalogue files have the same keys, in both directions; the top-level keys are the page names (including a page built only behind a switch, such as topup) and one shared group, never a domain; keys are lowercase ASCII.
         - Each file name is a valid BCP 47 tag with no redundant script (th, never th-Thai or th_TH); the files are UTF-8 with no byte order mark; no value holds the split sara am U+0E4D U+0E32; a no-break space, not a plain space, goes before the Thai repetition mark.
         - A value that is empty stands for an element that language's document does not have, and no template slot shows it in that language.
         - A change here comes with the pages re-rendered by node scripts/legal-pages.mjs --write; CI runs it with --check.
+        - web-src/pages/topup.html is built into web/top-up.html and web/th/top-up.html only when the environment variable KOLWEN_TOPUP is 1; in every served build it is unset, so no file under web/ is expected for it.
     # Restates the comments of web/_headers and surface-check rules 7 and 13.
     - path: "web/_headers"
       instructions: |

@@ -45,7 +45,7 @@
 //            same-language header button now shown, and leave the scroll position unchanged; the language already shown changes neither. LIMIT: the scroll is 200 px into the page, so a page shorter
 //            than 300 px fails as "cannot be read" rather than passing.
 //   Not checked here (C1 to C4 list them): the dark and light schemes for the header checks (default scheme only), the Tab after Enter into main, axe and the Nu checker, text spacing at 320 px, visual order after wrapping, the footer's language toggle, a throwing localStorage, and keyboard traps.
-// Usage: node scripts/rendered-check.mjs [--web <dir>] [--only reflow,zoom,csp,theme,contrast,lineheight,measure,glyphs,skip,header,keys] [--no-headers]
+// Usage: node scripts/rendered-check.mjs [--web <dir>] [--only reflow,zoom,csp,theme,contrast,lineheight,measure,glyphs,skip,header,keys,focus] [--no-headers]
 import { isMainModule } from './lib/entry-guard.mjs'; // by real path: a run through a junction or a symlink still runs
 import { fileURLToPath } from 'node:url';
 import { appendFileSync } from 'node:fs';
@@ -56,6 +56,13 @@ import { READING } from './lib/layout-tokens.mjs';
 import { parseColor } from './lib/contrast.mjs';
 import { reportField } from './lib/report-field.mjs';
 import { headerChecks, pressKey, pause, charCodesOf, langPath, englishOf } from './lib/rendered-header.mjs';
+import { spawnSync as spawnChildSync } from 'node:child_process';
+import { cpSync as copyFileTreeSync, mkdirSync as makeDir, existsSync as pathExists, writeFileSync as writeTextFile } from 'node:fs';
+// The one folder the switch-on copy makes is made and removed by this module (scripts/lib/temp-copy.mjs), outside this file's browser code.
+import { makeOwnFolder, removeOwnFolder } from './lib/temp-copy.mjs';
+import { tmpdir as osTmp } from 'node:os';
+import { join as joinPath, dirname as dirOf } from 'node:path';
+import { focusVisible, targetOk } from './lib/focus-visible.mjs';
 export { headerChecks, charCodesOf, langPath, englishOf } from './lib/rendered-header.mjs';
 
 export const ALL_CHECKS = ['reflow', 'zoom', 'csp', 'theme', 'contrast', 'lineheight', 'measure', 'glyphs', 'skip', 'header', 'keys', 'lang-url', 'm5', 'fragment'];
@@ -633,6 +640,308 @@ export function noteLine(notes) {
   return `NOTE rendered-check: the browser reported ${notes.length} message(s) about the response headers on ${new Set(notes.map(n => n.page)).size} page(s) that are not a CSP violation and do not fail this run: ${texts.join(' | ')}`;
 }
 
+// ---- The focus leg (WCAG 2.2 SC 2.4.7 and 2.5.8, the amount picker). Run only by --only focus, on a switch-on copy of the tracked tree.
+// Not in ALL_CHECKS: it builds a copy and presses real keys on the picker, so a plain run does not pay for it.
+export const LEG_CHECKS = ['focus'];
+const LEG_PAGES = [['en', '/top-up.html'], ['th', '/th/top-up.html']];
+
+// One line per control: FOCUS with its JSON when it passes, FAIL naming the reason when it does not.
+export function focusLine(r) {
+  if (r.focusVisible && r.targetOk) return 'FOCUS ' + JSON.stringify(r);
+  const why = [!r.focusVisible && 'no visible focus', !r.targetOk && 'target under 24 CSS px and no spacing exception'].filter(Boolean).join('; ');
+  return `FAIL focus ${r.lang} ${r.stage} ${r.control}: ${why}`;
+}
+
+// The switch-on copy: the tracked files only (as the picker tests copy them), built with KOLWEN_TOPUP=1 in the child's environment only.
+// Returns the folder to remove and the web folder to serve. The caller removes the folder in its finally.
+function switchOnCopy(root) {
+  const dir = makeOwnFolder(osTmp(), 'kolwen-focus-leg-');
+  const home = joinPath(dir, 'home');
+  makeDir(home);
+  writeTextFile(joinPath(home, 'empty.gitconfig'), '');
+  const env = { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, GIT_CONFIG_GLOBAL: joinPath(home, 'empty.gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
+  const listed = spawnChildSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', timeout: 60000, env });
+  if (listed.status !== 0) { removeOwnFolder(dir); throw new Error('git ls-files failed for the switch-on copy'); }
+  try {
+  for (const rel of listed.stdout.split('\0').filter(Boolean)) {
+    const from = joinPath(root, rel);
+    if (!pathExists(from)) continue;
+    const to = joinPath(dir, rel);
+    makeDir(dirOf(to), { recursive: true });
+    copyFileTreeSync(from, to);
+  }
+  } catch (e) {
+    removeOwnFolder(dir);
+    throw e;
+  }
+  const buildEnv = { ...env, KOLWEN_TOPUP: '1' };
+  delete buildEnv.KOLWEN_TOPUP_EU;
+  const built = spawnChildSync(process.execPath, ['--max-old-space-size=512', joinPath(dir, 'scripts/legal-pages.mjs'), '--write'], { encoding: 'utf8', timeout: 120000, cwd: dir, env: buildEnv });
+  if (built.status !== 0) { removeOwnFolder(dir); throw new Error('the switch-on build failed: exit ' + built.status); }
+  return { dir, web: joinPath(dir, 'web') };
+}
+
+// Runs in the page: the focused element, its focused and unfocused outline and shadow, and its box.
+function legFocusProbe() {
+  const el = document.activeElement;
+  if (!el || el === document.body) return null;
+  const read = () => { const c = getComputedStyle(el); return { outlineStyle: c.outlineStyle, outlineWidth: c.outlineWidth, outlineColor: c.outlineColor, boxShadow: c.boxShadow }; };
+  // The effective opacity: the product of this element's and every ancestor's computed opacity.
+  let opacity = 1;
+  for (let e = el; e; e = e.parentElement) opacity *= Number(getComputedStyle(e).opacity);
+  const focused = { focusVisible: el.matches(':focus-visible'), ...read(), opacity };
+  const r = el.getBoundingClientRect();
+  el.blur();
+  const unfocused = read();
+  el.focus();
+  return { tag: el.tagName.toLowerCase(), type: el.type || '', value: el.value !== undefined ? String(el.value) : '', text: (el.textContent || '').trim().slice(0, 40), action: el.getAttribute('data-action') || '', near: !!document.querySelector('[data-action="back"]') && el.parentElement === document.querySelector('[data-action="back"]').parentElement, box: { x: r.x, y: r.y, w: r.width, h: r.height }, focused, unfocused };
+}
+
+// Runs in the page: every visible control on the page's main column, and the index of the focused one, so the spacing exception drops only that control.
+function legTargetsProbe() {
+  const scope = document.querySelector('main') || document.body;
+  const els = [...scope.querySelectorAll('input:not([type=hidden]), button, a[href]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  const boxes = els.map(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  return { boxes, active: els.indexOf(document.activeElement) };
+}
+
+// Pure: the other controls, dropping only the one under test by its index (two controls on one box are still neighbours of each other).
+export const othersOf = (targets, active) => targets.filter((_, i) => i !== active);
+
+
+// The stops the design requires by Tab, by key, with the label a FAIL line names.
+const TAB_LABEL = { other: 'other amount', continue: 'Continue', confirm: 'Confirm', back: 'Back' };
+const keyOf = p => (p.type === 'text' ? 'other' : p.type === 'submit' ? 'continue' : p.action === 'back' ? 'back' : (p.tag === 'button' && p.near) ? 'confirm' : '');
+// One page, one language: Tab to the picker's radio group, walk every radio with real ArrowDown presses, Tab through the rest of the picker and submit, then Tab through the review to Confirm and Back.
+// Returns how many controls were judged. A control the arrows did not reach is a FAIL line, never a silent skip.
+async function legPage(page, lang, lines, failures, path) {
+  let judged = 0;
+  const keys = new Set();
+  const fail = line => { if (line.startsWith('FAIL')) failures.push({ page: path, lang, check: 'focus', detail: line }); };
+  const record = (stage, p, boxes) => {
+    const others = othersOf(boxes.boxes, boxes.active);
+    const control = p.type === 'radio' ? (p.value === 'other' ? 'other radio' : 'preset ' + p.value) : p.type === 'text' ? 'other amount' : (p.text || p.tag);
+    const r = { lang, stage, control, focusVisible: focusVisible(p.focused, p.unfocused), targetOk: targetOk(p.box, others) };
+    const line = focusLine(r);
+    lines.push(line);
+    fail(line);
+    judged++;
+    keys.add(keyOf(p));
+  };
+  const probe = () => page.evaluate(`(${legFocusProbe.toString()})()`);
+  const targets = () => page.evaluate(`(${legTargetsProbe.toString()})()`);
+  const radioValues = await page.evaluate(`(${legRadioValues.toString()})()`);
+  const reached = new Set();
+  let grouped = false;
+  for (let i = 0; i < 30; i++) {
+    await pressKey(page, 'Tab');
+    const p = await probe();
+    if (!p) continue;
+    if (p.type === 'radio') {
+      if (grouped) continue;
+      grouped = true;
+      reached.add(p.value);
+      record('picker', p, await targets());
+      // The group is one Tab stop: the arrow keys walk the rest, and each arrow press checks the radio it lands on.
+      const walk = arrowWalk(radioValues, p.value);
+      for (let k = 0; k < walk.presses; k++) {
+        await pressKey(page, 'ArrowDown');
+        const q = await probe();
+        if (q && q.type === 'radio') { reached.add(q.value); record('picker', q, await targets()); }
+      }
+      // Leave a preset checked, so Continue can submit: when the walk ends on Other, one more press returns to the radio Tab landed on, a preset.
+      if (walk.finalPress) await pressKey(page, 'ArrowDown');
+      continue;
+    }
+    record('picker', p, await targets());
+    if (p.type === 'submit' || (p.tag === 'button' && /continue/i.test(p.text))) { await pressKey(page, 'Enter'); break; }
+  }
+  for (const v of missingReach(radioValues, reached)) {
+    const line = `FAIL focus ${lang} picker ${v === 'other' ? 'other radio' : 'preset ' + v}: not reached by the arrow keys`;
+    lines.push(line);
+    fail(line);
+    judged++;
+  }
+  await pause(800);
+  let confirm = false, back = false;
+  for (let i = 0; i < 30 && !(confirm && back); i++) {
+    await pressKey(page, 'Tab');
+    const p = await probe();
+    if (!p || p.tag !== 'button') continue;
+    if (p.action === 'back') { if (back) continue; back = true; }
+    else if (p.near) { if (confirm) continue; confirm = true; }
+    else continue;
+    record('review', p, await targets());
+  }
+  for (const k of missingTab(['other', 'continue', 'confirm', 'back'], keys)) {
+    const line = `FAIL focus ${lang} ${k === 'other' || k === 'continue' ? 'picker' : 'review'} ${TAB_LABEL[k]}: not reached by Tab`;
+    lines.push(line);
+    fail(line);
+    judged++;
+  }
+  return judged;
+}
+
+// Pure: the expected values the arrow walk did not reach.
+export const missingReach = (expected, reached) => expected.filter(v => !reached.has(v));
+// Pure: the ArrowDown presses that walk one radio group from the radio Tab landed on, as the browser moves: the next radio in document order,
+// wrapping from the last to the first. The presses reach every other radio once. finalPress is true when the radio the walk ends on is Other,
+// so one more press returns to the landed radio, which is a preset wherever Other sits.
+export function arrowWalk(values, landed) {
+  const start = values.indexOf(landed);
+  if (start < 0) throw new RangeError('arrowWalk: ' + landed + ' is not a radio of the group');
+  const end = (start + values.length - 1) % values.length;
+  return { presses: values.length - 1, finalPress: values[end] === 'other' };
+}
+// Pure: the required Tab stops (by key) the walk did not reach.
+export const missingTab = (expected, reached) => expected.filter(k => !reached.has(k));
+
+// Runs in the page: the value of every radio in the amount group, in document order.
+function legRadioValues() {
+  return [...document.querySelectorAll('input[type=radio][name=amount]')].map(r => r.value);
+}
+
+// ---- Typing (the typing rows of section 6 of the amount picker design): the same leg, on a fresh load of each page after its walk.
+// Pure judge for the typing row that keeps focus and the caret in the amount field when typing selects Other: focus stays in the field, the caret stands
+// right after the character typed (not at the end of the text), the value is what was typed, and Other is checked. Returns the reasons it fails.
+export function judgeTyping34(s) {
+  const fails = [];
+  if (!s.focusIsField) fails.push("focus left the amount field");
+  if (s.selectionStart !== s.caretAfter || s.selectionEnd !== s.caretAfter) fails.push("caret at " + s.selectionStart + "-" + s.selectionEnd + ", expected " + s.caretAfter);
+  if (s.value !== s.expectedValue) fails.push("value " + JSON.stringify(s.value) + ", expected " + JSON.stringify(s.expectedValue));
+  if (!s.otherChecked) fails.push("Other is not checked");
+  return fails;
+}
+// Pure judge for the typing row that exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other.
+// The reads come from the browser (Accessibility.getPartialAXTree per radio). A radio not read, or read with no checked state, is a FAIL.
+export function judgeRadios41(reads, groupCount) {
+  const fails = [];
+  const others = reads.filter(r => r.value === "other").length;
+  if (others !== 1) fails.push("exactly one radio is Other, found " + others);
+  if (reads.length !== groupCount) fails.push("read " + reads.length + " radios of " + groupCount + " in the group");
+  const unread = reads.filter(r => r.role !== "radio" || r.checked === undefined).length;
+  if (unread) fails.push(unread + " radio(s) not read as a radio with a checked state");
+  for (const r of reads) {
+    if (r.checked === undefined) continue;
+    if (r.value === "other" && r.checked !== true) fails.push("Other is not checked in the accessibility tree");
+    if (r.value !== "other" && r.checked !== false) fails.push("preset " + r.value + " is checked in the accessibility tree");
+  }
+  return fails;
+}
+const TYPING_34 = "keeps focus and the caret in the amount field when typing selects Other";
+const TYPING_41 = "exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other";
+// One key press that types one character, through Input.dispatchKeyEvent, as the browser sees a key.
+async function typeKey(page, ch) {
+  await page.send("Input.dispatchKeyEvent", { type: "keyDown", key: ch, text: ch, unmodifiedText: ch });
+  await page.send("Input.dispatchKeyEvent", { type: "keyUp", key: ch });
+}
+async function typingPage(page, lang, lines, failures, path, url) {
+  await page.goto(url);
+  await pause(300);
+  const fail = (row, why) => { const line = "FAIL focus " + lang + " typing: " + row + ": " + why.join("; "); lines.push(line); failures.push({ page: path, lang, check: "focus", detail: line }); };
+  const pass = (row, state) => lines.push("FOCUS typing " + lang + " " + row + " " + JSON.stringify(state));
+  const radioValues = await page.evaluate(`(${legRadioValues.toString()})()`);
+  // Keeps focus and the caret in the amount field when typing selects Other: 19 typed, the preset chosen again, the caret set after the 1, then 5 typed there.
+  await page.goto(url);
+  await pause(300);
+  await page.evaluate(`document.getElementById("amount-other").focus()`);
+  await typeKey(page, "1"); await typeKey(page, "9");
+  await page.evaluate(`(() => { document.querySelector('input[name=amount][value="2000"]').click(); document.getElementById("amount-other").focus(); })()`);
+  await page.evaluate(`(() => { var f = document.getElementById("amount-other"); f.focus(); f.setSelectionRange(1, 1); })()`);
+  await typeKey(page, "5");
+  const s34 = await page.evaluate(`(() => { var f = document.getElementById("amount-other"); return { focusIsField: document.activeElement === f, selectionStart: f.selectionStart, selectionEnd: f.selectionEnd, value: f.value, otherChecked: !!document.querySelector('input[name=amount][value="other"]').checked }; })()`);
+  const state34 = { ...s34, caretAfter: 2, expectedValue: "159" };
+  const why34 = judgeTyping34(state34);
+  if (why34.length) fail(TYPING_34, why34); else pass(TYPING_34, state34);
+  // Keeps focus and the caret in the amount field when typing removes an error: Continue shows the error, then one character is typed inside the text.
+  await page.goto(url);
+  await pause(300);
+  await page.evaluate(`document.getElementById("amount-other").focus()`);
+  await typeKey(page, "1"); await typeKey(page, "9");
+  await pressKey(page, "Enter");
+  await pause(200);
+  const errorShown = await page.evaluate(`document.getElementById("amount-error") !== null`);
+  await page.evaluate(`(() => { var f = document.getElementById("amount-other"); f.focus(); f.setSelectionRange(1, 1); })()`);
+  await typeKey(page, "5");
+  const errorCaret = await page.evaluate(`(() => { var f = document.getElementById("amount-other"); return { focusIsField: document.activeElement === f, selectionStart: f.selectionStart, selectionEnd: f.selectionEnd, value: f.value, otherChecked: !!document.querySelector('input[name=amount][value="other"]').checked }; })()`);
+  const errorCaretState = { ...errorCaret, caretAfter: 2, expectedValue: "159" };
+  const errorGone = await page.evaluate(`document.getElementById("amount-error") === null`);
+  const errorCaretWhy = [...judgeTyping34(errorCaretState), ...(errorShown ? [] : ["no error was on show before the 5 was typed"]), ...(errorGone ? [] : ["the error was still on show after the 5 was typed"])];
+  const ERROR_CARET_ROW = "keeps focus and the caret in the amount field when typing removes an error";
+  if (errorCaretWhy.length) fail(ERROR_CARET_ROW, errorCaretWhy); else pass(ERROR_CARET_ROW, errorCaretState);
+  // Exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other: a fresh load, a preset chosen, typed once.
+  await page.goto(url);
+  await pause(300);
+  await page.evaluate(`(() => { document.querySelector('input[name=amount][value="2000"]').click(); document.getElementById("amount-other").focus(); })()`);
+  // Row 41: a preset chosen before, then typing selects Other; the browser reads every radio of the group.
+  await typeKey(page, "1");
+  const doc = await page.send("DOM.getDocument", { depth: 0 });
+  const { nodeIds } = await page.send("DOM.querySelectorAll", { nodeId: doc.root.nodeId, selector: "input[type=radio][name=amount]" });
+  const reads = [];
+  for (const nodeId of nodeIds) {
+    const { attributes } = await page.send("DOM.getAttributes", { nodeId });
+    const attrs = {};
+    for (let i = 0; i + 1 < attributes.length; i += 2) attrs[attributes[i]] = attributes[i + 1];
+    const { nodes } = await page.send("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false });
+    const node = nodes && nodes[0];
+    const prop = node && (node.properties || []).find(p => p.name === "checked");
+    const checked = prop ? (prop.value.value === true || prop.value.value === "true") : undefined;
+    reads.push({ value: attrs.value, role: node && node.role ? node.role.value : undefined, checked });
+  }
+  const why41 = judgeRadios41(reads, radioValues.length);
+  if (why41.length) fail(TYPING_41, why41); else pass(TYPING_41, reads);
+  return { radioValues };
+}
+// The focus leg: a copy of the tree, served, both languages. A language that throws is one FAIL line and the other language still runs.
+// The copy is removed in every case, even when the server's close rejects (the close error is rethrown after the removal).
+export async function focusLeg(browser, root, { makeCopy = switchOnCopy } = {}) {
+  const lines = [], failures = [];
+  const { dir, web } = makeCopy(root);
+  let server = null;
+  try {
+    server = await browser.serve(web, { headers: true });
+    for (const [lang, path] of LEG_PAGES) {
+      let page = null;
+      try {
+        page = await browser.newPage();
+        await page.setViewport(1024, 800);
+        await page.goto(server.origin + path);
+        await pause(300);
+        const judged = await legPage(page, lang, lines, failures, path);
+        await typingPage(page, lang, lines, failures, path, server.origin + path);
+        lines.push('COUNT focus ' + lang + ' ' + judged + ' controls judged');
+      } catch (e) {
+        const line = 'FAIL focus ' + lang + ' page: the leg threw, so its readings are missing: ' + reportField(String(e && e.message ? e.message : e)).slice(0, 160);
+        lines.push(line);
+        failures.push({ page: path, lang, check: 'focus', detail: line });
+      } finally {
+        if (page) await page.close().catch(() => {});
+      }
+    }
+  } finally {
+    try { if (server) await server.close(); }
+    finally { removeOwnFolder(dir); }
+  }
+  return { lines, failures };
+}
+
+// The page checks, and the focus leg when asked for it.
+export async function runChecks({ webDir, browser, checks, headers, root, focusOptions = {} }) {
+  const pageChecks = checks.filter(c => !LEG_CHECKS.includes(c));
+  const got = pageChecks.length ? await renderedChecks({ webDir, browser, checks: pageChecks, headers }) : { failures: [], measured: [], notes: [] };
+  if (checks.some(c => LEG_CHECKS.includes(c))) {
+    // A setup failure (the copy or its build) is one named focus FAIL beside the other findings, never a lost run.
+    try {
+      const leg = await focusLeg(browser, root, focusOptions);
+      for (const l of leg.lines) console.log(l);
+      got.failures.push(...leg.failures);
+    } catch (e) {
+      got.failures.push({ page: 'focus leg', lang: '-', check: 'focus', detail: 'the focus leg did not run: ' + reportField(String(e && e.message ? e.message : e)).slice(0, 160) });
+    }
+  }
+  return got;
+}
+
 // One line per browser start (each attempt), on stdout, and the same rows in the step summary when GITHUB_STEP_SUMMARY names a file. A write failure is reported on stderr only.
 let printedStarts = 0;
 function reportStarts() {
@@ -646,7 +955,7 @@ function reportStarts() {
 async function main() {
   const args = process.argv.slice(2);
   const take = name => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  if (args.includes('-h') || args.includes('--help')) { console.log('usage: node scripts/rendered-check.mjs [--web <dir>] [--only ' + ALL_CHECKS.join(',') + '] [--no-headers]\n  renders every page of web/ in a headless Chromium-family browser (on Windows the one inside WSL), in both languages: 320 px reflow, 200% text, no CSP violation, and the reading theme (ground, contrast per colour scheme, line heights, line length). KOLWEN_BROWSER names the binary.'); return; }
+  if (args.includes('-h') || args.includes('--help')) { console.log('usage: node scripts/rendered-check.mjs [--web <dir>] [--only ' + [...ALL_CHECKS, ...LEG_CHECKS].join(',') + '] [--no-headers]\n  renders every page of web/ in a headless Chromium-family browser (on Windows the one inside WSL), in both languages: 320 px reflow, 200% text, no CSP violation, and the reading theme (ground, contrast per colour scheme, line heights, line length). KOLWEN_BROWSER names the binary.'); return; }
   const known = new Set(['--web', '--only', '--no-headers', '-h', '--help']);
   const bad = args.find((a, i) => a.startsWith('-') && !known.has(a));
   if (bad) { console.error('unknown argument ' + bad); process.exitCode = 2; return; }
@@ -654,7 +963,7 @@ async function main() {
   const webDir = resolve(take('--web') ?? resolve(root, 'web'));
   const only = take('--only');
   const checks = only ? only.split(',') : ALL_CHECKS;
-  if (checks.some(c => !ALL_CHECKS.includes(c))) { console.error('--only takes ' + ALL_CHECKS.join(', ')); process.exitCode = 2; return; }
+  if (checks.some(c => !ALL_CHECKS.includes(c) && !LEG_CHECKS.includes(c))) { console.error('--only takes ' + [...ALL_CHECKS, ...LEG_CHECKS].join(', ')); process.exitCode = 2; return; }
   const route = findRoute();
   if (route.kind !== 'native' && route.kind !== 'wsl') {
     const msg = `${route.why}, so the rendered checks (${checks.join(', ')}) did not run here`;
@@ -667,7 +976,7 @@ async function main() {
   let browser;
   try { browser = await launchBrowser({ route }); } finally { reportStarts(); }
   try {
-    const { failures, measured, notes } = await renderedChecks({ webDir, browser, checks, headers: !args.includes('--no-headers') });
+    const { failures, measured, notes } = await runChecks({ webDir, browser, checks, headers: !args.includes('--no-headers'), root });
     for (const f of failures) console.log(failLine(f));
     if (notes.length) console.log(noteLine(notes));
     for (const m of measured.filter(x => x.check === 'fragment')) console.log('FRAGMENT ' + JSON.stringify({ page: m.page, width: m.width, hash: m.hash ?? null, error: m.error ?? null, step: m.step ?? 'landing', restored: m.restored ?? null, afterPageshow: m.afterPageshow ?? null, keptHref: m.keptHref ?? null, before: m.before && { scrollY: Math.round(m.before.scrollY), max: Math.round(m.before.max), target: m.before.target === null ? null : Math.round(m.before.target) } }));
