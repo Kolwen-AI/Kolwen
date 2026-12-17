@@ -59,6 +59,7 @@ What the picker needs that does not exist:
 1. The purchase limit, read from the billing service once the service gives it. The page does not compute the limit.
 2. The quote: the total, the tax and the credit for one amount and one place (section 4.4). The page asks for it; nothing answers yet.
 3. A checkout hand-off. The confirm button calls `startCheckout` (section 4.3). It is a stub until the provider's checkout is wired, and it sends nothing until then.
+4. The state after payment: what the page shows and does once a purchase is paid. Today the review stays on the page with Confirm live, and "Nothing has been charged" would be false to a buyer who has paid. It needs its own code from the service (an order that is already paid), its own sentence and its own screen. It is owed before the checkout is wired.
 
 The picker itself needs no account surface; whose account receives the credit is part of the hand-off and the billing service's design. Auto-reload and the monthly cap need an account surface; neither is designed here.
 
@@ -87,14 +88,17 @@ Before the page switch is turned on, each of these is done. The first is done be
 | Other valid, limit unknown | Other is selected and the amount is shown as a dollar amount. The page shows no upper bound and no number for the limit. | Continue, or change the amount or preset. The billing service checks the purchase limit and can refuse (see Server refusing). |
 | Other valid, limit known | Other is selected and the amount is shown as a dollar amount. The page has the limit and the amount is within it. | Continue, or change the amount or preset. |
 | Other above the limit, or longer than the bound | An inline error under the field: the above-limit message (`topup.error.limit`), shown whether or not the limit is known. The field is marked invalid and the error is tied to the field. | Lower the amount, or choose a preset within the limit, which removes the error and keeps the text. Changing the text removes the error. Continue stays blocked while Other is selected and the text fails the rules. |
+| Two or more fields in error | Continue shows the error of every field that has one, each tied to its field, and moves focus to the first. | Correct each field. |
 | No country chosen | The country field stands above the amounts. The total's place says "Choose your country to see the total to pay." | Choose a country. Continue asks for it, with an error tied to the field. |
-| Postal code needed | For a country that uses one (section 3.6), the postal code field shows under the country. | Type the code. Continue asks for it while it is empty. |
+| Postal code needed | For a country that uses one (section 3.6), the postal code field shows under the country. A change of country empties it. | Type the code. Continue asks for it while it is empty. |
+| A country chosen, no amount | The total's place says "Choose an amount to see the total to pay." | Choose an amount. |
+| Place refused by the service | The refused-country or the refused-code message stands at its field, is tied to it, and is announced once without moving focus. | Choose another country, or correct the code. |
 | Total being worked out | The place of the total says "Working out the total." The figures of an earlier choice are gone at once. | Wait, or change the choice. |
 | Total shown | The figures of section 3.6, from the quote. | Continue, or change the choice. |
 | No total | "We could not work out the total. Nothing has been charged. Try again." No figure is shown, not even an old one. | Continue asks for the quote again. The review page does not open without a quote. |
 | Review shown | The review page: the figures of the quote, the credit, the expiry "Credit expires 12 months after purchase.", the estimate line, and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the choice. |
-| Confirm pressed | The button stays enabled and keeps focus. The status region says "Opening the payment." A second press does nothing. | Wait. |
-| Server refusing | The message for the refusal stands under the buttons, in a region that announces it. The button works again. Nothing has been charged. | Confirm again, or go back. The page never sends again on its own. |
+| Confirm pressed | The button stays enabled and keeps focus. The status region says "Opening the payment." A second press does nothing, and neither does Back until the answer comes or the time limit ends (section 3.7). | Wait. |
+| Server refusing | The message for the refusal stands under the buttons, in a region that announces it. The button works again. Nothing has been charged. | Go back: Continue asks for a new quote. Confirm again sends the same order id. The page never sends again on its own. |
 | The total has changed | The new figures replace the old ones, and the page says "The total has changed. Check it, then confirm again." | Confirm the new total, or go back. |
 
 Removed from the first draft: every state that rested on the monthly cap, including "cap unknown, or $0" and "other above the cap". The monthly cap does not bound Other.
@@ -109,8 +113,8 @@ Each text below becomes a key in both language files, following the rule in `CON
 - Server-refused message: **"We could not use this amount. Choose again."**
 - Malformed-entry message, shown as the field error: **"Enter whole dollars, for example 50."**
 - Submitting status: **"Opening the payment."**
-- Country and postal code: **"Country"** and **"ZIP or postal code"**; the errors **"Choose your country."** and **"Enter your ZIP or postal code."**
-- The place of the total: **"Choose your country to see the total to pay."**, **"Working out the total."**, **"We could not work out the total. Nothing has been charged. Try again."**
+- Country and postal code: **"Country"** and **"ZIP or postal code"**; the errors of an empty field **"Choose your country."** and **"Enter your ZIP or postal code."**; the errors of a place the service refuses **"We do not sell credit in this country. Choose another country."** and **"We do not recognise this code. Check it."**
+- The place of the total: **"Choose your country to see the total to pay."**, **"Choose an amount to see the total to pay."**, **"Working out the total."**, **"We could not work out the total. Nothing has been charged. Try again."**
 - The refused hand-off: **"We could not open the payment. Nothing has been charged. Try again."**
 - The changed total: **"The total has changed. Check it, then confirm again."**
 - Without the script: **"This page needs JavaScript to work out the total and open the payment."**
@@ -154,23 +158,23 @@ Proposed key names, under the `topup` group: `topup.legend`, `topup.other`, `top
 
 Each item cites the WCAG 2.2 success criterion by its own number and name.
 
-- **1.3.1 Info and Relationships.** The four presets and Other are one radio group: a `fieldset` with a `legend` ("Amount", from `topup.legend`), each choice a `radio` input with its own `label`. The amount field is a `label`ed text input placed after Other. On the review page, the three facts are a list.
+- **1.3.1 Info and Relationships.** The four presets and Other are one radio group: a `fieldset` with a `legend` ("Credit to buy", from `topup.legend`), each choice a `radio` input with its own `label`. The amount field is a `label`ed text input placed after Other. On the review page, the facts are a list: four lines outside the United States, five inside it.
 - **1.4.1 Use of Color.** The chosen state is shown by a filled indicator and by the native radio mark, not by colour alone. An error is shown by text, not by a red border alone.
 - **1.4.3 Contrast (Minimum).** Text in the picker, the review page, the minimum message, the EU line and the errors meets 4.5:1 against its ground in both colour schemes.
 - **1.4.11 Non-text Contrast.** The chosen indicator and the input's border meet 3:1 against their background.
 - **2.1.1 Keyboard.** Tab enters the group on the checked choice, or on the first choice while none is checked. The arrow keys move the selection within the group. Tab leaves the group. Every action works from the keyboard without a pointer.
-- **2.4.3 Focus Order.** On the picker: the country, the postal code when it shows, the group (legend, then choices in order, then the amount field), the Continue button, then the page's next content. When the review page opens, focus moves to its heading. On the review page the focus order is Confirm, then Back. The reading order is the three facts, Confirm, Back, then the EU line when its switch is on, so the row of buttons keeps its place whether or not the line shows.
+- **2.4.3 Focus Order.** On the picker: the country, the postal code when it shows, the group (legend, then choices in order, then the amount field), the Continue button, then the page's next content. When the review page opens, focus moves to its heading. On the review page the focus order is Confirm, then Back. The reading order is the list of facts, the estimate line, Confirm, Back, then the EU line when its switch is on, so the row of buttons keeps its place whether or not the line shows.
 - **2.4.7 Focus Visible.** Every focused control shows a visible focus indicator.
 - **2.4.11 Focus Not Obscured (Minimum).** A focused control is not hidden by the page's sticky elements, if the page has any.
 - **2.5.8 Target Size (Minimum).** Each radio choice and button is at least 24 by 24 CSS pixels, or meets the spacing exception.
 - **3.2.1 On Focus.** Focus on any control, the amount field included, changes no selection and submits nothing.
 - **3.2.2 On Input.** Choosing a preset or Other never submits, and never moves focus to a different control. The amount field is always reachable by Tab, so choosing Other does not move focus into it. Typing into the amount field selects Other and clears any preset. It does not submit, and it moves neither focus nor the caret.
-- **3.3.1 Error Identification.** Each error is text. It stands under the field or the group it belongs to, is tied to it by `aria-describedby`, and that field or group is marked invalid.
+- **3.3.1 Error Identification.** Each error is text. It stands under the field or the group it belongs to, is tied to it by `aria-describedby`, and that field or group is marked invalid. When two fields are in error, both errors show.
 - **3.3.2 Labels or Instructions.** The minimum is stated before input, in the instruction text tied to the group. The amount field's instruction says that typing an amount selects Other.
 - **3.3.3 Error Suggestion.** The error gives the way out: the minimum error says the minimum; the above-limit error says to choose a lower amount.
 - **3.3.4 Error Prevention (Legal, Financial, Data).** The design uses the Confirmed form: a review page with a confirm control comes before the hand-off, and the customer can go back and correct the amount.
 - **4.1.2 Name, Role, Value.** Each radio has an accessible name, its role, and its checked value. The amount field has its name, its instruction, and its error through `aria-describedby`, pointing at their `id`s. While a preset is selected, the field carries no error and is not marked invalid.
-- **4.1.3 Status Messages.** The place of the total, the sending status and the server's refusal are each a live region that is in the page from the start, and their text changes without moving focus. The error that choosing Other shows over kept text is announced the same way, because focus stays on the radio.
+- **4.1.3 Status Messages.** The place of the total, the sending status and the server's refusal are each a live region that is in the page from the start, and their text changes without moving focus. The error that choosing Other shows over kept text is announced the same way, because focus stays on the radio. So is the error of a place the service refuses, because focus may be anywhere by then.
 
 ### 3.5 The EU line
 
@@ -190,7 +194,7 @@ The credit is the amount the customer chooses. Tax, where there is any, is on to
 | Where the buyer is | On the first screen, once an amount and a place are chosen | On the review page |
 |---|---|---|
 | Outside the United States | "Total to pay: $23.80", "Tax included: $3.80", "Credit you get: $20.00" | The same three figures |
-| In the United States | "Price before tax: $20.00", "Tax is added before you pay." | "Price before tax: $20.00", "Tax: $1.78", "Total to pay: $21.78", "Credit you get: $20.00" |
+| In the United States | "Price before tax: $20.00", "Tax is added and shown before you pay." | "Price before tax: $20.00", "Tax: $1.78", "Total to pay: $21.78", "Credit you get: $20.00" |
 
 **Where the country comes from.** The buyer says it. The page does not look up an address, guess from one or keep the answer after the visit. No country is preselected. The list is the provider's list of countries open to sales, without Japan, where nothing is offered. The names come from the browser, in the page's language; the code is what is sent.
 
@@ -206,7 +210,7 @@ The credit is the amount the customer chooses. Tax, where there is any, is on to
 
 A United States code that does not exist (00000) also gave a tax of $0.00, with no error. So a tax of zero is not proof that no tax is due, and the service has to say whether the place was recognised (section 4.4). The page shows "Tax: $0.00" only on that word.
 
-**While no figure is there.** The page shows a sentence, never a figure: not zero, not the figures of an earlier choice, not the credit as if it were the total. The review page opens only on a quote for exactly the choice on the screen. An answer that comes back for an earlier choice is dropped.
+**While no figure is there.** The page shows a sentence, never a figure: not zero, not the figures of an earlier choice, not the credit as if it were the total. The review page opens only on a quote for exactly the choice on the screen. An answer that comes back for an earlier choice is dropped. One exception: while the buyer types in the amount field the place of the total is empty, because typing adds no text to a live region.
 
 **A quote is an estimate.** The provider calls the tax of a preview estimated, and makes no promise that its checkout will show the same total. The review page says where the final total stands. If the service finds another total when it makes the transaction, it opens nothing: it returns the new quote, and the buyer confirms again.
 
@@ -216,13 +220,14 @@ A United States code that does not exist (00000) also gave a tax of $0.00, with 
 
 ### 3.7 One press, one purchase
 
-- Confirm is not disabled while a purchase is being sent. A disabled button loses focus and gives no reason. The second press is ignored instead, and the status says what is happening.
+- Confirm is not disabled while a purchase is being sent. A disabled button loses focus and gives no reason. The second press is ignored instead, and the status says what is happening. Back is ignored too while a purchase is being sent, so one decision cannot become a second order.
+- The hand-off has a time limit, as the quote has, so it always ends in an answer. An answer that comes after the limit is dropped and opens nothing. A refusal drops the quote, so Back and Continue ask for a new one.
 - Each time the review page opens, the page makes one new order id and sends it with every press of that review. The service makes one transaction for one order id and returns that same transaction to every later request.
 - The page's half is a courtesy. The service's half is the protection.
 - The provider's test system, on one transaction made by a server (read 2026-12-17, with a test card):
   - Its checkout opened twice in a row: one checkout, one transaction.
   - Two presses on the provider's own Pay button: one captured payment.
-  - Opened again after it was paid: no way to pay. The buyer reads "Your transaction has been completed successfully.", and the provider's service answers 409, `already-paid`, "Transaction has already been paid."
+  - Opened again after it was paid: no way to pay. The buyer reads "Your transaction has been completed successfully.", and the provider's service answers 409, `already-paid`, "Transaction has already been paid." An older completed transaction, opened again, shows the buyer only "Page Not Found". So the page needs its own words for a paid order (section 2).
   - Not tested: two browsers paying the same open transaction at the same moment.
 - The provider's checkout lets the buyer change the country, the quantity and a discount code of an open transaction. In that test the total went from $10.70 to $11.90 when the buyer chose another country. So the service fixes the quantity at one, and grants credit from what the completed transaction says, never from the quote.
 
@@ -261,7 +266,7 @@ The confirm button calls one named function:
 - `orderId`: the id the page made when this review opened (section 3.7).
 - `quoteId`: the id of the quote on the screen. The service knows its amount, place and total; the page sends no money value here.
 
-It resolves to `{ ok: true }`, or to `{ ok: false, code }`. The code `quote_changed` comes with a new `quote`. Every other code shows the refused hand-off message.
+It resolves to `{ ok: true }`, or to `{ ok: false, code }`. The code `quote_changed` comes with a new `quote`. For a quote that has expired the service answers `quote_changed` with a fresh one, or any other code. Every other code shows the refused hand-off message, and the page drops the quote. A code for an order that is already paid is owed before the checkout is wired (section 2): the refused hand-off message must never be shown for it.
 
 Until the provider's checkout is wired, the function is a stub. It sends nothing, resolves to `{ ok: false, code: 'not_open' }`, and the page says that the payment could not be opened and nothing was charged.
 
@@ -281,10 +286,9 @@ The page sends:
 { "quote_id": "q_1", "amount_minor": 2000, "currency": "USD", "country": "DE", "credit_minor": 2000, "tax_minor": 380, "total_minor": 2380, "place_known": true }
 ```
 
-- The page accepts a quote only when every field has its type, the money values are safe integers of zero or more, the amount, currency and country are the ones it asked for, `credit_minor` equals the amount, and `place_known` is true. Anything else is "no total".
+- The page accepts a quote only when every field has its type, the money values are safe integers of zero or more, the amount, currency and country are the ones it asked for, `credit_minor` equals the amount, `total_minor` equals `amount_minor` plus `tax_minor`, and `place_known` is true. Anything else is "no total". The sum is a check on whole numbers: it catches a tax taken out of the price instead of added to it. No figure on the page comes from it.
 - `place_known` is true only when the service has itself recognised the place. The provider does not say so (section 3.6).
-- A refusal is `{ "code": "..." }`, with any status but 200. The codes are those of section 4.2 and two more: `country_not_offered` and `postal_code_unknown`. The first shows the "choose your country" error, the second the postal code error, each at its field. Every other code shows "no total", because the page has already checked the amount.
-- Not built yet: those two errors are announced when the service sends them. Focus is elsewhere then, so a screen reader may miss them today.
+- A refusal is `{ "code": "..." }`, whatever its status. The codes are those of section 4.2 and two more: `country_not_offered` and `postal_code_unknown`. The first shows the refused-country error, the second the refused-code error, each at its field and announced. Every other code shows "no total", because the page has already checked the amount.
 - The service keeps no record of the place from a quote that is not bought.
 - The route owes a rate limit before it is switched on, because each request makes one at the provider.
 
@@ -381,6 +385,14 @@ For the total and the one purchase, in sections 3.6, 3.7 and 4.4:
 63. `'shows the new figures when the total has changed, and sends nothing by itself'`
 64. `'announces the error that choosing Other shows over kept text'`
 65. `'does nothing on Continue before the script runs, and says why when scripts are off'`
+66. `'ignores Back while a purchase is being sent, and ends the sending at the time limit'`
+67. `'drops an answer to the hand-off that comes after the time limit'`
+68. `'refuses a quote whose total is not the amount plus the tax'`
+69. `'asks for a new quote after a refusal of the hand-off'`
+70. `'empties the postal code when the country changes'`
+71. `'announces the error of a place the service refuses, once and without moving focus'`
+72. `'asks for an amount in the place of the total when a country is chosen and no amount is'`
+73. `'shows the error of each field in error on Continue, with focus on the first'`
 
 ## 7. Decisions
 
