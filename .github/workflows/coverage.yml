@@ -1,7 +1,7 @@
 name: Coverage
 
 # REPORT-ONLY. Publishes one thing: a Cobertura line-coverage report that GitHub's
-# built-in code coverage renders on the pull request. It gates NOTHING -- no threshold, no
+# built-in code coverage renders. It gates NOTHING -- no threshold, no
 # --test-coverage-* flag, and this workflow is never a required check (a coverage number
 # nothing enforces is a diagnostic; the retired 80% mandate is the standing proof that a
 # mandated number teaches agents mandates are decorative). Node's coverage flag is
@@ -20,7 +20,7 @@ name: Coverage
 #
 # cancel-in-progress: TRUE -- the upload is atomic per report: a killed run leaves the
 # PRIOR report standing (stale, never corrupt), the same class as codeql.yml. The
-# comparison baseline comes from the push-to-main run, so both triggers are needed.
+# push-to-main run is the comparison baseline; a run by hand reports the branch it is started on.
 #
 # NAMED DIVERGENCES FROM THE CANON (templates/published-code/.github/workflows/coverage.yml,
 # blob c193fc16d05e), each with its reason where it lives:
@@ -47,6 +47,8 @@ name: Coverage
 #      (7 s there and on 9ad455f; the factor is 17); merge and convert 1 each (0 s on run 9ad455f):
 #      15 + 10 + 2 + 1 + 1 = 29; plus 3 minutes for checkout, setup-node and the upload step (2 s,
 #      1 s and 9 s on run 9ad455f), which has no clock of its own: 32.
+#   5. TRIGGERS. The canon also runs on a pull request. Here it runs on a push to main and by hand: the job took 971 s and 629 s on two pull
+#      requests, was the last check to finish on one, and gates nothing. A pull request no longer shows the coverage figure or the covered lines.
 #
 # Every step after the checkout is gated on .github/workflows/ci.yml existing (always true in
 # this repo; the canon's gate on scripts/test.mjs is named divergence 1).
@@ -54,8 +56,7 @@ name: Coverage
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -78,8 +79,6 @@ jobs:
           # This job pushes nothing, so the workflow token has no business staying in .git/config for the
           # rest of the job, readable by every later step (SKILL-REPO-PATTERN.md, Layer 5).
           persist-credentials: false
-          # The PR HEAD commit, not the merge commit, so coverage line numbers map onto the diff.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Set up Node
         if: hashFiles('.github/workflows/ci.yml') != ''
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -123,10 +122,8 @@ jobs:
         if: hashFiles('.github/workflows/ci.yml') != ''
         timeout-minutes: 1
         run: node .github/scripts/lcov-to-cobertura.mjs coverage/lcov.info coverage/cobertura.xml
-      # A fork PR's token cannot write code-quality, so it is skipped there (the action would
-      # skip it too; guarding here avoids spinning the step up at all).
       - name: Upload coverage report
-        if: hashFiles('.github/workflows/ci.yml') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        if: hashFiles('.github/workflows/ci.yml') != ''
         uses: actions/upload-code-coverage@2b21a77928be8d5168c2b9581a67f2adbebacc52 # v1.4.4
         with:
           file: coverage/cobertura.xml

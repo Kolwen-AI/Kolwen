@@ -7,6 +7,9 @@ name: CI
 # a tree scan), `clone-test` (the decap battery's label source of truth and its self-test),
 # `secret-scan` (the house scanner's own tests, then the scan), `rendered` (the 320 px reflow and 200% text checks in a real headless browser),
 # `windows-tools` (three PowerShell 5.1 witnesses, run on Windows: cr-verify, kw-merge and the CLI surface witness) and `lockfile-install` (`npm ci --ignore-scripts`, proving the lock installs). `all-green` needs all eight and is the stable required context either way.
+#
+# Named: two jobs run on fewer Node lines than the house's matrix rule (every LTS line). `rendered` runs on Node 24 alone, and `surface` runs on Node 24
+# alone on a pull request and on 22, 24 and 26 on main: with all lines, two pull requests took 68 and 72 runner minutes and waited 16.2 and 12.7 minutes.
 
 on:
   push:
@@ -70,7 +73,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
+        # A pull request runs Node 24 alone: one took 464 s on 22 and 279 s on 26 beside 366 s on 24. main runs all three after the merge.
+        node: ${{ fromJSON(github.event_name == 'pull_request' && '[24]' || '[22, 24, 26]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30 # run cf9edd3 (one run): the job took 753 s on 22, 263 s on 24 and 343 s on 26. Clocks: 10 s setup + 600 s shared step + 900 s page-claims = 1510 s, inside 1800 s
     steps:
@@ -107,7 +111,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [22, 24, 26]  # the LTS lines in Active or Maintenance (the Node.js Release WG schedule.json)
+        # One line: the runner's Chrome draws the page and Node only drives it. Each of three lines took 358 to 503 s on two pull requests.
+        node: [24]
     runs-on: ubuntu-latest
     # Clocks sized 2026-12-02 from 60 completed ci.yml runs of Kolwen-AI/Kolwen (main and pull requests) on GitHub-hosted ubuntu-latest runners: 121 rendered jobs with a node suffix, node 22 n 40, node 24 n 40, node 26 n 41 (17 older runs carry no node suffix and are not counted). Re-derive: list the completed runs (GET /repos/Kolwen-AI/Kolwen/actions/workflows/ci.yml/runs?status=completed&per_page=60), read each run's jobs (GET /actions/runs/<id>/jobs), keep the jobs named rendered; a job's or a step's seconds are its completed_at minus started_at.
     # Job seconds, min / median / max: node 22 340 / 427.5 / 527, node 24 355 / 435.5 / 533, node 26 336 / 410 / 531.
