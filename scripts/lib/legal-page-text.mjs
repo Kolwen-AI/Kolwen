@@ -2,6 +2,7 @@
 //
 // Everything a page shows is one of three things: a source passage shown as written, a pending line standing in for a held passage, or
 // a line below. Nothing below states a legal conclusion: each line is a status, a fact the repository backs, or a pending line.
+// One exception, by name: the refund page's R7-CREDIT gives the refund rules for bought credit, in words written for that page by the legal review, under the pending marker.
 // Every pending line begins with the counsel-pending marker of its language, and render() refuses a pending row that does not.
 
 export const MARK_EN = '[pending legal review]';
@@ -97,7 +98,7 @@ export const PENDING_LINES = [
   },
 ];
 
-// The refund page: rows in order. kind 'text' is a statement shown as written; kind 'pending' is a pending line whose content is a status.
+// The refund page: rows in order. kind 'text' is a statement shown as written; kind 'pending' is a pending line whose content is a status (R7-CREDIT alone gives a draft rule, as the header says).
 // A row with `from` (the first eight words of a TERMS.md passage) IS that passage: its English is the passage's text and it follows the passage's hold,
 // so the refund page cannot keep promising what the terms page no longer says. `en` then records the wording the Thai `th` was written against.
 export const REFUND_ROWS = [
