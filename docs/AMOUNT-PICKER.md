@@ -132,7 +132,7 @@ EU line, shown under the confirm button only while its switch is on. The key's v
 
 The line's wording passes a legal review before it ships. Nothing more about withdrawal law is stated in this document.
 
-Proposed key names, under the `topup` group: `topup.legend`, `topup.other`, `topup.other-hint`, `topup.minimum`, `topup.error.minimum`, `topup.error.limit`, `topup.error.refused`, `topup.error.format`, `topup.status.sending`, `topup.review.pay`, `topup.review.credit`, `topup.review.expiry`, `topup.review.confirm`, `topup.eu.line`.
+Proposed key names, under the `topup` group: `topup.legend`, `topup.other`, `topup.other-hint`, `topup.minimum`, `topup.error.minimum`, `topup.error.limit`, `topup.error.refused`, `topup.error.format`, `topup.status.sending`, the `topup.total.*` keys, `topup.review.estimate`, `topup.review.expiry`, `topup.review.confirm`, `topup.eu.line`.
 
 ### 3.3 Money
 
@@ -219,7 +219,12 @@ A United States code that does not exist (00000) also gave a tax of $0.00, with 
 - Confirm is not disabled while a purchase is being sent. A disabled button loses focus and gives no reason. The second press is ignored instead, and the status says what is happening.
 - Each time the review page opens, the page makes one new order id and sends it with every press of that review. The service makes one transaction for one order id and returns that same transaction to every later request.
 - The page's half is a courtesy. The service's half is the protection.
-- In the provider's test system a completed transaction refuses a change through the API: "Invalid attempt to change status from 'completed' to 'billed'" (read 2026-12-17).
+- The provider's test system, on one transaction made by a server (read 2026-12-17, with a test card):
+  - Its checkout opened twice in a row: one checkout, one transaction.
+  - Two presses on the provider's own Pay button: one captured payment.
+  - Opened again after it was paid: no way to pay. The buyer reads "Your transaction has been completed successfully.", and the provider's service answers 409, `already-paid`, "Transaction has already been paid."
+  - Not tested: two browsers paying the same open transaction at the same moment.
+- The provider's checkout lets the buyer change the country, the quantity and a discount code of an open transaction. In that test the total went from $10.70 to $11.90 when the buyer chose another country. So the service fixes the quantity at one, and grants credit from what the completed transaction says, never from the quote.
 
 ## 4. The server-side minimum check, as a contract
 
@@ -278,7 +283,8 @@ The page sends:
 
 - The page accepts a quote only when every field has its type, the money values are safe integers of zero or more, the amount, currency and country are the ones it asked for, `credit_minor` equals the amount, and `place_known` is true. Anything else is "no total".
 - `place_known` is true only when the service has itself recognised the place. The provider does not say so (section 3.6).
-- Refusals use the codes of section 4.2, and two more: `country_not_offered` and `postal_code_unknown`. The first shows the "choose your country" error, the second the postal code error, each at its field.
+- A refusal is `{ "code": "..." }`, with any status but 200. The codes are those of section 4.2 and two more: `country_not_offered` and `postal_code_unknown`. The first shows the "choose your country" error, the second the postal code error, each at its field. Every other code shows "no total", because the page has already checked the amount.
+- Not built yet: those two errors are announced when the service sends them. Focus is elsewhere then, so a screen reader may miss them today.
 - The service keeps no record of the place from a quote that is not bought.
 - The route owes a rate limit before it is switched on, because each request makes one at the provider.
 
