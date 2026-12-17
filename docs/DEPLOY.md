@@ -163,9 +163,9 @@ pull request's `Workers Builds: kolwen` check rather than assumed.
 version is held for seven days before Dependabot opens a pull request for it. The hold covers version
 updates only; a security update is not held back. Dependabot opens a pull request that
 edits `package.json` and the lockfile, and CI runs on it. Only a lone `wrangler` patch or minor bump
-merges by itself, once the checks the `main` ruleset requires have passed (`.github/workflows/dependabot-auto-merge.yml`); **the maintainer
-reviews and merges every other bump**, and the pull request is assigned to the
-maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
+merges by itself, once the checks the `main` ruleset requires have passed (`.github/workflows/dependabot-auto-merge.yml`); **every other patch or
+minor bump merges after the checks pass and a review, by an AI agent under the maintainer's rules, leaves no finding open; a
+major bump waits for the maintainer**. The pull request is assigned to the maintainer so it is seen. Dependabot has opened npm pull requests since 2026-09-28.
 
 **The maintainer's rule.** A lone `wrangler` patch or minor bump merges with no person's press once the required checks pass, a security update included. A major bump always waits for a person, a security update included. The seven-day hold does not apply to a security update, so a patch or minor security release can merge within hours of its publication. A merge made this way starts no push run, so its checks are those of its pull request. A pull request this workflow armed is disarmed when its condition stops holding.
 
