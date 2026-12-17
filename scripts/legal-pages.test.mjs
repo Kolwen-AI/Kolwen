@@ -10,7 +10,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reEscape } from './lib/re-escape.mjs';
 import { READING } from './lib/layout-tokens.mjs';
-import { sectionIds, headingText } from './lib/legal-render.mjs';
+import { sectionIds, sectionIdsFor, headingText } from './lib/legal-render.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 
 // CodeRabbit 4638814826: a slug collision fails the render. A positional suffix would give a later heading a new fragment, and a heading inserted above would move an existing one.
@@ -53,6 +53,13 @@ test('K-169: the English and Thai page of one document give each section the sam
     const en = k169H2(readFileSync(join(K169_WEB, k169File(path, 'en')), 'utf8')).map(h => h.id);
     const th = k169H2(readFileSync(join(K169_WEB, k169File(path, 'th')), 'utf8')).map(h => h.id);
     assert.deepEqual(th, en, `${path}: the Thai section ids are the English ones`);
+  }
+});
+
+test('the four old fragments of the two former /terms sections all land on Subscriptions and credits, in both languages', () => {
+  for (const lang of ['en', 'th']) {
+    const out = sectionIdsFor('/terms', lang, '<main><h2>Subscriptions and credits</h2></main>');
+    assert.deepEqual([...out.matchAll(/<span id="([^"]+)">/g)].map(m => m[1]), ['s-6', 's-9', 'keys-subscriptions-and-credits', 'limits-on-keys'], lang);
   }
 });
 
@@ -195,21 +202,21 @@ test('an HTML comment is structure: removed whole across lines, including one th
   assert.deepEqual(c.items.filter(i => i.kind === 'passage').map(i => i.text), ['A', 'B', 'C']);
 });
 
-test('refund rows R1 and R2 are the TERMS.md passages: a changed passage is reported, and a held passage becomes a pending line on the refund page', () => {
+test('refund row R2 is the TERMS.md passage: a changed passage is reported, and a held passage becomes a pending line on the refund page', () => {
   const i = inputs();
-  const changed = renderPages({ ...i, terms: i.terms.replace('refunded in full within 14 days', 'refunded in full within 30 days') });
-  assert.match(changed.problems.join('\n'), /refund row R1: the TERMS\.md passage changed/);
-  assert.match(docEn(changed.pages['web/refund.html']), /within 30 days/, 'the refund page follows the terms page');
+  const changed = renderPages({ ...i, terms: i.terms.replace('unused credits at the price paid', 'unused credits at half the price paid') });
+  assert.match(changed.problems.join('\n'), /refund row R2: the TERMS\.md passage changed/);
+  assert.match(docEn(changed.pages['web/refund.html']), /at half the price paid/, 'the refund page follows the terms page');
   const gone = renderPages({ ...i, terms: i.terms.replace('**By Kolwen without cause.** Kolwen refunds', '**Without cause.** Kolwen refunds') });
   assert.match(gone.problems.join('\n'), /refund row R2 names a TERMS\.md passage that is not there/);
-  const R1 = REFUND_ROWS[0].from;
-  const held = renderPages({ ...i, holds: { ...holds, holds: [...holds.holds, { file: 'TERMS.md', anchor: R1, reason: 'awaits counsel' }] } });
+  const R2 = REFUND_ROWS[0].from;
+  const held = renderPages({ ...i, holds: { ...holds, holds: [...holds.holds, { file: 'TERMS.md', anchor: R2, reason: 'awaits counsel' }] } });
   assert.deepEqual(held.problems, []);
   const doc = docEn(held.pages['web/refund.html']);
-  assert.ok(!doc.includes('refunded in full within 14 days'), 'a held passage is not promised on the refund page');
-  assert.equal(count(doc, 'class="t"'), 2);
+  assert.ok(!doc.includes('unused credits at the price paid.'), 'a held passage is not promised on the refund page');
+  assert.equal(count(doc, 'class="t"'), 1);
   assert.equal(count(doc, 'class="pending"'), 9);
-  assert.match(held.report.join('\n'), /refund rows 10 passages = 2 shown as written \+ 8 pending lines/);
+  assert.match(held.report.join('\n'), /refund rows 9 passages = 1 shown as written \+ 8 pending lines/);
 });
 
 test('the pages carry no raw {{token}}, no marker-less pending line, and nothing a production page must not have', () => {
@@ -232,10 +239,10 @@ test('the pages carry no raw {{token}}, no marker-less pending line, and nothing
   }
 });
 
-test('the refund page shows R1 to R9 and the bought-credit row: three statements and seven pending lines, and the 7-day clause as one pending line while it is not in force', () => {
+test('the refund page shows R2 to R9 and the bought-credit row: two statements and seven pending lines, and the 7-day clause as one pending line while it is not in force', () => {
   const { pages, report } = renderPages(inputs());
   const doc = docEn(pages['web/refund.html']);
-  assert.equal(count(doc, 'class="t"'), 3);
+  assert.equal(count(doc, 'class="t"'), 2);
   assert.equal(count(doc, 'class="pending"'), 8);
   assert.match(doc, /Thai 7-day cancellation right is drafted/);
   assert.match(report.join('\n'), /legal\/thai-7day-clause\.md 4 passages = 0 shown as written \+ 4 held \(not in force/);
@@ -256,14 +263,14 @@ test('when the legal-state record says the clause is in force, the refund page s
 
 test('a refund row that is pending without the marker, or shown as written with it, is refused', () => {
   const rows = REFUND_ROWS;
-  const keepPending = rows[3].en, keepText = rows[0].en;
+  const keepPending = rows[2].en, keepText = rows[0].en;
   try {
-    rows[3].en = 'To ask for a refund, write to us.';
+    rows[2].en = 'To ask for a refund, write to us.';
     assert.match(renderPages(inputs()).problems.join('\n'), /refund row R4 is pending and must begin with the marker/);
-    rows[3].en = keepPending;
+    rows[2].en = keepPending;
     rows[0].en = keepText + ' [pending legal review]';
-    assert.match(renderPages(inputs()).problems.join('\n'), /refund row R1 is shown as written and must not carry a marker/);
-  } finally { rows[3].en = keepPending; rows[0].en = keepText; }
+    assert.match(renderPages(inputs()).problems.join('\n'), /refund row R2 is shown as written and must not carry a marker/);
+  } finally { rows[2].en = keepPending; rows[0].en = keepText; }
   assert.deepEqual(renderPages(inputs()).problems, []);
 });
 

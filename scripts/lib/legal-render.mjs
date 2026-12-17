@@ -588,13 +588,14 @@ import { LEGACY_SECTIONS } from './legal-section-legacy.mjs';
 // A heading must slug to a non-empty ASCII id (a Thai-only heading needs an explicit id in its source), and editing a heading's text changes its id: give it an explicit id before renaming it.
 const slugOf = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
 export function sectionIds(html, legacy = {}) {
-  const aliasOf = new Map(Object.entries(legacy).map(([id, text]) => [text, id]));
+  // One heading may hold several old fragments (a removed section points at the nearest one): each is written, in the map's order.
+  const aliasOf = new Map();
+  for (const [id, text] of Object.entries(legacy)) aliasOf.set(text, [...(aliasOf.get(text) || []), id]);
   const used = new Map([...html.matchAll(/\sid="([^"]+)"/g)].map(m => [m[1], 'an id already on the page']));
   return html.replace(/<h2(\s[^>]*)?>([\s\S]*?)<\/h2>/g, (m, attrs, inner) => {
     const text = headingText(inner);
-    const alias = aliasOf.get(text);
-    if (alias) aliasOf.delete(text);
-    const span = alias ? `<span id="${alias}"></span>` : '';
+    const span = (aliasOf.get(text) || []).map(id => `<span id="${id}"></span>`).join('');
+    aliasOf.delete(text);
     if (attrs && /\sid=/.test(attrs)) return `<h2${attrs}>${span}${inner}</h2>`;
     // A collision is an error, never a positional suffix: a suffix would give the later heading a new fragment and move every section after it.
     const id = slugOf(text);

@@ -97,9 +97,9 @@ export const TEXT_TWINS = [
     th: "เครือข่ายของ Cloudflare กระจายอยู่ทั่วโลก คำขอของคุณจึงอาจถูกประมวลผลบนเซิร์ฟเวอร์นอกประเทศไทย",
   },
   {
-    anchor: 'Payment for a key, a subscription or credits',
-    en: "Payment for a key, a subscription or credits is taken by Paddle as the merchant of record, under Paddle's own buyer terms. These Terms cover the licence to use Kolwen and Kolwen's own policies; the purchase contract itself sits with Paddle.",
-    th: 'Paddle เป็นผู้รับชำระเงินสำหรับคีย์ การสมัครสมาชิก หรือเครดิต ในฐานะผู้ขายตามกฎหมาย (merchant of record) ตามข้อกำหนดผู้ซื้อของ Paddle เอง ข้อกำหนดนี้ครอบคลุมสิทธิใช้ Kolwen และนโยบายของ Kolwen เอง ส่วนสัญญาซื้อขายอยู่กับ Paddle',
+    anchor: 'Payment for a subscription or credits is taken',
+    en: "Payment for a subscription or credits is taken by Paddle as the merchant of record, under Paddle's own buyer terms. These Terms cover the licence to use Kolwen and Kolwen's own policies; the purchase contract itself sits with Paddle.",
+    th: 'Paddle เป็นผู้รับชำระเงินสำหรับการสมัครสมาชิกหรือเครดิต ในฐานะผู้ขายตามกฎหมาย (merchant of record) ตามข้อกำหนดผู้ซื้อของ Paddle เอง ข้อกำหนดนี้ครอบคลุมสิทธิใช้ Kolwen และนโยบายของ Kolwen เอง ส่วนสัญญาซื้อขายอยู่กับ Paddle',
   },
 ];
 
@@ -118,14 +118,9 @@ export const PENDING_LINES = [
 // so the refund page cannot keep promising what the terms page no longer says. `en` then records the wording the Thai `th` was written against.
 export const REFUND_ROWS = [
   {
-    id: 'R1', kind: 'text', from: '**An unredeemed key is refunded in full within',
-    en: 'An unredeemed key is refunded in full within 14 days of purchase. Nothing was used, so the key is simply voided.',
-    th: 'คีย์ที่ยังไม่ได้ใช้ได้รับเงินคืนเต็มจำนวนภายใน 14 วันนับจากวันซื้อ เพราะยังไม่ได้ใช้อะไร คีย์จึงถูกยกเลิก',
-  },
-  {
     id: 'R2', kind: 'text', from: '**By Kolwen without cause.** Kolwen refunds the unused',
-    en: "By Kolwen without cause. Kolwen refunds the unused part: a key's remaining days, a subscription's remaining current period, and unused credits at the price paid.",
-    th: 'เมื่อ Kolwen เลิกสัญญาโดยไม่มีเหตุ Kolwen คืนเงินส่วนที่ยังไม่ได้ใช้ ได้แก่วันที่เหลือของคีย์ รอบปัจจุบันที่เหลือของการสมัครสมาชิก และเครดิตที่ยังไม่ได้ใช้ตามราคาที่จ่าย',
+    en: "By Kolwen without cause. Kolwen refunds the unused part: a subscription's remaining current period, and unused credits at the price paid.",
+    th: 'เมื่อ Kolwen เลิกสัญญาโดยไม่มีเหตุ Kolwen คืนเงินส่วนที่ยังไม่ได้ใช้ ได้แก่รอบปัจจุบันที่เหลือของการสมัครสมาชิก และเครดิตที่ยังไม่ได้ใช้ตามราคาที่จ่าย',
   },
   {
     id: 'R3', kind: 'text',

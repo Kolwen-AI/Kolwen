@@ -1,4 +1,4 @@
-// K-169: the frozen map of each page path and language to the heading each old positional fragment (s-N) reached. Read by legal-render.mjs; never edited by hand.
+// K-169: the frozen map of each page path and language to the heading each old positional fragment (s-N) reached. Read by legal-render.mjs; never edited by hand, with one exception: when a section is removed or renamed, its old fragments (its s-N and its old heading id) are pointed here at the heading that now holds the nearest content, so an old link still lands.
 export const LEGACY_SECTIONS = {
   "/accessibility": {
     "en": {
@@ -103,10 +103,10 @@ export const LEGACY_SECTIONS = {
       "s-3": "Who you are contracting with",
       "s-4": "Age",
       "s-5": "Outputs and training",
-      "s-6": "Keys, subscriptions and credits",
+      "s-6": "Subscriptions and credits",
       "s-7": "How usage is counted",
       "s-8": "Input served from a cache",
-      "s-9": "Limits on keys",
+      "s-9": "Subscriptions and credits",
       "s-10": "Refunds",
       "s-11": "Ending the contract",
       "s-12": "Changes to these Terms",
@@ -115,7 +115,9 @@ export const LEGACY_SECTIONS = {
       "s-15": "Governing law and courts",
       "s-16": "Acceptable use and how it is enforced",
       "s-17": "Retention",
-      "s-18": "Status of this document"
+      "s-18": "Status of this document",
+      "keys-subscriptions-and-credits": "Subscriptions and credits",
+      "limits-on-keys": "Subscriptions and credits"
     },
     "th": {
       "s-1": "Customer Content and training",
@@ -123,10 +125,10 @@ export const LEGACY_SECTIONS = {
       "s-3": "Who you are contracting with",
       "s-4": "Age",
       "s-5": "Outputs and training",
-      "s-6": "Keys, subscriptions and credits",
+      "s-6": "Subscriptions and credits",
       "s-7": "How usage is counted",
       "s-8": "Input served from a cache",
-      "s-9": "Limits on keys",
+      "s-9": "Subscriptions and credits",
       "s-10": "Refunds",
       "s-11": "Ending the contract",
       "s-12": "Changes to these Terms",
@@ -135,7 +137,9 @@ export const LEGACY_SECTIONS = {
       "s-15": "Governing law and courts",
       "s-16": "Acceptable use and how it is enforced",
       "s-17": "Retention",
-      "s-18": "Status of this document"
+      "s-18": "Status of this document",
+      "keys-subscriptions-and-credits": "Subscriptions and credits",
+      "limits-on-keys": "Subscriptions and credits"
     }
   }
 };
