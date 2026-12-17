@@ -112,13 +112,19 @@ export function missingNames(expected, reported) {
   return problems;
 }
 
+// Pure: the environment a wave runs in, a copy of source without two kinds of name. NODE_TEST_CONTEXT: a run inside a test would otherwise report to its parent.
+// Every name that starts with GIT_, in any letter case (Windows reads names without case): git hands GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE to a hook that
+// runs in a linked worktree, and a test that starts git in a folder of its own would then work on the repository they name instead.
+export function waveEnv(source = process.env) {
+  return Object.fromEntries(Object.entries(source).filter(([name]) => name !== 'NODE_TEST_CONTEXT' && !name.toUpperCase().startsWith('GIT_')));
+}
+
 // Runs each wave, then judges it by its exit code and by the tests each file reported. Returns the problems as plain lines.
 // output is the child's stdio for stdout and stderr: 'inherit' (the default, the log shows every wave) or 'ignore' (a fixture wave prints nothing into the log).
 export function runWaves(listed, root = ROOT, { output = 'inherit' } = {}) {
   const rest = listed.filter(p => p !== SOLO);
   const waves = [listed.includes(SOLO) ? [SOLO] : [], rest].filter(w => w.length > 0);
-  const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT; // a run inside a test would otherwise report to its parent
+  const env = waveEnv(process.env);
   const problems = [];
   let failed = 0;
   for (const wave of waves) {
