@@ -362,6 +362,13 @@ test('missingNames calls a file that reported only its own file name, or nothing
   assert.deepEqual(missingNames({ 'scripts/c.test.mjs': [] }, {}), ['scripts/c.test.mjs: reported no test of its own']);
 });
 
+test('a report whose last line is cut is read past, and the cut line is one problem of its wave', async () => {
+  const { reportedByFile, unreadableCount } = await entryModule();
+  const lines = ['{"file":"' + join(ROOT, 'scripts/a.test.mjs').split('\\').join('/') + '","name":"one"}', '{"file":"/x/scr'];
+  assert.deepEqual(reportedByFile(lines, ROOT)['scripts/a.test.mjs'], ['one']);
+  assert.equal(unreadableCount(lines), 1);
+});
+
 test('missingNames passes a file whose every declared test was reported, a skipped one included', async () => {
   const { missingNames } = await entryModule();
   assert.deepEqual(missingNames({ 'scripts/d.test.mjs': ['runs', 'skipped one'] }, { 'scripts/d.test.mjs': ['runs', 'skipped one'] }), []);

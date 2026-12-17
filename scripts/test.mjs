@@ -68,17 +68,27 @@ function unescapeName(text) {
 const realOf = p => { try { return realpathSync.native(p); } catch { return resolve(p); } };
 const relOf = (root, file) => relative(realOf(root), realOf(file)).split(sep).join('/');
 
-// Pure: the reported names, per file, from the reporter's JSON lines.
+// Pure: the reported names, per file, from the reporter's JSON lines. A line that is not JSON (a report cut short) is read past; unreadableCount counts it.
 export function reportedByFile(lines, root = ROOT) {
   const out = {};
   const cache = new Map();
   for (const line of lines) {
-    if (!line.trim()) continue;
-    const e = JSON.parse(line);
+    const e = parseReportLine(line);
+    if (!e) continue;
     if (!cache.has(e.file)) cache.set(e.file, relOf(root, e.file));
     (out[cache.get(e.file)] ||= []).push(e.name);
   }
   return out;
+}
+
+// Pure: how many non-empty report lines cannot be parsed. The count is reported; the text of a line never is.
+export function unreadableCount(lines) {
+  return lines.filter(line => line.trim() && !parseReportLine(line)).length;
+}
+
+function parseReportLine(line) {
+  if (!line.trim()) return null;
+  try { return JSON.parse(line); } catch { return null; }
 }
 
 // Pure: the problems the reports show. expected maps each listed file to the names it declares; reported maps it to the names it reported.
@@ -116,6 +126,8 @@ export function runWaves(listed, root = ROOT) {
       for (const f of wave) expected[f] = expectedNames(readFileSync(join(root, f), 'utf8'));
       const lines = existsSync(report) ? readFileSync(report, 'utf8').split(/\r?\n/) : [];
       waveProblems.push(...missingNames(expected, reportedByFile(lines, root)));
+      const unread = unreadableCount(lines);
+      if (unread) waveProblems.push(`report of ${wave.join(' ')}: ${unread} line(s) could not be read`);
       if (waveProblems.length) failed++;
       problems.push(...waveProblems);
     } finally { rmSync(dir, { recursive: true, force: true }); }
