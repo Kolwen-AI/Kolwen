@@ -177,7 +177,7 @@ async function keysCheck(page, origin, path, lang, tag, fail, measured) {
   let box = null;
   for (let i = 0; i < 40 && !box; i++) {
     await pressKey(page, 'Tab');
-    box = await page.evaluate(`(() => { const a = document.activeElement; if (!a || !a.matches('.bill > input')) return null; const r = a.nextElementSibling.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), vw: window.innerWidth, vh: window.innerHeight }; })()`);
+    box = await page.evaluate(`(() => { const a = document.activeElement; if (!a || !a.matches('.bperiod > input')) return null; const r = a.nextElementSibling.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), vw: window.innerWidth, vh: window.innerHeight }; })()`);
   }
   measured.push({ ...tag, check: 'keys', billing: box });
   if (!box) fail('keys', 'Tab does not reach the billing choice at 320x640');

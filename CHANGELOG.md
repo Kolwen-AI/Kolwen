@@ -232,6 +232,8 @@ the pointer to it.
 
 ### Fixed
 
+- The chosen billing period on the pricing page has a thick ring beside its name, so colour is no longer the only difference; the group a screen reader announces holds the two periods and nothing else.
+- With large text on a narrow screen, the footer goes to one column, so no word in it is cut in two. Its link to the other language has space around its word again.
 - The status page says that it is asking for the last check result until it has an answer, and shows that the result could not be loaded only after a failure or a time limit. It tells a screen reader when the line changes, and a record with no page results, or with a result that is neither a pass nor a fail, no longer reads as a good one.
 - On a narrow screen, the keyboard focus on the choice between monthly and yearly billing stays in view.
 - Switching language keeps your place when an address names a last short section that cannot scroll to the top; Thai words inside the English changelog are marked as Thai.
