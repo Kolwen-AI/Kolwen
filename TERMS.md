@@ -185,7 +185,9 @@ as a process, not a summary punishment: see "Acceptable use and how it is enforc
 
 Kolwen gives **30 days' notice** of a material change, by email to the address on your account **and** by
 a banner on the site and in the app. A change forced by law, security or abuse prevention takes effect
-at once. If you reject a changed term, you may end the contract and you are refunded the unused part, as
+at once.
+
+If you reject a changed term, you may end the contract and you are refunded the unused part, as
 in "Ending the contract".
 
 This does not apply to a change of price, which has its own rule; that rule waits for legal review.
