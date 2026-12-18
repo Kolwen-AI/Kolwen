@@ -1480,3 +1480,11 @@ test('the home page names its four places in its structured data, in both langua
     assert.deepEqual(JSON.parse(m[1]).sameAs, ['https://github.com/Kolwen-AI/Kolwen', 'https://huggingface.co/kolwen', 'https://www.npmjs.com/package/kolwen', 'https://pypi.org/project/kolwen/'], f);
   }
 });
+
+// The Worker mails every failing run while it cannot remember a send: the record unbound, unreadable, or unwritable. The privacy notice says so in both languages.
+test('the privacy page says every failing run is mailed when the status record cannot be written', () => {
+  const en = 'cannot be read or written, every failing check run is mailed';
+  assert.ok(readFileSync(join(ROOT, 'PRIVACY.md'), 'utf8').includes(en), 'PRIVACY.md');
+  assert.ok(readFileSync(join(ROOT, 'web/privacy.html'), 'utf8').includes(en), 'web/privacy.html');
+  assert.ok(readFileSync(join(ROOT, 'web/th/privacy.html'), 'utf8').includes('ทุกครั้งที่อ่านหรือเขียนบันทึกไม่ได้'), 'web/th/privacy.html');
+});

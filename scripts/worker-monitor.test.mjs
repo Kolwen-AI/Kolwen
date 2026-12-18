@@ -162,3 +162,17 @@ test('wrangler.jsonc turns Workers Issues on through its own file, and keeps inv
   assert.equal(config.observability.issues.enabled, true, 'observability.issues.enabled');
   assert.equal(config.observability.logs.invocation_logs, false, 'observability.logs.invocation_logs');
 });
+
+// A record that can be read but not written leaves the Worker with no memory of the send: it mails every failing run, as the privacy notice says, and never goes silent.
+test('a record that can be read but not written: every failing run is mailed, and each run tries to store notified failing', async () => {
+  const box = mailbox(), puts = [];
+  const env = { ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: box.EMAIL,
+    STATUS: { get: async () => JSON.stringify({ notified: 'ok', probes: [] }), put: async (k, v) => { puts.push(JSON.parse(v)); throw new Error('put refused'); } } };
+  const { errors } = await captureBoth(async () => {
+    for (let i = 0; i < 3; i++) await monitor(env, { fetchImpl: stubFetch({ '/': new Response('x', { status: 503 }) }) });
+  });
+  assert.equal(box.sent.length, 3, 'three failing runs, three mails');
+  assert.equal(puts.length, 3, 'each run tries to store the state');
+  assert.ok(puts.every(s => s.notified === 'failing'), JSON.stringify(puts.map(s => s.notified)));
+  assert.equal(errors.filter(l => l === 'state write failed: Error').length, 3, errors.join('\n'));
+});
