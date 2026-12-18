@@ -8,13 +8,18 @@ const guard = async (check, fail, body) => {
   catch (e) { fail(check, 'the check threw, so its readings are missing: ' + reportField(String(e && e.message ? e.message : e)).slice(0, 160)); }
 };
 
-// The two labels of the billing period, the plan cards, and what the radio group holds. A mark counts only if it can be seen, and the group holds nothing but its two radios and their labels.
+// The two labels of the billing period, the plan cards, and what the radio group holds. A mark counts only if it can be seen (not hidden, not transparent, not scaled to nothing), and the group holds nothing but its two radios, their labels and what is inside a label.
 const BILLING = `(() => {
   const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(); };
   const inputs = [...document.querySelectorAll('.bill input[type="radio"]')];
   const group = document.querySelector('.bill[role="radiogroup"], .bill [role="radiogroup"]');
-  const own = new Set([...inputs, ...inputs.map(i => i.nextElementSibling)]);
-  const seen = (l, s) => l.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && s.content !== 'none' && s.display !== 'none' && s.visibility === 'visible' && Number(s.opacity) > 0;
+  const labels = inputs.map(i => i.nextElementSibling);
+  const own = new Set([...inputs, ...labels, ...labels.flatMap(l => [...l.querySelectorAll('*')])]);
+  // The alpha of a computed colour, and the area a computed transform leaves (a matrix whose determinant is 0 draws nothing).
+  const alpha = c => { const m = /^rgba?\\(([^)]*)\\)$/.exec(c); if (!m) return 1; const p = m[1].includes('/') ? m[1].split('/') : m[1].split(','); return p.length === 4 || m[1].includes('/') ? parseFloat(p[p.length - 1]) : 1; };
+  const flat = t => { if (!t || t === 'none') return false; const n = t.replace(/^matrix3?d?\\(|\\)$/g, '').split(',').map(Number); return n.length === 6 ? Math.abs(n[0] * n[3] - n[1] * n[2]) < 1e-9 : n.length === 16 ? Math.abs(n[0] * n[5] - n[1] * n[4]) < 1e-9 : false; };
+  const seen = (l, s) => l.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && s.content !== 'none' && s.display !== 'none' && s.visibility === 'visible' && Number(s.opacity) > 0
+    && alpha(s.borderTopColor) > 0 && !flat(s.transform) && !(s.scale !== 'none' && s.scale.split(' ').some(v => parseFloat(v) === 0));
   return {
     labels: inputs.map(i => { const l = i.nextElementSibling, s = getComputedStyle(l, '::before'); return { checked: i.checked, mark: seen(l, s) ? parseFloat(s.borderTopWidth) : 0, top: Math.round(l.getBoundingClientRect().top) }; }),
     boxes: [...inputs.map(i => box(i.nextElementSibling)), ...[...document.querySelectorAll('.pcard')].map(box)].join(';'),
