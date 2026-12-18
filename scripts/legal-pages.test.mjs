@@ -1481,10 +1481,10 @@ test('the home page names its four places in its structured data, in both langua
   }
 });
 
-// While the status record cannot be written, the Worker compares each run with the last result it could store: a mail can repeat on every run, and a new failure is not mailed while that stored result says failing. The privacy notice says so in both languages.
+// With no readable record no recovery note is sent; while the record cannot be written, the Worker compares each run with the result the owner was last told of, as last stored. The privacy notice says so in both languages.
 test('the privacy page says what alert mail does while the status record cannot be written', () => {
-  const en = 'while the record cannot be written, each run is compared with the last result the Worker could store, so the same mail can be sent on every run, and a new failure is not mailed while that stored result already says failing';
-  const th = 'ระหว่างที่เขียนบันทึกไม่ได้ แต่ละรอบจะถูกเทียบกับผลล่าสุดที่ Worker เก็บได้ อีเมลเดิมจึงอาจถูกส่งซ้ำทุกรอบ และความล้มเหลวใหม่จะไม่ถูกส่งอีเมลขณะที่ผลที่เก็บไว้ยังระบุว่าล้มเหลว';
+  const en = 'whenever the record cannot be read, every failing check run is mailed, and no recovery note is sent; while the record cannot be written, each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure';
+  const th = 'ทุกครั้งที่อ่านบันทึกไม่ได้ ทุกการตรวจที่ล้มเหลวจะถูกส่งอีเมล และจะไม่มีอีเมลแจ้งว่ากลับมาปกติ ส่วนระหว่างที่เขียนบันทึกไม่ได้ แต่ละรอบจะถูกเทียบกับผลที่เจ้าของได้รับแจ้งล่าสุดตามที่เก็บไว้ครั้งสุดท้าย อีเมลเดิมจึงอาจถูกส่งซ้ำทุกรอบ และความล้มเหลวใหม่จะไม่ถูกส่งอีเมลขณะที่ผลที่เก็บไว้ยังระบุว่าเจ้าของได้รับแจ้งความล้มเหลวแล้ว';
   assert.ok(readFileSync(join(ROOT, 'PRIVACY.md'), 'utf8').includes(en), 'PRIVACY.md');
   assert.ok(readFileSync(join(ROOT, 'web/privacy.html'), 'utf8').includes(en), 'web/privacy.html');
   assert.ok(readFileSync(join(ROOT, 'web/th/privacy.html'), 'utf8').includes(th), 'web/th/privacy.html');
