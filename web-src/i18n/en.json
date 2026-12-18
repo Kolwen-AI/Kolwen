@@ -235,6 +235,7 @@
     },
     "title": "Legal",
     "intro": "The legal pages published today:",
+    "repository": "The repository github.com/Kolwen-AI/Kolwen is Kolwen's and holds this site's source. The Terms and the Privacy notice are linked above, and the security contact is security@kolwen.com.",
     "item": {
       "terms": {
         "name": "Terms",

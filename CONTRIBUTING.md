@@ -125,13 +125,14 @@ verify stops the run before anything is built. There is no override.
 **A `npm-v*` tag publishes `kolwen` to npm, so a tag here is an outward act too.** The release route is the
 tag: a signed, annotated tag publishes through `.github/workflows/publish-npm.yml`, which uses Trusted
 Publishing over OIDC. No npm token is stored anywhere, and npm generates the provenance statement
-automatically. The package is a name reservation: `npm/package.json` sets version `0.0.2`. Run the tag only on
-the owner's word, from `main` at the commit being released, after `node scripts/surface-check.mjs` passes.
-For `0.0.2`:
+automatically. The package is a name reservation. `kolwen` is on npm at version `0.0.2`, published 2026-11-03, and the
+registry also holds `0.0.1`; `npm/package.json` sets version `0.0.2`. A version is published by its tag. Run the tag only
+on the owner's word, from `main` at the commit being released, after `node scripts/surface-check.mjs` passes. The next
+version is published the same way, with its own tag:
 
 ```sh
-git tag -s npm-v0.0.2 -m "npm-v0.0.2"
-git push origin npm-v0.0.2
+git tag -s npm-vX.Y.Z -m "npm-vX.Y.Z"
+git push origin npm-vX.Y.Z
 ```
 
 Then approve the run in the `npm` environment, set up as described below. The workflow checks
@@ -196,8 +197,8 @@ default as "<https://registry.npmjs.org/>", described as "The base URL of the np
   needs the workflow's `id-token: write` permission. npm's trusted-publishers page says "The critical requirement
   is the id-token: write permission", and the job holds it. That permission is the GitHub Actions setting.
 - **Read back.** `npm view kolwen@0.0.2 --registry=https://registry.npmjs.org/` shows the registry's record for that version, and the same
-  record is at `https://registry.npmjs.org/kolwen/0.0.2`. Until the version is published that URL
-  answers 404. npm's view page gives the form `npm view [<package-spec>] [<field>[.subfield]...]`. Neither
+  record is at `https://registry.npmjs.org/kolwen/0.0.2`, which answers 200 with the record of the version published on
+  2026-11-03 (read 2026-12-18). npm's view page gives the form `npm view [<package-spec>] [<field>[.subfield]...]`. Neither
   the view page nor the package pages say that reading the record needs a login, and neither says it does not.
 
 ---
