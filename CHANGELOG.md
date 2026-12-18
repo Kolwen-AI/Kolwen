@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The legal page names the repository that holds the site's source.
 - A pull request waits for less in CI: it runs the `surface` job on Node 24 alone and no coverage report. A Dependabot pull request still runs `surface` on all three Node lines. The rendered checks now run on Node 24 only, on a pull request and on `main`. `main` still runs `surface` on Node 22, 24 and 26, and the coverage report, which can also be started by hand.
 - The Terms draft now gives a length for the notice before a model version is retired; that part waits for legal review, so the Terms page does not show it yet. The pricing page says on every plan that usage is counted within each usage window.
 - The time key is no longer offered. Kolwen dropped it as a product on 2026-12-17, before any was sold: the pricing, refund, legal and terms pages and the draft Terms now speak of subscriptions and credits only. The rules for both are unchanged.
@@ -246,6 +247,7 @@ the pointer to it.
 - `scripts/post-deploy-check.mjs` sets its exit code and returns, instead of calling `process.exit()`, so output still waiting in a pipe is written before the process ends.
 - Four review findings are fixed: the override watch reads a name listed in both `dependencies` and `optionalDependencies` at the optional pin, which npm resolves; the page reader no longer repeats a failed search for each later unclosed comment opener, so a page full of them finishes; the stale style-hash check is skipped when a tracked SVG under `web/` cannot be read; and the rule 11 probe tests assert exit 0 on a clean run.
 - The sitemap's `lastmod` dates now say when each page's content last changed, as the sitemap protocol defines it, and a check (`scripts/sitemap-lastmod.mjs`) keeps them true: a reworded sentence in a page's title, description or main text moves its date, a footer or style change does not. `changefreq` is removed from the sitemap.
+- Switching language after scrolling up from the end of a page keeps the section you scrolled to.
 
 ### Security
 

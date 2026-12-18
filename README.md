@@ -36,6 +36,8 @@ is a named rank with no model behind it yet—reserved, not shipped.
 <info@kolwen.com>—for anything that does not belong in a public issue.
 Bugs and feature discussion belong in Issues.
 
+The site kolwen.com is run by Kolwen and is built from this repository. Its Terms and Privacy notice are on the site, and its contacts are info@kolwen.com, security@kolwen.com and privacy@kolwen.com.
+
 ## License
 
 Repository contents: all rights reserved—see [LICENSE](LICENSE). No model weights have been released, Kolwen Fern included; if and when they are, each release will carry its own license.
