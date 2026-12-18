@@ -31,13 +31,13 @@
   },
   "https://kolwen.com/privacy": {
     "page": "web/privacy.html",
-    "sha256": "96ba8ab37caf488f5555fda3f82656ded937ba5645b6fe3d2dee342c1499cc89",
-    "lastmod": "2026-12-17"
+    "sha256": "cbd1dd70954ad22c81491ef623b4c2d78ad62b2c3ab8492334e9a6d9c9e0818b",
+    "lastmod": "2026-12-18"
   },
   "https://kolwen.com/th/privacy": {
     "page": "web/th/privacy.html",
-    "sha256": "48904c0f098ab244a7c3ca8ef16847fa76e604157ac0750af76a885ef1462590",
-    "lastmod": "2026-12-17"
+    "sha256": "1b30402596e5d520295d87e48f2cfc66df706fbe10f14b14c180e8eb010022dc",
+    "lastmod": "2026-12-18"
   },
   "https://kolwen.com/refund": {
     "page": "web/refund.html",
@@ -51,12 +51,12 @@
   },
   "https://kolwen.com/changelog": {
     "page": "web/changelog.html",
-    "sha256": "8fd6224f7c7e1808906858d4f97fc03ddba2eea34c379a1c54a2225bd2c105c4",
+    "sha256": "65c482016b4c6d4cd92a8b4e8cccb5a7620b21070018cec3cafac90e60974a2c",
     "lastmod": "2026-12-18"
   },
   "https://kolwen.com/th/changelog": {
     "page": "web/th/changelog.html",
-    "sha256": "6a37cf8b24f7649ec5c3d90a15d1697eff423c658b1d2f1d64f6e02d89176a45",
+    "sha256": "4b15de878dd90983353ce149081e910b5581ac0f874918c86b75fc50bf1754e0",
     "lastmod": "2026-12-18"
   },
   "https://kolwen.com/accessibility": {

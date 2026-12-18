@@ -162,3 +162,64 @@ test('wrangler.jsonc turns Workers Issues on through its own file, and keeps inv
   assert.equal(config.observability.issues.enabled, true, 'observability.issues.enabled');
   assert.equal(config.observability.logs.invocation_logs, false, 'observability.logs.invocation_logs');
 });
+
+// A record that can be read but not written leaves the Worker with no memory of the send: it mails every failing run, as the privacy notice says, and never goes silent.
+test('a record that can be read but not written: every failing run is mailed, and each run tries to store notified failing', async () => {
+  const box = mailbox(), puts = [];
+  const env = { ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: box.EMAIL,
+    STATUS: { get: async () => JSON.stringify({ notified: 'ok', probes: [] }), put: async (k, v) => { puts.push(JSON.parse(v)); throw new Error('put refused'); } } };
+  const { errors } = await captureBoth(async () => {
+    for (let i = 0; i < 3; i++) await monitor(env, { fetchImpl: stubFetch({ '/': new Response('x', { status: 503 }) }) });
+  });
+  assert.equal(box.sent.length, 3, 'three failing runs, three mails');
+  assert.equal(puts.length, 3, 'each run tries to store the state');
+  assert.ok(puts.every(s => s.notified === 'failing'), JSON.stringify(puts.map(s => s.notified)));
+  assert.equal(errors.filter(l => l === 'state write failed: Error').length, 3, errors.join('\n'));
+});
+
+// A recovery whose `ok` write fails leaves a stale `failing` marker that still reads. While writes keep failing, every OK run sends the recovery note again, and a new outage sends no failure mail, because the stored record says the owner was told of a failure.
+test('a stale failing marker that cannot be overwritten: each OK run sends the recovery again, and a new outage is not mailed', async () => {
+  const box = mailbox(), puts = [];
+  let stored = null, writable = true;
+  const env = { ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: box.EMAIL,
+    STATUS: { get: async () => stored, put: async (k, v) => { puts.push(JSON.parse(v).notified); if (!writable) throw new Error('put refused'); stored = v; } } };
+  const down = () => stubFetch({ '/': new Response('x', { status: 503 }) });
+  const { errors } = await captureBoth(async () => {
+    await monitor(env, { fetchImpl: down() }); // writable: the failure is mailed and `failing` is stored
+    writable = false;
+    await monitor(env, { fetchImpl: stubFetch() }); // recovery sent, its `ok` cannot be stored
+    await monitor(env, { fetchImpl: stubFetch() }); // the stored marker still says failing: recovery sent again
+    await monitor(env, { fetchImpl: down() }); // a new outage: no change from the stored `failing`, no mail
+    await monitor(env, { fetchImpl: down() });
+  });
+  assert.deepEqual(box.sent.map(m => m.subject), [
+    `Kolwen: 1 of ${PATHS.length} page checks failed`,
+    `Kolwen: all ${PATHS.length} page checks pass again`,
+    `Kolwen: all ${PATHS.length} page checks pass again`,
+  ]);
+  assert.equal(JSON.parse(stored).notified, 'failing', 'the stale marker is what every later run reads');
+  assert.deepEqual(puts, ['failing', 'ok', 'ok', 'failing', 'failing']);
+  assert.equal(errors.filter(l => l === 'state write failed: Error').length, 4, errors.join('\n'));
+});
+
+// The compare is with the result the owner was last told of, not with the stored checks. A recovery whose send fails stores every check OK beside `notified: 'failing'`; once writes fail, a new outage is not mailed, though the stored checks all pass.
+test('a failed recovery send, then writes failing: a new outage is not mailed though the stored checks all pass', async () => {
+  const sent = [];
+  let stored = null, writable = true, sendWorks = true;
+  const env = { ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com',
+    EMAIL: { send: async msg => { if (!sendWorks) throw new Error('send refused'); sent.push(msg); } },
+    STATUS: { get: async () => stored, put: async (k, v) => { if (!writable) throw new Error('put refused'); stored = v; } } };
+  const down = () => stubFetch({ '/': new Response('x', { status: 503 }) });
+  await captureBoth(async () => {
+    await monitor(env, { fetchImpl: down() }); // writable: the outage is mailed, `failing` stored
+    sendWorks = false;
+    await monitor(env, { fetchImpl: stubFetch() }); // the recovery send fails: every check OK is stored, `notified` stays failing
+    sendWorks = true; writable = false;
+    await monitor(env, { fetchImpl: down() }); // a new outage, writes failing: no mail
+    await monitor(env, { fetchImpl: down() });
+  });
+  assert.deepEqual(sent.map(m => m.subject), [`Kolwen: 1 of ${PATHS.length} page checks failed`], 'the first outage only');
+  const rec = JSON.parse(stored);
+  assert.ok(rec.probes.every(p => p.ok), 'the stored checks all pass');
+  assert.equal(rec.notified, 'failing', 'the stored record says the owner was told of a failure');
+});
