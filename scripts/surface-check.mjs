@@ -819,7 +819,20 @@ const CSP_STATS = { scripts: 0, styles: 0 };
     const rules = lib.parseHeadersFile(text);
     // The header floor: a detach line (`! Name`) for any of these names removes a header the floor needs on every response. Case-insensitive, as HTTP names are.
     const FLOOR_HEADER_NAMES = new Set(['content-security-policy', 'referrer-policy', 'cross-origin-opener-policy', 'cross-origin-resource-policy', 'permissions-policy']);
-    for (const r of rules) for (const x of r.removes) if (FLOOR_HEADER_NAMES.has(x.name.toLowerCase())) note(HEADERS, 'line ' + x.line + ': removes ' + x.name + ' on ' + r.pattern + ' (a detach line); the header floor needs it on every response');
+    // ONE named exception: the two images another site may show (lib.CROSS_ORIGIN_PATHS) detach Cross-Origin-Resource-Policy and set cross-origin in the same rule.
+    // A detach of any other floor header there, or of this one on any other path, is still refused, and so is any third rule that sets this header.
+    const CORP = 'cross-origin-resource-policy';
+    const named = r => lib.CROSS_ORIGIN_PATHS.includes(r.pattern);
+    for (const r of rules) for (const x of r.removes) {
+      if (!FLOOR_HEADER_NAMES.has(x.name.toLowerCase())) continue;
+      if (x.name.toLowerCase() === CORP && named(r)) continue;
+      note(HEADERS, 'line ' + x.line + ': removes ' + x.name + ' on ' + r.pattern + ' (a detach line); the header floor needs it on every response' + (x.name.toLowerCase() === CORP ? ', and only ' + lib.CROSS_ORIGIN_PATHS.join(' and ') + ' may answer cross-origin' : ''));
+    }
+    for (const d of lib.declarations(rules, CORP)) if (d.pattern !== '/*' && !named({ pattern: d.pattern })) note(HEADERS, 'line ' + d.line + ': sets Cross-Origin-Resource-Policy on ' + d.pattern + '; only the "/*" rule and ' + lib.CROSS_ORIGIN_PATHS.join(' and ') + ' may');
+    for (const p of lib.CROSS_ORIGIN_PATHS) {
+      const v = lib.resolveHeaders(rules, p).get(CORP);
+      if (v !== 'cross-origin') note(HEADERS, p + ' would be served Cross-Origin-Resource-Policy "' + (v ?? 'none') + '"; it must be exactly cross-origin, its own rule detaching the "/*" value and setting it again');
+    }
     if (rules.length > 100) note(HEADERS, `has ${rules.length} rules; Cloudflare allows 100`);
     text.split(/\r?\n/).forEach((l, i) => { if (l.length > 2000) note(HEADERS, `line ${i + 1} is ${l.length} characters; Cloudflare allows 2,000 per line`); });
     const csp = lib.declarations(rules, 'Content-Security-Policy');
