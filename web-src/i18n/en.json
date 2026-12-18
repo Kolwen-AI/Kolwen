@@ -333,7 +333,11 @@
     "title": "Buy credit",
     "description": "Choose how much prepaid usage credit to buy.",
     "heading": "Buy credit",
-    "legend": "Amount",
+    "legend": "Credit to buy",
+    "country": "Country",
+    "country-choose": "Choose a country",
+    "postal": "ZIP or postal code",
+    "no-script": "This page needs JavaScript to work out the total and open the payment.",
     "other": "Other",
     "other-label": "Other amount in whole dollars",
     "other-hint": "Type a whole-dollar amount to choose Other.",
@@ -344,16 +348,34 @@
       "limit": "This amount is above the purchase limit. Choose a lower amount.",
       "refused": "We could not use this amount. Choose again.",
       "format": "Enter whole dollars, for example 50.",
-      "choose": "Choose an amount to continue."
+      "choose": "Choose an amount to continue.",
+      "country": "Choose your country.",
+      "country-refused": "We do not sell credit in this country. Choose another country.",
+      "postal": "Enter your ZIP or postal code.",
+      "postal-refused": "We do not recognise this code. Check it.",
+      "checkout": "We could not open the payment. Nothing has been charged. Try again."
     },
     "status": {
-      "sending": "Sending your choice."
+      "sending": "Opening the payment."
+    },
+    "total": {
+      "choose": "Choose your country to see the total to pay.",
+      "choose-amount": "Choose an amount to see the total to pay.",
+      "enter-postal": "Enter your ZIP or postal code to see the total to pay.",
+      "working": "Working out the total.",
+      "failed": "We could not work out the total. Nothing has been charged. Try again.",
+      "changed": "The total has changed. Check it, then confirm again.",
+      "pay": "Total to pay: [amount]",
+      "tax-included": "Tax included: [amount]",
+      "credit": "Credit you get: [amount]",
+      "before-tax": "Price before tax: [amount]",
+      "tax": "Tax: [amount]",
+      "tax-later": "Tax is added and shown before you pay."
     },
     "review": {
       "heading": "Review your purchase",
-      "pay": "Amount: [amount] (before any tax)",
-      "credit": "Credit granted: [amount]",
       "expiry": "Credit expires 12 months after purchase.",
+      "estimate": "The payment window shows the final total before you pay.",
       "confirm": "Confirm",
       "back": "Back"
     },
