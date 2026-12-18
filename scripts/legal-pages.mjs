@@ -79,7 +79,7 @@ async function main() {
     };
   } catch (e) { console.error('FAIL a source could not be read: ' + (e.code || e.message)); process.exitCode = 1; return; }
 
-  // The legal pages read the shared blocks, which read the catalogue: a key the catalogue lacks throws here. That is a problem to report, with the catalogue check below beside it, never a stack trace.
+  // A page that cannot be rendered is a problem `renderPages` reports itself; what breaks before any page is built (a source, the state or the hold list) throws here. Both are problems to report, with the catalogue check below beside it, never a stack trace.
   let legal;
   try { legal = lib.renderPages(inputs); }
   catch (e) { legal = { pages: {}, report: [], problems: [`the legal pages could not be rendered: ${e.message}`] }; }

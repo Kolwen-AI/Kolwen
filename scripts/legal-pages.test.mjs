@@ -99,6 +99,8 @@ const count = (s, needle) => s.split(needle).length - 1;
 const docEn = html => html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 // The Thai twin of an English page address: web/terms.html -> web/th/terms.html.
 const thFile = file => file.replace('web/', 'web/th/');
+// Above every test that reads it: a test that runs first (a name filter) runs before the rest of this file is read.
+const TEMPLATE_PAGES = ['web/index.html', 'web/pricing.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/accessibility.html', 'web/legal.html'];
 const ACTIVE = { ...state, sellerType: 'company', incorporated: { on: '2026-12-01' } };
 
 test('a passage carrying a marker is held, one without is shown as written', () => {
@@ -310,7 +312,8 @@ function copyTree() {
 // so nothing it does can touch the developer's real home or temp.
 const childEnv = dir => { const home = join(dir, '.sandbox-home'); mkdirSync(home, { recursive: true }); return { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home }; };
 const check = (dir, ...args) => spawnSync(process.execPath, ['--max-old-space-size=2048', join(dir, 'scripts/legal-pages.mjs'), ...(args.length ? args : ['--check'])], { encoding: 'utf8', timeout: 60000, cwd: dir, env: childEnv(dir) });
-const edit = (dir, f, fn) => writeFileSync(join(dir, f), fn(readFileSync(join(dir, f), 'utf8')));
+// A function declaration, so a test that runs first (a name filter) finds it already there.
+function edit(dir, f, fn) { return writeFileSync(join(dir, f), fn(readFileSync(join(dir, f), 'utf8'))); }
 
 test('--check passes on the committed pages', () => {
   const dir = copyTree();
@@ -516,7 +519,6 @@ test('the CLI child runs with HOME, USERPROFILE and the temp variables inside th
 });
 
 // ── the shared blocks: --write generates the four template pages with them between fixed markers, and --check names the block that drifted ──────────
-const TEMPLATE_PAGES = ['web/index.html', 'web/pricing.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/accessibility.html', 'web/legal.html'];
 const WATCHED = [...TEMPLATE_PAGES, 'web/_headers', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/changelog.html'];
 const mk = (name, css) => (css ? { name, begin: `/* ${name}:begin */`, end: `/* ${name}:end */` } : { name, begin: `<!-- ${name}:begin -->`, end: `<!-- ${name}:end -->` });
 // One footer per file (ORDER 1017j): each page carries one footer pair, in its own language. The nine blocks are SYNC_BLOCKS.
@@ -716,7 +718,7 @@ test('--check fails when a style hash of _headers no longer matches any page, an
 
 // ── the pairs are located on the original text and checked against each other: overlap, nesting, order ──────────
 // The text of a pair with its markers, and the page with that text cut out / put back.
-const pairText = (x, m) => x.slice(x.indexOf(m.begin), x.indexOf(m.end) + m.end.length);
+function pairText(x, m) { return x.slice(x.indexOf(m.begin), x.indexOf(m.end) + m.end.length); }
 const CROSS = [
   ['nesting: the footer pair begins before the header pair and holds it', 'web/index.html', 'footer', (x, M) => x.replace(M.footer.begin, '').replace(M.header.begin, M.footer.begin + '\n' + M.header.begin), /nest/],
   ['nesting: the header pair inside the footer pair', 'web/pricing.html', 'footer', (x, M) => x.replace(M.header.end, '').replace(M.footer.end, M.footer.end + '\n' + M.header.end), /nest/],
@@ -870,7 +872,7 @@ test('surface-check rule 13 judges style-src-elem and script-src-elem, the direc
 // ── the header, the footer as a zone of its own, the grid, the switch ──────────────────────────────────────────────────────────
 // All 22 pages as text (ORDER 1017j, one language per file): the eight rendered from their Markdown sources and the seven template pages, each in its English file and its Thai one (the committed files, read from disk).
 const eightPages = () => { const pages = { ...renderPages(inputs()).pages }; for (const f of TEMPLATE_PAGES) { pages[f] = read(f); pages[thFile(f)] = read(thFile(f)); } return pages; };
-const mainOf = html => html.slice(html.indexOf('<main'), html.indexOf('</main>') + 7);
+function mainOf(html) { return html.slice(html.indexOf('<main'), html.indexOf('</main>') + 7); }
 
 test('the header is on every page with its three items, one per language, and the switch is a link', () => {
   for (const [f, html] of Object.entries(eightPages())) {
@@ -1213,7 +1215,7 @@ const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (fg, a, bg) => fg.map((c, i) => Math.round(c * a + bg[i] * (1 - a)));
 // The page's own style blocks, without the layout tokens block (which holds the reading theme's colours for BOTH schemes: they are measured below, from the palette).
-const css = html => (html.match(/<style>[\s\S]*?<\/style>/g) || []).join('\n').replace(/\/\* site-tokens-css:begin \*\/[\s\S]*?\/\* site-tokens-css:end \*\//, '');
+function css(html) { return (html.match(/<style>[\s\S]*?<\/style>/g) || []).join('\n').replace(/\/\* site-tokens-css:begin \*\/[\s\S]*?\/\* site-tokens-css:end \*\//, ''); }
 const varIn = (text, name) => { const m = new RegExp('--' + name + ':(#[0-9a-fA-F]{6})').exec(text); assert.ok(m, 'var --' + name); return rgb(m[1]); };
 
 // The one allowed divergence (the head's ruling, 2026-11-16, UNIT 2 of CONTINUE 151): the skip link draws over the page content when it is focused, so it names its own ground and its
