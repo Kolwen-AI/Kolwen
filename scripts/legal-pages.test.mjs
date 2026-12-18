@@ -1481,10 +1481,11 @@ test('the home page names its four places in its structured data, in both langua
   }
 });
 
-// The Worker mails every failing run while it cannot remember a send: the record unbound, unreadable, or unwritable. The privacy notice says so in both languages.
-test('the privacy page says every failing run is mailed when the status record cannot be written', () => {
-  const en = 'cannot be read or written, every failing check run is mailed';
+// While the status record cannot be written, the Worker compares each run with the last result it could store: a mail can repeat on every run, and a new failure is not mailed while that stored result says failing. The privacy notice says so in both languages.
+test('the privacy page says what alert mail does while the status record cannot be written', () => {
+  const en = 'while the record cannot be written, each run is compared with the last result the Worker could store, so the same mail can be sent on every run, and a new failure is not mailed while that stored result already says failing';
+  const th = 'ระหว่างที่เขียนบันทึกไม่ได้ แต่ละรอบจะถูกเทียบกับผลล่าสุดที่ Worker เก็บได้ อีเมลเดิมจึงอาจถูกส่งซ้ำทุกรอบ และความล้มเหลวใหม่จะไม่ถูกส่งอีเมลขณะที่ผลที่เก็บไว้ยังระบุว่าล้มเหลว';
   assert.ok(readFileSync(join(ROOT, 'PRIVACY.md'), 'utf8').includes(en), 'PRIVACY.md');
   assert.ok(readFileSync(join(ROOT, 'web/privacy.html'), 'utf8').includes(en), 'web/privacy.html');
-  assert.ok(readFileSync(join(ROOT, 'web/th/privacy.html'), 'utf8').includes('ทุกครั้งที่อ่านหรือเขียนบันทึกไม่ได้'), 'web/th/privacy.html');
+  assert.ok(readFileSync(join(ROOT, 'web/th/privacy.html'), 'utf8').includes(th), 'web/th/privacy.html');
 });

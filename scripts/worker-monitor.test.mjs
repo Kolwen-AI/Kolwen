@@ -176,3 +176,28 @@ test('a record that can be read but not written: every failing run is mailed, an
   assert.ok(puts.every(s => s.notified === 'failing'), JSON.stringify(puts.map(s => s.notified)));
   assert.equal(errors.filter(l => l === 'state write failed: Error').length, 3, errors.join('\n'));
 });
+
+// A recovery whose `ok` write fails leaves a stale `failing` marker that still reads. While writes keep failing, every OK run sends the recovery note again, and a new outage sends no failure mail, because the stored marker already says failing.
+test('a stale failing marker that cannot be overwritten: each OK run sends the recovery again, and a new outage is not mailed', async () => {
+  const box = mailbox(), puts = [];
+  let stored = null, writable = true;
+  const env = { ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: box.EMAIL,
+    STATUS: { get: async () => stored, put: async (k, v) => { puts.push(JSON.parse(v).notified); if (!writable) throw new Error('put refused'); stored = v; } } };
+  const down = () => stubFetch({ '/': new Response('x', { status: 503 }) });
+  const { errors } = await captureBoth(async () => {
+    await monitor(env, { fetchImpl: down() }); // writable: the failure is mailed and `failing` is stored
+    writable = false;
+    await monitor(env, { fetchImpl: stubFetch() }); // recovery sent, its `ok` cannot be stored
+    await monitor(env, { fetchImpl: stubFetch() }); // the stored marker still says failing: recovery sent again
+    await monitor(env, { fetchImpl: down() }); // a new outage: no change from the stored `failing`, no mail
+    await monitor(env, { fetchImpl: down() });
+  });
+  assert.deepEqual(box.sent.map(m => m.subject), [
+    `Kolwen: 1 of ${PATHS.length} page checks failed`,
+    `Kolwen: all ${PATHS.length} page checks pass again`,
+    `Kolwen: all ${PATHS.length} page checks pass again`,
+  ]);
+  assert.equal(JSON.parse(stored).notified, 'failing', 'the stale marker is what every later run reads');
+  assert.deepEqual(puts, ['failing', 'ok', 'ok', 'failing', 'failing']);
+  assert.equal(errors.filter(l => l === 'state write failed: Error').length, 4, errors.join('\n'));
+});

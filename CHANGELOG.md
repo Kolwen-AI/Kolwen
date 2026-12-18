@@ -233,7 +233,7 @@ the pointer to it.
 
 ### Fixed
 
-- The privacy notice says that a failing check is mailed on every run while the status record cannot be written, as it already said for a record that cannot be read.
+- The privacy notice says what alert mail does while the status record cannot be written: each run is compared with the last result the Worker could store, so the same mail can be sent on every run, and a new failure is not mailed while that stored result already says failing.
 - The chosen billing period on the pricing page has a thick ring beside its name, so colour is no longer the only difference; the group a screen reader announces holds the two periods and nothing else.
 - With large text on a narrow screen, the footer goes to one column, so no word in it is cut in two. Its link to the other language has space around its word again.
 - The status page says that it is asking for the last check result until it has an answer, and shows that the result could not be loaded only after a failure or a time limit. It tells a screen reader when the line changes, and a record with no page results, or with a result that is neither a pass nor a fail, no longer reads as a good one.
