@@ -14,7 +14,7 @@ import { stripEdge } from './lib/injected-strip.mjs';
 import { parseRedirectsFile, isDynamic, redirectMiss } from './lib/redirects-file.mjs';
 import { servedFiles } from './lib/web-files.mjs';
 import { fetchBounded, missPath } from './lib/served-probe.mjs';
-import { parseHeadersFile, declaredSecurityHeaders, servedHeaderMisses, robotsRailMisses, notFoundVerdict, robotsVerdict, fontCacheMisses } from './lib/headers-file.mjs';
+import { parseHeadersFile, resolveHeaders, declaredSecurityHeaders, servedHeaderMisses, robotsRailMisses, notFoundVerdict, robotsVerdict, fontCacheMisses } from './lib/headers-file.mjs';
 
 async function main() {
   const args = process.argv.slice(2);
@@ -52,7 +52,8 @@ async function main() {
   // LWK-211: what web/_headers declares for every response. Read once; a file that declares none of it is a
   // finding, not a pass, because a served-header check with nothing to compare against would print success.
   let DECLARED;
-  try { DECLARED = declaredSecurityHeaders(parseHeadersFile(readFileSync('web/_headers', 'utf8'))); }
+  let RULES;
+  try { RULES = parseHeadersFile(readFileSync('web/_headers', 'utf8')); DECLARED = declaredSecurityHeaders(RULES); }
   catch (e) { console.error('post-deploy check cannot compare served headers: ' + e.message); process.exitCode = 2; return; }
   // Per response: HTML must carry the declared headers (and, on a production host, the zone's HSTS and nosniff);
   // EVERY response from a production host must be free of X-Robots-Tag.
@@ -158,6 +159,12 @@ async function main() {
       if (!r.ok) throw new Error(`HTTP ${r.status} on ${f}`);
       // After the reachability throw above, so a refused client is still tried on the next origin.
       misses.push(...headerMisses(origin, r, f, /\.html$/i.test(f)));
+      // Every other file: its Cross-Origin-Resource-Policy is what web/_headers gives its path (same-origin, or cross-origin on the two images another site may show).
+      if (!/\.html$/i.test(f)) {
+        const want = resolveHeaders(RULES, '/' + f).get('cross-origin-resource-policy');
+        const got = r.headers.get('Cross-Origin-Resource-Policy');
+        if (want && got !== want) misses.push(`${f}: Cross-Origin-Resource-Policy is "${got}", web/_headers gives this path "${want}"`);
+      }
       if (TEXT.test(f)) {
         const live = normHtml(await r.text());
         const want = normHtml(readFileSync(`web/${f}`, 'utf8'));

@@ -10,8 +10,19 @@
 # for a day. A missing path matches none of these rules. The rules of this block are the only ones
 # that carry the one-day value (headers-file.test.mjs holds that), and a file added later gets its own
 # named rule here.
+#
+# Two of these images may be shown by ANOTHER site: /og.jpg, the image shown beside a link to the site, and
+# /apple-touch-icon.png, the brand icon. Their rules detach the `/*` rule's Cross-Origin-Resource-Policy and set
+# cross-origin. Setting it without the detach would serve "same-origin, cross-origin" (two matching rules join a
+# header's values). Cloudflare's Workers static assets headers page (https://developers.cloudflare.com/workers/static-assets/headers/,
+# read 2026-12-19, "Detach a header"): "`!` removes a header only if it is a Cloudflare default header or was added by
+# a rule whose pattern sorts earlier in UTF-8 byte order", and detaching then setting again serves the new value
+# alone. `/*` (0x2F 0x2A) sorts before `/a` and `/o`, so the detach reaches it. Every other header of these two,
+# and every header of every other path, is the `/*` rule's. surface-check rule 13 refuses this on any third path.
 /og.jpg
   Cache-Control: public, max-age=86400
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
 /favicon.svg
   Cache-Control: public, max-age=86400
 /band-404.svg
@@ -22,6 +33,8 @@
   Cache-Control: public, max-age=86400
 /apple-touch-icon.png
   Cache-Control: public, max-age=86400
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
 
 # The font files ARE content-hashed: each name carries the first ten hex digits of the sha256 of its
 # bytes (scripts/font-subset.mjs writes it, scripts/font-versions.test.mjs holds name and bytes
@@ -119,7 +132,8 @@
 #  - form-action 'self': a CSP directive with NO default-src fallback, so it is stated. The page has no form today;
 #    this keeps one added later from posting off-site. It is part of the CSP floor surface-check rule 13 enforces.
 #  - Cross-Origin-Opener-Policy same-origin: the page opens no cross-origin popups and is opened by none that it
-#    needs to talk to. Cross-Origin-Resource-Policy same-origin: no other origin embeds this site's responses.
+#    needs to talk to. Cross-Origin-Resource-Policy same-origin: no other origin embeds this site's responses, except
+#    the two images named above (/og.jpg and /apple-touch-icon.png), whose own rules set cross-origin.
 #    Both are checked against the served response by post-deploy-check, like the three headers above.
 #  - Cross-Origin-Embedder-Policy require-corp is NOT set, on purpose. It makes every cross-origin no-cors
 #    subresource need a CORP header. When this was decided the page loaded three: the Google Fonts stylesheet, its font files and

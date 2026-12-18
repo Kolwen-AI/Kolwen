@@ -90,6 +90,25 @@ export function declarations(rules, name) {
   return rules.flatMap(r => r.headers.filter(h => h.name.toLowerCase() === want).map(h => ({ pattern: r.pattern, value: h.value, line: h.line })));
 }
 
+// The headers a path is served, as a Map of lower-case name -> value, per Cloudflare's Workers static assets headers page (read 2026-12-19,
+// https://developers.cloudflare.com/workers/static-assets/headers/): the matching rules run in UTF-8 byte order of their patterns; a header set by two
+// of them is joined with a comma; a `! Name` line removes the header an earlier rule set, so a detach then a set in one rule serves the new value alone.
+// Path patterns only: a rule keyed on an absolute URL needs the host and is not read here. Cloudflare's own default headers are not modelled.
+export function resolveHeaders(rules, path) {
+  const out = new Map();
+  const matching = rules.filter(r => r.pattern.startsWith('/') && patternMatches(r.pattern, path));
+  matching.sort((a, b) => Buffer.compare(Buffer.from(a.pattern, 'utf8'), Buffer.from(b.pattern, 'utf8')));
+  for (const r of matching) {
+    for (const x of r.removes) out.delete(x.name.toLowerCase());
+    for (const h of r.headers) { const k = h.name.toLowerCase(); out.set(k, out.has(k) ? out.get(k) + ', ' + h.value : h.value); }
+  }
+  return out;
+}
+
+// The two paths another site may show: the brand icon, and the image shown beside a link to the site. Each detaches the `/*` rule's
+// Cross-Origin-Resource-Policy and sets cross-origin; every other path stays same-origin, and surface-check refuses a third.
+export const CROSS_ORIGIN_PATHS = ['/apple-touch-icon.png', '/og.jpg'];
+
 // A CSP string as a Map of directive name -> token list. A directive named twice keeps the FIRST, as a
 // browser does, and the repeats are returned in `repeats` so a caller can refuse them.
 export function parsePolicy(value) {

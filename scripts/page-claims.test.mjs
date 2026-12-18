@@ -883,6 +883,21 @@ test('the floor check refuses a _headers rule that removes any floor header with
   assert.deepEqual(misses, [], 'floor headers whose detach line the floor check did not refuse');
 });
 
+// The one exception is narrow: the two images another site may show may detach Cross-Origin-Resource-Policy, and nothing else; no third path may.
+test('the floor check allows a Cross-Origin-Resource-Policy detach on the two named images only, and no other floor header there', () => {
+  const misses = [];
+  for (const [path, header] of [['/og.jpg', 'Content-Security-Policy'], ['/og.jpg', 'Referrer-Policy'], ['/apple-touch-icon.png', 'Cross-Origin-Opener-Policy'], ['/apple-touch-icon.png', 'Permissions-Policy'], ['/favicon.svg', 'Cross-Origin-Resource-Policy']]) {
+    const dir = surfaceCopy();
+    try {
+      edit(dir, 'web/_headers', s => s.replace(/\n*$/, '\n') + '\n' + path + '\n  ! ' + header + '\n');
+      restage(dir);
+      const r = surface(dir);
+      if (r.status !== 1 || !new RegExp('web/_headers: line \\d+: removes ' + header + ' on ' + path.replace('.', '\\.')).test(r.out)) misses.push(path + ' ' + header);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }
+  assert.deepEqual(misses, [], 'detach lines the floor check did not refuse');
+});
+
 
 // surfaceCopy removes the folder it made when a listed file cannot be read, and the read error comes back to the caller.
 test('surfaceCopy removes the folder it made when a listed file cannot be read, and throws that read error', () => {

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseHeadersFile, declarations, parsePolicy, patternMatches } from './lib/headers-file.mjs';
+import { parseHeadersFile, declarations, parsePolicy, patternMatches, resolveHeaders, CROSS_ORIGIN_PATHS } from './lib/headers-file.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // KOLWEN_WEB_DIR, when set, is the web/ folder the shipped list is read from: a test-only way to hold a scratch copy to the same assertions.
@@ -30,6 +30,34 @@ test('a detach line in a rule is kept as a removal of that header, and never as 
   assert.deepEqual(rules[0].removes, [{ name: 'Content-Security-Policy', line: 3 }]);
   assert.deepEqual(rules[0].headers.map(h => h.name), ['X-Frame-Options']);
   assert.deepEqual(declarations(rules, 'Content-Security-Policy'), []);
+});
+
+// What a path is served: the matching path rules in UTF-8 byte order of their patterns, a header set twice joined with a comma, and a detach
+// removing what an earlier rule set (Cloudflare's Workers static assets headers page, the "Detach a header" section and its two examples).
+test('a path is served what its rules add in byte order: a header set twice is joined, a detach removes it, and a detach then a set serves the one new value', () => {
+  const rules = parseHeadersFile('/assets/*\n  Cache-Control: public, max-age=0, s-maxage=86400\n/assets/model.bin\n  ! Cache-Control\n  Cache-Control: public, max-age=604800\n/assets/twice.bin\n  Cache-Control: no-store\n');
+  assert.equal(resolveHeaders(rules, '/assets/model.bin').get('cache-control'), 'public, max-age=604800');
+  assert.equal(resolveHeaders(rules, '/assets/twice.bin').get('cache-control'), 'public, max-age=0, s-maxage=86400, no-store');
+  assert.equal(resolveHeaders(rules, '/assets/other.bin').get('cache-control'), 'public, max-age=0, s-maxage=86400');
+  // a detach in a rule that sorts BEFORE the one that sets the header removes nothing
+  assert.equal(resolveHeaders(parseHeadersFile('/p/0.txt\n  ! X-A\n/p/:name\n  X-A: 1\n'), '/p/0.txt').get('x-a'), '1');
+});
+
+// The brand icon and the link-preview image may be shown by another site; every other response stays same-origin, and the two images keep every
+// other header the site sets.
+test('the brand icon and the link-preview image are served Cross-Origin-Resource-Policy cross-origin alone, and only they', () => {
+  const rules = parseHeadersFile(readFileSync(join(WEB, '_headers'), 'utf8'));
+  assert.deepEqual(CROSS_ORIGIN_PATHS, ['/apple-touch-icon.png', '/og.jpg']);
+  const corp = p => resolveHeaders(rules, p).get('cross-origin-resource-policy');
+  for (const p of CROSS_ORIGIN_PATHS) assert.equal(corp(p), 'cross-origin', p);
+  for (const p of ['/', '/index.html', '/favicon.svg', '/favicon-32.png', '/band-home.svg', '/no-such-page']) assert.equal(corp(p), 'same-origin', p);
+  const pages = readdirSync(WEB, { recursive: true }).map(p => '/' + String(p).split('\\').join('/'));
+  assert.deepEqual(pages.filter(p => corp(p) !== 'same-origin').sort(), [...CROSS_ORIGIN_PATHS].sort(), 'every other file under web/ is same-origin');
+  const site = resolveHeaders(rules, '/');
+  for (const p of CROSS_ORIGIN_PATHS) {
+    const own = resolveHeaders(rules, p);
+    for (const h of ['content-security-policy', 'referrer-policy', 'cross-origin-opener-policy', 'permissions-policy']) assert.equal(own.get(h), site.get(h), p + ' ' + h);
+  }
 });
 
 test('a rule with no detach line has no removals, and its headers are read as before', () => {

@@ -112,6 +112,14 @@ Analytics beacon, admitted in `script-src` by the path prefix
 `https://static.cloudflareinsights.com/beacon.min.js/` (Cloudflare does not support version-pinning
 the beacon, so it has no integrity hash). The policy also sets `form-action 'self'`, and the same
 rule sets `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-origin`.
+Two images answer `Cross-Origin-Resource-Policy: cross-origin` instead, because another site may show them:
+`/apple-touch-icon.png`, the brand icon, and `/og.jpg`, the image shown beside a link to the site. Each one's own
+rule detaches the `/*` value (`! Cross-Origin-Resource-Policy`) and sets it again, so it is served one value, not
+`same-origin, cross-origin`; every other header of theirs, and every header of every other path, is the `/*` rule's.
+This rests on Cloudflare's Workers static assets headers page (https://developers.cloudflare.com/workers/static-assets/headers/,
+read 2026-12-19, "Detach a header"): a detach removes a header added by a rule whose pattern sorts earlier in UTF-8 byte
+order, and `/*` sorts before both paths. `scripts/surface-check.mjs` refuses the detach and the value on any third
+path, and the deploy check reads each file's served value against what the file gives its path.
 `Cross-Origin-Embedder-Policy` is not set; the reason is in `web/_headers`. The deploy check reads
 all five headers from the live response. The CSP is on `/*` and on no
 other rule, because Cloudflare joins a header set by two matching rules with a comma, which would
