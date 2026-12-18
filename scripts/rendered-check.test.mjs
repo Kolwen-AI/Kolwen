@@ -1720,11 +1720,19 @@ test('exposes Other as checked and every preset as not checked in the accessibil
   assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: undefined } : r)), 5).join(), /1 radio\(s\) not read/, 'a radio without a checked state fails');
 });
 
+// A plant that breaks the billing group or its mark must turn the check red (finding set); a change that leaves the group right must not (finding null).
+const markStyle = css => h => h.replace('</head>', `<style>.bperiod > label::before{${css}}</style></head>`);
 for (const [name, plant, finding] of [
-  ['a button inside the billing radio group', h => h.replace('<div class="bperiod" role="radiogroup"', '$&').replace('</label>\n        </div>', '</label>\n        <button type="button">x</button></div>'), /holds 2 radios and 1 other element/],
-  ['a mark that cannot be seen', h => h.replace('</head>', '<style>.bperiod > label::before{visibility:hidden}</style></head>'), /by no mark/],
-]) test(`RED billing: ${name} fails the billing check`, { skip: SKIP }, async () => {
+  ['a button inside the billing radio group', h => h.replace('</label>\n        </div>', '</label>\n        <button type="button">x</button></div>'), /holds 2 radios and 1 other element/],
+  ['a mark that cannot be seen', markStyle('visibility:hidden'), /by no mark/],
+  ['a mark with a transparent border colour', markStyle('border-color:transparent'), /by no mark/],
+  ['a mark scaled to nothing', markStyle('transform:scale(0)'), /by no mark/],
+  ['a mark scaled to nothing by the scale property', markStyle('scale:0'), /by no mark/],
+  ['a small element inside a label (its own content): the check stays green', h => h.replace(/(<label for="bill-y-[a-z]+">)/, '$1<small>x</small>'), null],
+]) test(`RED billing: ${name} ${finding ? 'fails the billing check' : 'is not a finding'}`, { skip: SKIP }, async () => {
   const web = copyWeb(w => editPage(w, 'pricing.html', h => { const out = plant(h); assert.notEqual(out, h, 'the plant went in'); return out; }));
   const { failures } = await run(web, ['billing']);
-  assert.ok(where(failures, 'pricing.html', 'billing').some(f => finding.test(f.detail)), JSON.stringify(failures));
+  const found = where(failures, 'pricing.html', 'billing');
+  if (finding) assert.ok(found.some(f => finding.test(f.detail)), JSON.stringify(failures));
+  else assert.deepEqual(found, [], 'nothing in the group is foreign');
 });
