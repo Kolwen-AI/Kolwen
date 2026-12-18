@@ -439,11 +439,24 @@ test('a git.exe planted in the scanned checkout is never run in git\'s place on 
 // A staged binary blob is streamed past, never held: the batch is read as a stream, and a blob whose every path has a binary-looking name is judged
 // on its first bytes and dropped as it passes. The witness is the gate's PEAK memory (process.resourceUsage().maxRSS, written at exit by a preload),
 // compared with the same gate on the same tree before the blob is staged: holding the blob (the whole batch in one buffer, or the blob kept whole)
-// raises the peak by at least the blob's size (twice it, where the parts are joined at the end); streaming leaves only the pipe's chunks waiting for
-// the collector, measured at 38 to 44 MiB for a 64 MiB blob under a loaded suite. So the bound is the blob's own size, and 128 MiB keeps that margin
+// raises the peak by at least the blob's size (twice it, where the parts are joined at the end). The bound is the blob's own size, and 128 MiB keeps the margin
 // wide while the leg stays cheap (a few seconds) in every room's pre-commit and pre-push. The blob is piped into git, never written as a file or held in memory here.
+// maxRSS also counts pieces that are already garbage and not yet collected, so the preload forces a collection every 5 ms and the peak counts what the gate still
+// references. Without it the growth was 50.7 to 101.5 MiB (median 57.7, ten runs, Node 26) and the CI runner on Node 26 read 129.5 MiB, over the bound for a gate that
+// streams; with it, 52.0 to 55.9 (median 52.8, five runs). The flag is set from inside (v8.setFlagsFromString, then the gc function of a new context) so no Node
+// line has to accept it in NODE_OPTIONS; the same two calls were run on Node 24 and 26 and give a working gc on both.
+// A second leg holds the blob on purpose (the gate with its drop turned into a keep) and must read over the bound: the measurement is proven able to fail.
 const PEAK_PRELOAD = path.join(SANDBOX, 'peak-rss.preload.mjs');
-fs.writeFileSync(PEAK_PRELOAD, "import fs from 'node:fs';\nprocess.on('exit', () => fs.writeFileSync(process.env.GATE_PEAK_OUT, String(process.resourceUsage().maxRSS * 1024)));\n");
+fs.writeFileSync(PEAK_PRELOAD, [
+  "import fs from 'node:fs';",
+  "import v8 from 'node:v8';",
+  "import vm from 'node:vm';",
+  "v8.setFlagsFromString('--expose-gc');",
+  "const gc = vm.runInNewContext('gc');",
+  'setInterval(gc, 5).unref();',
+  "process.on('exit', () => fs.writeFileSync(process.env.GATE_PEAK_OUT, String(process.resourceUsage().maxRSS * 1024)));",
+  '',
+].join('\n'));
 const BIG_BLOB_BYTES = 128 << 20;
 test('a staged binary blob is streamed past, never held: the gate passes, names it nowhere, and its peak memory grows by far less than the blob', async () => {
   const dir = repo([{ 'README.md': 'hello\n' }]);
@@ -478,6 +491,13 @@ test('a staged binary blob is streamed past, never held: the gate passes, names 
   assert.doesNotMatch(big.r.out, /big\.bin/);
   const grew = big.peak - base.peak;
   assert.ok(grew < BIG_BLOB_BYTES, `the peak grew by ${(grew / 1048576).toFixed(1)} MiB for a ${BIG_BLOB_BYTES / 1048576} MiB blob: the blob was held`);
+  // The same measurement against a gate that keeps every piece it should drop: it must read over the bound.
+  const holding = fs.readFileSync(GATE, 'utf8').replace('if (cur.keep === false) continue;', 'if (cur.keep === false) { (cur.every ??= []).push(piece); continue; }');
+  assert.notStrictEqual(holding, fs.readFileSync(GATE, 'utf8'), 'the gate that holds was made: the drop it replaces is still there to replace');
+  fs.writeFileSync(path.join(dir, 'scripts', 'secret-gate.mjs'), holding);
+  const kept = measured();
+  assert.strictEqual(kept.r.code, 0, kept.r.out + kept.r.err);
+  assert.ok(kept.peak - base.peak >= BIG_BLOB_BYTES, `a gate that holds the blob must read over the bound, and read ${((kept.peak - base.peak) / 1048576).toFixed(1)} MiB`);
 });
 
 // git honours a replace ref when it reads an object, so a local `git replace` could show the gate a clean blob in place of the one the commit
