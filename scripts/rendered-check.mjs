@@ -522,12 +522,14 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
         // An old link to a section that was folded into another lands on an alias: the switch must carry the id of the section itself.
         if (checks.includes('fragment') && (file === 'terms.html' || file === 'th/terms.html')) {
           // [the address's fragment, the section's own id]: the last short section of the page cannot scroll to the top.
-          // After the landing: the page grows 5 px, as it can when the fonts arrive; the reader goes to the end; the reader goes back up (own null: the section at that place).
+          // After the landing: the page grows 5 px, as it can when the fonts arrive; the reader goes to the end; the reader goes back up, far and a little (own null: the section at that place).
           const grow = `(() => { const f = document.querySelector('footer'); f.style.paddingBottom = parseFloat(getComputedStyle(f).paddingBottom) + 5 + 'px'; })()`;
           const toEnd = `window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })`;
           const up = `window.scrollBy({ top: -3000, behavior: 'instant' })`;
+          // Up, but only as far as keeps the landed heading on the screen: the reader has left the place the landing put them.
+          const upSome = `(() => { const h = document.getElementById('status-of-this-document'); window.scrollBy({ top: -Math.min(600, Math.floor(window.innerHeight - h.getBoundingClientRect().top - 40)), behavior: 'instant' }); })()`;
           for (const [old, own, move] of [['limits-on-keys', 'subscriptions-and-credits'], ['s-9', 'subscriptions-and-credits'], ['status-of-this-document', 'status-of-this-document'], ['s-18', 'status-of-this-document'],
-            ['status-of-this-document', 'status-of-this-document', grow], ['refunds', 'retention', toEnd], ['status-of-this-document', null, up]]) {
+            ['status-of-this-document', 'status-of-this-document', grow], ['refunds', 'retention', toEnd], ['status-of-this-document', null, up], ['status-of-this-document', null, upSome]]) {
             let r;
             try { r = await measureFragmentLanding(page, server.origin, path, 1280, old, move); }
             catch (e) { r = { error: threwDetail(e) }; }

@@ -1470,3 +1470,11 @@ test('surfaceCopy removes the folder it made when a listed file cannot be read, 
     rmSync(own, { recursive: true, force: true });
   }
 });
+
+test('the home page names its four places in its structured data, in both languages', () => {
+  for (const f of ['web/index.html', 'web/th/index.html']) {
+    const m = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(read(f));
+    assert.ok(m, f + ' carries its structured data');
+    assert.deepEqual(JSON.parse(m[1]).sameAs, ['https://github.com/Kolwen-AI/Kolwen', 'https://huggingface.co/kolwen', 'https://www.npmjs.com/package/kolwen', 'https://pypi.org/project/kolwen/'], f);
+  }
+});
