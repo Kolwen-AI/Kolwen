@@ -269,6 +269,8 @@ the pointer to it.
 
 ### Added
 
+- CI checks that every built page is valid HTML: the `html-valid` job runs html-validate over `web/**/*.html` on Node 24, and `all-green` gates it.
+- The rendered check measures every image at 320 px and fails an image that is wider than the page's content box at that width, so an image stays within the page width.
 - A report-only coverage workflow publishes a line-coverage report on pushes to `main`, and when started by hand. It gates nothing and is not a required check.
 - `governance/incident-response.md` now holds the incident-response plan and the first drill
   design, both marked preliminary until counsel signs them; no drill has run yet.

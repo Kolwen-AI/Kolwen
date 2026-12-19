@@ -2,7 +2,7 @@
 
 The site is a Cloudflare Worker that serves static assets and runs one small script. There is no build step and no bundler:
 `wrangler.jsonc` binds the `web/` directory, the script in `worker/index.mjs`, a Cron Trigger, the `send_email` binding and one variable, and that is the whole application. `package.json`
-exists to pin the Wrangler version and, when an advisory needs one, to override a transitive
+exists to pin the Wrangler version and the `html-validate` HTML validator, which CI runs as a development tool, and, when an advisory needs one, to override a transitive
 dependency (see "Dependency overrides" below); it declares no runtime dependency.
 
 ## Production: Workers Builds, on push to main
@@ -159,8 +159,8 @@ serve two policies instead of one.
 
 ## Wrangler is pinned
 
-`package.json` and `package-lock.json` hold Wrangler as a devDependency at one exact version, no
-range, and the lockfile resolves to that same version.
+`package.json` and `package-lock.json` hold Wrangler and `html-validate` as devDependencies, each at one exact version, no
+range, and the lockfile resolves each to that same version.
 **`package.json` is the record**: a number written into a document is a claim about the past, and
 Dependabot moves this one. Cloudflare's build configuration page says Workers Builds uses the
 Wrangler version set in `package.json`. Whether its build runs an install step on a repository
@@ -189,11 +189,11 @@ An override is added only for an advisory the pinned tree cannot yet fix, and it
 
 `scripts/override-watch.test.mjs` runs in CI and fails it once a dependent's pin in `package-lock.json` meets an override, because that override is then due to come out.
 
-An override reaches an `npm ci` install, which reads the lockfile: the CI job `lockfile-install` runs one, on Linux, on each push to `main` (a `.gitignore`-only push excepted; a merge made by the auto-merge workflow starts no push run) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below). When no matching Wrangler is installed, which the documented local flow leaves true, that run installs its own tree, with the versions Wrangler's own dependencies declare.
+An override reaches an `npm ci` install, which reads the lockfile: the CI jobs `lockfile-install` and `html-valid` each run one, on Linux, on each push to `main` (a `.gitignore`-only push excepted; a merge made by the auto-merge workflow starts no push run) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below). When no matching Wrangler is installed, which the documented local flow leaves true, that run installs its own tree, with the versions Wrangler's own dependencies declare.
 
 ## Local: only for dev and dry runs, and only pinned
 
-The local start installs nothing into `node_modules/`, which is gitignored; the CI job `lockfile-install` runs `npm ci --ignore-scripts` on its own Linux runner and keeps nothing. Tools are fetched for the length of one
+The local start installs nothing into `node_modules/`, which is gitignored; the CI jobs `lockfile-install` and `html-valid` each run `npm ci --ignore-scripts` on their own Linux runner and keep nothing. Tools are fetched for the length of one
 command and leave nothing behind to go stale. Take the version from `package.json`, so no second copy of
 the number exists to drift:
 
