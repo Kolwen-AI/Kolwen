@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The subprocessors page says that under Cloudflare's terms and Privacy Policy effective 15 January 2027, Cloudflare treats the network data it derives from traffic as its own and is its independent controller.
 - The legal page names the repository that holds the site's source.
 - A pull request waits for less in CI: it runs the `surface` job on Node 24 alone and no coverage report. A Dependabot pull request still runs `surface` on all three Node lines. The rendered checks now run on Node 24 only, on a pull request and on `main`. `main` still runs `surface` on Node 22, 24 and 26, and the coverage report, which can also be started by hand.
 - The Terms draft now gives a length for the notice before a model version is retired; that part waits for legal review, so the Terms page does not show it yet. The pricing page says on every plan that usage is counted within each usage window.
