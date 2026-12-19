@@ -6,7 +6,7 @@ name: CI
 # published-claim laws), `reply-language` (the reply-language harness proving it detects the failure, then
 # a tree scan), `clone-test` (the decap battery's label source of truth and its self-test),
 # `secret-scan` (the house scanner's own tests, then the scan), `rendered` (the 320 px reflow and 200% text checks in a real headless browser),
-# `windows-tools` (three PowerShell 5.1 witnesses, run on Windows: cr-verify, kw-merge and the CLI surface witness) and `lockfile-install` (`npm ci --ignore-scripts`, proving the lock installs). `all-green` needs all eight and is the stable required context either way.
+# `windows-tools` (three PowerShell 5.1 witnesses, run on Windows: cr-verify, kw-merge and the CLI surface witness), `lockfile-install` (`npm ci --ignore-scripts`, proving the lock installs) and `html-valid` (html-validate over every built page under web/). `all-green` needs all nine and is the stable required context either way.
 #
 # Named: two jobs run on fewer Node lines than the house's matrix rule (every LTS line). `rendered` runs on Node 24 alone, and `surface` runs on Node 24
 # alone on a pull request and on 22, 24 and 26 on main: with all three lines, `all-green` came after 8.1 and 12.7 minutes on two pull requests.
@@ -298,11 +298,36 @@ jobs:
         timeout-minutes: 10 # first bound; see the job comment
         run: npm ci --ignore-scripts
 
+  # The built pages are valid HTML: html-validate (a pinned devDependency, never shipped) checks every page under web/ against the HTML standard's own rules (the
+  # `html-validate:standard` preset in .htmlvalidate.json, not the style preset). The install is the lockfile-install job's, with no install scripts. A pattern that
+  # matches no file is an error of the tool's own (exit 1), so an emptied web/ cannot pass; a page with a conformance error exits 1.
+  # Bounds, set before any run: the install takes about 4 s in the job above, the validator reads 22 small pages in seconds; the job's 15 minutes is the install bound plus the rest.
+  # Re-size after 11 successful runs, stating the slowest of those 11 for each figure.
+  html-valid:
+    name: built pages are valid HTML (html-validate, node 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: npm ci (lockfile install, no install scripts)
+        timeout-minutes: 10
+        run: npm ci --ignore-scripts
+      - name: html-validate over web/**/*.html
+        timeout-minutes: 5
+        run: npx --no-install html-validate --config .htmlvalidate.json "web/**/*.html"
+
   # A single STABLE required-check context (job names drift; this does not).
   # Rulesets require `all-green`, never the per-job names.
   all-green:
     name: all-green
-    needs: [assets, surface, rendered, reply-language, clone-test, secret-scan, windows-tools, lockfile-install]
+    needs: [assets, surface, rendered, reply-language, clone-test, secret-scan, windows-tools, lockfile-install, html-valid]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5 # LWK-216: max 5 s over 11 runs

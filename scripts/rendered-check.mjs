@@ -1,5 +1,6 @@
 // The rendered checks (the house accessibility and typography rules, and the CSP the pages are served under), in a real headless browser, over every page of web/ in both languages:
 //   reflow   a 320 CSS px wide viewport has no horizontal scroll (WCAG 2.2 SC 1.4.10): documentElement.scrollWidth <= clientWidth.
+//   images   at 320 CSS px every <img> renders no wider than the page's content box: its rendered width is at most documentElement.clientWidth and at most its parent's content width (a measurement, never a read of the stylesheet).
 //   zoom     text at 200% (SC 1.4.4): the root font-size is set to 200%, as the visitor's own setting does, on a 1280 px window, and then
 //            - the page does not scroll sideways, and
 //            - no element's text is cut: an element with overflow hidden or clip whose content is larger than its box, and a text rectangle that sticks out of an ancestor that clips. Nothing else is
@@ -71,7 +72,7 @@ import { join as joinPath, dirname as dirOf } from 'node:path';
 import { focusVisible, targetOk } from './lib/focus-visible.mjs';
 export { headerChecks, charCodesOf, langPath, englishOf } from './lib/rendered-header.mjs';
 
-export const ALL_CHECKS = ['reflow', 'zoom', 'csp', 'theme', 'contrast', 'lineheight', 'measure', 'glyphs', 'skip', 'header', 'keys', 'lang-url', 'm5', 'fragment', 'billing', 'large-text'];
+export const ALL_CHECKS = ['reflow', 'images', 'zoom', 'csp', 'theme', 'contrast', 'lineheight', 'measure', 'glyphs', 'skip', 'header', 'keys', 'lang-url', 'm5', 'fragment', 'billing', 'large-text'];
 const READING_CHECKS = ['theme', 'contrast', 'lineheight', 'measure'];
 export const MAX_LATIN_CHARS = 80; // SC 1.4.8 (AAA), the target the reading theme holds itself to
 export const urlPathOf = file => (file === 'index.html' ? '/' : '/' + file.replace(/\.html$/, '').replace(/\/index$/, '/'));
@@ -90,6 +91,24 @@ function measureReflow() {
     }
   }
   return { scrollWidth: de.scrollWidth, clientWidth: de.clientWidth, over };
+}
+
+function measureImages() {
+  const de = document.documentElement;
+  const over = [];
+  const imgs = [...document.querySelectorAll('img')];
+  for (const el of imgs) {
+    const w = el.getBoundingClientRect().width;
+    const parent = el.parentElement;
+    let bound = de.clientWidth;
+    if (parent && parent.clientWidth > 0) {
+      const cs = getComputedStyle(parent);
+      bound = Math.min(bound, parent.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+    }
+    if (w > bound + 1) over.push(el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : '') + ' is ' + Math.round(w) + ' px wide in a page of ' + Math.round(bound) + ' px');
+    if (over.length >= 4) break;
+  }
+  return { images: imgs.length, clientWidth: de.clientWidth, over };
 }
 
 function measureZoom() {
@@ -507,6 +526,12 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
           const m = await page.evaluate(`(${measureReflow})()`);
           measured.push({ ...tag, check: 'reflow', ...m });
           if (m.scrollWidth > m.clientWidth) failures.push({ ...tag, check: 'reflow', detail: `at 320 px the page scrolls sideways: scrollWidth ${m.scrollWidth} > clientWidth ${m.clientWidth}${m.over.length ? '; wider than the viewport: ' + m.over.map(reportField).join(', ') : ''}` });
+        }
+        if (checks.includes('images')) {
+          await open(320);
+          const m = await page.evaluate(`(${measureImages})()`);
+          measured.push({ ...tag, check: 'images', images: m.images, clientWidth: m.clientWidth });
+          if (m.over.length) failures.push({ ...tag, check: 'images', detail: `at 320 px an image is wider than the page: ${m.over.map(reportField).join('; ')}` });
         }
         if (checks.includes('lang-url')) {
           await open(320);
