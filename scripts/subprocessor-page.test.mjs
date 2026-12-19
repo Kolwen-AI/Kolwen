@@ -273,3 +273,23 @@ test('no column label of either subprocessor page calls the transfer column the 
     for (const old of OLD_BASIS) assert.ok(!labels.some(l => l.includes(old)), `${page} still labels the column "${old}"`);
   }
 });
+
+// From 15 January 2027 Cloudflare keeps the network data it derives from traffic as its own, as an independent controller, and a provider that also uses data for its own purposes says so in its row. The introduction and the Cloudflare row carry both sentences, in each language the page is served in.
+const NETWORK_DATA_SENTENCES = {
+  en: [
+    `From 15 January 2027 Cloudflare also derives its own "Network Data" from the traffic that passes through its network (for example IP addresses, network fingerprints and records of requests) and uses it, as an independent controller, to run, secure and improve its services. That use is Cloudflare's own and is not on Kolwen's behalf.`,
+    `Where a provider also uses data for its own purposes, its row says so.`,
+  ],
+  th: [
+    `ตั้งแต่ 15 มกราคม 2570 Cloudflare ยังสร้าง “Network Data” ของตนเองจากทราฟฟิกที่ผ่านเครือข่ายของตน (เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย และบันทึกคำขอ) และใช้ในฐานะผู้ควบคุมข้อมูลอิสระเพื่อให้บริการ รักษาความปลอดภัย และปรับปรุงบริการของตน การใช้นี้เป็นของ Cloudflare เอง ไม่ได้ทำในนามของ Kolwen`,
+    `หากผู้ให้บริการรายใดใช้ข้อมูลเพื่อวัตถุประสงค์ของตนเองด้วย แถวของผู้ให้บริการนั้นจะระบุไว้`,
+  ],
+};
+// The text as the page's generator writes it: the same escapes the page carries for a quote, an apostrophe, an ampersand, a less-than and a greater-than sign.
+const escaped = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+test('the subprocessors pages say from 15 January 2027 that Cloudflare keeps its own network data, and that a provider with its own use of data says so in its row, in both languages', () => {
+  for (const [lang, file] of [['en', 'web/subprocessors.html'], ['th', 'web/th/subprocessors.html']]) {
+    const page = read(file);
+    for (const sentence of NETWORK_DATA_SENTENCES[lang]) assert.ok(page.includes(escaped(sentence)), `${file} does not carry: ${sentence.slice(0, 60)}`);
+  }
+});
