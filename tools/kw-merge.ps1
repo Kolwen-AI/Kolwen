@@ -12,7 +12,7 @@ The pull request number.
 The start of the head commit SHA the merge is judged on: 7 to 40 hex characters.
 
 .PARAMETER Class
-risky or not-risky. not-risky merges on the checks above. risky also needs a CodeRabbit review of the head: the CodeRabbit check run concluded success, or the CLI review given by -CliReviewFile and -CliReviewHead.
+risky or not-risky. not-risky merges on the checks above. risky also needs a CodeRabbit review of the head: the CodeRabbit check run concluded success, or the CLI review given by -CliReviewFile and -CliReviewHead. A CLI review is judged against main and the merge lands in the pull request's base, so it is accepted only for a pull request into main: this tool merges into main only.
 
 .PARAMETER Title
 The squash commit title.
@@ -67,6 +67,7 @@ Assert-GreenRuns -Runs $runs
 # the class: a risky head needs CodeRabbit's check run at success, or a CLI review of the same head. The merge base and the changed files are read only when the CLI review is what is relied on.
 $events = $null; $mergeBase = $null; $changed = $null
 if ($Class -eq 'risky' -and -not (Test-CodeRabbitGreen -Runs $runs) -and -not [string]::IsNullOrWhiteSpace($CliReviewFile)) {
+  Assert-PullBaseMain -Pull $p # before the merge base is read: the review is against main, and the merge lands in the pull request's base
   $events = @(Read-CliReview -File $CliReviewFile)
   $mergeBase = [string](Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/compare/main...$($p.head.sha)?per_page=1" -Headers $hr).merge_base_commit.sha
   $filePages = @()

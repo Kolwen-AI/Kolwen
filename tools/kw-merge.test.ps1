@@ -105,7 +105,7 @@ Expect-Goes 'a reading that never reaches total_count stops at the page cap' { i
 $onePage = Test-RunsPage 2 @((Run-Check 'all-green'), (Run-Check 'secret scan'))
 Expect-Goes 'one page that holds every run passes through green' { Assert-GreenRuns -Runs (Resolve-CheckRunPages -Pages @($onePage)); 'green' } 'green'
 # The risky class (item 3). A hand-built pull request, hand-built check runs and review events; a CodeRabbit run counts only from the vendor's app.
-function Test-Pull([string]$sha) { [pscustomobject]@{ number = 9; user = [pscustomobject]@{ login = 'some-maintainer' }; head = [pscustomobject]@{ sha = $sha } } }
+function Test-Pull([string]$sha, [string]$base = 'main') { [pscustomobject]@{ number = 9; user = [pscustomobject]@{ login = 'some-maintainer' }; head = [pscustomobject]@{ sha = $sha }; base = [pscustomobject]@{ ref = $base } } }
 function Cr-Run([string]$conclusion, [string]$slug = 'coderabbitai') { [pscustomobject]@{ name = 'CodeRabbit'; status = 'completed'; conclusion = $conclusion; app = [pscustomobject]@{ slug = $slug } } }
 $BASE = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
 $FILES = @('scripts/a.mjs', 'web/b.html')
@@ -113,8 +113,8 @@ $okReview = Join-Path $PSScriptRoot 'fixture-cli-review-ok.ndjson'
 $okLines = @([System.IO.File]::ReadAllLines($okReview))
 # A variant of the recorded review: its lines changed, then parsed as the reader parses them.
 function Variant([scriptblock]$change) { , @($okLines | ForEach-Object { & $change $_ } | ForEach-Object { $_ | ConvertFrom-Json }) }
-function Decide($runs, $class = 'risky', $events = $null, $reviewHead = $HEAD, $base = $BASE, $files = $FILES, $pullHead = $HEAD) {
-  Assert-RiskyReviewed -Class $class -Runs $runs -Pull (Test-Pull $pullHead) -CliReviewEvents $events -CliReviewHead $reviewHead -MergeBase $base -ChangedFiles $files
+function Decide($runs, $class = 'risky', $events = $null, $reviewHead = $HEAD, $base = $BASE, $files = $FILES, $pullHead = $HEAD, $pullBase = 'main') {
+  Assert-RiskyReviewed -Class $class -Runs $runs -Pull (Test-Pull $pullHead $pullBase) -CliReviewEvents $events -CliReviewHead $reviewHead -MergeBase $base -ChangedFiles $files
 }
 $neutral = @((Run-Check 'all-green'), (Cr-Run 'neutral'))
 $okEvents = Variant { param($l) $l }
@@ -131,6 +131,14 @@ Expect-Throws 'risky, a review of uncommitted changes' { Decide $neutral 'risky'
 Expect-Throws 'risky, a review against another base' { Decide $neutral 'risky' $okEvents $HEAD 'cccccccccccccccccccccccccccccccccccccccc' } 'merge base'
 Expect-Throws 'risky, a review that left a changed file out' { Decide $neutral 'risky' $okEvents $HEAD $BASE @('scripts/a.mjs', 'web/b.html', 'web/c.html') } 'reviewedFiles'
 Expect-Throws 'risky, a review that names a file the pull request does not change' { Decide $neutral 'risky' $okEvents $HEAD $BASE @('scripts/a.mjs') } 'reviewedFiles'
+# File names are compared as written: GitHub paths are case-sensitive, so web/B.html is not web/b.html.
+Expect-Throws 'risky, a review that lists web/B.html where the pull request changes web/b.html' { Decide $neutral 'risky' (Variant { param($l) $l.Replace('web/b.html', 'web/B.html') }) } 'reviewedFiles'
+# The head refusal starts as the changelog quotes it.
+Expect-Throws 'risky, a review head that is only a prefix: the refusal starts as the changelog quotes' { Decide $neutral 'risky' $okEvents $HEAD.Substring(0, 12) } 'merge refused, the CodeRabbit CLI review head (-CliReviewHead) must be the full 40 hex characters'
+# A CLI review is read against main, and the PUT merges into the pull request's current base: this tool merges into main only.
+Expect-Throws 'risky, an otherwise good CLI review, the pull request is into another branch' { Decide $neutral 'risky' $okEvents $HEAD $BASE $FILES $HEAD 'release' } 'merges into main only'
+Expect-Goes 'risky, the CodeRabbit check run is success: a pull request into another branch is not judged on the CLI record' { Decide @((Run-Check 'all-green'), (Cr-Run 'success')) 'risky' $null $null $BASE $FILES $HEAD 'release' } 'CodeRabbit check run'
+Expect-Throws 'a pull request with no base object is refused where the CLI record is relied on' { Decide $neutral 'risky' $okEvents $HEAD $BASE $FILES $HEAD '' } 'merges into main only'
 Expect-Throws 'risky, no merge base was read' { Decide $neutral 'risky' $okEvents $HEAD '' } 'merge base'
 Expect-Throws 'a class that is neither risky nor not-risky' { Decide $neutral 'maybe' $okEvents } 'Class'
 Expect-Throws 'risky, the review file is missing' { Read-CliReview -File (Join-Path $PSScriptRoot 'no-such-review.ndjson') } 'missing'
@@ -143,6 +151,8 @@ $runA = Variant { param($l) $l.Replace('"findings":0', '"findings":2') } # run 1
 $runB = Variant { param($l) $l.Replace('"committed"', '"uncommitted"') } # run 2: uncommitted, 0 findings
 Expect-Throws 'risky, a record of two review runs (committed with 2 findings, then uncommitted with 0)' { Decide $neutral 'risky' (@($runA) + @($runB)) } 'more than one review run'
 Expect-Throws 'risky, the same two runs in the other order' { Decide $neutral 'risky' (@($runB) + @($runA)) } 'more than one review run'
+# Only review_context events counted twice: a committed run cut short (no complete), then an uncommitted run that completed with 0 findings.
+Expect-Throws 'risky, two review_context events and one complete (a committed run cut short, then an uncommitted run with 0 findings)' { Decide $neutral 'risky' @($okEvents[0], $runB[0], $okEvents[1]) } 'more than one review run'
 Expect-Throws 'risky, the same review twice' { Decide $neutral 'risky' (@($okEvents) + @($okEvents)) } 'more than one review run'
 Expect-Goes 'risky, the one-run recorded review still goes' { Decide $neutral 'risky' $okEvents } 'CLI review'
 # A relative review path is read where it was checked: Windows PowerShell's location and the process directory differ after Set-Location.
@@ -168,6 +178,10 @@ $pref = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-HeadPrefix'
 $firstNet = ($net | ForEach-Object { $_.Extent.StartOffset } | Measure-Object -Minimum).Minimum
 if ($pref.Count -eq 1 -and $net.Count -gt 0 -and $pref[0].Extent.StartOffset -lt $firstNet) { Write-Output 'PASS kw-merge.ps1 refuses a bad head prefix before any network read' }
 else { Write-Output "FAIL kw-merge.ps1 does not refuse a bad head prefix before its first network read (prefix checks $($pref.Count))"; $script:fails++ }
+$baseCheck = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-PullBaseMain' })
+$compare = @($net | Where-Object { $_.Extent.Text.Contains('/compare/') })
+if ($baseCheck.Count -ge 1 -and $compare.Count -eq 1 -and $baseCheck[0].Extent.StartOffset -lt $compare[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 checks the pull request base before it reads the merge base' }
+else { Write-Output "FAIL kw-merge.ps1 does not check the pull request base before it reads the merge base (base checks $($baseCheck.Count), merge base reads $($compare.Count))"; $script:fails++ }
 foreach ($fn in @('Test-CheckRunsNeedMore', 'Resolve-CheckRunPages', 'Assert-RiskyReviewed')) {
   $c = @($commands | Where-Object { $_.GetCommandName() -eq $fn })
   if ($c.Count -ge 1 -and $c[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output "PASS kw-merge.ps1 calls $fn before its merge write" }

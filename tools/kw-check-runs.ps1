@@ -125,7 +125,7 @@ function Assert-CliReviewCovers {
   if ($ctx.Count -eq 0) { throw 'merge refused, the CodeRabbit CLI review has no review_context event' }
   $c = $ctx[0]
   if ($c.reviewType -ne 'committed') { throw "merge refused, the CodeRabbit CLI review is of '$($c.reviewType)' changes, not committed ones" }
-  if ($ReviewHead -notmatch '^[0-9a-fA-F]{40}\z') { throw "merge refused, -CliReviewHead must be the full 40 hex characters of the head the review ran at, not '$ReviewHead'" }
+  if ($ReviewHead -notmatch '^[0-9a-fA-F]{40}\z') { throw "merge refused, the CodeRabbit CLI review head (-CliReviewHead) must be the full 40 hex characters of the head the review ran at, not '$ReviewHead'" }
   if (-not $ReviewHead.Equals($PullHead, [System.StringComparison]::OrdinalIgnoreCase)) { throw "merge refused, the CodeRabbit CLI review ran at $ReviewHead, which is not the pull request head $PullHead" }
   if ([string]::IsNullOrWhiteSpace($MergeBase)) { throw 'merge refused, the merge base of main and the head was not read, so the review base cannot be checked' }
   if (-not "$($c.baseCommit)".Equals($MergeBase, [System.StringComparison]::OrdinalIgnoreCase)) { throw "merge refused, the CodeRabbit CLI review base $($c.baseCommit) is not the merge base $MergeBase of main and the head" }
@@ -135,11 +135,18 @@ function Assert-CliReviewCovers {
   $want = [string[]]@($ChangedFiles)
   [Array]::Sort($have, [System.StringComparer]::Ordinal)
   [Array]::Sort($want, [System.StringComparer]::Ordinal)
-  if (($have -join "`n") -ne ($want -join "`n")) {
+  if (($have -join "`n") -cne ($want -join "`n")) { # case-sensitive: GitHub paths are
     $missing = @($want | Where-Object { $have -cnotcontains $_ } | Select-Object -First 5)
     $extra = @($have | Where-Object { $want -cnotcontains $_ } | Select-Object -First 5)
     throw "merge refused, the CodeRabbit CLI review's reviewedFiles are not the pull request's changed files (not reviewed: $($missing -join ', '); not in the pull request: $($extra -join ', '))"
   }
+}
+# A CLI review is judged against the merge base of main and the head, and the merge PUT lands in the pull request's current base: this repository merges into main only,
+# so a pull request into any other branch is not merged on a CLI record.
+function Assert-PullBaseMain {
+  param([Parameter(Mandatory)][object]$Pull)
+  $ref = if ($null -ne $Pull.base) { [string]$Pull.base.ref } else { '' }
+  if ($ref -cne 'main') { throw "merge refused, the CodeRabbit CLI review is judged against main and this tool merges into main only, but the pull request base is '$ref'" }
 }
 # The decision. Returns the reason the merge may go, or throws naming why not. not-risky is as before. risky needs the CodeRabbit check run on the head at success, or a CLI review of the same head.
 function Assert-RiskyReviewed {
@@ -155,6 +162,7 @@ function Assert-RiskyReviewed {
   if ($Class -eq 'not-risky') { return 'class not risky: no CodeRabbit review is asked for' }
   if (Test-CodeRabbitGreen -Runs $Runs) { return 'class risky: the CodeRabbit check run on the head concluded success' }
   if ($null -eq $CliReviewEvents -or @($CliReviewEvents).Count -eq 0) { throw 'merge refused, class risky: the CodeRabbit check run on the head is not success and no CodeRabbit CLI review was given (-CliReviewFile and -CliReviewHead)' }
+  Assert-PullBaseMain -Pull $Pull
   Assert-CliReviewCovers -Events $CliReviewEvents -ReviewHead $CliReviewHead -PullHead ([string]$Pull.head.sha) -MergeBase $MergeBase -ChangedFiles $ChangedFiles
   return "class risky: a CodeRabbit CLI review covers the head $($Pull.head.sha)"
 }
