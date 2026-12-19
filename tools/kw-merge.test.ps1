@@ -17,7 +17,8 @@ $ErrorActionPreference = 'Stop' # Stop: a test that errors ends the run, so it c
 . (Join-Path $PSScriptRoot 'kw-check-runs.ps1')
 $script:fails = 0
 function Run-Check([string]$name, [string]$conclusion = 'success', [string]$status = 'completed') {
-  [pscustomobject]@{ name = $name; status = $status; conclusion = $conclusion; id = $name.Length }
+  $script:nextRunId++
+  [pscustomobject]@{ name = $name; status = $status; conclusion = $conclusion; id = $script:nextRunId }
 }
 function Expect-Refused([string]$label, $runs, [string]$mustName) {
   try { Assert-GreenRuns -Runs $runs; Write-Output "FAIL ${label}: passed through"; $script:fails++ }
@@ -90,20 +91,29 @@ Expect-Goes 'a 7-character head prefix' { Assert-HeadPrefix -Prefix '3f4e461'; '
 Expect-Goes 'a 40-character head prefix' { Assert-HeadPrefix -Prefix $HEAD; 'accepted' } 'accepted'
 Expect-Goes 'a capitalised head prefix matches the lower-case head' { Assert-HeadMatches -Prefix '3F4E461' -Head $HEAD; 'accepted' } 'accepted'
 Expect-Throws 'a prefix that is not the head' { Assert-HeadMatches -Prefix '3f4e460' -Head $HEAD } 'head moved'
-# The check runs (item 2): every page is read until what was read equals total_count, so a red run on page 2 is seen.
+# The check runs: read in ONE request and judged on that response alone (a list over several requests can shift between them). Test-RunsPage builds the REST response object.
 function Test-RunsPage([int]$total, [object[]]$runs) { [pscustomobject]@{ total_count = $total; check_runs = $runs } }
-$page1 = Test-RunsPage 102 @(1..100 | ForEach-Object { Run-Check "job $_" })
-$page2red = Test-RunsPage 102 @((Run-Check 'all-green'), (Run-Check 'late job' 'failure'))
-Expect-Goes 'the first page is short of total_count, so a second is asked for' { if (Test-CheckRunsNeedMore -Pages @($page1)) { 'more' } else { 'done' } } 'more'
-Expect-Goes 'two pages that add up to total_count need no third' { if (Test-CheckRunsNeedMore -Pages @($page1, $page2red)) { 'more' } else { 'done' } } 'done'
-$runs2 = @(); try { $runs2 = @(Resolve-CheckRunPages -Pages @($page1, $page2red)) } catch { Write-Output "note: $($_.Exception.Message)" }
-if ($runs2.Count -eq 102) { Write-Output 'PASS two recorded pages resolve to 102 runs' } else { Write-Output "FAIL two recorded pages resolved to $($runs2.Count) runs"; $script:fails++ }
-Expect-Throws 'a failed run on page 2 is refused, naming it' { Assert-GreenRuns -Runs (Resolve-CheckRunPages -Pages @($page1, $page2red)) } 'late job failure'
-Expect-Throws 'pages that fall short of total_count are refused' { Resolve-CheckRunPages -Pages @($page1, (Test-RunsPage 102 @())) } 'read 100 of 102'
-Expect-Throws 'a first page with no total_count is refused' { Resolve-CheckRunPages -Pages @([pscustomobject]@{ check_runs = @() }) } 'total_count'
-Expect-Goes 'a reading that never reaches total_count stops at the page cap' { if (Test-CheckRunsNeedMore -Pages @(1..100 | ForEach-Object { Test-RunsPage 100000 @(Run-Check 'x') })) { 'more' } else { 'done' } } 'done'
+$failedRun = Test-RunsPage 2 @((Run-Check 'all-green'), (Run-Check 'late job' 'failure'))
+Expect-Throws 'a failed run in the one page is refused, naming it' { Assert-GreenRuns -Runs (Resolve-CheckRuns -Response $failedRun) } 'late job failure'
+Expect-Throws 'a response with no total_count is refused' { Resolve-CheckRuns -Response ([pscustomobject]@{ check_runs = @() }) } 'total_count'
 $onePage = Test-RunsPage 2 @((Run-Check 'all-green'), (Run-Check 'secret scan'))
-Expect-Goes 'one page that holds every run passes through green' { Assert-GreenRuns -Runs (Resolve-CheckRunPages -Pages @($onePage)); 'green' } 'green'
+# GitHub gives no snapshot across page requests, so a head is read in ONE request and judged on that response alone. Read-HeadRuns is the tool's reading of a list of responses.
+function Read-HeadRuns([object[]]$pages) { @(Resolve-CheckRuns -Response $pages[0]) } # the tool reads the first response only
+# The shifting list: 102 runs, the red one is the 101st (the first of page 2). Between the two requests a run is re-run, so the list shifts left by one and a new run lands last:
+# page 2 then holds the 102nd run and the new one, and the red run is skipped with no repeated id and the same total.
+$truth = @(Run-Check 'all-green') + @(1..99 | ForEach-Object { Run-Check "job $_" }) + @(Run-Check 'red job' 'failure') + @(Run-Check 'last job')
+$shiftedPage1 = Test-RunsPage 102 @($truth[0..99])
+$shiftedPage2 = Test-RunsPage 102 @($truth[101], (Run-Check 'rerun job'))
+Expect-Throws 'a list that shifts left between two page requests, skipping a red run, is not judged green' { Assert-GreenRuns -Runs (Read-HeadRuns @($shiftedPage1, $shiftedPage2)); 'judged green' } 'more than the 100'
+$dup = Run-Check 'twin'
+Expect-Throws 'a page that repeats a run id is refused' { Read-HeadRuns @(Test-RunsPage 3 @($dup, (Run-Check 'two'), $dup)) } 'appears more than once'
+Expect-Throws 'a page that is the same run twice is refused' { Read-HeadRuns @(Test-RunsPage 2 @($dup, $dup)) } 'appears more than once'
+Expect-Throws 'a page whose item count differs from total_count is refused' { Read-HeadRuns @(Test-RunsPage 3 @((Run-Check 'one'), (Run-Check 'two'))) } 'but total_count says 3'
+Expect-Throws 'a page that holds more runs than total_count is refused' { Read-HeadRuns @(Test-RunsPage 1 @((Run-Check 'one'), (Run-Check 'two'))) } 'but total_count says 1'
+$hundred = @(1..99 | ForEach-Object { Run-Check "ok job $_" }) + @(Run-Check 'all-green')
+Expect-Goes 'one page of exactly 100 runs, all green, is read and judged green' { Assert-GreenRuns -Runs (Read-HeadRuns @(Test-RunsPage 100 $hundred)); 'green' } 'green'
+Expect-Throws 'a head with total_count 101 is refused naming the limit' { Read-HeadRuns @(Test-RunsPage 101 @(1..100 | ForEach-Object { Run-Check "big $_" })) } 'more than the 100'
+Expect-Goes 'one page that holds every run passes through green' { Assert-GreenRuns -Runs (Resolve-CheckRuns -Response $onePage); 'green' } 'green'
 # The risky class (item 3). A hand-built pull request, hand-built check runs and review events; a CodeRabbit run counts only from the vendor's app.
 function Test-Pull([string]$sha, [string]$base = 'main') { [pscustomobject]@{ number = 9; user = [pscustomobject]@{ login = 'some-maintainer' }; head = [pscustomobject]@{ sha = $sha }; base = [pscustomobject]@{ ref = $base } } }
 function Cr-Run([string]$conclusion, [string]$slug = 'coderabbitai') { [pscustomobject]@{ name = 'CodeRabbit'; status = 'completed'; conclusion = $conclusion; app = [pscustomobject]@{ slug = $slug } } }
@@ -218,7 +228,7 @@ $unmoved = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-PullUnmo
 $risky = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-RiskyReviewed' })
 if ($reread.Count -eq 2 -and $unmoved.Count -eq 1 -and $risky.Count -eq 1 -and $reread[1].Extent.StartOffset -gt $risky[0].Extent.StartOffset -and $unmoved[0].Extent.StartOffset -gt $reread[1].Extent.StartOffset -and $unmoved[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 reads the pull request again after every check and compares it before its merge write' }
 else { Write-Output "FAIL kw-merge.ps1 does not re-read and compare the pull request after every check and before its merge write (pull reads $($reread.Count), comparisons $($unmoved.Count))"; $script:fails++ }
-foreach ($fn in @('Test-CheckRunsNeedMore', 'Resolve-CheckRunPages', 'Assert-RiskyReviewed')) {
+foreach ($fn in @('Resolve-CheckRuns', 'Assert-RiskyReviewed')) {
   $c = @($commands | Where-Object { $_.GetCommandName() -eq $fn })
   if ($c.Count -ge 1 -and $c[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output "PASS kw-merge.ps1 calls $fn before its merge write" }
   else { Write-Output "FAIL kw-merge.ps1 does not call $fn before its merge write"; $script:fails++ }
@@ -228,8 +238,10 @@ $wrapBad = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Langu
 $shape = @($commands | Where-Object { $_.GetCommandName() -eq 'ConvertTo-PageItems' })
 if ($wrapNet.Count -eq 1 -and $wrapBad.Count -eq 0 -and $shape.Count -eq 1) { Write-Output 'PASS kw-merge.ps1 shapes a changed-file page through ConvertTo-PageItems, with no @( ) around the request' }
 else { Write-Output "FAIL kw-merge.ps1 wraps the changed-file request in @( ) or does not shape its page (requests $($wrapNet.Count), wrapped $($wrapBad.Count), shaping calls $($shape.Count))"; $script:fails++ }
-$once = @($net | Where-Object { $_.Extent.Text.Contains('check-runs?per_page=100') -and -not $_.Extent.Text.Contains('&page=') })
-if ($once.Count -eq 0) { Write-Output 'PASS kw-merge.ps1 reads no check-run list without a page number' } else { Write-Output 'FAIL kw-merge.ps1 reads a check-run list once, with no page number'; $script:fails++ }
+$crReq = @($net | Where-Object { $_.Extent.Text.Contains('/check-runs?') })
+if ($crReq.Count -eq 1 -and $crReq[0].Extent.Text.Contains('per_page=100') -and -not $crReq[0].Extent.Text.Contains('page=$') -and -not $crReq[0].Extent.Text.Contains('&page=')) { Write-Output 'PASS kw-merge.ps1 reads the check runs in one request, with no page number' } else { Write-Output "FAIL kw-merge.ps1 does not read the check runs in exactly one request without a page number (requests $($crReq.Count))"; $script:fails++ }
+$noLoop = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.LoopStatementAst] -and $n.Extent.Text.Contains('/check-runs?') }, $true))
+if ($noLoop.Count -eq 0) { Write-Output 'PASS kw-merge.ps1 has no loop around the check-run request' } else { Write-Output 'FAIL kw-merge.ps1 reads the check runs inside a loop'; $script:fails++ }
 if ($script:fails -gt 0) { Write-Output "FAILED $($script:fails)"; exit 1 }
 Write-Output 'ALL PASS'
 exit 0
