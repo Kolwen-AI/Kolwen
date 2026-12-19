@@ -3,7 +3,7 @@
 Defines the checks the merge refusal applies to a commit's check runs, a pull request's author and head, and the CodeRabbit review a risky pull request needs.
 
 .DESCRIPTION
-A library: dot-source it to define Assert-GreenRuns, Assert-HumanAuthor, Assert-HeadPrefix, Assert-HeadMatches, the page readers Test-CheckRunsNeedMore and Resolve-CheckRunPages, and Assert-RiskyReviewed. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot] (this tool never merges one), and for a pull request whose author login cannot be read (it fails closed). Assert-HeadPrefix throws unless the head prefix is 7 to 40 hex characters. Resolve-CheckRunPages throws unless the pages add up to the total_count the first page states. Assert-RiskyReviewed lets a risky pull request through only when the CodeRabbit check run on the head concluded success or a CodeRabbit CLI review covers the same head. No parameter bypasses these checks. This script has no -Version switch because it has no version of its own.
+A library: dot-source it to define Assert-GreenRuns, Assert-HumanAuthor, Assert-HeadPrefix, Assert-HeadMatches, the check-run reader Resolve-CheckRuns, and Assert-RiskyReviewed. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot] (this tool never merges one), and for a pull request whose author login cannot be read (it fails closed). Assert-HeadPrefix throws unless the head prefix is 7 to 40 hex characters. Resolve-CheckRuns throws for a head with more than 100 check runs, a page that holds a different number of runs than total_count states, and a repeated run id. Assert-RiskyReviewed lets a risky pull request through only when the CodeRabbit check run on the head concluded success or a CodeRabbit CLI review covers the same head. No parameter bypasses these checks. This script has no -Version switch because it has no version of its own.
 
 .EXAMPLE
 . .\tools\kw-check-runs.ps1; Assert-GreenRuns -Runs $runs
@@ -72,25 +72,23 @@ function Resolve-PageItems {
   if ($all.Count -ne $Total) { throw "merge refused, read $($all.Count) of $Total $What" }
   $all # flat: the caller wraps it in @( ), so an empty or one-item result is still a list
 }
-function Get-CheckRunPageLists {
-  param([Parameter(Mandatory)][object[]]$Pages)
-  if ($Pages.Count -eq 0 -or $null -eq $Pages[0].total_count) { throw 'merge refused, the first page of check runs states no total_count' }
-  # An object holding the lists, never the lists themselves: a function's output is unrolled one level, which would flatten the pages into one.
-  $lists = New-Object System.Collections.Generic.List[object]
-  foreach ($pg in $Pages) { $items = @(); if ($null -ne $pg.check_runs) { $items = @($pg.check_runs) }; $lists.Add($items) }
-  [pscustomobject]@{ Lists = $lists.ToArray(); Total = [int]$Pages[0].total_count }
-}
-# Check-run pages are the REST responses ({ total_count, check_runs }). True while the next page is still owed.
-function Test-CheckRunsNeedMore {
-  param([Parameter(Mandatory)][object[]]$Pages, [int]$MaxPages = 100)
-  $p = Get-CheckRunPageLists -Pages $Pages
-  Test-NeedMorePages -ItemLists $p.Lists -Total $p.Total -MaxPages $MaxPages
-}
-# Every run of every page, or a refusal that says how many were read of how many were stated.
-function Resolve-CheckRunPages {
-  param([Parameter(Mandatory)][object[]]$Pages)
-  $p = Get-CheckRunPageLists -Pages $Pages
-  Resolve-PageItems -ItemLists $p.Lists -Total $p.Total -What 'check runs'
+# The check runs of a head are read in ONE request (per_page=100): GitHub gives no snapshot across page requests, so a list read over two pages can shift between them and skip a
+# run (a re-run replaces a run and moves the rest left) or repeat one. The response is the REST object ({ total_count, check_runs }). A head with more than 100 runs is refused, a page
+# that holds a different number of runs than total_count states is refused, and a run id that appears twice is refused. Returns the runs.
+function Resolve-CheckRuns {
+  param([Parameter(Mandatory)][object]$Response, [int]$Limit = 100)
+  if ($null -eq $Response.total_count) { throw 'merge refused, the check runs response states no total_count' }
+  $total = [int]$Response.total_count
+  if ($total -gt $Limit) { throw "merge refused, the head has $total check runs, more than the $Limit one request reads, and a list read over several requests can shift between them" }
+  $items = @(); if ($null -ne $Response.check_runs) { $items = @($Response.check_runs) }
+  if ($items.Count -ne $total) { throw "merge refused, the page holds $($items.Count) check runs but total_count says $total" }
+  $seen = @{}
+  foreach ($r in $items) {
+    $id = "$($r.id)"
+    if ($seen.ContainsKey($id)) { throw "merge refused, check run id $id appears more than once in the page" }
+    $seen[$id] = $true
+  }
+  $items # flat: the caller wraps it in @( ), so an empty or one-item result is still a list
 }
 # The risky class. A risky head is merged only when CodeRabbit reviewed THAT head: its check run (the vendor's app, by slug) concluded success, or a CodeRabbit CLI review covers the same head.
 function Test-CodeRabbitGreen {
