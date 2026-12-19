@@ -138,6 +138,23 @@ Expect-Throws 'risky, the review file is not NDJSON' { Read-CliReview -File (Joi
 $read = @(); try { $read = @(Read-CliReview -File $okReview) } catch { Write-Output "note: $($_.Exception.Message)" }
 if ($read.Count -eq 2) { Write-Output 'PASS the recorded review file reads as two events' } else { Write-Output "FAIL the recorded review file read as $($read.Count) events"; $script:fails++ }
 Expect-Goes 'the recorded review file, read from disk, covers the head' { Decide $neutral 'risky' (Read-CliReview -File $okReview) } 'CLI review'
+# One review run only: a record holding two runs (committed with findings, then uncommitted with none) has no single run that satisfies the gate, so it is refused as a whole.
+$runA = Variant { param($l) $l.Replace('"findings":0', '"findings":2') } # run 1: committed, 2 findings
+$runB = Variant { param($l) $l.Replace('"committed"', '"uncommitted"') } # run 2: uncommitted, 0 findings
+Expect-Throws 'risky, a record of two review runs (committed with 2 findings, then uncommitted with 0)' { Decide $neutral 'risky' (@($runA) + @($runB)) } 'more than one review run'
+Expect-Throws 'risky, the same two runs in the other order' { Decide $neutral 'risky' (@($runB) + @($runA)) } 'more than one review run'
+Expect-Throws 'risky, the same review twice' { Decide $neutral 'risky' (@($okEvents) + @($okEvents)) } 'more than one review run'
+Expect-Goes 'risky, the one-run recorded review still goes' { Decide $neutral 'risky' $okEvents } 'CLI review'
+# A relative review path is read where it was checked: Windows PowerShell's location and the process directory differ after Set-Location.
+$processDir = [System.IO.Directory]::GetCurrentDirectory()
+Push-Location -LiteralPath $PSScriptRoot
+try {
+  if ([System.IO.Directory]::GetCurrentDirectory() -eq (Get-Location).ProviderPath) { Write-Output 'FAIL the witness cannot tell the two directories apart: Set-Location moved the process directory'; $script:fails++ }
+  $relRead = @(); $relNote = ''
+  try { $relRead = @(Read-CliReview -File 'fixture-cli-review-ok.ndjson') } catch { $relNote = $_.Exception.Message }
+  if ($relRead.Count -eq 2) { Write-Output 'PASS a relative review path is read after Set-Location to another folder' } else { Write-Output "FAIL a relative review path was not read after Set-Location (read $($relRead.Count) events): $relNote"; $script:fails++ }
+  Expect-Throws 'a relative review path that does not exist after Set-Location is still refused as missing' { Read-CliReview -File 'no-such-review.ndjson' } 'missing'
+} finally { Pop-Location }
 $errs = $null; $tokens = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'kw-merge.ps1'), [ref]$tokens, [ref]$errs)
 $commands = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true))

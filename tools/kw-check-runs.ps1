@@ -91,10 +91,12 @@ function Test-CodeRabbitGreen {
 # The review's own NDJSON stream, one event per line. A missing file, an empty one or a line that is not JSON is refused by name.
 function Read-CliReview {
   param([Parameter(Mandatory)][string]$File)
-  if (-not (Test-Path -LiteralPath $File -PathType Leaf)) { throw "merge refused, the CodeRabbit CLI review file is missing: $File" }
+  # Resolved once: Test-Path reads a relative path against PowerShell's location and ReadAllLines against the process directory, which differ after Set-Location.
+  $path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($File)
+  if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "merge refused, the CodeRabbit CLI review file is missing: $File" }
   $events = @()
   $n = 0
-  foreach ($line in [System.IO.File]::ReadAllLines($File)) {
+  foreach ($line in [System.IO.File]::ReadAllLines($path)) {
     $n++
     if ([string]::IsNullOrWhiteSpace($line)) { continue }
     try { $events += , ($line | ConvertFrom-Json) } catch { throw "merge refused, the CodeRabbit CLI review file is not NDJSON (line $n)" }
@@ -110,8 +112,11 @@ function Read-CliReview {
 function Assert-CliReviewCovers {
   param([Parameter(Mandatory)][object[]]$Events, [AllowEmptyString()][string]$ReviewHead, [Parameter(Mandatory)][string]$PullHead, [AllowEmptyString()][string]$MergeBase, [AllowEmptyCollection()][object[]]$ChangedFiles)
   $done = @($Events | Where-Object { $_.type -eq 'complete' })
+  # One run only: the status and findings are read from the complete event and the type, base and files from the review_context event, so a record of two runs could pass
+  # with no single run that satisfies the gate (the first committed with findings, the second uncommitted with none).
+  if (@($Events | Where-Object { $_.type -eq 'review_context' }).Count -gt 1 -or $done.Count -gt 1) { throw 'merge refused, the CodeRabbit CLI review record holds more than one review run: give the record of the one review at the head' }
   if ($done.Count -eq 0) { throw 'merge refused, the CodeRabbit CLI review did not complete: it has no complete event' }
-  $d = $done[$done.Count - 1]
+  $d = $done[0]
   if ($d.status -ne 'review_completed') { throw "merge refused, the CodeRabbit CLI review did not complete (status '$($d.status)')" }
   $f = $d.findings
   $count = if ($null -eq $f) { -1 } elseif ($f -is [array]) { $f.Count } elseif ("$f" -match '^\d+$') { [int]"$f" } else { -1 }
