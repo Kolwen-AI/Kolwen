@@ -118,6 +118,9 @@ function Assert-CliReviewCovers {
   if ($done.Count -eq 0) { throw 'merge refused, the CodeRabbit CLI review did not complete: it has no complete event' }
   $d = $done[0]
   if ($d.status -ne 'review_completed') { throw "merge refused, the CodeRabbit CLI review did not complete (status '$($d.status)')" }
+  # status review_completed can still come with a failed outcome or files the review did not read
+  if ($null -ne $d.outcome -and $d.outcome -notin @('completed', 'completed_with_warnings')) { throw "merge refused, the CodeRabbit CLI review did not complete (outcome '$($d.outcome)')" }
+  if ($null -ne $d.unreviewedFileCount -and ("$($d.unreviewedFileCount)" -notmatch '^\d+$' -or [int]"$($d.unreviewedFileCount)" -gt 0)) { throw "merge refused, the CodeRabbit CLI review left files unreviewed (unreviewedFileCount '$($d.unreviewedFileCount)')" }
   $f = $d.findings
   $count = if ($null -eq $f) { -1 } elseif ($f -is [array]) { $f.Count } elseif ("$f" -match '^\d+$') { [int]"$f" } else { -1 }
   if ($count -ne 0) { throw "merge refused, the CodeRabbit CLI review has $(if ($count -lt 0) { 'no readable findings count' } else { "$count open finding(s)" }): an open finding is answered by a fix and a new review" }
@@ -146,7 +149,15 @@ function Assert-CliReviewCovers {
 function Assert-PullBaseMain {
   param([Parameter(Mandatory)][object]$Pull)
   $ref = if ($null -ne $Pull.base) { [string]$Pull.base.ref } else { '' }
-  if ($ref -cne 'main') { throw "merge refused, the CodeRabbit CLI review is judged against main and this tool merges into main only, but the pull request base is '$ref'" }
+  if ($ref -cne 'main') { throw "merge refused, the CodeRabbit CLI review is judged against main and this repository merges into main only, but the pull request base is '$ref'" }
+}
+# GitHub merges into the base current at the moment of the merge write, so the pull request is read again just before it: the base ref and the head SHA must be the ones judged.
+function Assert-PullUnmoved {
+  param([Parameter(Mandatory)][object]$Judged, [Parameter(Mandatory)][object]$Now)
+  $b0 = [string]$Judged.base.ref; $b1 = [string]$Now.base.ref
+  if ($b0 -cne $b1) { throw "merge refused, the pull request base changed from '$b0' to '$b1' after it was judged" }
+  $h0 = [string]$Judged.head.sha; $h1 = [string]$Now.head.sha
+  if (-not $h0.Equals($h1, [System.StringComparison]::OrdinalIgnoreCase)) { throw "merge refused, the pull request head changed from $h0 to $h1 after it was judged" }
 }
 # The decision. Returns the reason the merge may go, or throws naming why not. not-risky is as before. risky needs the CodeRabbit check run on the head at success, or a CLI review of the same head.
 function Assert-RiskyReviewed {

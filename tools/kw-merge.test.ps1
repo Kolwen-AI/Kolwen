@@ -135,10 +135,22 @@ Expect-Throws 'risky, a review that names a file the pull request does not chang
 Expect-Throws 'risky, a review that lists web/B.html where the pull request changes web/b.html' { Decide $neutral 'risky' (Variant { param($l) $l.Replace('web/b.html', 'web/B.html') }) } 'reviewedFiles'
 # The head refusal starts as the changelog quotes it.
 Expect-Throws 'risky, a review head that is only a prefix: the refusal starts as the changelog quotes' { Decide $neutral 'risky' $okEvents $HEAD.Substring(0, 12) } 'merge refused, the CodeRabbit CLI review head (-CliReviewHead) must be the full 40 hex characters'
-# A CLI review is read against main, and the PUT merges into the pull request's current base: this tool merges into main only.
+# A CLI review is read against main, and the PUT merges into the pull request's current base: this repository merges into main only.
 Expect-Throws 'risky, an otherwise good CLI review, the pull request is into another branch' { Decide $neutral 'risky' $okEvents $HEAD $BASE $FILES $HEAD 'release' } 'merges into main only'
 Expect-Goes 'risky, the CodeRabbit check run is success: a pull request into another branch is not judged on the CLI record' { Decide @((Run-Check 'all-green'), (Cr-Run 'success')) 'risky' $null $null $BASE $FILES $HEAD 'release' } 'CodeRabbit check run'
 Expect-Throws 'a pull request with no base object is refused where the CLI record is relied on' { Decide $neutral 'risky' $okEvents $HEAD $BASE $FILES $HEAD '' } 'merges into main only'
+Expect-Throws 'the base refusal says this repository merges into main only, not this tool' { Decide $neutral 'risky' $okEvents $HEAD $BASE $FILES $HEAD 'release' } 'this repository merges into main only'
+# A record whose complete event says review_completed can still carry a failed outcome or files it did not review.
+Expect-Throws 'risky, a complete review whose outcome is failed' { Decide $neutral 'risky' (Variant { param($l) $l.Replace('"findings":0', '"findings":0,"outcome":"failed"') }) } 'outcome'
+Expect-Throws 'risky, a complete review that left 1 file unreviewed' { Decide $neutral 'risky' (Variant { param($l) $l.Replace('"findings":0', '"findings":0,"outcome":"completed","unreviewedFileCount":1') }) } 'unreviewed'
+Expect-Throws 'risky, a complete review whose unreviewedFileCount is not a number' { Decide $neutral 'risky' (Variant { param($l) $l.Replace('"findings":0', '"findings":0,"unreviewedFileCount":"some"') }) } 'unreviewed'
+Expect-Goes 'risky, completed_with_warnings with 0 unreviewed files goes' { Decide $neutral 'risky' (Variant { param($l) $l.Replace('"findings":0', '"findings":0,"outcome":"completed_with_warnings","unreviewedFileCount":0') }) } 'CLI review'
+Expect-Goes 'risky, outcome completed goes' { Decide $neutral 'risky' (Variant { param($l) $l.Replace('"findings":0', '"findings":0,"outcome":"completed","unreviewedFileCount":0') }) } 'CLI review'
+# The pull request is read again just before the merge write: GitHub merges into the base current at that moment.
+$judged = Test-Pull $HEAD 'main'
+Expect-Goes 'the pull request is unchanged at the re-read' { Assert-PullUnmoved -Judged $judged -Now (Test-Pull $HEAD 'main'); 'unchanged' } 'unchanged'
+Expect-Throws 'the pull request was retargeted to another base at the re-read' { Assert-PullUnmoved -Judged $judged -Now (Test-Pull $HEAD 'release') } 'base'
+Expect-Throws 'the pull request head moved at the re-read' { Assert-PullUnmoved -Judged $judged -Now (Test-Pull $OLDHEAD 'main') } 'head'
 Expect-Throws 'risky, no merge base was read' { Decide $neutral 'risky' $okEvents $HEAD '' } 'merge base'
 Expect-Throws 'a class that is neither risky nor not-risky' { Decide $neutral 'maybe' $okEvents } 'Class'
 Expect-Throws 'risky, the review file is missing' { Read-CliReview -File (Join-Path $PSScriptRoot 'no-such-review.ndjson') } 'missing'
@@ -156,7 +168,9 @@ Expect-Throws 'risky, two review_context events and one complete (a committed ru
 Expect-Throws 'risky, the same review twice' { Decide $neutral 'risky' (@($okEvents) + @($okEvents)) } 'more than one review run'
 Expect-Goes 'risky, the one-run recorded review still goes' { Decide $neutral 'risky' $okEvents } 'CLI review'
 # A relative review path is read where it was checked: Windows PowerShell's location and the process directory differ after Set-Location.
-$processDir = [System.IO.Directory]::GetCurrentDirectory()
+# The process directory is set to a known different folder first, so the witness holds whichever folder the run was started from (it fails when they already match).
+$processDir = [System.Environment]::CurrentDirectory
+[System.Environment]::CurrentDirectory = [System.IO.Path]::GetTempPath()
 Push-Location -LiteralPath $PSScriptRoot
 try {
   if ([System.IO.Directory]::GetCurrentDirectory() -eq (Get-Location).ProviderPath) { Write-Output 'FAIL the witness cannot tell the two directories apart: Set-Location moved the process directory'; $script:fails++ }
@@ -164,7 +178,7 @@ try {
   try { $relRead = @(Read-CliReview -File 'fixture-cli-review-ok.ndjson') } catch { $relNote = $_.Exception.Message }
   if ($relRead.Count -eq 2) { Write-Output 'PASS a relative review path is read after Set-Location to another folder' } else { Write-Output "FAIL a relative review path was not read after Set-Location (read $($relRead.Count) events): $relNote"; $script:fails++ }
   Expect-Throws 'a relative review path that does not exist after Set-Location is still refused as missing' { Read-CliReview -File 'no-such-review.ndjson' } 'missing'
-} finally { Pop-Location }
+} finally { Pop-Location; [System.Environment]::CurrentDirectory = $processDir }
 $errs = $null; $tokens = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'kw-merge.ps1'), [ref]$tokens, [ref]$errs)
 $commands = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true))
@@ -182,6 +196,11 @@ $baseCheck = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-PullBa
 $compare = @($net | Where-Object { $_.Extent.Text.Contains('/compare/') })
 if ($baseCheck.Count -ge 1 -and $compare.Count -eq 1 -and $baseCheck[0].Extent.StartOffset -lt $compare[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 checks the pull request base before it reads the merge base' }
 else { Write-Output "FAIL kw-merge.ps1 does not check the pull request base before it reads the merge base (base checks $($baseCheck.Count), merge base reads $($compare.Count))"; $script:fails++ }
+$reread = @($net | Where-Object { $_.Extent.Text.Contains('/pulls/$Pr"') })
+$unmoved = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-PullUnmoved' })
+$risky = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-RiskyReviewed' })
+if ($reread.Count -eq 2 -and $unmoved.Count -eq 1 -and $risky.Count -eq 1 -and $reread[1].Extent.StartOffset -gt $risky[0].Extent.StartOffset -and $unmoved[0].Extent.StartOffset -gt $reread[1].Extent.StartOffset -and $unmoved[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 reads the pull request again after every check and compares it before its merge write' }
+else { Write-Output "FAIL kw-merge.ps1 does not re-read and compare the pull request after every check and before its merge write (pull reads $($reread.Count), comparisons $($unmoved.Count))"; $script:fails++ }
 foreach ($fn in @('Test-CheckRunsNeedMore', 'Resolve-CheckRunPages', 'Assert-RiskyReviewed')) {
   $c = @($commands | Where-Object { $_.GetCommandName() -eq $fn })
   if ($c.Count -ge 1 -and $c[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output "PASS kw-merge.ps1 calls $fn before its merge write" }

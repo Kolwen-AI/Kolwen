@@ -12,7 +12,7 @@ The pull request number.
 The start of the head commit SHA the merge is judged on: 7 to 40 hex characters.
 
 .PARAMETER Class
-risky or not-risky. not-risky merges on the checks above. risky also needs a CodeRabbit review of the head: the CodeRabbit check run concluded success, or the CLI review given by -CliReviewFile and -CliReviewHead. A CLI review is judged against main and the merge lands in the pull request's base, so it is accepted only for a pull request into main: this tool merges into main only.
+risky or not-risky. not-risky merges on the checks above. risky also needs a CodeRabbit review of the head: the CodeRabbit check run concluded success, or the CLI review given by -CliReviewFile and -CliReviewHead. A CLI review is judged against main and the merge lands in the pull request's base, so it is accepted only for a pull request into main: this repository merges into main only.
 
 .PARAMETER Title
 The squash commit title.
@@ -80,6 +80,9 @@ if ($Class -eq 'risky' -and -not (Test-CodeRabbitGreen -Runs $runs) -and -not [s
 }
 $why = Assert-RiskyReviewed -Class $Class -Runs $runs -Pull $p -CliReviewEvents $events -CliReviewHead $CliReviewHead -MergeBase $mergeBase -ChangedFiles $changed
 $why
+# the pull request is read again after every check: GitHub merges into the base current at the write, so a retarget or a push in between must not pass
+$p2 = Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/pulls/$Pr" -Headers $hr
+Assert-PullUnmoved -Judged $p -Now $p2
 $payload = @{ merge_method = 'squash'; sha = $p.head.sha; commit_title = [string]$Title; commit_message = $msg } | ConvertTo-Json -Compress
 $r = Invoke-RestMethod -TimeoutSec 60 -Method Put -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/pulls/$Pr/merge" -Headers $h -Body ([System.Text.Encoding]::UTF8.GetBytes($payload)) -ContentType 'application/json; charset=utf-8'
 "merged=$($r.merged) sha=$($r.sha)"
