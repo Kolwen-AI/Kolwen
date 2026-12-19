@@ -36,7 +36,7 @@ The full 40 hex characters of the head the CLI review ran at. The record carries
 [CmdletBinding()]
 param([Parameter(Mandatory)][int]$Pr, [Parameter(Mandatory)][string]$HeadPrefix, [Parameter(Mandatory)][ValidateSet('risky', 'not-risky')][string]$Class, [Parameter(Mandatory)][string]$Title, [Parameter(Mandatory)][string]$MsgFile, [string]$CliReviewFile, [string]$CliReviewHead)
 # Kolwen head: squash-merge one PR by REST after checking open CodeQL alerts on its merge ref, that the head has not moved, and that every check run on the head SHA is green
-# (all-green success, no failing run, every page of runs read), and, for the class risky, that CodeRabbit reviewed this head. The checks are in kw-check-runs.ps1; no flag or parameter bypasses them.
+# (all-green success, no failing run, the one page of runs read whole), and, for the class risky, that CodeRabbit reviewed this head. The checks are in kw-check-runs.ps1; no flag or parameter bypasses them.
 $ErrorActionPreference = 'Stop' # Stop: a failed read or a refused check ends the run; no merge follows an error
 try {
 . (Join-Path $PSScriptRoot 'kw-check-runs.ps1')

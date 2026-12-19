@@ -228,7 +228,7 @@ $unmoved = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-PullUnmo
 $risky = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-RiskyReviewed' })
 if ($reread.Count -eq 2 -and $unmoved.Count -eq 1 -and $risky.Count -eq 1 -and $reread[1].Extent.StartOffset -gt $risky[0].Extent.StartOffset -and $unmoved[0].Extent.StartOffset -gt $reread[1].Extent.StartOffset -and $unmoved[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 reads the pull request again after every check and compares it before its merge write' }
 else { Write-Output "FAIL kw-merge.ps1 does not re-read and compare the pull request after every check and before its merge write (pull reads $($reread.Count), comparisons $($unmoved.Count))"; $script:fails++ }
-foreach ($fn in @('Resolve-CheckRuns', 'Assert-RiskyReviewed')) {
+foreach ($fn in @('Assert-HumanAuthor', 'Assert-HeadMatches', 'Resolve-CheckRuns', 'Assert-GreenRuns', 'Assert-RiskyReviewed')) {
   $c = @($commands | Where-Object { $_.GetCommandName() -eq $fn })
   if ($c.Count -ge 1 -and $c[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output "PASS kw-merge.ps1 calls $fn before its merge write" }
   else { Write-Output "FAIL kw-merge.ps1 does not call $fn before its merge write"; $script:fails++ }
