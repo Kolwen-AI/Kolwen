@@ -106,7 +106,7 @@ function Read-CliReview {
 # THESE files.
 # shortcut: the CLI record carries no head SHA, so the caller states it (-CliReviewHead) and the tool can only check that the stated head is the pull request's, that the
 # base the record names is the merge base of main and that head, and that the files it reviewed are the pull request's files; a review of other content that happens to name the same base and
-# files would pass. Upgrade when the CLI writes the reviewed commit into its record.
+# files would pass, and the likeliest is a review of an earlier commit of the same pull request, whose base and file set are the same; so -CliReviewHead is the caller's word. Upgrade when the CLI writes the reviewed commit into its record.
 function Assert-CliReviewCovers {
   param([Parameter(Mandatory)][object[]]$Events, [AllowEmptyString()][string]$ReviewHead, [Parameter(Mandatory)][string]$PullHead, [AllowEmptyString()][string]$MergeBase, [AllowEmptyCollection()][object[]]$ChangedFiles)
   $done = @($Events | Where-Object { $_.type -eq 'complete' })
