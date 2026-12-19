@@ -277,15 +277,15 @@ test('no column label of either subprocessor page calls the transfer column the 
 // Cloudflare's terms, effective 15 January 2027, treat the network data it derives from traffic as its own, and its Privacy Policy makes it an independent controller for that data; the Cloudflare row's other columns cover only its processing on Kolwen's behalf, and the introduction names the two rows that use data for their own purposes. The sentences are the page's text in each language, and each is checked as the page carries it.
 const NETWORK_DATA_SENTENCES = {
   en: [
-    `From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. That use is Cloudflare's own and is not on Kolwen's behalf.`,
+    `From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. Cloudflare's use of this data is its own and is not on Kolwen's behalf.`,
     `The other columns of this row cover only what Cloudflare processes on Kolwen's behalf.`,
-    `Cloudflare and Paddle also use data for their own purposes; their rows say so.`,
+    `The Cloudflare and Paddle rows say where those providers also use data for their own purposes.`,
   ],
   th: [
     `ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare สร้างขึ้นจากทราฟฟิกบนเครือข่ายของตน เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย และบันทึกคำขอ เป็นของ Cloudflare เอง (“Network Data”) และนโยบายความเป็นส่วนตัวของ Cloudflare ระบุว่าสำหรับข้อมูลนี้ Cloudflare เป็นผู้ควบคุมข้อมูลอิสระ`,
-    `การใช้นี้เป็นของ Cloudflare เอง ไม่ได้ทำในนามของ Kolwen`,
+    `Cloudflare ใช้ข้อมูลนี้เพื่อวัตถุประสงค์ของตนเอง ไม่ได้ใช้ในนามของ Kolwen`,
     `คอลัมน์อื่นของแถวนี้ครอบคลุมเฉพาะสิ่งที่ Cloudflare ประมวลผลในนามของ Kolwen`,
-    `Cloudflare และ Paddle ใช้ข้อมูลเพื่อวัตถุประสงค์ของตนเองด้วย แถวของทั้งสองระบุไว้`,
+    `แถวของ Cloudflare และ Paddle ระบุว่าผู้ให้บริการทั้งสองใช้ข้อมูลเพื่อวัตถุประสงค์ของตนเองด้วยในกรณีใด`,
   ],
 };
 // The text as the page's generator writes it: the same escapes the page carries for a quote, an apostrophe, an ampersand, a less-than and a greater-than sign.
