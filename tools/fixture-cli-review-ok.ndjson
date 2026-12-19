@@ -1,0 +1,2 @@
+{"type":"review_context","reviewType":"committed","baseCommit":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","reviewedFiles":["scripts/a.mjs","web/b.html"]}
+{"type":"complete","status":"review_completed","findings":0}

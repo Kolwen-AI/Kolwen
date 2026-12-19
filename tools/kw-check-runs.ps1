@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-Defines Assert-GreenRuns and Assert-HumanAuthor, the checks the merge refusal applies to a commit's check runs and to a pull request's author.
+Defines the checks the merge refusal applies to a commit's check runs, a pull request's author and head, and the CodeRabbit review a risky pull request needs.
 
 .DESCRIPTION
-A library: dot-source it to define Assert-GreenRuns and Assert-HumanAuthor. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot] (this tool never merges one), and for a pull request whose author login cannot be read (it fails closed). No parameter bypasses either check. This script has no -Version switch because it has no version of its own.
+A library: dot-source it to define Assert-GreenRuns, Assert-HumanAuthor, Assert-HeadPrefix, Assert-HeadMatches, the page readers Test-CheckRunsNeedMore and Resolve-CheckRunPages, and Assert-RiskyReviewed. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot] (this tool never merges one), and for a pull request whose author login cannot be read (it fails closed). Assert-HeadPrefix throws unless the head prefix is 7 to 40 hex characters. Resolve-CheckRunPages throws unless the pages add up to the total_count the first page states. Assert-RiskyReviewed lets a risky pull request through only when the CodeRabbit check run on the head concluded success or a CodeRabbit CLI review covers the same head. No parameter bypasses these checks. This script has no -Version switch because it has no version of its own.
 
 .EXAMPLE
 . .\tools\kw-check-runs.ps1; Assert-GreenRuns -Runs $runs
@@ -33,4 +33,156 @@ function Assert-HumanAuthor {
   $login = if ($null -ne $user) { [string]$user.login } else { '' }
   if ([string]::IsNullOrWhiteSpace($login)) { throw "merge refused, pull request #$($Pull.number) has no author login, so its author cannot be checked" }
   if ($login -eq 'dependabot[bot]') { throw "merge refused, pull request #$($Pull.number) is by dependabot[bot]: this tool never merges a Dependabot bump" }
+}
+# The head prefix: the merge is judged on one head, and a short prefix would bind and match one head in sixteen. 7 to 40 hex characters (git's own shortest abbreviation is 7),
+# compared without regard to case; \z ends the string, so a trailing newline is not accepted the way $ would accept it. Refused by name, before any network read.
+function Assert-HeadPrefix {
+  param([Parameter(Mandatory)][AllowEmptyString()][string]$Prefix)
+  if ($Prefix -notmatch '^[0-9a-fA-F]{7,40}\z') { throw "merge refused, head prefix '$Prefix' is not 7 to 40 hex characters" }
+}
+function Assert-HeadMatches {
+  param([Parameter(Mandatory)][string]$Prefix, [Parameter(Mandatory)][string]$Head)
+  Assert-HeadPrefix -Prefix $Prefix
+  if (-not $Head.StartsWith($Prefix, [System.StringComparison]::OrdinalIgnoreCase)) { throw "head moved: $Head" }
+}
+# Paging. A list endpoint answers one page at a time, and a red run on page 2 is never seen by a tool that reads page 1 once. The reading goes on while what was read is short of
+# the total the first page states, and stops at an empty page or at the page cap (a reader that cannot reach the total is then refused by Resolve-*, never passed). No network here:
+# the caller fetches each page and these functions judge the pages, so a test can feed recorded ones.
+# One page of a list response, as a flat array of its items. Windows PowerShell 5.1 emits a JSON array from Invoke-RestMethod as ONE pipeline object, so the caller assigns the
+# response to a variable (never @( ) around the request, which holds the array as a single item) and this returns the items: an empty or absent response is an empty page.
+# The array is returned inside a one-item wrapper so the pipeline does not unroll it; the caller assigns the result to a variable.
+function ConvertTo-PageItems {
+  param([AllowNull()][object]$Response)
+  $items = New-Object System.Collections.Generic.List[object]
+  if ($null -ne $Response) { foreach ($i in $Response) { $items.Add($i) } }
+  , $items.ToArray()
+}
+function Test-NeedMorePages {
+  param([Parameter(Mandatory)][AllowEmptyCollection()][object[]]$ItemLists, [Parameter(Mandatory)][int]$Total, [int]$MaxPages = 100)
+  $read = 0
+  foreach ($l in $ItemLists) { $read += @($l).Count }
+  if ($read -ge $Total -or $ItemLists.Count -ge $MaxPages) { return $false }
+  if ($ItemLists.Count -gt 0 -and @($ItemLists[$ItemLists.Count - 1]).Count -eq 0) { return $false }
+  return $true
+}
+function Resolve-PageItems {
+  param([Parameter(Mandatory)][AllowEmptyCollection()][object[]]$ItemLists, [Parameter(Mandatory)][int]$Total, [Parameter(Mandatory)][string]$What)
+  $all = @()
+  foreach ($l in $ItemLists) { $all += @($l) }
+  if ($all.Count -ne $Total) { throw "merge refused, read $($all.Count) of $Total $What" }
+  $all # flat: the caller wraps it in @( ), so an empty or one-item result is still a list
+}
+function Get-CheckRunPageLists {
+  param([Parameter(Mandatory)][object[]]$Pages)
+  if ($Pages.Count -eq 0 -or $null -eq $Pages[0].total_count) { throw 'merge refused, the first page of check runs states no total_count' }
+  # An object holding the lists, never the lists themselves: a function's output is unrolled one level, which would flatten the pages into one.
+  $lists = New-Object System.Collections.Generic.List[object]
+  foreach ($pg in $Pages) { $items = @(); if ($null -ne $pg.check_runs) { $items = @($pg.check_runs) }; $lists.Add($items) }
+  [pscustomobject]@{ Lists = $lists.ToArray(); Total = [int]$Pages[0].total_count }
+}
+# Check-run pages are the REST responses ({ total_count, check_runs }). True while the next page is still owed.
+function Test-CheckRunsNeedMore {
+  param([Parameter(Mandatory)][object[]]$Pages, [int]$MaxPages = 100)
+  $p = Get-CheckRunPageLists -Pages $Pages
+  Test-NeedMorePages -ItemLists $p.Lists -Total $p.Total -MaxPages $MaxPages
+}
+# Every run of every page, or a refusal that says how many were read of how many were stated.
+function Resolve-CheckRunPages {
+  param([Parameter(Mandatory)][object[]]$Pages)
+  $p = Get-CheckRunPageLists -Pages $Pages
+  Resolve-PageItems -ItemLists $p.Lists -Total $p.Total -What 'check runs'
+}
+# The risky class. A risky head is merged only when CodeRabbit reviewed THAT head: its check run (the vendor's app, by slug) concluded success, or a CodeRabbit CLI review covers the same head.
+function Test-CodeRabbitGreen {
+  param([Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Runs)
+  @($Runs | Where-Object { $_.name -eq 'CodeRabbit' -and $null -ne $_.app -and $_.app.slug -eq 'coderabbitai' -and $_.conclusion -eq 'success' }).Count -gt 0
+}
+# The review's own NDJSON stream, one event per line. A missing file, an empty one or a line that is not JSON is refused by name.
+function Read-CliReview {
+  param([Parameter(Mandatory)][string]$File)
+  # Resolved once: Test-Path reads a relative path against PowerShell's location and ReadAllLines against the process directory, which differ after Set-Location.
+  $path = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($File)
+  if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw "merge refused, the CodeRabbit CLI review file is missing: $File" }
+  $events = @()
+  $n = 0
+  foreach ($line in [System.IO.File]::ReadAllLines($path)) {
+    $n++
+    if ([string]::IsNullOrWhiteSpace($line)) { continue }
+    try { $events += , ($line | ConvertFrom-Json) } catch { throw "merge refused, the CodeRabbit CLI review file is not NDJSON (line $n)" }
+  }
+  if ($events.Count -eq 0) { throw 'merge refused, the CodeRabbit CLI review file is not NDJSON (it holds no event)' }
+  $events # flat, as above
+}
+# Does this review cover this head? Judged in the order a reader would doubt it: did it complete, is it clean, is it of the committed changes, is it of THIS head, from THIS base, over
+# THESE files.
+# shortcut: the CLI record carries no head SHA, so the caller states it (-CliReviewHead) and the tool can only check that the stated head is the pull request's, that the
+# base the record names is the merge base of main and that head, and that the files it reviewed are the pull request's files; a review of other content that happens to name the same base and
+# files would pass, and the likeliest is a review of an earlier commit of the same pull request, whose base and file set are the same; so -CliReviewHead is the caller's word. Upgrade when the CLI writes the reviewed commit into its record.
+function Assert-CliReviewCovers {
+  param([Parameter(Mandatory)][object[]]$Events, [AllowEmptyString()][string]$ReviewHead, [Parameter(Mandatory)][string]$PullHead, [AllowEmptyString()][string]$MergeBase, [AllowEmptyCollection()][object[]]$ChangedFiles)
+  $done = @($Events | Where-Object { $_.type -eq 'complete' })
+  # One run only: the status and findings are read from the complete event and the type, base and files from the review_context event, so a record of two runs could pass
+  # with no single run that satisfies the gate (the first committed with findings, the second uncommitted with none).
+  if (@($Events | Where-Object { $_.type -eq 'review_context' }).Count -gt 1 -or $done.Count -gt 1) { throw 'merge refused, the CodeRabbit CLI review record holds more than one review run: give the record of the one review at the head' }
+  if ($done.Count -eq 0) { throw 'merge refused, the CodeRabbit CLI review did not complete: it has no complete event' }
+  $d = $done[0]
+  if ($d.status -ne 'review_completed') { throw "merge refused, the CodeRabbit CLI review did not complete (status '$($d.status)')" }
+  # status review_completed can still come with a failed outcome or files the review did not read
+  if ($null -ne $d.outcome -and $d.outcome -notin @('completed', 'completed_with_warnings')) { throw "merge refused, the CodeRabbit CLI review did not complete (outcome '$($d.outcome)')" }
+  if ($null -ne $d.unreviewedFileCount -and ("$($d.unreviewedFileCount)" -notmatch '^\d+$' -or [int]"$($d.unreviewedFileCount)" -gt 0)) { throw "merge refused, the CodeRabbit CLI review left files unreviewed (unreviewedFileCount '$($d.unreviewedFileCount)')" }
+  $f = $d.findings
+  $count = if ($null -eq $f) { -1 } elseif ($f -is [array]) { $f.Count } elseif ("$f" -match '^\d+$') { [int]"$f" } else { -1 }
+  if ($count -ne 0) { throw "merge refused, the CodeRabbit CLI review has $(if ($count -lt 0) { 'no readable findings count' } else { "$count open finding(s)" }): an open finding is answered by a fix and a new review" }
+  $ctx = @($Events | Where-Object { $_.type -eq 'review_context' })
+  if ($ctx.Count -eq 0) { throw 'merge refused, the CodeRabbit CLI review has no review_context event' }
+  $c = $ctx[0]
+  if ($c.reviewType -ne 'committed') { throw "merge refused, the CodeRabbit CLI review is of '$($c.reviewType)' changes, not committed ones" }
+  if ($ReviewHead -notmatch '^[0-9a-fA-F]{40}\z') { throw "merge refused, the CodeRabbit CLI review head (-CliReviewHead) must be the full 40 hex characters of the head the review ran at, not '$ReviewHead'" }
+  if (-not $ReviewHead.Equals($PullHead, [System.StringComparison]::OrdinalIgnoreCase)) { throw "merge refused, the CodeRabbit CLI review ran at $ReviewHead, which is not the pull request head $PullHead" }
+  if ([string]::IsNullOrWhiteSpace($MergeBase)) { throw 'merge refused, the merge base of main and the head was not read, so the review base cannot be checked' }
+  if (-not "$($c.baseCommit)".Equals($MergeBase, [System.StringComparison]::OrdinalIgnoreCase)) { throw "merge refused, the CodeRabbit CLI review base $($c.baseCommit) is not the merge base $MergeBase of main and the head" }
+  $rf = if ($null -ne $c.reviewedFiles) { $c.reviewedFiles } else { $d.reviewedFiles }
+  if ($null -eq $rf) { throw 'merge refused, the CodeRabbit CLI review names no reviewedFiles' }
+  $have = [string[]]@($rf)
+  $want = [string[]]@($ChangedFiles)
+  [Array]::Sort($have, [System.StringComparer]::Ordinal)
+  [Array]::Sort($want, [System.StringComparer]::Ordinal)
+  if (($have -join "`n") -cne ($want -join "`n")) { # case-sensitive: GitHub paths are
+    $missing = @($want | Where-Object { $have -cnotcontains $_ } | Select-Object -First 5)
+    $extra = @($have | Where-Object { $want -cnotcontains $_ } | Select-Object -First 5)
+    throw "merge refused, the CodeRabbit CLI review's reviewedFiles are not the pull request's changed files (not reviewed: $($missing -join ', '); not in the pull request: $($extra -join ', '))"
+  }
+}
+# A CLI review is judged against the merge base of main and the head, and the merge PUT lands in the pull request's current base: this repository merges into main only,
+# so a pull request into any other branch is not merged on a CLI record.
+function Assert-PullBaseMain {
+  param([Parameter(Mandatory)][object]$Pull)
+  $ref = if ($null -ne $Pull.base) { [string]$Pull.base.ref } else { '' }
+  if ($ref -cne 'main') { throw "merge refused, the CodeRabbit CLI review is judged against main and this repository merges into main only, but the pull request base is '$ref'" }
+}
+# GitHub merges into the base current at the moment of the merge write, so the pull request is read again just before it: the base ref and the head SHA must be the ones judged.
+function Assert-PullUnmoved {
+  param([Parameter(Mandatory)][object]$Judged, [Parameter(Mandatory)][object]$Now)
+  $b0 = [string]$Judged.base.ref; $b1 = [string]$Now.base.ref
+  if ($b0 -cne $b1) { throw "merge refused, the pull request base changed from '$b0' to '$b1' after it was judged" }
+  $h0 = [string]$Judged.head.sha; $h1 = [string]$Now.head.sha
+  if (-not $h0.Equals($h1, [System.StringComparison]::OrdinalIgnoreCase)) { throw "merge refused, the pull request head changed from $h0 to $h1 after it was judged" }
+}
+# The decision. Returns the reason the merge may go, or throws naming why not. not-risky is as before. risky needs the CodeRabbit check run on the head at success, or a CLI review of the same head.
+function Assert-RiskyReviewed {
+  param(
+    [Parameter(Mandatory)][ValidateSet('risky', 'not-risky')][string]$Class,
+    [Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Runs,
+    [Parameter(Mandatory)][object]$Pull,
+    [object[]]$CliReviewEvents,
+    [string]$CliReviewHead,
+    [string]$MergeBase,
+    [object[]]$ChangedFiles
+  )
+  if ($Class -eq 'not-risky') { return 'class not risky: no CodeRabbit review is asked for' }
+  if (Test-CodeRabbitGreen -Runs $Runs) { return 'class risky: the CodeRabbit check run on the head concluded success' }
+  if ($null -eq $CliReviewEvents -or @($CliReviewEvents).Count -eq 0) { throw 'merge refused, class risky: the CodeRabbit check run on the head is not success and no CodeRabbit CLI review was given (-CliReviewFile and -CliReviewHead)' }
+  Assert-PullBaseMain -Pull $Pull
+  Assert-CliReviewCovers -Events $CliReviewEvents -ReviewHead $CliReviewHead -PullHead ([string]$Pull.head.sha) -MergeBase $MergeBase -ChangedFiles $ChangedFiles
+  return "class risky: a CodeRabbit CLI review covers the head $($Pull.head.sha)"
 }
