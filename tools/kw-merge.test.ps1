@@ -156,7 +156,7 @@ foreach ($fn in @('Test-CheckRunsNeedMore', 'Resolve-CheckRunPages', 'Assert-Ris
   if ($c.Count -ge 1 -and $c[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output "PASS kw-merge.ps1 calls $fn before its merge write" }
   else { Write-Output "FAIL kw-merge.ps1 does not call $fn before its merge write"; $script:fails++ }
 }
-$once = @($net | Where-Object { $_.Extent.Text.Contains('check-runs?per_page=100') -and -not $_.Extent.Text.Contains('page=') })
+$once = @($net | Where-Object { $_.Extent.Text.Contains('check-runs?per_page=100') -and -not $_.Extent.Text.Contains('&page=') })
 if ($once.Count -eq 0) { Write-Output 'PASS kw-merge.ps1 reads no check-run list without a page number' } else { Write-Output 'FAIL kw-merge.ps1 reads a check-run list once, with no page number'; $script:fails++ }
 if ($script:fails -gt 0) { Write-Output "FAILED $($script:fails)"; exit 1 }
 Write-Output 'ALL PASS'
