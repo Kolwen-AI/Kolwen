@@ -179,6 +179,23 @@ try {
   if ($relRead.Count -eq 2) { Write-Output 'PASS a relative review path is read after Set-Location to another folder' } else { Write-Output "FAIL a relative review path was not read after Set-Location (read $($relRead.Count) events): $relNote"; $script:fails++ }
   Expect-Throws 'a relative review path that does not exist after Set-Location is still refused as missing' { Read-CliReview -File 'no-such-review.ndjson' } 'missing'
 } finally { Pop-Location; [System.Environment]::CurrentDirectory = $processDir }
+# Changed-file pages. Windows PowerShell 5.1 hands a JSON array out of Invoke-RestMethod as ONE pipeline object, so a page wrapped in @( ) is a list of one holding the array,
+# and a count per request replaces a count per file. The responses below are built the way the cmdlet builds them (ConvertFrom-Json), a real array of file objects.
+$resp1 = '[{"filename":"scripts/a.mjs"},{"filename":"web/b.html"}]' | ConvertFrom-Json
+$resp2 = '[{"filename":"web/c.html"}]' | ConvertFrom-Json
+$respEmpty = '[]' | ConvertFrom-Json
+$wrapped = @('[{"filename":"scripts/a.mjs"},{"filename":"web/b.html"}]' | ConvertFrom-Json)
+if ($PSVersionTable.PSVersion.Major -eq 5 -and $wrapped.Count -ne 1) { Write-Output "FAIL the witness premise: on Windows PowerShell 5.1 an array response wrapped in @( ) should be one item, it is $($wrapped.Count)"; $script:fails++ }
+else { Write-Output "PASS the shape the tool used (@( ) around the response) counts $($wrapped.Count) per page here, which is the defect on 5.1" }
+$pg1 = ConvertTo-PageItems -Response $resp1
+$pg2 = ConvertTo-PageItems -Response $resp2
+$pgE = ConvertTo-PageItems -Response $respEmpty
+if ($pg1.Count -eq 2 -and $pg2.Count -eq 1 -and $pgE.Count -eq 0) { Write-Output 'PASS a page of a response array has one item per file' } else { Write-Output "FAIL a page of a response array should hold 2, 1 and 0 items, it holds $($pg1.Count), $($pg2.Count), $($pgE.Count)"; $script:fails++ }
+Expect-Goes 'two pages of 2 and 1 files, total 3, are read as 3 files' { $got = @(Resolve-PageItems -ItemLists @($pg1, $pg2) -Total 3 -What 'changed files' | ForEach-Object { $_.filename }); ($got -join ',') } 'scripts/a.mjs,web/b.html,web/c.html'
+Expect-Goes 'one page of 2 files, total 3, asks for another page' { if (Test-NeedMorePages -ItemLists @(, $pg1) -Total 3) { 'more' } else { 'done' } } 'more'
+Expect-Goes 'two pages that add up to the total ask for no third' { if (Test-NeedMorePages -ItemLists @($pg1, $pg2) -Total 3) { 'more' } else { 'done' } } 'done'
+Expect-Throws 'an empty last page short of the total is refused with the counts' { Resolve-PageItems -ItemLists @($pg1, $pgE) -Total 3 -What 'changed files' } 'read 2 of 3 changed files'
+Expect-Goes 'the files come back as file objects, not arrays' { $one = @(Resolve-PageItems -ItemLists @(, $pg1) -Total 2 -What 'changed files'); "$($one.Count) $($one[0].GetType().Name) $($one[0].filename)" } '2 PSCustomObject scripts/a.mjs'
 $errs = $null; $tokens = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'kw-merge.ps1'), [ref]$tokens, [ref]$errs)
 $commands = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true))
@@ -206,6 +223,11 @@ foreach ($fn in @('Test-CheckRunsNeedMore', 'Resolve-CheckRunPages', 'Assert-Ris
   if ($c.Count -ge 1 -and $c[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output "PASS kw-merge.ps1 calls $fn before its merge write" }
   else { Write-Output "FAIL kw-merge.ps1 does not call $fn before its merge write"; $script:fails++ }
 }
+$wrapNet = @($net | Where-Object { $_.Extent.Text.Contains('/files?') })
+$wrapBad = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.ArrayExpressionAst] -and $n.Extent.Text.Contains('/files?') }, $true))
+$shape = @($commands | Where-Object { $_.GetCommandName() -eq 'ConvertTo-PageItems' })
+if ($wrapNet.Count -eq 1 -and $wrapBad.Count -eq 0 -and $shape.Count -eq 1) { Write-Output 'PASS kw-merge.ps1 shapes a changed-file page through ConvertTo-PageItems, with no @( ) around the request' }
+else { Write-Output "FAIL kw-merge.ps1 wraps the changed-file request in @( ) or does not shape its page (requests $($wrapNet.Count), wrapped $($wrapBad.Count), shaping calls $($shape.Count))"; $script:fails++ }
 $once = @($net | Where-Object { $_.Extent.Text.Contains('check-runs?per_page=100') -and -not $_.Extent.Text.Contains('&page=') })
 if ($once.Count -eq 0) { Write-Output 'PASS kw-merge.ps1 reads no check-run list without a page number' } else { Write-Output 'FAIL kw-merge.ps1 reads a check-run list once, with no page number'; $script:fails++ }
 if ($script:fails -gt 0) { Write-Output "FAILED $($script:fails)"; exit 1 }

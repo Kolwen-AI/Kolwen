@@ -48,6 +48,15 @@ function Assert-HeadMatches {
 # Paging. A list endpoint answers one page at a time, and a red run on page 2 is never seen by a tool that reads page 1 once. The reading goes on while what was read is short of
 # the total the first page states, and stops at an empty page or at the page cap (a reader that cannot reach the total is then refused by Resolve-*, never passed). No network here:
 # the caller fetches each page and these functions judge the pages, so a test can feed recorded ones.
+# One page of a list response, as a flat array of its items. Windows PowerShell 5.1 emits a JSON array from Invoke-RestMethod as ONE pipeline object, so the caller assigns the
+# response to a variable (never @( ) around the request, which holds the array as a single item) and this returns the items: an empty or absent response is an empty page.
+# The array is returned inside a one-item wrapper so the pipeline does not unroll it; the caller assigns the result to a variable.
+function ConvertTo-PageItems {
+  param([AllowNull()][object]$Response)
+  $items = New-Object System.Collections.Generic.List[object]
+  if ($null -ne $Response) { foreach ($i in $Response) { $items.Add($i) } }
+  , $items.ToArray()
+}
 function Test-NeedMorePages {
   param([Parameter(Mandatory)][AllowEmptyCollection()][object[]]$ItemLists, [Parameter(Mandatory)][int]$Total, [int]$MaxPages = 100)
   $read = 0

@@ -73,7 +73,10 @@ if ($Class -eq 'risky' -and -not (Test-CodeRabbitGreen -Runs $runs) -and -not [s
   $filePages = @()
   $m = 1
   do {
-    $filePages += , @(Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/pulls/$Pr/files?per_page=100&page=$m" -Headers $hr)
+    # assigned, never wrapped in @( ): on Windows PowerShell 5.1 a JSON array arrives as one pipeline object, and the page is its items (ConvertTo-PageItems)
+    $resp = Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/pulls/$Pr/files?per_page=100&page=$m" -Headers $hr
+    $pageItems = ConvertTo-PageItems -Response $resp
+    $filePages += , $pageItems
     $m++
   } while (Test-NeedMorePages -ItemLists $filePages -Total ([int]$p.changed_files))
   $changed = @(Resolve-PageItems -ItemLists $filePages -Total ([int]$p.changed_files) -What 'changed files' | ForEach-Object { $_.filename })
