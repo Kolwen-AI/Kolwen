@@ -63,6 +63,81 @@ Expect-AuthorRefused 'a pull request with no user object is refused' ([pscustomo
 Expect-AuthorRefused 'a pull request whose user is null is refused' ([pscustomobject]@{ number = 247; user = $null }) 'has no author login'
 Expect-AuthorRefused 'a pull request with an empty login is refused' (Test-PullBy '') 'has no author login'
 Expect-AuthorRefused 'Dependabot[bot] in capitals is refused' (Test-PullBy 'Dependabot[bot]') 'dependabot[bot]'
+# The head prefix (item 1): 7 to 40 hex characters, refused by name before any network read. A one-character prefix would bind and match one head in sixteen.
+function Expect-Throws([string]$label, [scriptblock]$act, [string]$mustName) {
+  try { & $act | Out-Null; Write-Output "FAIL ${label}: passed through"; $script:fails++ }
+  catch {
+    if ($_.Exception.Message.Contains($mustName)) { Write-Output "PASS ${label}: refused, naming '$mustName'" }
+    else { Write-Output "FAIL ${label}: refused without naming '$mustName': $($_.Exception.Message)"; $script:fails++ }
+  }
+}
+function Expect-Goes([string]$label, [scriptblock]$act, [string]$mustSay) {
+  try {
+    $said = [string](& $act)
+    if ($said.Contains($mustSay)) { Write-Output "PASS ${label}: goes, saying '$mustSay'" }
+    else { Write-Output "FAIL ${label}: went, but said '$said' and not '$mustSay'"; $script:fails++ }
+  } catch { Write-Output "FAIL ${label}: refused: $($_.Exception.Message)"; $script:fails++ }
+}
+$HEAD = '3f4e461aa0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5'
+$OLDHEAD = 'abcdef0aa0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5'
+Expect-Throws 'a 1-character head prefix' { Assert-HeadPrefix -Prefix '3' } 'head prefix'
+Expect-Throws 'a 6-character head prefix' { Assert-HeadPrefix -Prefix '3f4e46' } 'head prefix'
+Expect-Throws 'a non-hex head prefix' { Assert-HeadPrefix -Prefix '3f4e46z' } 'head prefix'
+Expect-Throws 'a 41-character head prefix' { Assert-HeadPrefix -Prefix ($HEAD + 'a') } 'head prefix'
+Expect-Throws 'an empty head prefix' { Assert-HeadPrefix -Prefix '' } 'head prefix'
+Expect-Throws 'a prefix with a trailing newline' { Assert-HeadPrefix -Prefix ("3f4e461`n") } 'head prefix'
+Expect-Goes 'a 7-character head prefix' { Assert-HeadPrefix -Prefix '3f4e461'; 'accepted' } 'accepted'
+Expect-Goes 'a 40-character head prefix' { Assert-HeadPrefix -Prefix $HEAD; 'accepted' } 'accepted'
+Expect-Goes 'a capitalised head prefix matches the lower-case head' { Assert-HeadMatches -Prefix '3F4E461' -Head $HEAD; 'accepted' } 'accepted'
+Expect-Throws 'a prefix that is not the head' { Assert-HeadMatches -Prefix '3f4e460' -Head $HEAD } 'head moved'
+# The check runs (item 2): every page is read until what was read equals total_count, so a red run on page 2 is seen.
+function Test-RunsPage([int]$total, [object[]]$runs) { [pscustomobject]@{ total_count = $total; check_runs = $runs } }
+$page1 = Test-RunsPage 102 @(1..100 | ForEach-Object { Run-Check "job $_" })
+$page2red = Test-RunsPage 102 @((Run-Check 'all-green'), (Run-Check 'late job' 'failure'))
+Expect-Goes 'the first page is short of total_count, so a second is asked for' { if (Test-CheckRunsNeedMore -Pages @($page1)) { 'more' } else { 'done' } } 'more'
+Expect-Goes 'two pages that add up to total_count need no third' { if (Test-CheckRunsNeedMore -Pages @($page1, $page2red)) { 'more' } else { 'done' } } 'done'
+$runs2 = @(); try { $runs2 = @(Resolve-CheckRunPages -Pages @($page1, $page2red)) } catch { Write-Output "note: $($_.Exception.Message)" }
+if ($runs2.Count -eq 102) { Write-Output 'PASS two recorded pages resolve to 102 runs' } else { Write-Output "FAIL two recorded pages resolved to $($runs2.Count) runs"; $script:fails++ }
+Expect-Throws 'a failed run on page 2 is refused, naming it' { Assert-GreenRuns -Runs (Resolve-CheckRunPages -Pages @($page1, $page2red)) } 'late job failure'
+Expect-Throws 'pages that fall short of total_count are refused' { Resolve-CheckRunPages -Pages @($page1, (Test-RunsPage 102 @())) } 'read 100 of 102'
+Expect-Throws 'a first page with no total_count is refused' { Resolve-CheckRunPages -Pages @([pscustomobject]@{ check_runs = @() }) } 'total_count'
+Expect-Goes 'a reading that never reaches total_count stops at the page cap' { if (Test-CheckRunsNeedMore -Pages @(1..100 | ForEach-Object { Test-RunsPage 100000 @(Run-Check 'x') })) { 'more' } else { 'done' } } 'done'
+$onePage = Test-RunsPage 2 @((Run-Check 'all-green'), (Run-Check 'secret scan'))
+Expect-Goes 'one page that holds every run passes through green' { Assert-GreenRuns -Runs (Resolve-CheckRunPages -Pages @($onePage)); 'green' } 'green'
+# The risky class (item 3). A hand-built pull request, hand-built check runs and review events; a CodeRabbit run counts only from the vendor's app.
+function Test-Pull([string]$sha) { [pscustomobject]@{ number = 9; user = [pscustomobject]@{ login = 'some-maintainer' }; head = [pscustomobject]@{ sha = $sha } } }
+function Cr-Run([string]$conclusion, [string]$slug = 'coderabbitai') { [pscustomobject]@{ name = 'CodeRabbit'; status = 'completed'; conclusion = $conclusion; app = [pscustomobject]@{ slug = $slug } } }
+$BASE = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+$FILES = @('scripts/a.mjs', 'web/b.html')
+$okReview = Join-Path $PSScriptRoot 'fixture-cli-review-ok.ndjson'
+$okLines = @([System.IO.File]::ReadAllLines($okReview))
+# A variant of the recorded review: its lines changed, then parsed as the reader parses them.
+function Variant([scriptblock]$change) { , @($okLines | ForEach-Object { & $change $_ } | ForEach-Object { $_ | ConvertFrom-Json }) }
+function Decide($runs, $class = 'risky', $events = $null, $reviewHead = $HEAD, $base = $BASE, $files = $FILES, $pullHead = $HEAD) {
+  Assert-RiskyReviewed -Class $class -Runs $runs -Pull (Test-Pull $pullHead) -CliReviewEvents $events -CliReviewHead $reviewHead -MergeBase $base -ChangedFiles $files
+}
+$neutral = @((Run-Check 'all-green'), (Cr-Run 'neutral'))
+$okEvents = Variant { param($l) $l }
+Expect-Goes 'risky, CodeRabbit neutral, a CLI review of the SAME head: goes' { Decide $neutral 'risky' $okEvents } 'CLI review'
+Expect-Goes 'risky, CodeRabbit success, no CLI review: goes' { Decide @((Run-Check 'all-green'), (Cr-Run 'success')) 'risky' $null $null } 'CodeRabbit check run'
+Expect-Goes 'not-risky, CodeRabbit neutral, no CLI review: goes' { Decide $neutral 'not-risky' $null $null } 'not risky'
+Expect-Throws 'risky, CodeRabbit neutral, no CLI review' { Decide $neutral 'risky' $null $null } 'no CodeRabbit CLI review'
+Expect-Throws 'risky, a success run that is not the vendor app, no CLI review' { Decide @((Run-Check 'all-green'), (Cr-Run 'success' 'someone-else')) 'risky' $null $null } 'no CodeRabbit CLI review'
+Expect-Throws 'risky, a CLI review of an OLDER head' { Decide $neutral 'risky' $okEvents $OLDHEAD } 'not the pull request head'
+Expect-Throws 'risky, a CLI review head that is only a prefix' { Decide $neutral 'risky' $okEvents $HEAD.Substring(0, 12) } 'full 40'
+Expect-Throws 'risky, a review with one finding' { Decide $neutral 'risky' (Variant { param($l) $l.Replace('"findings":0', '"findings":1') }) } 'open finding'
+Expect-Throws 'risky, a review that did not complete' { Decide $neutral 'risky' (Variant { param($l) $l.Replace('review_completed', 'review_failed') }) } 'did not complete'
+Expect-Throws 'risky, a review of uncommitted changes' { Decide $neutral 'risky' (Variant { param($l) $l.Replace('"committed"', '"uncommitted"') }) } 'not committed'
+Expect-Throws 'risky, a review against another base' { Decide $neutral 'risky' $okEvents $HEAD 'cccccccccccccccccccccccccccccccccccccccc' } 'merge base'
+Expect-Throws 'risky, a review that left a changed file out' { Decide $neutral 'risky' $okEvents $HEAD $BASE @('scripts/a.mjs', 'web/b.html', 'web/c.html') } 'reviewedFiles'
+Expect-Throws 'risky, a review that names a file the pull request does not change' { Decide $neutral 'risky' $okEvents $HEAD $BASE @('scripts/a.mjs') } 'reviewedFiles'
+Expect-Throws 'risky, no merge base was read' { Decide $neutral 'risky' $okEvents $HEAD '' } 'merge base'
+Expect-Throws 'a class that is neither risky nor not-risky' { Decide $neutral 'maybe' $okEvents } 'Class'
+Expect-Throws 'risky, the review file is missing' { Read-CliReview -File (Join-Path $PSScriptRoot 'no-such-review.ndjson') } 'missing'
+Expect-Throws 'risky, the review file is not NDJSON' { Read-CliReview -File (Join-Path $PSScriptRoot 'fixture-cli-review-unparsable.ndjson') } 'not NDJSON'
+$read = @(); try { $read = @(Read-CliReview -File $okReview) } catch { Write-Output "note: $($_.Exception.Message)" }
+if ($read.Count -eq 2) { Write-Output 'PASS the recorded review file reads as two events' } else { Write-Output "FAIL the recorded review file read as $($read.Count) events"; $script:fails++ }
+Expect-Goes 'the recorded review file, read from disk, covers the head' { Decide $neutral 'risky' (Read-CliReview -File $okReview) } 'CLI review'
 $errs = $null; $tokens = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'kw-merge.ps1'), [ref]$tokens, [ref]$errs)
 $commands = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true))
@@ -70,6 +145,19 @@ $check = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-HumanAutho
 $merge = @($commands | Where-Object { $_.GetCommandName() -eq 'Invoke-RestMethod' -and $_.Extent.Text.Contains('-Method Put') })
 if ($check.Count -eq 1 -and $merge.Count -eq 1 -and $check[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 checks the author before its merge write' }
 else { Write-Output "FAIL kw-merge.ps1 does not check the author before its merge write (checks $($check.Count), merge writes $($merge.Count))"; $script:fails++ }
+# Item 1: the prefix is refused before the first network read. Item 2: the pages are read through the pager. Item 3: the risky decision is made before the one merge write.
+$net = @($commands | Where-Object { $_.GetCommandName() -in @('Invoke-RestMethod', 'Invoke-WebRequest') })
+$pref = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-HeadPrefix' })
+$firstNet = ($net | ForEach-Object { $_.Extent.StartOffset } | Measure-Object -Minimum).Minimum
+if ($pref.Count -eq 1 -and $net.Count -gt 0 -and $pref[0].Extent.StartOffset -lt $firstNet) { Write-Output 'PASS kw-merge.ps1 refuses a bad head prefix before any network read' }
+else { Write-Output "FAIL kw-merge.ps1 does not refuse a bad head prefix before its first network read (prefix checks $($pref.Count))"; $script:fails++ }
+foreach ($fn in @('Test-CheckRunsNeedMore', 'Resolve-CheckRunPages', 'Assert-RiskyReviewed')) {
+  $c = @($commands | Where-Object { $_.GetCommandName() -eq $fn })
+  if ($c.Count -ge 1 -and $c[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output "PASS kw-merge.ps1 calls $fn before its merge write" }
+  else { Write-Output "FAIL kw-merge.ps1 does not call $fn before its merge write"; $script:fails++ }
+}
+$once = @($net | Where-Object { $_.Extent.Text.Contains('check-runs?per_page=100') -and -not $_.Extent.Text.Contains('page=') })
+if ($once.Count -eq 0) { Write-Output 'PASS kw-merge.ps1 reads no check-run list without a page number' } else { Write-Output 'FAIL kw-merge.ps1 reads a check-run list once, with no page number'; $script:fails++ }
 if ($script:fails -gt 0) { Write-Output "FAILED $($script:fails)"; exit 1 }
 Write-Output 'ALL PASS'
 exit 0
