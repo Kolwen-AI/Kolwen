@@ -259,7 +259,7 @@ export const markSvg = (size, cls) => `<svg class="${cls}" viewBox="0 0 100 100"
 const FOOTER_GROUPS = [
   [null, [['/', 'home']]],
   ['group-product', [['/pricing', 'pricing'], ['/changelog', 'changelog']]],
-  ['group-legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/refund', 'refund']]],
+  ['group-legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/refund', 'refund'], ['/accessibility', 'accessibility']]],
   ['group-code', [['https://github.com/Kolwen-AI/Kolwen', 'github'], ['https://huggingface.co/kolwen', 'huggingface'], ['https://www.npmjs.com/package/kolwen', 'npm'], ['/llms.txt', 'llms']]],
   ['group-contact', [['mailto:info@kolwen.com', 'email'], ['mailto:support@kolwen.com', 'support'], ['mailto:abuse@kolwen.com', 'abuse'], ['mailto:appeals@kolwen.com', 'appeals'], ['https://kolwen.com/.well-known/security.txt', 'security']]],
 ];
