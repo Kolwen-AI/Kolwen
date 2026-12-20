@@ -95,9 +95,12 @@ test('each status page links the written incident notices: an issue search for S
     const html = read(f);
     assert.equal(html.split(`<a href="${notices}">`).length - 1, 1, f + ': exactly one link to the written notices');
     // the paragraph that holds the link, and only it: a SEV elsewhere on the page does not count
-    const at = html.indexOf(`<a href="${notices}">`), from = html.lastIndexOf('<p>', at), to = html.indexOf('</p>', at);
-    assert.ok(from >= 0 && to > at, f + ': the link sits inside a paragraph');
-    const paragraph = html.slice(from, to);
+    const at = html.indexOf(`<a href="${notices}">`), to = html.indexOf('</p>', at);
+    // the last paragraph tag before the link, whatever attributes it carries, and no paragraph closed between it and the link
+    const open = [...html.matchAll(/<p\b[^>]*>/g)].filter(m => m.index < at).pop();
+    assert.ok(open && to > at, f + ': the link sits inside a paragraph');
+    assert.ok(!html.slice(open.index, at).includes('</p>'), f + ': no paragraph closes between its opening tag and the link');
+    const paragraph = html.slice(open.index, to);
     assert.match(paragraph, /SEV-1/, f + ': the notices paragraph names SEV-1 incidents');
     assert.match(paragraph, /SEV-2/, f + ': the notices paragraph names SEV-2 incidents');
   }
