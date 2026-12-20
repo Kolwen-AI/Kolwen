@@ -1779,7 +1779,7 @@ test('a throw in one per-page check is that page\'s finding for that check, and 
       return {
         logs: [], resourceFailures: [], cookies: async () => [], close: async () => {},
         setViewport: async w => { width = w; },
-        goto: async url => { path = new URL(url).pathname; if (throwing === 'csp' && path === '/' && width === 1280) throw new Error('goto failed'); },
+        goto: async url => { path = new URL(url).pathname; if ((throwing === 'csp' || throwing === 'load') && path === '/' && width === 1280) throw new Error('goto failed'); },
         send: async method => (method === 'DOM.getDocument' ? { root: { nodeId: 1 } } : { nodeIds: [] }),
         evaluate: async expression => {
           if (expression === 'document.documentElement.lang') return path.startsWith('/th') ? 'th' : 'en';
@@ -1800,4 +1800,11 @@ test('a throw in one per-page check is that page\'s finding for that check, and 
     const other = r.failures.filter(f => f.check === partner).map(f => f.page).sort();
     assert.deepEqual(other, ['index.html', 'th/index.html'], `${thrown}: the other check's findings on both pages are still reported`);
   }
+  // zoom and csp named together share one load at 1280 px: when it throws, each of them says so, on the page that threw, and a third check still reports on both pages
+  const both = await renderedChecks({ webDir: web, browser: fake('load'), checks: ['csp', 'zoom', 'reflow'], headers: false });
+  for (const c of ['csp', 'zoom']) {
+    const threw = both.failures.filter(f => f.check === c && /^the check threw/.test(f.detail));
+    assert.deepEqual(threw.map(f => f.page), ['index.html'], `${c}: one throw finding, on the page whose load threw: ` + JSON.stringify(both.failures));
+  }
+  assert.deepEqual(both.failures.filter(f => f.check === 'reflow').map(f => f.page).sort(), ['index.html', 'th/index.html'], 'the reflow findings on both pages are still reported');
 });
