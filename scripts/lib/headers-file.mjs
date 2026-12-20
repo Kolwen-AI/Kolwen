@@ -92,17 +92,23 @@ export function declarations(rules, name) {
 
 // The headers a path is served, as a Map of lower-case name -> value, per Cloudflare's Workers static assets headers page (read 2026-12-19,
 // https://developers.cloudflare.com/workers/static-assets/headers/): the matching rules run in UTF-8 byte order of their patterns; a header set by two
-// of them is joined with a comma; a `! Name` line removes the header an earlier rule set, so a detach then a set in one rule serves the new value alone.
+// of them is joined with a comma; a `! Name` line removes the header "only if it is a Cloudflare default header or was added by a rule whose pattern sorts earlier in UTF-8 byte order",
+// so a detach then a set in one rule serves the new value alone. A pattern does not sort earlier than itself: a detach in a later block of the SAME pattern removes only what a strictly
+// earlier pattern set, and keeps what an earlier block of its own pattern set. Each header therefore keeps the pattern that set each of its values.
 // Path patterns only: a rule keyed on an absolute URL needs the host and is not read here. Cloudflare's own default headers are not modelled.
 export function resolveHeaders(rules, path) {
-  const out = new Map();
+  const sets = new Map(); // lower-case name -> [{ pattern, value }], in the order the values were set
   const matching = rules.filter(r => r.pattern.startsWith('/') && patternMatches(r.pattern, path));
   matching.sort((a, b) => Buffer.compare(Buffer.from(a.pattern, 'utf8'), Buffer.from(b.pattern, 'utf8')));
   for (const r of matching) {
-    for (const x of r.removes) out.delete(x.name.toLowerCase());
-    for (const h of r.headers) { const k = h.name.toLowerCase(); out.set(k, out.has(k) ? out.get(k) + ', ' + h.value : h.value); }
+    for (const x of r.removes) {
+      const k = x.name.toLowerCase();
+      const kept = (sets.get(k) || []).filter(v => v.pattern === r.pattern);
+      if (kept.length) sets.set(k, kept); else sets.delete(k);
+    }
+    for (const h of r.headers) { const k = h.name.toLowerCase(); sets.set(k, [...(sets.get(k) || []), { pattern: r.pattern, value: h.value }]); }
   }
-  return out;
+  return new Map([...sets].map(([k, v]) => [k, v.map(x => x.value).join(', ')]));
 }
 
 // The two paths another site may show: the brand icon, and the image shown beside a link to the site. Each detaches the `/*` rule's
