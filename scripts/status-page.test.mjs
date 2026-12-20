@@ -86,3 +86,14 @@ test('a record with no probes, or with an ok that is not true or false, does not
     assert.equal((await statusRun(answers({ checked: '2026-01-01T00:00:00Z', probes }))).shown(), 'unavailable', JSON.stringify(probes));
   }
 });
+
+// The written notices of SEV-1 and SEV-2 incidents are published on the repository's issue tracker (governance/incident-response.md, A4b): each status page, in its own language, links
+// an issue search for SEV in the title, open and closed, so the notices of the past show too.
+test('each status page links the written incident notices: an issue search for SEV in the title, with that exact address, in both languages', () => {
+  const notices = 'https://github.com/Kolwen-AI/Kolwen/issues?q=is%3Aissue%20in%3Atitle%20SEV';
+  for (const f of ['web/status.html', 'web/th/status.html']) {
+    const html = read(f);
+    assert.equal(html.split(`<a href="${notices}">`).length - 1, 1, f + ': exactly one link to the written notices');
+    assert.match(html, /SEV-1/, f + ': the paragraph names SEV-1 and SEV-2 incidents');
+  }
+});
