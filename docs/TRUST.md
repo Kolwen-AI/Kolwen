@@ -43,11 +43,11 @@ should be read as false the moment it stops matching the code.
 
 | name | purpose | region | certificates held (public URL) | DPA in place |
 |---|---|---|---|---|
-| Cloudflare | serves the static site, and runs its page-check script, which tries to mail the owner when the result of the checks changes once an alert address is set, and keeps one status record once its store is bound; TLS termination; under Cloudflare's terms and Privacy Policy effective 2027-01-15, Cloudflare treats the network data it derives from traffic as its own and is its independent controller | global edge | <https://www.cloudflare.com/trust-hub/compliance-resources/> (HTTP 200, 2026-09-06) | no |
+| Cloudflare | serves the static site, and runs its page-check script, which tries to mail the owner when the result of the checks changes once an alert address is set, and keeps one status record once its store is bound; TLS termination; under Cloudflare's terms and Privacy Policy effective 2027-01-15, Cloudflare treats the network data it derives from traffic as its own and is its independent controller | global edge | <https://www.cloudflare.com/trust-hub/compliance-resources/> (HTTP 200, 2026-09-06) | Customer DPA, Version 6.4, effective 3 April 2026, in place through the Self-Serve Subscription Agreement for personal data of European data subjects and California personal information; not shown for personal data that only Thai law covers [pending legal review] |
 | GitHub | source repository, CI, package publishing | global | <https://github.com/trust-center> (HTTP 200, 2026-09-06) | no |
 | AI model provider | none — no conversational service exists | — | — | no |
 
-**"DPA in place" reads "no" because none exists.** It is not "in progress" on a public page: a
+**"DPA in place" reads "no" where none is shown in this repository.** A DPA cell names one version and date and says what that DPA covers; nothing wider is claimed. No customer data is held with Cloudflare or GitHub yet. It is not "in progress" on a public page: a
 contract either exists or it does not. Each certificate cell is a link the reader can open, not a
 claim that a vendor is "compliant".
 

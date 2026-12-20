@@ -17,7 +17,7 @@ script · a filed Thai trade-mark application (the number is held privately).
 **No customer data of any kind exists.** No accounts, no database, no conversation store.
 
 **Vendors and sub-processors:** the public table lives in `docs/TRUST.md` §4 — Cloudflare and
-GitHub, each with a certificate URL a reader can open, and no DPA in place with either.
+GitHub, each with a certificate URL a reader can open. Cloudflare publishes a customer DPA (Version 6.4, effective 3 April 2026) that applies through its Self-Serve Subscription Agreement to personal data of European data subjects and California personal information, and no DPA is shown for personal data that only Thai law covers [pending legal review]. No DPA is shown with GitHub. No customer data is held with either yet.
 
 ## Planned
 
