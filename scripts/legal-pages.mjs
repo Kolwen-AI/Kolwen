@@ -75,7 +75,7 @@ async function main() {
     if (stateText.charCodeAt(0) === 0xfeff) stateText = stateText.slice(1);
     inputs = {
       terms: read('TERMS.md'), privacy: read('PRIVACY.md'), clause: read('legal/thai-7day-clause.md'), changelog: read('CHANGELOG.md'),
-      state: JSON.parse(stateText), holds: JSON.parse(read('scripts/lib/legal-holds.json')), controller: JSON.parse(read('legal/controller.json')),
+      state: JSON.parse(stateText), holds: JSON.parse(read('scripts/lib/legal-holds.json')), controller: JSON.parse(read('legal/controller.json')), sitemap: JSON.parse(read('scripts/lib/sitemap-content.json')),
     };
   } catch (e) { console.error('FAIL a source could not be read: ' + (e.code || e.message)); process.exitCode = 1; return; }
 
