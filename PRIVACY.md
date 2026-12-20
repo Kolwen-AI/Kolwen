@@ -266,5 +266,5 @@ inference.**
 
 ## Changes
 
-This notice is versioned with the site in git; its history is the change log. There is no separate
-"last updated" line to fall out of date.
+This notice is versioned with the site in git. The date at the top is the day its text last changed,
+and the link beside it opens every earlier version.

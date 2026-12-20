@@ -299,7 +299,7 @@ test('the same inputs give the same pages', () => {
 });
 
 // ── the CLI, against a throwaway copy of the tree ──────────────────────────────────────────────
-const FILES = ['web/band-404.svg', 'web/band-home.svg', 'web/accessibility.html', 'web/legal.html', 'scripts/legal-pages.mjs','scripts/lib/legal-render.mjs', 'scripts/lib/amount-picker.mjs', 'scripts/lib/picker-script.mjs', 'scripts/lib/legal-section-legacy.mjs', 'scripts/lib/layout-tokens.mjs', 'scripts/lib/legal-page-text.mjs', 'scripts/lib/legal-state.mjs', 'scripts/lib/legal-holds.json', 'TERMS.md', 'PRIVACY.md', 'legal/thai-7day-clause.md', 'legal/legal-state.json', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/pricing.html', 'CHANGELOG.md', 'web/changelog.html', 'web/index.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/_headers', 'scripts/lib/headers-file.mjs', 'scripts/lib/page-sync.mjs', 'scripts/lib/csp-hashes.mjs', 'scripts/lib/page-claims.mjs',
+const FILES = ['web/band-404.svg', 'scripts/lib/sitemap-content.json', 'web/band-home.svg', 'web/accessibility.html', 'web/legal.html', 'scripts/legal-pages.mjs','scripts/lib/legal-render.mjs', 'scripts/lib/amount-picker.mjs', 'scripts/lib/picker-script.mjs', 'scripts/lib/legal-section-legacy.mjs', 'scripts/lib/layout-tokens.mjs', 'scripts/lib/legal-page-text.mjs', 'scripts/lib/legal-state.mjs', 'scripts/lib/legal-holds.json', 'TERMS.md', 'PRIVACY.md', 'legal/thai-7day-clause.md', 'legal/legal-state.json', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/pricing.html', 'CHANGELOG.md', 'web/changelog.html', 'web/index.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/_headers', 'scripts/lib/headers-file.mjs', 'scripts/lib/page-sync.mjs', 'scripts/lib/csp-hashes.mjs', 'scripts/lib/page-claims.mjs',
   'scripts/lib/i18n-catalogue.mjs', 'scripts/lib/page-template.mjs', 'scripts/lib/html-tokens.mjs', 'scripts/lib/rendered-text.mjs', 'scripts/lib/contained-read.mjs', 'scripts/lib/web-files.mjs', 'scripts/lib/html-entities.json', 'web-src/i18n/en.json', 'web-src/i18n/th.json', 'web-src/pages/home.html', 'web-src/pages/accessibility.html', 'web-src/pages/legal.html', 'web-src/pages/pricing.html', 'web-src/pages/notfound.html', 'web-src/pages/status.html', 'web-src/pages/subprocessors.html', 'scripts/lib/controller-slot.mjs', 'legal/controller.json',
   // the Thai pages: each in its own file, the same sources and the same shared blocks (ORDER 1017j)
   'web/th/index.html', 'web/th/pricing.html', 'web/th/404.html', 'web/th/status.html', 'web/th/subprocessors.html', 'web/th/legal.html', 'web/th/accessibility.html', 'web/th/terms.html', 'web/th/privacy.html', 'web/th/refund.html', 'web/th/changelog.html'];
@@ -1488,4 +1488,27 @@ test('the privacy page says what alert mail does while the status record cannot 
   assert.ok(readFileSync(join(ROOT, 'PRIVACY.md'), 'utf8').includes(en), 'PRIVACY.md');
   assert.ok(readFileSync(join(ROOT, 'web/privacy.html'), 'utf8').includes(en), 'web/privacy.html');
   assert.ok(readFileSync(join(ROOT, 'web/th/privacy.html'), 'utf8').includes(th), 'web/th/privacy.html');
+});
+
+// Each legal page shows the day its text last changed and links the public history of its source file. The date is the page's own lastmod in the sitemap record (never typed here),
+// written the way the site writes a date: day, month name, year, with the Buddhist-era year in Thai.
+const VERSIONS_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const VERSIONS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const VERSIONS_TH = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+const versionsDate = (iso, lang) => { const [y, m, d] = iso.split('-').map(Number); return lang === 'th' ? `${d} ${VERSIONS_TH[m - 1]} ${y + 543}` : `${d} ${VERSIONS_EN[m - 1]} ${y}`; };
+test('each legal page shows its last-changed date from the sitemap record and links the history of its own source, in both languages', () => {
+  const record = JSON.parse(readFileSync(join(VERSIONS_ROOT, 'scripts/lib/sitemap-content.json'), 'utf8'));
+  const base = 'https://github.com/Kolwen-AI/Kolwen/commits/main/';
+  for (const [name, source] of [['terms', 'TERMS.md'], ['refund', 'legal/thai-7day-clause.md'], ['privacy', 'PRIVACY.md']]) {
+    for (const lang of ['en', 'th']) {
+      const url = 'https://kolwen.com' + (lang === 'th' ? '/th' : '') + '/' + name;
+      const html = readFileSync(join(VERSIONS_ROOT, 'web', lang === 'th' ? 'th' : '', name + '.html'), 'utf8');
+      const lines = [...html.matchAll(/<p class="fine" data-page-versions>([\s\S]*?)<\/p>/g)].map(m => m[1]);
+      assert.equal(lines.length, 1, `${lang}/${name}: one last-changed line`);
+      const label = lang === 'th' ? 'แก้ไขล่าสุด:' : 'Last changed:', link = lang === 'th' ? 'ฉบับก่อนหน้า' : 'Earlier versions';
+      assert.equal(lines[0], `${label} ${versionsDate(record[url].lastmod, lang)} · <a href="${base}${source}">${link}</a>`, `${lang}/${name}`);
+    }
+  }
+  const changelog = readFileSync(join(VERSIONS_ROOT, 'web/changelog.html'), 'utf8');
+  assert.ok(!changelog.includes('data-page-versions'), 'the changelog page is not one of the three legal pages and carries no such line');
 });

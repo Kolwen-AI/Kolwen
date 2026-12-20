@@ -17,7 +17,7 @@
 // the first such passage a source gains. A nested list is shown flat. Headings are shown as written, held or not. The Thai view of a page
 // shows the English TEXT passages in English (lang="en") because the sources have no full Thai text; the pending lines and the page
 // frame are Thai. The hold list is matched by anchor, so two passages that open with the same eight words are held together.
-import { MARK_EN, MARK_TH, PAGES, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDING_LINES, REFUND_ROWS } from './legal-page-text.mjs';
+import { MARK_EN, MARK_TH, PAGES, VERSIONS, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDING_LINES, REFUND_ROWS } from './legal-page-text.mjs';
 import { activeSince } from './legal-state.mjs';
 import { CONTROLLER_FILE, validateController, fillController } from './controller-slot.mjs';
 import { t, html as tHtml, escText, escAttr, withCatalogue } from './i18n-catalogue.mjs';
@@ -631,10 +631,21 @@ export function sectionIdsFor(path, lang, html) {
 }
 
 
-function docHtml(lang, title, body, draft = true, note = '') {
+// The last-changed line: the date of the page's lastmod record (the sitemap record, so nothing here is typed or read from git) and the link to the history of its source file.
+// The element carries data-page-versions: scripts/sitemap-lastmod.mjs leaves it out of a page's content, so the date it shows never moves its own hash. A page with no record shows no line.
+export function lastChangedLine(lang, iso, source) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  const v = VERSIONS[lang];
+  if (!m || !v || !source) return '';
+  const date = `${Number(m[3])} ${v.months[Number(m[2]) - 1]} ${Number(m[1]) + v.year}`;
+  return `
+      <p class="fine" data-page-versions>${escText(v.label)} ${escText(date)} · <a href="${VERSIONS.history}${source}">${escText(v.link)}</a></p>`;
+}
+
+function docHtml(lang, title, body, draft = true, note = '', versions = '') {
   return `    <div>
       <h1>${escText(title)}</h1>${note ? `
-      <p class="sub">${escText(note)}</p>` : ''}${draft ? `
+      <p class="sub">${escText(note)}</p>` : ''}${versions}${draft ? `
       <p class="banner" role="note">${escText(BANNER[lang])}</p>` : ''}
     </div>
     <div class="legal">
@@ -721,7 +732,7 @@ export function renderPages(inputs) {
   for (const p of PENDING_LINES) if (!(perFile[p.file] && perFile[p.file].items.some(i => i.kind === 'passage' && i.held && i.anchor === p.anchor))) problems.push(`the specific pending line for "${p.anchor}" matches no held passage of ${p.file}`);
 
   // Each legal page is two files: the English one and the Thai one. Each carries only its language's document, its header, its footer and its address.
-  const done = (key, lines, draft = true) => {
+  const done = (key, lines, draft = true, source = null) => {
     const P = PAGES[key];
     for (const lang of LANGS) {
       const file = fileOf(P.file, lang);
@@ -730,7 +741,7 @@ export function renderPages(inputs) {
         pages[file] = shell({
           // The English file has the English description; the Thai file has the Thai one when the page has one, and none otherwise (no Thai description exists for the legal pages).
           lang, title: lang === 'en' ? P.metaTitleEn : P.metaTitleTh, description: lang === 'en' ? P.descEn : (P.descTh || ''), path: P.path, job: P.job,
-          body: docHtml(lang, lang === 'en' ? P.titleEn : P.titleTh, lines[lang].html, draft, lang === 'en' ? '' : (P.noteTh || '')),
+          body: docHtml(lang, lang === 'en' ? P.titleEn : P.titleTh, lines[lang].html, draft, lang === 'en' ? '' : (P.noteTh || ''), source ? lastChangedLine(lang, (inputs.sitemap || {})[`https://kolwen.com${lang === 'th' ? '/th' : ''}${P.path}`]?.lastmod, source) : ''),
         });
         contexts[file] = { lang, path: P.path };
       } catch (e) { problems.push(`${file}: ${e.message}`); }
@@ -743,10 +754,10 @@ export function renderPages(inputs) {
   for (const [key, srcKey, mdText] of [['terms', 'terms', terms], ['privacy', 'privacy', privacy]]) {
     const file = SOURCES[srcKey];
     const en = renderSource(file, mdText, 'en', opts), th = renderSource(file, mdText, 'th', opts);
-    say(PAGES[key].file, file, done(key, { en, th }));
+    say(PAGES[key].file, file, done(key, { en, th }, true, file));
   }
   const ren = refundBody(clauseText, perFile[SOURCES.terms], 'en', opts), rth = refundBody(clauseText, perFile[SOURCES.terms], 'th', opts);
-  const rs = done('refund', { en: ren, th: rth });
+  const rs = done('refund', { en: ren, th: rth }, true, SOURCES.clause);
   say(PAGES.refund.file, 'refund rows', rs);
   const cs = perFile[SOURCES.clause].stats;
   report.push(`${PAGES.refund.file}: ${SOURCES.clause} ${cs.passages} passages = ${cs.text} shown as written + ${cs.held} held${active ? ` (in force since ${since}: shown in place of R8)` : ' (not in force: held, shown as the one pending line R8)'}`);

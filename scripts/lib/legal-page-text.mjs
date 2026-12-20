@@ -42,6 +42,14 @@ PAGES.changelog = {
   descTh: 'บันทึกการเปลี่ยนแปลงของ Kolwen แสดงจากไฟล์ CHANGELOG.md ของที่เก็บโค้ด ยังไม่มีผลิตภัณฑ์ใดออกสู่สาธารณะ',
 };
 
+// The last-changed line of the Terms, Refunds and Privacy pages (scripts/lib/legal-render.mjs, lastChangedLine). The date is the page's own lastmod in scripts/lib/sitemap-content.json,
+// written day, month name, year (the Thai year in the Buddhist era, as the site writes a date in Thai); the link opens the public history on main of the page's source file.
+export const VERSIONS = {
+  en: { label: 'Last changed:', link: 'Earlier versions', months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], year: 0 },
+  th: { label: 'แก้ไขล่าสุด:', link: 'ฉบับก่อนหน้า', months: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'], year: 543 },
+  history: 'https://github.com/Kolwen-AI/Kolwen/commits/main/',
+};
+
 export const BANNER = {
   en: 'This page is a draft. It is not in force, nothing is for sale, and parts of it wait for review by counsel.',
   th: 'หน้านี้เป็นฉบับร่าง ยังไม่มีผลใช้บังคับ ยังไม่มีสินค้าให้ซื้อ และบางส่วนรอที่ปรึกษากฎหมายตรวจสอบ',

@@ -3,6 +3,7 @@
 // WHAT COUNTS AS A CONTENT CHANGE (the rule the record is kept by; contentOf() implements exactly this):
 //   - the page's <title>, its <meta name="description"> content (either quote style), and the TEXT inside its <main>...</main>, in both languages;
 //   - tags stripped, character references decoded (lib/rendered-text.mjs, the shared decoder), whitespace collapsed to single spaces;
+//   - NOT content, though inside <main>: the one element carrying the attribute data-page-versions, the last-changed line of a legal page (it shows this record's own lastmod, so counting it would move the hash it is derived from);
 //   - NOT content: anything outside <main> except the title and the description (the shared header and footer, <head> styles and scripts, fonts), tag names, class and style attributes.
 // So a pure style or shared-chrome change does not move lastmod; a reworded sentence in either language does.
 //
@@ -35,7 +36,7 @@ export function contentOf(html) {
   const meta = (html.match(/<meta\b[^>]*name=(["'])description\1[^>]*>/i) || [])[0] ?? '';
   const content = meta.match(/\scontent=(?:"([^"]*)"|'([^']*)')/i);
   const desc = decodeAttribute(content ? (content[1] ?? content[2]) : '').replace(/\s+/g, ' ').trim();
-  const main = text((html.match(/<main\b[^>]*>([\s\S]*)<\/main>/i) || [])[1] ?? '');
+  const main = text(((html.match(/<main\b[^>]*>([\s\S]*)<\/main>/i) || [])[1] ?? '').replace(/<p\b[^>]*\sdata-page-versions[\s>][\s\S]*?<\/p>/gi, ''));
   return [title, desc, main].join('\n');
 }
 export const contentHash = html => createHash('sha256').update(contentOf(html), 'utf8').digest('hex');

@@ -200,3 +200,13 @@ test('--write moves exactly the changed page: its hash, its lastmod to today, in
     assert.equal(run(root).status, 0, 'the tree passes after --write');
   } finally { cleanup([root]); }
 });
+
+// The last-changed line of a legal page sits inside <main>, beside the title, and is not content: moving the date it shows must not move the page's content hash, or the line would move its own date.
+test('the last-changed line of a legal page is not content: a different date or link inside it leaves the content hash alone, and a word outside it moves it', () => {
+  const body = line => `<!doctype html><html><head><title>Terms</title></head><body><main><h1>Terms</h1>${line}<p>The text.</p></main></body></html>`;
+  const a = body('<p class="fine" data-page-versions>Last changed: 1 January 2026 · <a href="https://x/a">Earlier versions</a></p>');
+  const b = body('<p class="fine" data-page-versions>Last changed: 20 December 2026 · <a href="https://x/b">Earlier versions</a></p>');
+  assert.equal(contentHash(a), contentHash(b));
+  assert.equal(contentHash(a), contentHash(body('')));
+  assert.notEqual(contentHash(a), contentHash(body('<p class="fine">Last changed: 1 January 2026</p>')), 'a paragraph without the marker is content');
+});
