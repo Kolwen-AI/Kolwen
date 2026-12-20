@@ -35,6 +35,7 @@
 - **The word mark is FILED, not registered**, and product names always read "Kolwen <Rank>"
   (`brand/README.md` §9).
 - **A duplicate keeps one place** — a generated file has exactly one writer. There are two generators and each is the list of record for what it writes: `brand/make-brand.mjs` for the brand files, and `scripts/legal-pages.mjs` for the seven pages it renders (the legal pages and the changelog from their Markdown sources, the home, pricing and not-found pages from the templates in `web-src/pages/` and the language catalogue in `web-src/i18n/`), the shared blocks (the font manifest link, header, footer, their rules and the page script) each page carries between markers, and the `style-src` and `script-src` hashes it keeps in `web/_headers` (the header of that script is the list of record; its `--check` runs in CI and names the first difference if a page, a shared block or a hash was edited by hand, or a problem in the catalogue or a template).
+- [pending legal review] **Output made with Adobe's tools never enters Kolwen's training, evaluation or test data**, because Adobe's general terms bar using that output to create, train, test or improve an AI system.
 
 ## Planned
 
