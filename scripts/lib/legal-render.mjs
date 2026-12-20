@@ -259,7 +259,7 @@ export const markSvg = (size, cls) => `<svg class="${cls}" viewBox="0 0 100 100"
 const FOOTER_GROUPS = [
   [null, [['/', 'home']]],
   ['group-product', [['/pricing', 'pricing'], ['/changelog', 'changelog']]],
-  ['group-legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/refund', 'refund']]],
+  ['group-legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/refund', 'refund'], ['/accessibility', 'accessibility']]],
   ['group-code', [['https://github.com/Kolwen-AI/Kolwen', 'github'], ['https://huggingface.co/kolwen', 'huggingface'], ['https://www.npmjs.com/package/kolwen', 'npm'], ['/llms.txt', 'llms']]],
   ['group-contact', [['mailto:info@kolwen.com', 'email'], ['mailto:support@kolwen.com', 'support'], ['mailto:abuse@kolwen.com', 'abuse'], ['mailto:appeals@kolwen.com', 'appeals'], ['https://kolwen.com/.well-known/security.txt', 'security']]],
 ];
@@ -513,7 +513,8 @@ export const SCRIPT = `(function () {
     showState(state);
     if (!data.checked) return;
     var times = document.querySelectorAll('[data-fill="checked"]');
-    for (var j = 0; j < times.length; j++) { times[j].textContent = data.checked; times[j].setAttribute('datetime', data.checked); }
+    // The markup ships an empty span: an empty time element is not valid HTML, so the time element exists only here, with its value.
+    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].replaceChildren(when); }
     var lists = document.querySelectorAll('[data-fill="probes"]');
     for (var k = 0; k < lists.length; k++) {
       lists[k].textContent = '';

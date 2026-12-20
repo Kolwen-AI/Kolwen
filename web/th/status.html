@@ -161,8 +161,8 @@ a{color:var(--amber)}
   <p class="line" data-state="loading" hidden>กำลังขอผลการตรวจล่าสุด</p>
   <p class="line" data-state="unavailable" hidden>โหลดสถานะไม่ได้ ลองใหม่ภายหลัง</p>
   <p class="line" data-state="none" hidden>ยังไม่มีผลการตรวจที่บันทึกไว้</p>
-  <p class="line" data-state="ok" hidden>หน้าสาธารณะตอบตามที่คาดไว้ในการตรวจล่าสุด <time data-fill="checked"></time></p>
-  <p class="line" data-state="failing" hidden>มีอย่างน้อยหนึ่งหน้าสาธารณะที่ตอบไม่ตรงตามที่คาดไว้ในการตรวจล่าสุด <time data-fill="checked"></time></p>
+  <p class="line" data-state="ok" hidden>หน้าสาธารณะตอบตามที่คาดไว้ในการตรวจล่าสุด <span data-fill="checked"></span></p>
+  <p class="line" data-state="failing" hidden>มีอย่างน้อยหนึ่งหน้าสาธารณะที่ตอบไม่ตรงตามที่คาดไว้ในการตรวจล่าสุด <span data-fill="checked"></span></p>
   </div>
   <p>ประกาศเป็นลายลักษณ์อักษรของเหตุการณ์ระดับ SEV-1 และ SEV-2 เผยแพร่ที่<a href="https://github.com/Kolwen-AI/Kolwen/issues?q=is%3Aissue%20in%3Atitle%20SEV">ระบบติดตามประเด็น (issue tracker) สาธารณะของ Kolwen บน GitHub</a> แต่ละประกาศตั้งชื่อด้วยระดับ SEV และเวลาที่เริ่มเหตุการณ์ ประกาศเปิดโดยบัญชีของผู้ดูแล ประเด็นที่เปิดโดยบัญชีอื่นไม่ใช่ประกาศ</p>
   <h2 id="probes"><span id="s-1"></span>หน้าที่ตรวจ</h2>
@@ -177,7 +177,7 @@ a{color:var(--amber)}
 <nav class="fgroups" aria-label="ส่วนท้ายเว็บ">
 <div class="fgroup"><p class="fh">Kolwen</p><a href="/th/">หน้าแรก</a></div>
 <div class="fgroup"><p class="fh">สินค้า</p><a href="/th/pricing">ราคา</a><a href="/th/changelog">บันทึกการเปลี่ยนแปลง</a></div>
-<div class="fgroup"><p class="fh">กฎหมาย</p><a href="/th/terms">ข้อกำหนด</a><a href="/th/privacy">ความเป็นส่วนตัว</a><a href="/th/refund">การคืนเงิน</a></div>
+<div class="fgroup"><p class="fh">กฎหมาย</p><a href="/th/terms">ข้อกำหนด</a><a href="/th/privacy">ความเป็นส่วนตัว</a><a href="/th/refund">การคืนเงิน</a><a href="/th/accessibility">การเข้าถึงได้</a></div>
 <div class="fgroup"><p class="fh">โค้ด</p><a href="https://github.com/Kolwen-AI/Kolwen">GitHub</a><a href="https://huggingface.co/kolwen">Hugging Face</a><a href="https://www.npmjs.com/package/kolwen">npm</a><a href="/llms.txt">llms.txt</a></div>
 <div class="fgroup"><p class="fh">ติดต่อ</p><a href="mailto:info@kolwen.com">อีเมล</a><a href="mailto:support@kolwen.com">ขอความช่วยเหลือ</a><a href="mailto:abuse@kolwen.com">แจ้งการละเมิด</a><a href="mailto:appeals@kolwen.com">ยื่นอุทธรณ์</a><a href="https://kolwen.com/.well-known/security.txt">ความปลอดภัย</a></div>
 </nav>
@@ -245,7 +245,8 @@ a{color:var(--amber)}
     showState(state);
     if (!data.checked) return;
     var times = document.querySelectorAll('[data-fill="checked"]');
-    for (var j = 0; j < times.length; j++) { times[j].textContent = data.checked; times[j].setAttribute('datetime', data.checked); }
+    // The markup ships an empty span: an empty time element is not valid HTML, so the time element exists only here, with its value.
+    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].replaceChildren(when); }
     var lists = document.querySelectorAll('[data-fill="probes"]');
     for (var k = 0; k < lists.length; k++) {
       lists[k].textContent = '';

@@ -59,10 +59,10 @@ for (const f of ['web/status.html', 'web/th/status.html']) test(`before the scri
 });
 
 // The page script in node:vm against a stub that holds the six lines; fetch and setTimeout are handed in.
-async function statusRun(fetch) {
+async function statusRun(fetch, slots = []) {
   const lines = STATES.map(state => ({ state, hidden: state !== 'static', getAttribute: () => state }));
   const timers = [];
-  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : []), getElementById: () => null, activeElement: null };
+  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="checked"]' ? slots : []), createElement: tag => ({ tag, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }), getElementById: () => null, activeElement: null };
   vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} }, fetch, AbortController, setTimeout: (f, ms) => timers.push({ f, ms }) });
   const settle = () => new Promise(r => setImmediate(r));
   await settle();
@@ -79,6 +79,22 @@ test('the status page says it is asking until it has an answer, and says it coul
   assert.equal(waiting.shown(), 'unavailable');
   assert.equal((await statusRun(answers({}, false))).shown(), 'unavailable');
   assert.equal((await statusRun(answers({ checked: '2026-01-01T00:00:00Z', probes: [{ path: '/', ok: true }] }))).shown(), 'ok');
+});
+
+// An empty time element, or one with no datetime, is not valid HTML (the content model of time): the markup ships a plain slot, and the script makes the time element with its value.
+for (const f of ['web/status.html', 'web/th/status.html']) test(`the status page (${f}) ships no time element that is empty or has no datetime`, () => {
+  const html = read(f);
+  for (const m of html.matchAll(/<time\b([^>]*)>([^<]*)<\/time>/g)) assert.ok(/\sdatetime="[^"]+"/.test(m[1]) && m[2].trim() !== '', f + ': ' + m[0]);
+  assert.equal([...html.matchAll(/<span data-fill="checked"><\/span>/g)].length, 2, f + ': the two lines that show the time ship an empty slot');
+});
+
+test('the script fills each time slot with a time element that holds the record\'s time, as text and as datetime', async () => {
+  const slot = { kids: [], replaceChildren(...k) { this.kids = k; } };
+  await statusRun(answers({ checked: '2026-01-01T00:00:00Z', probes: [{ path: '/', ok: true }] }), [slot]);
+  assert.equal(slot.kids.length, 1);
+  assert.equal(slot.kids[0].tag, 'time');
+  assert.equal(slot.kids[0].attrs.datetime, '2026-01-01T00:00:00Z');
+  assert.equal(slot.kids[0].textContent, '2026-01-01T00:00:00Z');
 });
 
 test('a record with no probes, or with an ok that is not true or false, does not read as a good one', async () => {

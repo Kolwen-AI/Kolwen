@@ -386,12 +386,12 @@ test('the CLI refuses an unknown flag with exit 2 and prints usage on --help', (
 });
 
 // ── the shared footer and the changelog page ────────────────────────────────────────────────────
-const LINKS = ['/', '/pricing', '/changelog', '/terms', '/privacy', '/refund', 'https://github.com/Kolwen-AI/Kolwen', 'https://huggingface.co/kolwen', 'https://www.npmjs.com/package/kolwen', '/llms.txt', 'mailto:info@kolwen.com', 'mailto:support@kolwen.com', 'mailto:abuse@kolwen.com', 'mailto:appeals@kolwen.com', 'https://kolwen.com/.well-known/security.txt'];
+const LINKS = ['/', '/pricing', '/changelog', '/terms', '/privacy', '/refund', '/accessibility', 'https://github.com/Kolwen-AI/Kolwen', 'https://huggingface.co/kolwen', 'https://www.npmjs.com/package/kolwen', '/llms.txt', 'mailto:info@kolwen.com', 'mailto:support@kolwen.com', 'mailto:abuse@kolwen.com', 'mailto:appeals@kolwen.com', 'https://kolwen.com/.well-known/security.txt'];
 const hrefs = block => [...block.matchAll(/<a href="([^"]*)"/g)].map(m => m[1]);
 
 // The Thai footer links to the Thai address of each page of the site (one language per file: /th/ for the home page, /th/<page> for the rest). The plain-link switch is a <a class="lang-link">, which hrefs() does not read.
-const THAI_LINKS = LINKS.map(h => (['/', '/pricing', '/changelog', '/terms', '/privacy', '/refund'].includes(h) ? (h === '/' ? '/th/' : '/th' + h) : h));
-test('the shared footer links the same fifteen places in both languages, in one order, with no buy word and no payment address', () => {
+const THAI_LINKS = LINKS.map(h => (['/', '/pricing', '/changelog', '/terms', '/privacy', '/refund', '/accessibility'].includes(h) ? (h === '/' ? '/th/' : '/th' + h) : h));
+test('the shared footer links the same sixteen places in both languages, in one order, with no buy word and no payment address', () => {
   for (const [lang, want] of [['en', LINKS], ['th', THAI_LINKS]]) {
     const b = siteFooterHtml({ lang, path: '/' });
     assert.deepEqual(hrefs(b), want, lang);
@@ -417,6 +417,26 @@ test('the four template pages hold the same two footer blocks and carry the foot
     assert.match(read(lib.SITE_PAGES.find(p => p.file === file).template), /\{\{raw:style\}\}|\{\{block:site-footer-css\}\}/, file + ' template carries the style block, which holds the footer rules');
   }
   assert.ok(STYLE.includes(FOOTER_CSS));
+});
+
+// A page the sitemap announces must be reachable by a link a visitor can follow: from the shared footer (every page carries it) or from the home page.
+// UNANNOUNCED names the pages that are deliberately linked from nowhere; today the status page, which the sitemap does not list either. Anything else the sitemap lists and no link reaches fails here.
+const UNANNOUNCED = ['/status', '/th/status'];
+test('every page the sitemap lists is linked from the shared footer or the home page, or is named as unannounced', () => {
+  const listed = [...read('web/sitemap.xml').matchAll(/<loc>https:\/\/kolwen\.com([^<]*)<\/loc>/g)].map(m => m[1] || '/');
+  assert.ok(listed.length >= 14, 'the sitemap was read: ' + listed.length);
+  const linked = new Set([...hrefs(siteFooterHtml({ lang: 'en', path: '/' })), ...hrefs(siteFooterHtml({ lang: 'th', path: '/' })), ...hrefs(read('web/index.html')), ...hrefs(read('web/th/index.html'))]);
+  const orphans = listed.filter(p => !linked.has(p) && !UNANNOUNCED.includes(p));
+  assert.deepEqual(orphans, [], 'sitemap pages no footer or home-page link reaches');
+});
+
+test('every built page carries the accessibility link in its footer, in its own language', () => {
+  for (const f of NINE) {
+    for (const [file, want] of [[f, '/accessibility'], [thFile(f), '/th/accessibility']]) {
+      const foot = footersOf(read(file))[0];
+      assert.ok(hrefs(foot).includes(want), file + ' footer links ' + want);
+    }
+  }
 });
 
 test('the changelog page shows every passage of CHANGELOG.md as written, with no hold, and every footer link', () => {

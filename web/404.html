@@ -149,7 +149,7 @@ img{max-width:100%;height:auto}
 <nav class="fgroups" aria-label="Footer">
 <div class="fgroup"><p class="fh">Kolwen</p><a href="/">Home</a></div>
 <div class="fgroup"><p class="fh">Product</p><a href="/pricing">Pricing</a><a href="/changelog">Changelog</a></div>
-<div class="fgroup"><p class="fh">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a></div>
+<div class="fgroup"><p class="fh">Legal</p><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="/refund">Refunds</a><a href="/accessibility">Accessibility</a></div>
 <div class="fgroup"><p class="fh">Code</p><a href="https://github.com/Kolwen-AI/Kolwen">GitHub</a><a href="https://huggingface.co/kolwen">Hugging Face</a><a href="https://www.npmjs.com/package/kolwen">npm</a><a href="/llms.txt">llms.txt</a></div>
 <div class="fgroup"><p class="fh">Contact</p><a href="mailto:info@kolwen.com">Email</a><a href="mailto:support@kolwen.com">Support</a><a href="mailto:abuse@kolwen.com">Report abuse</a><a href="mailto:appeals@kolwen.com">Appeals</a><a href="https://kolwen.com/.well-known/security.txt">Security</a></div>
 </nav>
@@ -217,7 +217,8 @@ img{max-width:100%;height:auto}
     showState(state);
     if (!data.checked) return;
     var times = document.querySelectorAll('[data-fill="checked"]');
-    for (var j = 0; j < times.length; j++) { times[j].textContent = data.checked; times[j].setAttribute('datetime', data.checked); }
+    // The markup ships an empty span: an empty time element is not valid HTML, so the time element exists only here, with its value.
+    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].replaceChildren(when); }
     var lists = document.querySelectorAll('[data-fill="probes"]');
     for (var k = 0; k < lists.length; k++) {
       lists[k].textContent = '';
