@@ -30,7 +30,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # never run yet, so unmeasured: an upper guess
+    timeout-minutes: 15 # one run so far (npm-v0.0.2, 2026-11-03): the job took 37 s; 15 is an upper bound, not a measurement
     environment: npm
     # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it.
     # Without `contents: read` here, `contents` is `none` inside this job and the gate's two API
