@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The Terms, Refunds and Privacy pages, in English and Thai, show the date their text last changed, beside the title, and a link to the earlier versions of their source file in the public repository. The date is the page's `lastmod` in the sitemap record, written by the build; nothing types it by hand.
 - The subprocessors page says that under Cloudflare's terms and Privacy Policy effective 15 January 2027, Cloudflare treats the network data it derives from traffic as its own and is its independent controller.
 - The legal page names the repository that holds the site's source.
 - A pull request waits for less in CI: it runs the `surface` job on Node 24 alone and no coverage report. A Dependabot pull request still runs `surface` on all three Node lines. The rendered checks now run on Node 24 only, on a pull request and on `main`. `main` still runs `surface` on Node 22, 24 and 26, and the coverage report, which can also be started by hand.

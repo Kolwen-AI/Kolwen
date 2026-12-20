@@ -53,3 +53,11 @@ today, so a date in the future renders the clause at once.
   inside the window whenever it is committed; the history is what shows it was committed in time.
 
 The measuring job reads the amounts from the private side and writes only the date (or the veto) into this record.
+
+## The last-changed line of the legal pages
+
+- The Terms, Refunds and Privacy pages, in English and Thai, show a line near the title: "Last changed" (Thai: "แก้ไขล่าสุด") with the date, and a link "Earlier versions" (Thai: "ฉบับก่อนหน้า").
+- The date is the page's `lastmod` in `scripts/lib/sitemap-content.json`. The build writes that record from the content hash, so no date is typed by hand. The line is built in `scripts/lib/legal-render.mjs` (`lastChangedLine`) and its words are in `scripts/lib/legal-page-text.mjs` (`VERSIONS`).
+- The line carries the attribute `data-page-versions`. `scripts/sitemap-lastmod.mjs` leaves that element out of the content it hashes, so the date the line shows does not change the hash it is derived from.
+- Build order, in this order: `node scripts/legal-pages.mjs --write`, then `node scripts/sitemap-lastmod.mjs --write`, then `node scripts/legal-pages.mjs --write` again, so the page shows the date the record now holds.
+- The earlier versions are the history of each source file on `main` of the public repository: `TERMS.md`, `PRIVACY.md`, and `legal/thai-7day-clause.md` for the Refunds page. The site keeps no other archive of the pages.
