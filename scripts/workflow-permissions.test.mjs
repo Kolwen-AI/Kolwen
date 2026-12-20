@@ -563,7 +563,7 @@ test('each part of that pull request shape is seen when it breaks', () => {
     ['surface is Node 24 on a pull request and three lines otherwise', 'ci', "'[24]' || '[22, 24, 26]'", "'[24]' || '[24]'"],
     ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [main]\n    paths-ignore: [docs/**]'],
     ['all-green runs whatever its needs did', 'ci', '    if: always()', '    if: success()'],
-    ['all-green needs every other job', 'ci', ', lockfile-install]', ']'],
+    ['all-green needs every other job', 'ci', ', html-valid]', ']'],
     ['surface is Node 24 on a pull request and three lines otherwise', 'ci', " && github.event.pull_request.user.login != 'dependabot[bot]'", ''],
     ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [next]'],
     ['ci.yml runs on a pull request with no paths filter', 'ci', '  pull_request:\n    branches: [main]', '  pull_request:\n    branches: [main]\n    types: [labeled]'],

@@ -78,6 +78,23 @@ test('a 400 px wide element fails the 320 px reflow check on the page that has i
   assert.equal(failures.length, 1, 'no other page fails: the Thai twin is a file of its own, and is not planted');
 });
 
+test('an image wider than 320 px with no bound fails the images check on the page that has it, and only there', { skip: SKIP }, async () => {
+  const web = copyWeb(w => editPage(w, 'terms.html', h => h.replace('<main id="main" tabindex="-1">', '<img src="/band-home.svg" width="600" height="120" alt="" style="display:block"><main id="main" tabindex="-1">')));
+  const { failures, measured } = await run(web, ['images']);
+  const hit = where(failures, 'terms.html', 'images');
+  assert.equal(hit.length, 1, 'the English file: ' + JSON.stringify(failures));
+  assert.match(hit[0].detail, /at 320 px an image is wider than the page: img.* is 600 px wide in a page of 320 px/);
+  assert.equal(failures.length, 1, 'no other page fails');
+  assert.ok(measured.some(m => m.check === 'images' && m.page === 'terms.html' && m.images === 1), 'the planted image was measured');
+});
+
+test('the built pages keep every image within the page width at 320 px: each page carrying an image measures it, and none is wider than the page', { skip: SKIP }, async () => {
+  const { failures, measured } = await run(join(ROOT, 'web'), ['images']);
+  assert.deepEqual(failures, []);
+  const withImages = measured.filter(m => m.check === 'images' && m.images > 0).map(m => m.page).sort();
+  assert.deepEqual(withImages, ['404.html', 'index.html', 'th/404.html', 'th/index.html'], 'the four pages that carry an <img>');
+});
+
 test('the Thai page is measured on its own: an element only the Thai page holds fails there and not in English', { skip: SKIP }, async () => {
   const web = copyWeb(w => editPage(w, 'th/terms.html', h => h.replace('<main id="main" tabindex="-1">', '<div style="width:400px;height:20px">planted</div><main id="main" tabindex="-1">')));
   const { failures } = await run(web, ['reflow']);
