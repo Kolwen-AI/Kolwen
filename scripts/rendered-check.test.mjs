@@ -1753,3 +1753,58 @@ for (const [name, plant, finding] of [
   if (finding) assert.ok(found.some(f => finding.test(f.detail)), JSON.stringify(failures));
   else assert.deepEqual(found, [], 'nothing in the group is foreign');
 });
+
+// A throw in one per-page check is that page's finding for that check, and the run goes on: the findings of the other pages and checks are still reported. This test needs no browser: a stand-in browser
+// serves two small pages and answers each page read with a fixed measurement, and the one read under test throws on the English page.
+test('a throw in one per-page check is that page\'s finding for that check, and the other findings are still reported', async () => {
+  const web = mkdtempSync(join(tmpdir(), 'kolwen-fake-web-'));
+  copies.push(web);
+  mkdirSync(join(web, 'th'));
+  for (const f of ['index.html', 'th/index.html']) writeFileSync(join(web, f), '<!doctype html><title>x</title>');
+  const reads = { reflow: 'function measureReflow', images: 'function measureImages', zoom: 'function measureZoom', glyphs: 'function tagThaiElements' };
+  const answer = expression => {
+    if (expression === 'document.documentElement.lang') return null; // replaced below, per page
+    if (expression.includes('function measureReflow')) return { scrollWidth: 400, clientWidth: 320, over: [] };
+    if (expression.includes('function measureImages')) return { images: 1, clientWidth: 320, over: ['a.png'] };
+    if (expression.includes('function measureZoom')) return { read: 1, issues: [] };
+    if (expression.includes('function tagThaiElements')) return [];
+    if (expression.includes('parseFloat')) return 32;
+    return true;
+  };
+  const fake = (throwing) => ({
+    profile: 'fake', defaultCookies: async () => [],
+    serve: async () => ({ origin: 'http://127.0.0.1:1', close: async () => {} }),
+    newPage: async () => {
+      let path = '/', width = 0;
+      return {
+        logs: [], resourceFailures: [], cookies: async () => [], close: async () => {},
+        setViewport: async w => { width = w; },
+        goto: async url => { path = new URL(url).pathname; if ((throwing === 'csp' || throwing === 'load') && path === '/' && width === 1280) throw new Error('goto failed'); },
+        send: async method => (method === 'DOM.getDocument' ? { root: { nodeId: 1 } } : { nodeIds: [] }),
+        evaluate: async expression => {
+          if (expression === 'document.documentElement.lang') return path.startsWith('/th') ? 'th' : 'en';
+          if (path === '/' && reads[throwing] && expression.includes(reads[throwing])) throw new Error('read failed');
+          return answer(expression);
+        },
+      };
+    },
+  });
+  for (const thrown of ['reflow', 'images', 'zoom', 'csp', 'glyphs']) {
+    const partner = thrown === 'reflow' ? 'images' : 'reflow';
+    const r = await renderedChecks({ webDir: web, browser: fake(thrown), checks: [thrown, partner], headers: false });
+    const own = r.failures.filter(f => f.check === thrown && /^the check threw/.test(f.detail));
+    assert.equal(own.length, 1, `${thrown}: one finding for the throw, on the page that threw: ` + JSON.stringify(r.failures));
+    assert.equal(own[0].page, 'index.html', thrown);
+    assert.match(own[0].detail, /^the check threw, so its readings are missing: /, thrown);
+    assert.ok(r.measured.some(m => m.check === thrown && m.page === 'th/index.html'), `${thrown}: the check still ran, and was measured, on the page after the one that threw`);
+    const other = r.failures.filter(f => f.check === partner).map(f => f.page).sort();
+    assert.deepEqual(other, ['index.html', 'th/index.html'], `${thrown}: the other check's findings on both pages are still reported`);
+  }
+  // zoom and csp named together share one load at 1280 px: when it throws, each of them says so, on the page that threw, and a third check still reports on both pages
+  const both = await renderedChecks({ webDir: web, browser: fake('load'), checks: ['csp', 'zoom', 'reflow'], headers: false });
+  for (const c of ['csp', 'zoom']) {
+    const threw = both.failures.filter(f => f.check === c && /^the check threw/.test(f.detail));
+    assert.deepEqual(threw.map(f => f.page), ['index.html'], `${c}: one throw finding, on the page whose load threw: ` + JSON.stringify(both.failures));
+  }
+  assert.deepEqual(both.failures.filter(f => f.check === 'reflow').map(f => f.page).sort(), ['index.html', 'th/index.html'], 'the reflow findings on both pages are still reported');
+});
