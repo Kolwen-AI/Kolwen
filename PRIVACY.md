@@ -266,5 +266,5 @@ inference.**
 
 ## Changes
 
-This notice is versioned with the site in git. The date at the top is the day its text last changed,
-and the link beside it opens every earlier version.
+This notice is versioned with the site in git. On the site, the date at the top of this page is the day its text
+last changed, and the link beside it opens every earlier version of the page.

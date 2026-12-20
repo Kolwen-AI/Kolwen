@@ -43,7 +43,7 @@ PAGES.changelog = {
 };
 
 // The last-changed line of the Terms, Refunds and Privacy pages (scripts/lib/legal-render.mjs, lastChangedLine). The date is the page's own lastmod in scripts/lib/sitemap-content.json,
-// written day, month name, year (the Thai year in the Buddhist era, as the site writes a date in Thai); the link opens the public history on main of the page's source file.
+// written day, month name, year (the Thai year in the Buddhist era, as the site writes a date in Thai); the link opens the public history on main of the page's own built file.
 export const VERSIONS = {
   en: { label: 'Last changed:', link: 'Earlier versions', months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], year: 0 },
   th: { label: 'แก้ไขล่าสุด:', link: 'ฉบับก่อนหน้า', months: ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'], year: 543 },

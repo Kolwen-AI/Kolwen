@@ -1496,11 +1496,12 @@ const VERSIONS_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const VERSIONS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const VERSIONS_TH = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
 const versionsDate = (iso, lang) => { const [y, m, d] = iso.split('-').map(Number); return lang === 'th' ? `${d} ${VERSIONS_TH[m - 1]} ${y + 543}` : `${d} ${VERSIONS_EN[m - 1]} ${y}`; };
-test('each legal page shows its last-changed date from the sitemap record and links the history of its own source, in both languages', () => {
+test('each legal page shows its last-changed date from the sitemap record and links the history of its own built page, in both languages', () => {
   const record = JSON.parse(readFileSync(join(VERSIONS_ROOT, 'scripts/lib/sitemap-content.json'), 'utf8'));
   const base = 'https://github.com/Kolwen-AI/Kolwen/commits/main/';
-  for (const [name, source] of [['terms', 'TERMS.md'], ['refund', 'legal/thai-7day-clause.md'], ['privacy', 'PRIVACY.md']]) {
+  for (const name of ['terms', 'refund', 'privacy']) {
     for (const lang of ['en', 'th']) {
+      const source = 'web/' + (lang === 'th' ? 'th/' : '') + name + '.html';
       const url = 'https://kolwen.com' + (lang === 'th' ? '/th' : '') + '/' + name;
       const html = readFileSync(join(VERSIONS_ROOT, 'web', lang === 'th' ? 'th' : '', name + '.html'), 'utf8');
       const lines = [...html.matchAll(/<p class="fine" data-page-versions>([\s\S]*?)<\/p>/g)].map(m => m[1]);
@@ -1511,4 +1512,12 @@ test('each legal page shows its last-changed date from the sitemap record and li
   }
   const changelog = readFileSync(join(VERSIONS_ROOT, 'web/changelog.html'), 'utf8');
   assert.ok(!changelog.includes('data-page-versions'), 'the changelog page is not one of the three legal pages and carries no such line');
+});
+
+// The marker is the legal pages' alone: the sitemap hash skips a paragraph that carries it on ANY page, so no other built page may carry it.
+test('no built page other than the six legal pages carries data-page-versions', () => {
+  const legal = new Set(['terms', 'refund', 'privacy'].flatMap(n => ['web/' + n + '.html', 'web/th/' + n + '.html']));
+  const walk = dir => readdirSync(join(VERSIONS_ROOT, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(dir + '/' + e.name) : [dir + '/' + e.name]);
+  const carriers = walk('web').filter(f => /\.(html|xml|txt|json|svg)$/.test(f) && readFileSync(join(VERSIONS_ROOT, f), 'utf8').includes('data-page-versions'));
+  assert.deepEqual(carriers.sort(), [...legal].sort());
 });
