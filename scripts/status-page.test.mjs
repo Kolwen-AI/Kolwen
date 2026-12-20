@@ -94,7 +94,17 @@ test('each status page links the written incident notices: an issue search for S
   for (const f of ['web/status.html', 'web/th/status.html']) {
     const html = read(f);
     assert.equal(html.split(`<a href="${notices}">`).length - 1, 1, f + ': exactly one link to the written notices');
-    assert.match(html, /SEV-1/, f + ': the paragraph names SEV-1 and SEV-2 incidents');
+    // the paragraph that holds the link, and only it: a SEV elsewhere on the page does not count
+    const at = html.indexOf(`<a href="${notices}">`), to = html.indexOf('</p>', at);
+    // the last paragraph tag before the link, whatever attributes it carries, and no paragraph closed between it and the link
+    const open = [...html.matchAll(/<p\b[^>]*>/g)].filter(m => m.index < at).pop();
+    assert.ok(open && to > at, f + ': the link sits inside a paragraph');
+    assert.ok(!html.slice(open.index, at).includes('</p>'), f + ': no paragraph closes between its opening tag and the link');
+    const paragraph = html.slice(open.index, to);
+    // the visible text only (a comment or an attribute is not read) and whole labels (SEV-10 is not SEV-1)
+    const text = paragraph.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]*>/g, ' ');
+    assert.match(text, /\bSEV-1\b/, f + ': the notices paragraph names SEV-1 incidents');
+    assert.match(text, /\bSEV-2\b/, f + ': the notices paragraph names SEV-2 incidents');
   }
 });
 
