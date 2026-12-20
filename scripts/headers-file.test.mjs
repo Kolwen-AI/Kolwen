@@ -43,6 +43,18 @@ test('a path is served what its rules add in byte order: a header set twice is j
   assert.equal(resolveHeaders(parseHeadersFile('/p/0.txt\n  ! X-A\n/p/:name\n  X-A: 1\n'), '/p/0.txt').get('x-a'), '1');
 });
 
+// A detach reaches only a header that a rule whose pattern sorts EARLIER set (Cloudflare's headers page: "a rule whose pattern sorts earlier in UTF-8 byte order"). A pattern is not earlier
+// than itself, so a later block of the SAME pattern does not remove what an earlier block of that pattern set; it can still remove what a strictly earlier pattern set.
+test('a detach in a later block of the same pattern does not remove the header an earlier block of that pattern set, and still removes an earlier pattern\'s', () => {
+  const same = parseHeadersFile('/p/x\n  X-A: one\n/p/x\n  ! X-A\n');
+  assert.equal(resolveHeaders(same, '/p/x').get('x-a'), 'one', 'the same pattern: the header stays');
+  const both = parseHeadersFile('/p/*\n  X-A: base\n/p/x\n  X-A: one\n/p/x\n  ! X-A\n  X-A: two\n');
+  assert.equal(resolveHeaders(both, '/p/x').get('x-a'), 'one, two', 'the detach removes the earlier pattern\'s value and keeps the same pattern\'s, then the set joins');
+  const earlier = parseHeadersFile('/p/*\n  X-A: base\n/p/x\n  ! X-A\n  X-A: own\n');
+  assert.equal(resolveHeaders(earlier, '/p/x').get('x-a'), 'own', 'a strictly earlier pattern is still detached');
+  assert.equal(resolveHeaders(parseHeadersFile('/p/x\n  X-A: one\n  ! X-A\n'), '/p/x').get('x-a'), 'one', 'a detach in the block that sets it removes nothing of its own');
+});
+
 // The brand icon and the link-preview image may be shown by another site; every other response stays same-origin, and the two images keep every
 // other header the site sets.
 test('the brand icon and the link-preview image are served Cross-Origin-Resource-Policy cross-origin alone, and only they', () => {
