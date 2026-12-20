@@ -1796,7 +1796,7 @@ test('a throw in one per-page check is that page\'s finding for that check, and 
     assert.equal(own.length, 1, `${thrown}: one finding for the throw, on the page that threw: ` + JSON.stringify(r.failures));
     assert.equal(own[0].page, 'index.html', thrown);
     assert.match(own[0].detail, /^the check threw, so its readings are missing: /, thrown);
-    assert.equal(r.failures.filter(f => f.check === thrown && f.page === 'th/index.html' && /^the check threw/.test(f.detail)).length, 0, `${thrown}: the page that did not throw has no throw finding`);
+    assert.ok(r.measured.some(m => m.check === thrown && m.page === 'th/index.html'), `${thrown}: the check still ran, and was measured, on the page after the one that threw`);
     const other = r.failures.filter(f => f.check === partner).map(f => f.page).sort();
     assert.deepEqual(other, ['index.html', 'th/index.html'], `${thrown}: the other check's findings on both pages are still reported`);
   }
