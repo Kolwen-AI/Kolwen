@@ -161,8 +161,8 @@ a{color:var(--amber)}
   <p class="line" data-state="loading" hidden>Asking for the last check result.</p>
   <p class="line" data-state="unavailable" hidden>The status could not be loaded. Try again later.</p>
   <p class="line" data-state="none" hidden>No stored check result is available yet.</p>
-  <p class="line" data-state="ok" hidden>The public pages answered as expected at the last check. <time data-fill="checked"></time></p>
-  <p class="line" data-state="failing" hidden>At least one public page did not answer as expected at the last check. <time data-fill="checked"></time></p>
+  <p class="line" data-state="ok" hidden>The public pages answered as expected at the last check. <span data-fill="checked"></span></p>
+  <p class="line" data-state="failing" hidden>At least one public page did not answer as expected at the last check. <span data-fill="checked"></span></p>
   </div>
   <p>Written notices of SEV-1 and SEV-2 incidents are published on Kolwen&#39;s <a href="https://github.com/Kolwen-AI/Kolwen/issues?q=is%3Aissue%20in%3Atitle%20SEV">public issue tracker on GitHub</a>. Each notice is titled with its SEV and start time. A notice is opened by the maintainer&#39;s account; an issue opened by any other account is not a notice.</p>
   <h2 id="probes"><span id="s-1"></span>Pages checked</h2>
@@ -245,7 +245,8 @@ a{color:var(--amber)}
     showState(state);
     if (!data.checked) return;
     var times = document.querySelectorAll('[data-fill="checked"]');
-    for (var j = 0; j < times.length; j++) { times[j].textContent = data.checked; times[j].setAttribute('datetime', data.checked); }
+    // The markup ships an empty span: an empty time element is not valid HTML, so the time element exists only here, with its value.
+    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].replaceChildren(when); }
     var lists = document.querySelectorAll('[data-fill="probes"]');
     for (var k = 0; k < lists.length; k++) {
       lists[k].textContent = '';
