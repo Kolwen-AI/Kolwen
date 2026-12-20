@@ -97,3 +97,17 @@ test('each status page links the written incident notices: an issue search for S
     assert.match(html, /SEV-1/, f + ': the paragraph names SEV-1 and SEV-2 incidents');
   }
 });
+
+// The response plan (A4b) defines a notice: it is opened by the maintainer's account, and an issue opened by any other account is not a notice. The page states that rule, both halves, and never reads it as a fact about
+// the list the link opens (which shows any account's issue with SEV in its title); and it names where, as the site's own tracker, not "this repository" (a web page has no repository to point at).
+test('the status page states who opens an incident notice as a definition, both halves, in both languages, and names Kolwen\'s own tracker', () => {
+  const en = read('web/status.html').replace(/&#39;/g, "'"), th = read('web/th/status.html');
+  assert.match(en, /A notice is opened by the maintainer's account; an issue opened by any other account is not a notice\./, 'English: both halves');
+  assert.match(th, /ประกาศเปิดโดยบัญชีของผู้ดูแล ประเด็นที่เปิดโดยบัญชีอื่นไม่ใช่ประกาศ/, 'Thai: both halves');
+  assert.doesNotMatch(en, /only the repository's maintainer opens one/, 'English: not a fact about who can open issues');
+  assert.doesNotMatch(th, /มีเพียงผู้ดูแลคลังโค้ดเท่านั้นที่เปิดประกาศ/, 'Thai: not a fact about who can open issues');
+  assert.match(en, /Kolwen's <a href="[^"]*">public issue tracker on GitHub<\/a>/, 'English: names Kolwen\'s tracker on GitHub');
+  assert.match(th, /<a href="[^"]*">ระบบติดตามประเด็น \(issue tracker\) สาธารณะของ Kolwen บน GitHub<\/a>/, 'Thai: names Kolwen\'s tracker on GitHub');
+  assert.doesNotMatch(en, /this repository's/, 'English: no "this repository"');
+  assert.doesNotMatch(th, /ของคลังโค้ดนี้/, 'Thai: no "this repository"');
+});
