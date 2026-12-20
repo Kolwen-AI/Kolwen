@@ -509,6 +509,8 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
         await closePage();
         page = await browser.newPage();
         pageTag = tag;
+        // A read or a load that throws is that check's finding on this page, and the other checks and pages go on: no finding already collected is lost to one throw.
+        const guarded = async (check, body) => { try { await body(); } catch (e) { failures.push({ ...tag, check, detail: threwDetail(e) }); } };
         const open = async width => {
           page.logs.length = 0;
           await page.setViewport(width, 800);
@@ -521,18 +523,18 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
           }
           takeResourceFailures(page, tag);
         };
-        if (checks.includes('reflow')) {
+        if (checks.includes('reflow')) await guarded('reflow', async () => {
           await open(320);
           const m = await page.evaluate(`(${measureReflow})()`);
           measured.push({ ...tag, check: 'reflow', ...m });
           if (m.scrollWidth > m.clientWidth) failures.push({ ...tag, check: 'reflow', detail: `at 320 px the page scrolls sideways: scrollWidth ${m.scrollWidth} > clientWidth ${m.clientWidth}${m.over.length ? '; wider than the viewport: ' + m.over.map(reportField).join(', ') : ''}` });
-        }
-        if (checks.includes('images')) {
+        });
+        if (checks.includes('images')) await guarded('images', async () => {
           await open(320);
           const m = await page.evaluate(`(${measureImages})()`);
           measured.push({ ...tag, check: 'images', images: m.images, clientWidth: m.clientWidth });
           if (m.over.length) failures.push({ ...tag, check: 'images', detail: `at 320 px an image is wider than the page: ${m.over.map(reportField).join('; ')}` });
-        }
+        });
         if (checks.includes('lang-url')) {
           await open(320);
           // a read that throws is this check's finding, and the rest of the run goes on (CodeRabbit 4601272476)
@@ -655,14 +657,16 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
         if (checks.includes('billing') && (file === 'pricing.html' || file === 'th/pricing.html')) await billingCheck(page, open, tag, note, measured);
         if (checks.includes('large-text')) await largeTextCheck(page, open, tag, note, measured);
         if (checks.includes('zoom') || checks.includes('csp')) {
-          await open(1280);
-          if (checks.includes('csp')) {
+          // the one load serves both checks: when it throws, each of them says so
+          let loaded = true;
+          try { await open(1280); } catch (e) { loaded = false; for (const c of ['csp', 'zoom'].filter(c => checks.includes(c))) failures.push({ ...tag, check: c, detail: threwDetail(e) }); }
+          if (loaded && checks.includes('csp')) await guarded('csp', async () => {
             const { violations, notes: said } = classifyLogs(page.logs);
             measured.push({ ...tag, check: 'csp', violations: violations.length, notes: said.length });
             for (const l of violations) failures.push({ ...tag, check: 'csp', detail: violationDetail(l) });
             for (const n of said) notes.push({ ...tag, kind: n.kind, text: n.text });
-          }
-          if (checks.includes('zoom')) {
+          });
+          if (loaded && checks.includes('zoom')) await guarded('zoom', async () => {
             await page.evaluate(`document.documentElement.style.setProperty('font-size', '200%', 'important')`);
             await page.evaluate('document.fonts.ready.then(() => true)');
             const m = await page.evaluate(`(${measureZoom})()`);
@@ -670,9 +674,9 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
             measured.push({ ...tag, check: 'zoom', rootPx, textElementsRead: m.read, issues: m.issues.length });
             for (const issue of m.issues) failures.push({ ...tag, check: 'zoom', detail: `at 200% text: ${reportField(issue)}` });
             if (m.read === 0) failures.push({ ...tag, check: 'zoom', detail: 'no text element was read, so the zoom check measured nothing' });
-          }
+          });
         }
-        if (checks.includes('glyphs')) {
+        if (checks.includes('glyphs')) await guarded('glyphs', async () => {
           await open(1280);
           const els = await thaiElementFaces(page);
           measured.push({ ...tag, check: 'glyphs', read: els.length });
@@ -682,7 +686,7 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
             const why = glyphVerdict(el.fonts);
             if (why) failures.push({ ...tag, check: 'glyphs', detail: `${reportField(el.tag)} "${reportField(el.sample)}": ${why}` });
           }
-        }
+        });
         await headerChecks(page, server.origin, path, lang, tag, checks, failures, measured);
       }
     }
