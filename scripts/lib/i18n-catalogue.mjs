@@ -32,6 +32,7 @@ export const MARKUP = {
   hl: ['<span class="hl">', '</span>'],
   th: ['<span lang="th">', '</span>'],
   refund: ['<a href="/refund">', '</a>'],
+  notices: ['<a href="https://github.com/Kolwen-AI/Kolwen/issues?q=is%3Aissue%20in%3Atitle%20SEV">', '</a>'],
 };
 
 // The scripts the IANA language subtag registry suppresses for a language (its Suppress-Script field): a tag that names one is redundant (th-Thai), and RFC 5646 section 4.1 says to leave it out.

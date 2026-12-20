@@ -150,6 +150,7 @@
     "loading": "Asking for the last check result.",
     "unavailable": "The status could not be loaded. Try again later.",
     "probes": "Pages checked",
+    "notices": "Written notices of SEV-1 and SEV-2 incidents are published on Kolwen's {#notices}public issue tracker on GitHub{/notices}. Each notice is titled with its SEV and start time. A notice is opened by the maintainer's account; an issue opened by any other account is not a notice.",
     "meta": {
       "title": "Kolwen status: the last health check of the public pages",
       "description": "Kolwen checks the fourteen pages in its sitemap every 15 minutes; this page shows the last stored check result.",

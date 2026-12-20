@@ -271,6 +271,7 @@ the pointer to it.
 
 ### Added
 
+- The status page links the written notices of SEV-1 and SEV-2 incidents.
 - CI checks that every built page is valid HTML: the `html-valid` job runs html-validate over `web/**/*.html` on Node 24, and `all-green` gates it.
 - The rendered check measures every image at 320 px and fails an image that is wider than the page's content box at that width, so an image stays within the page width.
 - A report-only coverage workflow publishes a line-coverage report on pushes to `main`, and when started by hand. It gates nothing and is not a required check.
