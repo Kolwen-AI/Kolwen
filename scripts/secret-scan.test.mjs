@@ -28,6 +28,17 @@ const SAMPLES = {
   'stripe-live-key': 'sk' + '_live_' + 'A1b2'.repeat(7),
   'google-api-key': 'AI' + 'za' + 'A1b2C3d4E5'.repeat(3) + 'F6g7H',
   'private-key-pem': '-'.repeat(5) + 'BEGIN RSA PRIVATE KEY' + '-'.repeat(5),
+  // the private-key containers that open with no PEM header (THE CLASS, at the end of this file)
+  'putty-private-key': 'PuTTY' + '-User-Key-File-3: ssh-ed25519',
+  'ssh2-private-key': '-'.repeat(4) + ' BEGIN SSH2 ' + 'ENCRYPTED PRIVATE KEY ' + '-'.repeat(4),
+  'age-secret-key': 'AGE-SECRET-' + 'KEY' + '-1' + 'QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L'.repeat(2).slice(0, 58),
+  'jwk-private-key': '"d": "' + 'A1b2_-'.repeat(8) + '"',
+  'signify-secret-key': 'untrusted' + ' comment: signify secret key',
+  'bip32-private-key': 'x' + 'prv' + 'A1b2C3d4E5'.repeat(11).slice(0, 107),
+  'nostr-secret-key': 'nsec' + '1' + 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'.repeat(2).slice(0, 58),
+  'wireguard-private-key': 'Private' + 'Key = ' + 'MADEUP'.repeat(7) + 'E=',
+  'gnupg-private-key': '(protected' + '-private-key (rsa (n #00#)',
+  'private-key-pem-base64': Buffer.from('-'.repeat(5) + 'BEGIN RSA PRIVATE KEY' + '-'.repeat(5) + '\nMIIEmadeup').toString('base64'),
 };
 
 test('every named pattern fires on its own runtime-assembled sample, and names only itself', () => {
@@ -414,8 +425,9 @@ const BS = cc(92);
 // even ten times) passes unless it nears the kill timeout; backtracking steps inside a single regex call, which the meter charges as one span,
 // from the call's start to the end of its match (to the end of the line when it finds none); and any work that is not a regex call. Those last two reach only the hang guard.
 //  - The hang guard: a scan of 200k characters that backtracks without bound never ends, so the child's kill timeout ends it and
-//    `status === 0` fails. Linear scans take a fraction of a second, so the timeout is ~forty times slack, and a quadratic scan of 200k
-//    characters is minutes, far past it.
+//    `status === 0` fails. The timeout is LINEAR_HANG_MS, sized to end a hang and nothing else: the whole child ran in 1.1 s on the canon's
+//    own windows-latest Node 22 leg (run of 677d0ac, 2026-12-20), and a loaded runner has run it past 15 s with no change of its own
+//    (CoalBoard main at c513910, 2026-12-21, a red that the old 15 s clock caused). A quadratic scan of 200k characters is minutes, far past it.
 //  - The work guard: every RegExp.exec call is metered by the characters it had to read (a patched RegExp.prototype.exec sees test,
 //    matchAll, replace and split too), and each shape is scanned at N/2 and at N characters; linear work at most about doubles. A scan
 //    loop that restarts, or re-reads the rest of the line per match, grows about 4x and is caught here, without a clock. The meter
@@ -425,6 +437,10 @@ const BS = cc(92);
 //    failing, because it cannot read past its own pattern's reach), and every piece of work that is not a regex call (string loops,
 //    `indexOf`, slices). A native quadratic loop of that kind is invisible to the meter and is caught only by the kill timeout.
 //    Do not "fix" a shape that reads quadratic without first asking whether the meter or the lib is wrong.
+// The child's clock is a hang guard, never the linearity proof (the work ratio below is that): 90 s is about 80 times the 1.1 s measured above and
+// stays under the article runner's 120 s test clock, so only a hang reaches it. A quadratic regex shape fails the ratio long before; only a
+// quadratic loop the meter cannot see waits for this clock.
+const LINEAR_HANG_MS = 90000;
 test('a 200k-character line dense with key-like names scans in linear work (no catastrophic backtracking)', () => {
   const LIB_URL = new URL('./lib/secret-scan.mjs', import.meta.url).href;
   const script = [
@@ -481,9 +497,9 @@ test('a 200k-character line dense with key-like names scans in linear work (no c
   ].join('\n');
   // Capped at 512 MiB through NODE_OPTIONS: this child builds 200,000-character lines for every shape, and the cap ends it if a shape makes it grow; the timeout bounds its time.
   const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
-    encoding: 'utf8', timeout: 15000, env: childEnv({ NODE_OPTIONS: '--max-old-space-size=512' }),
+    encoding: 'utf8', timeout: LINEAR_HANG_MS, env: childEnv({ NODE_OPTIONS: '--max-old-space-size=512' }),
   });
-  assert.strictEqual(r.status, 0, `every scan must finish inside the kill timeout; status ${r.status}, signal ${r.signal}\n${r.stderr}`);
+  assert.strictEqual(r.status, 0, `every scan must finish before the hang guard (${LINEAR_HANG_MS} ms); status ${r.status}, signal ${r.signal}\n${r.stderr}`);
   const { __reread: reread, ...counts } = JSON.parse(r.stdout);
   assert.ok(reread[1] > 3 * reread[0], `the meter's own control: a deliberate re-read read ${reread[0]} characters at 100k and ${reread[1]} at 200k, which is not the ~4x growth of a quadratic read, so the meter cannot be trusted to see one`);
   for (const [shape, [half, full]] of Object.entries(counts)) {
@@ -787,8 +803,13 @@ test('a literal carrying the eight distinct flags is still read whole and is not
 // rule in its own words: a generic candidate is dropped only when one provider match covers it whole. The candidate decision is
 // restated from the lib's own exported gates (below), NOT read from scanLine: scanLine applies the containment rule itself, so a
 // reference built on it would agree with the old overlap rule and could never catch it.
-const isCandidate = (v) => v.length >= ENTROPY_MIN_LENGTH && /[0-9]/.test(v) && /[A-Za-z]/.test(v) && !/^[0-9a-f-]+$/i.test(v) && shannon(v) >= ENTROPY_THRESHOLD;
-const KEYS = [...Object.values(SAMPLES).filter((k) => !k.includes('BEGIN')), GLUE_AWS_B, GLUE_GH_B, GLUE_G_B, GLUE_SG_B, GLUE_STRIPE_B];
+// The reference models the rule, not the samples: a hex-only value is a candidate by the HEX KEYS rule (no dash, 32 or more characters, a name
+// that says nothing of a hash, entropy of 3 or more); every left name in these lines is `api_secret`, so the name condition always holds here.
+const isCandidate = (v) => v.length >= ENTROPY_MIN_LENGTH && /[0-9]/.test(v) && /[A-Za-z]/.test(v)
+  && (/^[0-9a-f-]+$/i.test(v) ? !v.includes('-') && v.length >= 32 && shannon(v) >= 3 : shannon(v) >= ENTROPY_THRESHOLD);
+// The provider keys only: a private-key container is a marker of a file's kind, with spaces, quotes or brackets around it, and has its own table (THE CLASS, below).
+const CONTAINER_SAMPLES = new Set(['putty-private-key', 'ssh2-private-key', 'age-secret-key', 'jwk-private-key', 'signify-secret-key', 'bip32-private-key', 'nostr-secret-key', 'wireguard-private-key', 'gnupg-private-key', 'private-key-pem-base64']);
+const KEYS = [...Object.entries(SAMPLES).filter(([n, k]) => !k.includes('BEGIN') && !CONTAINER_SAMPLES.has(n)).map(([, k]) => k), GLUE_AWS_B, GLUE_GH_B, GLUE_G_B, GLUE_SG_B, GLUE_STRIPE_B];
 function randomLine(rnd) {
   const pieces = [];
   let contains = 0;
@@ -846,6 +867,7 @@ const ZERO40 = '0'.repeat(40);
 // this test's own, and the developer's global git configuration (a hooks path, a signing rule, a template directory) never applies to
 // a fixture call. The named-keys environment below closes the inherited-environment half; the sandbox closes the configuration half.
 const SANDBOX = fs.mkdtempSync(path.join(os.tmpdir(), 'secret-scan-sandbox-'));
+const MADE = [SANDBOX]; // every folder this file makes under the temp folder, removed by the one hook below even where a failed assertion skipped a test's own removal
 // Teardown of a tree git children just used: on Windows a git.exe that outlives its launcher by a few seconds still holds the tree, and one plain rmSync
 // answers EBUSY, EPERM or ENOTEMPTY, failing the test for a reason that is not the test's (measured on Windows: a loop of fresh calls clears it, the
 // retry options of a single call do not). A tree still held past the budget throws: a real leak stays loud.
@@ -858,9 +880,16 @@ function removeTree(dir, budgetMs = 30000) {
     }
   }
 }
+// Every removal is attempted and a failed one (or a folder outside the temp folder, which is never removed) is thrown at the end, so one folder that cannot be removed does not leave the others behind.
 after(() => {
-  assert.ok(path.resolve(SANDBOX).startsWith(path.resolve(os.tmpdir())) && path.basename(SANDBOX).startsWith('secret-scan-sandbox-'), 'refusing to delete outside the temp dir');
-  removeTree(SANDBOX);
+  const errors = [];
+  for (const dir of MADE) {
+    try {
+      if (!path.resolve(dir).startsWith(path.resolve(os.tmpdir()) + path.sep)) throw new Error('refusing to delete outside the temp dir: ' + dir);
+      removeTree(dir);
+    } catch (e) { errors.push(e); }
+  }
+  if (errors.length) throw new AggregateError(errors, `could not remove ${errors.length} scratch folder(s)`);
 });
 // A git hook runs with GIT_DIR, GIT_INDEX_FILE and friends set; a fixture that inherited them would act on the repository the
 // hook runs for. So a fixture git call is handed an environment BUILT FROM NAMES, never a copy of the process's own: nothing the process
@@ -1102,6 +1131,7 @@ test('a child started with the call sites\' environment resolves its home inside
 // The plant is process-wide for the length of this one synchronous test and restored in a `finally`.
 test('the fixtures run in the test\'s own sandbox: a hostile global git config and HOME never reach them, and the fixture folders live inside it', () => {
   const hostile = fs.mkdtempSync(path.join(os.tmpdir(), 'secret-scan-hostile-'));
+  MADE.push(hostile);
   try {
     const hooks = path.join(hostile, 'hooks');
     fs.mkdirSync(hooks);
@@ -1218,13 +1248,62 @@ test('a replace ref that changes a commit\'s parent cannot hide it from rev-list
   inTemp((root) => {
     const d = repoIn(root, 'par');
     const base = commitIn(d, { 'a.txt': 'hello\n' }, 'base');
-    // The unused binding is dropped ahead of the canon (2026-12-04); the commit is kept, since the chain needs it. Re-take the canon's blob when it carries the same fix.
     commitIn(d, { 'k.txt': `aws = ${SAMPLES['aws-access-key-id']}\n` }, 'key');
     const top = commitIn(d, { 'other.txt': 'y\n' }, 'clean on top');
     const topTree = run(d, ['rev-parse', `${top}^{tree}`]).trim();
     const skip = run(d, ['commit-tree', topTree, '-p', base, '-m', 'clean on top']).trim();
     run(d, ['replace', top, skip]);
     assert.deepStrictEqual(where(scanPushed(refLine(top, base), gitAt(d)).hits), ['diff:k.txt:aws-access-key-id']);
+  });
+});
+// A remote sha this clone does not hold starts a range of its own. A replace ref under that sha must not shrink the range of a push.
+// The pin in holdsCommit is observable for a sha the clone DOES hold: the next row replaces such a sha with a blob.
+test('a replace ref under a remote sha this clone does not hold cannot shrink the range of a push', () => {
+  inTemp((root) => {
+    const d = repoIn(root, 'held');
+    commitIn(d, { 'a.txt': 'hello\n' }, 'base');
+    commitIn(d, { 'k.txt': `aws = ${SAMPLES['aws-access-key-id']}\n` }, 'key');
+    const top = commitIn(d, { 'other.txt': 'y\n' }, 'clean on top');
+    const unheld = '1'.repeat(40);
+    run(d, ['update-ref', `refs/replace/${unheld}`, top]);
+    assert.deepStrictEqual(where(scanPushed(refLine(top, unheld), gitAt(d)).hits), ['diff:k.txt:aws-access-key-id']);
+  });
+});
+// holdsCommit's pin, for a held remote commit that a replace ref turns into a blob. Pinned, cat-file -e finds the commit, so the push range is
+// remote..local and the old key on the remote's own history is not reported. Unpinned, the sha reads as unheld, the range runs back to every
+// remote-tracking ref (none in this clone), and the key is reported.
+test('a replace ref that turns a held remote commit into a blob keeps the push range to its own commits, the pinned cat-file -e', () => {
+  inTemp((root) => {
+    const d = repoIn(root, 'heldblob');
+    commitIn(d, { 'k.txt': `aws = ${SAMPLES['aws-access-key-id']}\n` }, 'an old key, already on the remote');
+    const remote = commitIn(d, { 'a.txt': 'clean\n' }, 'the remote tip, held');
+    const top = commitIn(d, { 'b.txt': 'clean too\n' }, 'the pushed commit');
+    fs.writeFileSync(path.join(d, 'plain.txt'), 'a blob\n');
+    const blob = run(d, ['hash-object', '-w', 'plain.txt']).trim();
+    run(d, ['update-ref', `refs/replace/${remote}`, blob]);
+    assert.deepStrictEqual(where(scanPushed(refLine(top, remote), gitAt(d)).hits), []);
+  });
+});
+// The same as gitAt, but a call that asks for bytes ({ buffer: true }, as bomOf does) gets them. gitAt answers text only, and with text the scanner
+// takes its UTF-8 reading and never reaches bomOf, so a row about bomOf through gitAt would pass for a reason that is not its own.
+const gitBytesAt = (cwd) => (args, o = {}) => execFileSync('git', args, { cwd, encoding: o.buffer ? undefined : 'utf8', maxBuffer: 64 << 20, timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'], env: gitEnv() });
+// bomOf's pin, for a marked file past WIDE_DECODE_MAX_BYTES, edited past line 1, whose blob a replace ref replaces with a plain one. Pinned,
+// cat-file blob reads the committed bytes: the file is past the bound, so it gets the too-large hit. Unpinned, the plain replacement is read and
+// the file reads as clean.
+test('a replace ref on a big marked file blob cannot hide its too-large hit, the pinned cat-file blob', () => {
+  inTemp((root) => {
+    const d = repoIn(root, 'bigbom');
+    const bom = Buffer.from([0xff, 0xfe]);
+    const wide = (s) => Buffer.concat([bom, Buffer.from(s, 'utf16le')]);
+    const line = 'x'.repeat(70) + '\r\n';
+    const body = line.repeat(Math.ceil((scanLib.WIDE_DECODE_MAX_BYTES / 2) / line.length) + 10);
+    const base = commitIn(d, { 'w.txt': wide('first\r\n' + body) }, 'wide big base');
+    const top = commitIn(d, { 'w.txt': wide('first\r\nhello world, a plain line\r\n' + body) }, 'wide big edit');
+    fs.writeFileSync(path.join(d, 'plain.txt'), 'plain\n');
+    const plain = run(d, ['hash-object', '-w', 'plain.txt']).trim();
+    const blob = run(d, ['rev-parse', `${top}:w.txt`]).trim();
+    run(d, ['replace', blob, plain]);
+    assert.deepStrictEqual(where(scanPushed(refLine(top, base), gitBytesAt(d)).hits), [`diff:w.txt:${scanLib.WIDE_TOO_LARGE}`]);
   });
 });
 test('a replace ref that changes only a pushed commit\'s message cannot hide a key in it (the pinned message call)', () => {
@@ -1611,3 +1690,190 @@ test('push path guard: a pushed wide hunk reports the key on the decoded line (l
     assert.ok(hits.every((h) => h.line === 1), 'both keys sit on line 1');
   });
 }
+
+// ------------------------------------------------------------ THE CLASS: does the scanner know every container and every floor?
+// A scanner is judged by the containers it knows, not by one header, and a pattern's floor or alphabet is pinned only by a sample AT it.
+// Every value below is made up at run time (seeded, so each run reads the same bytes); none is a real key, and no fixed key-shaped text is in this file.
+const classRandom = seededRandom(20261221);
+const pickFrom = (alpha, n) => Array.from({ length: n }, () => alpha[Math.floor(classRandom() * alpha.length)]).join('');
+const HEX_ALPHA = '0123456789abcdef';
+const B62_ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+const B58_ALPHA = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+const B32_UPPER = '023456789ACDEFGHJKLMNPQRSTUVWXYZ';
+const B64URL_ALPHA = B62_ALPHA + '-_';
+// a made-up value with a digit and a letter at its head, so the generic rule always judges it (as generatedSecret above)
+const mixed = (n) => '7q' + pickFrom(B62_ALPHA, n - 2);
+const hexOf = (n) => '7a' + pickFrom(HEX_ALPHA, n - 2);
+
+test('a hex-only key of 32 or more characters under a secret name is found; a hash, a UUID, a short or repeated hex value is not', () => {
+  // a secret name that holds a hash word only inside a longer word (shared, shadow, shard) is still a secret name
+  for (const line of [`R2_ACCESS_KEY_ID = ${hexOf(32)}`, `secret_access_key: "${hexOf(64)}"`, `export API_TOKEN=${hexOf(40).toUpperCase()}`,
+    `shared_secret = ${hexOf(32)}`, `shadow_token = ${hexOf(40)}`, `shard_key = ${hexOf(64)}`, `sharedSecret: ${hexOf(32)}`]) {
+    assert.deepStrictEqual(scanLine(line), ['generic-high-entropy-assignment'], line);
+  }
+  for (const line of [
+    `api_token_sha256 = ${hexOf(64)}`, `apiTokenSha256 = ${hexOf(64)}`, `secret_commit: ${hexOf(40)}`, `cache_key = ${hexOf(64)}`, `token = ${hexOf(31)}`,
+    `secret_sha1: ${hexOf(40)}`, `TOKEN_HASH = ${hexOf(64)}`, `key.fingerprint = ${hexOf(40)}`,
+    `access_key_id = ${hexOf(8)}-${hexOf(4)}-${hexOf(4)}-${hexOf(4)}-${hexOf(12)}`, `secret = ${'deadbeef'.repeat(4)}12`,
+  ]) assert.deepStrictEqual(scanLine(line), [], line);
+});
+
+test('every private-key container a developer can commit as text is found by its own marker, a made-up body included', () => {
+  const D5 = '-'.repeat(5);
+  const rows = [
+    ['putty-private-key', 'PuTTY' + '-User-Key-File-2: ssh-rsa'],
+    ['putty-private-key', 'PuTTY' + '-User-Key-File-3: ssh-ed25519'],
+    ['ssh2-private-key', '-'.repeat(4) + ' BEGIN SSH2 ' + 'ENCRYPTED PRIVATE KEY ' + '-'.repeat(4)],
+    ['age-secret-key', 'AGE-SECRET-' + 'KEY' + '-1' + pickFrom(B32_UPPER, 58)],
+    ['jwk-private-key', '{"kty": "OKP", "crv": "Ed25519", "d": "' + pickFrom(B64URL_ALPHA, 43) + '"}'],
+    ['signify-secret-key', 'untrusted' + ' comment: minisign encrypted secret key'],
+    ['signify-secret-key', 'untrusted' + ' comment: signify secret key'],
+    ['bip32-private-key', 'x' + 'prv' + pickFrom(B58_ALPHA, 107)],
+    ['bip32-private-key', 't' + 'prv' + pickFrom(B58_ALPHA, 107)],
+    ['nostr-secret-key', 'nsec' + '1' + pickFrom(B32_UPPER, 58).toLowerCase()],
+    // a low-entropy body, which the generic rule would not judge
+    ['wireguard-private-key', 'Private' + 'Key = ' + 'MADEUP'.repeat(7) + 'E='],
+    ['gnupg-private-key', '(protected' + '-private-key (rsa (n #00#)'],
+    ['gnupg-private-key', 'Key: (private' + '-key (ecc (curve Ed25519)'],
+    // the PEM header's word list: a digit word, two words, and the BLOCK of OpenPGP armour
+    ['private-key-pem', D5 + 'BEGIN TSS2 PRIVATE KEY' + D5],
+    ['private-key-pem', D5 + 'BEGIN SSH2 ENCRYPTED PRIVATE KEY' + D5],
+    ['private-key-pem', D5 + 'BEGIN PGP PRIVATE KEY BLOCK' + D5],
+    // a whole PEM wrapped in base64 (a Kubernetes secret's data): each label length puts " PRIVATE KEY" in one of base64's three alignments
+    ...['OPENSSH ', '', 'EC ', 'RSA ', 'ENCRYPTED '].map((label) => ['private-key-pem-base64', 'data: ' + Buffer.from(D5 + 'BEGIN ' + label + 'PRIVATE KEY' + D5 + '\nMIIEmadeup').toString('base64')]),
+  ];
+  for (const [name, line] of rows) assert.deepStrictEqual(scanLine(line), [name], line.slice(0, 40));
+  for (const line of [
+    'untrusted' + ' comment: minisign public key 0A1B2C3D', '-'.repeat(4) + ' BEGIN SSH2 PUBLIC KEY ' + '-'.repeat(4),
+    'a PuTTY key file opens with PuTTY-User-Key-File and a version', '"d": "short"', 'nsec1 is the prefix of a Nostr secret',
+    // a certificate or a public key wrapped in base64 is public
+    ...['CERTIFICATE', 'PUBLIC KEY'].map((label) => 'tls.crt: ' + Buffer.from(D5 + 'BEGIN ' + label + D5 + '\nMIIEmadeup').toString('base64')),
+  ]) assert.deepStrictEqual(scanLine(line), [], line);
+});
+
+test('each provider shape is found at its issued floor and in each of its letters, and each generic name and terminator holds', () => {
+  const rows = [
+    ['square-access-token', 's = sq0' + 'atp-' + pickFrom(B62_ALPHA, 22)],
+    ['square-oauth-secret', 's = sq0' + 'csp-' + pickFrom(B62_ALPHA, 43)],
+    ['slack-token', 's = xo' + 'xs-' + mixed(30)],
+    ['slack-token', 's = xo' + 'xr-' + mixed(30)],
+    ['github-fine-grained-pat', 't = github' + '_pat_' + mixed(50)],
+    ['anthropic-api-key', 'k = sk' + '-ant-' + mixed(32)],
+    ['google-api-key', 'g = AI' + 'za' + mixed(35)],
+    ['google-api-key', 'g = "AI' + 'za' + mixed(35) + '"'],
+    ['google-api-key', 'g = AI' + 'za' + mixed(35) + '.'],
+    ['generic-high-entropy-assignment', `password = ${mixed(20)}`],
+    ['generic-high-entropy-assignment', `pwd: ${mixed(24)}`],
+    ['generic-high-entropy-assignment', `db_credential= ${mixed(24)}`],
+    ['generic-high-entropy-assignment', `key = ${mixed(30)}`],
+    ['generic-high-entropy-assignment', `token = (${mixed(24)}`],
+    // random values that a looser code rule or regex-literal rule would read as code (made-up, from no file); the name is split so no line of this file is an assignment
+    ['generic-high-entropy-assignment', 'to' + 'ken = Cng_mrlb(0Bgi3g7om(tNgbvua.aajuuisqa'],
+    ['generic-high-entropy-assignment', 'to' + 'ken = n9cCs[wua(seojmvpc_c8grblh.SvtHu[zktpsgC'],
+    ['generic-high-entropy-assignment', 'to' + 'ken = /Bwx524xCWKsZU0U6lNembT4/'],
+    ['generic-high-entropy-assignment', 'to' + 'ken = /cH]Smn8w[RPha0h=0h9an7/'],
+  ];
+  for (const [name, line] of rows) assert.deepStrictEqual(scanLine(line), [name], line.slice(0, 40));
+  // `&` ends a value, so the second secret of a query string is its own hit
+  assert.deepStrictEqual(scanLine(`url: https://h/p?token=${mixed(24)}&api_key=${mixed(24)}`), ['generic-high-entropy-assignment', 'generic-high-entropy-assignment']);
+  // two glued classic tokens are two keys, whichever of the five letters they carry
+  for (const pair of [['ghp_', 'ghs_'], ['ghr_', 'ghr_'], ['ghs_', 'ghs_']]) {
+    const line = 't = ' + pair.map((p) => 'g' + p.slice(1) + pickFrom(B62_ALPHA, 36)).join('');
+    assert.deepStrictEqual(scanLine(line), ['github-token', 'github-token'], pair.join('+'));
+  }
+  // a password that holds a provider key and more is the password AND the key: overlapping a match is not being covered by it
+  assert.deepStrictEqual(scanLine(`password = ${SAMPLES['aws-access-key-id']}.${mixed(20)}`).sort(), ['aws-access-key-id', 'generic-high-entropy-assignment']);
+});
+
+test('a file is binary by a NUL among its first bytes, never by another control byte', () => {
+  assert.strictEqual(scanLib.looksBinary(Buffer.from([0x61, 0x07, 0x62, 0x08, 0x01])), false);
+  assert.strictEqual(scanLib.looksBinary(Buffer.from([0x61, 0x00, 0x62])), true);
+});
+
+// KEY CONTAINERS (binary). Each container is built here from its format's structure with a made-up body.
+const derSeq = (inner) => Buffer.concat([Buffer.from([0x30, 0x82, inner.length >> 8, inner.length & 0xff]), Buffer.from(inner)]);
+const filler = (n) => Array.from({ length: n }, (_, i) => (i * 37 + 11) & 0xff);
+// a made-up Java key store in sun.security.provider.JavaKeyStore's layout: magic, version, count, then per entry a tag, an alias, a date and,
+// for a trusted certificate (tag 2) or a key's chain, a certificate type (version 2) and its bytes; a private-key entry (tag 1) holds a key blob
+// and a chain of one; the store ends with a 20-byte digest
+const javaStore = (magic, version, tags) => {
+  const u16 = (n) => [n >> 8, n & 0xff];
+  const u32 = (n) => [(n >>> 24) & 0xff, (n >> 16) & 0xff, (n >> 8) & 0xff, n & 0xff];
+  const utf = (t) => [...u16(t.length), ...Buffer.from(t)];
+  const cert = [...(version === 2 ? utf('X.509') : []), ...u32(40), ...filler(40)];
+  const out = [...u32(magic), ...u32(version), ...u32(tags.length)];
+  tags.forEach((tag, k) => {
+    out.push(...u32(tag), ...utf('entry' + k), ...filler(8));
+    if (tag === 1) out.push(...u32(48), ...filler(48), ...u32(1), ...cert);
+    else out.push(...cert);
+  });
+  return Buffer.from([...out, ...filler(20)]);
+};
+const CONTAINERS = {
+  'der-private-key': [
+    derSeq([0x02, 0x01, 0x00, 0x02, 0x81, 0x80, ...filler(128), 0x02, 0x03, 1, 0, 1]), // PKCS#1
+    derSeq([0x02, 0x01, 0x01, 0x02, 0x81, 0x80, ...filler(128), 0x02, 0x03, 1, 0, 1]), // PKCS#1 multi-prime (RFC 8017: version multi(1), then the modulus)
+    derSeq([0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20, ...filler(32)]), // PKCS#8, an Ed25519 shape
+    derSeq([0x02, 0x01, 0x01, 0x04, 0x20, ...filler(32), ...filler(40)]), // SEC1
+    derSeq([0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x05, 0x0d, 0x30, 0x00, 0x04, 0x40, ...filler(64)]), // encrypted PKCS#8
+  ],
+  // a PFX: version 3, then the authSafe ContentInfo, whose type is id-data (1.2.840.113549.1.7.1)
+  'pkcs12-key-store': [derSeq([0x02, 0x01, 0x03, ...derSeq([0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07, 0x01, 0xa0, 0x40, ...filler(64)])])],
+  // a body the entry walk cannot read keeps the hit (fail closed); a well-formed store with a private-key entry (tag 1) is found too, and so is a
+  // truststore with a byte after its digest or its digest cut short: only the exact truststore shape is passed
+  'java-key-store': [Buffer.from([0xfe, 0xed, 0xfe, 0xed, 0, 0, 0, 2, ...filler(64)]), Buffer.from([0xce, 0xce, 0xce, 0xce, 0, 0, 0, 2, ...filler(64)]), javaStore(0xfeedfeed, 2, [1, 2]),
+    Buffer.concat([javaStore(0xfeedfeed, 2, [2]), Buffer.from([0])]), javaStore(0xfeedfeed, 2, [2]).subarray(0, -1)],
+  'pgp-private-key': [Buffer.from([0x95, 0x01, 0x40, 0x04, 1, 2, 3, 4, 22, ...filler(0x13c)]), Buffer.from([0xc5, 0x40, 0x04, 1, 2, 3, 4, 22, ...filler(0x40)])],
+};
+test('a private key kept in a binary container is found from the file\'s own structure, and a certificate or a public key is not', () => {
+  for (const [name, list] of Object.entries(CONTAINERS)) {
+    for (const bytes of list) {
+      assert.deepStrictEqual(scanLib.keyContainerHits(bytes, 'k').map((h) => h.pattern), [name], name);
+      assert.ok(scanLib.scanBytes(bytes, 'k').some((h) => h.pattern === name && h.line === 1), name + ' through scanBytes');
+      assert.strictEqual(scanLib.keyContainerAt(bytes.subarray(0, 32)), true, name + ' by its first bytes');
+    }
+  }
+  const pkcs1 = CONTAINERS['der-private-key'][0];
+  for (const [what, bytes] of [
+    ['a certificate', derSeq([0x30, 0x40, ...filler(64), 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70])],
+    ['an OpenPGP public key', Buffer.from([0x99, 0x01, 0x40, 0x04, 1, 2, 3, 4, 22, ...filler(0x140)])],
+    ['a DER key cut short', pkcs1.subarray(0, pkcs1.length - 1)],
+    ['a DER key with bytes after it', Buffer.concat([pkcs1, Buffer.from([0x0a])])],
+    ['text', Buffer.from('0123456789 a plain text file that opens with a digit\n'.repeat(3))],
+    // an SNMPv3 message is SEQUENCE { INTEGER 3, SEQUENCE ... } too, with no PFX ContentInfo after the version
+    ['an SNMPv3 message', derSeq([0x02, 0x01, 0x03, ...derSeq([0x02, 0x01, 0x01, 0x02, 0x02, 0x05, 0xdc, 0x04, 0x01, 0x04, 0x02, 0x01, 0x03]), 0x04, 0x20, ...filler(32)])],
+    // a truststore holds trusted certificates only (tag 2), which are public
+    ['a JKS truststore', javaStore(0xfeedfeed, 2, [2, 2])],
+    ['a JKS version 1 truststore', javaStore(0xfeedfeed, 1, [2])],
+    ['a JCEKS truststore', javaStore(0xcececece, 2, [2])],
+  ]) assert.deepStrictEqual(scanLib.keyContainerHits(bytes, 'k'), [], what);
+  // one fingerprint for the file and its exact bytes
+  const a = scanLib.keyContainerHits(pkcs1, 'k')[0].fp;
+  assert.strictEqual(scanLib.keyContainerHits(Buffer.from(pkcs1), 'k')[0].fp, a);
+  assert.notStrictEqual(scanLib.keyContainerHits(pkcs1, 'other')[0].fp, a);
+});
+
+test('a key container added as a new file in a pushed commit is found in the patch', () => {
+  const bytes = CONTAINERS['der-private-key'][0];
+  const pieces = bytes.toString('latin1').split('\n');
+  const endsWithBreak = pieces[pieces.length - 1] === '';
+  if (endsWithBreak) pieces.pop();
+  const lines = pieces.map((p) => '+' + p);
+  const patch = ['\0COMMIT ' + 'c'.repeat(40), 'diff --git a/k.der b/k.der', 'new file mode 100644', '--- /dev/null', '+++ b/k.der', `@@ -0,0 +1,${lines.length} @@`, ...lines,
+    ...(endsWithBreak ? [] : ['\\ No newline at end of file']), ''].join('\n');
+  const hits = scanPatch(Buffer.from(patch, 'latin1'));
+  assert.ok(hits.some((h) => h.file === 'k.der' && h.line === 1 && h.pattern === 'der-private-key'), JSON.stringify(hits));
+  // the fingerprint is the tree scan's for the same file and bytes, so one acknowledgement covers both
+  assert.strictEqual(hits.find((h) => h.pattern === 'der-private-key').fp, scanLib.keyContainerHits(bytes, 'k.der')[0].fp);
+});
+
+test('an edited key container whose first hunk starts at line 1 is not judged on that hunk: the hunk is a fragment, not the file', () => {
+  // the Java key store header with a made-up body: an edit to it yields a first hunk that holds the header and only the changed bytes
+  const lines = ['+' + CONTAINERS['java-key-store'][0].toString('latin1').split('\n')[0]];
+  assert.ok(scanLib.keyContainerHits(Buffer.from(lines[0].slice(1), 'latin1'), 'k.jks').length, 'the fragment alone reads as a container, so the patch must not judge it');
+  const patch = ['\0COMMIT ' + 'c'.repeat(40), 'diff --git a/k.jks b/k.jks', 'index 1111111..2222222 100644', '--- a/k.jks', '+++ b/k.jks', '@@ -1 +1 @@', '-old', ...lines, ''].join('\n');
+  assert.deepStrictEqual(scanPatch(Buffer.from(patch, 'latin1')).filter((h) => h.pattern === 'java-key-store'), []);
+  // with no context lines, an insertion before an existing file's first line is also "@@ -0,0 +1,N @@": only "--- /dev/null" says the file is new
+  const top = ['\0COMMIT ' + 'c'.repeat(40), 'diff --git a/k.jks b/k.jks', 'index 1111111..2222222 100644', '--- a/k.jks', '+++ b/k.jks', '@@ -0,0 +1 @@', ...lines, ''].join('\n');
+  assert.deepStrictEqual(scanPatch(Buffer.from(top, 'latin1')).filter((h) => h.pattern === 'java-key-store'), []);
+});
