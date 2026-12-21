@@ -220,7 +220,7 @@ the pointer to it.
 - The incident-response plan's ask of providers now follows the GDPR Article 33(2) term, notice
   "without undue delay" with the information Kolwen needs; Kolwen's own 72 hours to the Office are
   unchanged, and 72 hours returns only if counsel reads the Office's notice as binding providers.
-- The incident-response plan states the notice Kolwen gives a customer when Kolwen processes that customer's data: without undue delay and in any case within 48 hours of Kolwen knowing, a first notice in phases allowed, never later than 72 hours. It is the term planned for Kolwen's own data-processing agreement and stays preliminary until counsel signs.
+- The incident-response plan states the notice Kolwen gives a customer when Kolwen processes that customer's data: without undue delay and in any case within 48 hours of Kolwen knowing; where not all of it is known by then, the rest follows in phases, all of it never later than 72 hours. It is the term planned for Kolwen's own data-processing agreement and stays preliminary until counsel signs.
 
 - `wrangler.jsonc` sets `upload_source_maps: true`, so a source map that cannot be resolved fails the upload instead of being skipped. `surface-check` holds that key at the top level of the file.
 - The Dependabot auto-merge step was limited to patch and minor bumps by an allowlist. A later change in this unreleased version removed the automatic merge, so no workflow merged a Dependabot bump at that point; a later bullet in this version replaces that.
