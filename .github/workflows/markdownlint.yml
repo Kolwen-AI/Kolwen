@@ -32,11 +32,11 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 5 # LWK-216: max 7 s over 6 runs
+    timeout-minutes: 5 # max 7 s over 6 runs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false  # LWK-168: read-only lint, no git operation needs the token
+          persist-credentials: false  # read-only lint, no git operation needs the token
       - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
         # The organization canon blocks since 2026-12-01 and has no continue-on-error. This room stays report-only, a named divergence: its findings
         # (10 on the last run) sit in the legal sources (TERMS.md, PRIVACY.md, legal/thai-7day-clause.md), whose edits pass

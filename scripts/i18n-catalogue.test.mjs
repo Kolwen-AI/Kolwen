@@ -609,7 +609,7 @@ test('(b) the literal lint reads the value of a text field, an ld+json block wha
     ['a javascript: form action', into('<p>', '<form action="javascript:go()"></form><p>'), /attribute action is a javascript: URL/],
     ['a javascript: formaction', into('<p>', '<button formaction="javascript:go()">{{home.origin}}</button><p>'), /attribute formaction is a javascript: URL/],
     ['a javascript: src', into('<p>', '<iframe src="javascript:go()"></iframe><p>'), /attribute src is a javascript: URL/],
-    // Q-9 / H3: the attribute is read as a browser reads it (character references decoded, as the attribute state decodes them), and the other places that run or draw a document
+    // The attribute is read as a browser reads it (character references decoded, as the attribute state decodes them), and the other places that run or draw a document
     ['a javascript: href written with a numeric reference', into('<p>', '<a href="&#106;avascript:go()">{{home.origin}}</a><p>'), /attribute href is a javascript: URL/],
     ['a javascript: href written with a hex reference and a reference for the colon', into('<p>', '<a href="&#x6A;avascript&#58;go()">{{home.origin}}</a><p>'), /attribute href is a javascript: URL/],
     ['a javascript: href with a named colon', into('<p>', '<a href="javascript&colon;go()">{{home.origin}}</a><p>'), /attribute href is a javascript: URL/],

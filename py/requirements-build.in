@@ -16,7 +16,7 @@
 # just installed, never one resolved on the fly.
 #
 # hatchling is the build backend and is pinned EXACTLY here AND in py/pyproject.toml's
-# [build-system].requires (LWK-177). With --no-isolation the build refuses to run when the two
+# [build-system].requires. With --no-isolation the build refuses to run when the two
 # disagree, so bumping one without the other is a red release run, not a quiet different backend.
 # Bump both together, then regenerate.
 build==1.6.0

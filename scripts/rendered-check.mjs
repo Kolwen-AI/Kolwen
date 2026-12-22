@@ -35,12 +35,12 @@
 //            a system or browser default) drew it, or when no shipped KW Sans Thai face with glyphs draws it (the tofu case: a Latin face and no Thai one). A Latin face beside KW Sans Thai is
 //            fine: KW Mono's unicode-range keeps Thai out of it. LIMIT: the protocol reports faces per ELEMENT, not per character, so a Thai character shaped by a face the site ships but that
 //            lacks the glyph, in an element that also holds a face with Thai, is not seen; hidden text (the other language's document) is not read.
-// And for every page, in both languages, the header's keyboard and layout (the header specs C1 to C4; check names: skip, header, keys). Each starts from a fresh load in its language:
+// And for every page, in both languages, the header's keyboard and layout (the header's design rules; check names: skip, header, keys). Each starts from a fresh load in its language:
 //   skip     at rest the page's skip link is clipped away, not hidden, and its accessible name is the catalogue's shared.skip; the first Tab from a fresh load focuses it, inside the
 //            viewport and unclipped; Enter on it moves focus to main#main; the other language's copy is display:none (out of the tab order). LIMIT: one viewport height (400 px), not every
 //            height. Its contrast is NOT read here: the focused link takes the body's own pair (--txt on --bg), which the contrast check reads on the prose pages only, so on the default pages
 //            the pair is named, not measured.
-//   header   at 320 CSS px the header's visible items sit on at most two rows (C3's trigger for the menu decision) and each is inside the viewport; each header link's visible text is in its
+//   header   at 320 CSS px the header's visible items sit on at most two rows (a trigger to reopen the menu decision) and each is inside the viewport; each header link's visible text is in its
 //            accessible name (WCAG 2.5.3, Label in Name); no two header links share a name. LIMIT: the names are the page's aria-label or text, not the browser's full name computation.
 //   keys     Tab from a fresh load visits the skip link, the mark, Pricing, English and ไทย in that order; Space and Enter on the other language move the html lang and the focus to the
 //            same-language header button now shown, and leave the scroll position unchanged; the language already shown changes neither. LIMIT: the scroll is 200 px into the page, so a page shorter
@@ -50,7 +50,7 @@
 //   fragment an address that names a section keeps it through the language link, on the terms and pricing pages.
 //   billing  on the pricing pages, the chosen period has a mark of its own, its group holds only the two periods, and a change moves nothing.
 //   large-text  on a narrow screen at 200% text: one footer column, no footer word cut, no page wider than the screen; and the footer's column counts.
-//   Not checked here (C1 to C4 list them): the dark and light schemes for the header checks (default scheme only), the Tab after Enter into main, axe and the Nu checker, text spacing at 320 px, visual order after wrapping, the footer's language toggle, a throwing localStorage, and keyboard traps.
+//   Not checked here (the header rules list them): the dark and light schemes for the header checks (default scheme only), the Tab after Enter into main, axe and the Nu checker, text spacing at 320 px, visual order after wrapping, the footer's language toggle, a throwing localStorage, and keyboard traps.
 // Usage: node scripts/rendered-check.mjs [--web <dir>] [--only reflow,zoom,csp,theme,contrast,lineheight,measure,glyphs,skip,header,keys,billing,large-text,focus] [--no-headers]
 import { isMainModule } from './lib/entry-guard.mjs'; // by real path: a run through a junction or a symlink still runs
 import { fileURLToPath } from 'node:url';
@@ -369,7 +369,7 @@ export function langUrlProblems(head, path, lang, file) {
   if (head.locale !== wantLocale) out.push(`og:locale is ${reportField(String(head.locale))}, not ${wantLocale}`);
   return out;
 }
-// M5, measured: the English page is scrolled to its middle at the given width, the section at the top of the window is named, the other-language link is clicked, and the same
+// Measured: the English page is scrolled to its middle at the given width, the section at the top of the window is named, the other-language link is clicked, and the same
 // section, looked up on the page the click opens, must sit at the top of the window. Without the page script's fragment the browser opens the top of the page instead.
 // The one shape a section id can take: the slug of its heading (sectionIds). An id read from the page is code only through this pattern (CodeQL #65).
 const SECTION_ID = /^[a-z0-9][a-z0-9-]*$/;
@@ -392,7 +392,7 @@ async function measureFragmentSwitch(page, origin, path, width) {
   const id = sectionId(before.id); // not null: the checks above returned for any other id, and for no heading
   const codes = charCodesOf(id);
   await page.evaluate(`document.querySelector('a.lang-link').click()`);
-  // the switch goes to the other language: from the English file to Thai, from the Thai file to English (M5, both directions)
+  // the switch goes to the other language: from the English file to Thai, from the Thai file to English (both directions)
   const otherLang = /^\/th(\/|$)/.test(path) ? 'en' : 'th';
   const want = langPath(englishOf(path), otherLang);
   let now = null;

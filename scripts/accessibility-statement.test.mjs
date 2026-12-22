@@ -37,7 +37,7 @@ function visibleText(html, id) {
       if (base < 0) continue;
       let i = stack.length - 1;
       while (i >= 0 && stack[i].name !== t.name) i--;
-      if (i < 0) return null; stack.length = i; // a closing tag that opens nothing inside the element: the element is malformed, so fail closed (A-1)
+      if (i < 0) return null; stack.length = i; // a closing tag that opens nothing inside the element: the element is malformed, so fail closed
       if (stack.length === 0) return text;
     } else if (t.type === 'text' && base >= 0 && !stack.some(e => e.hidden)) {
       text += t.text;
@@ -138,8 +138,8 @@ test('witness: a notice inside an element the visitor cannot see (hidden) does n
   });
 });
 
-// A-1: a language element that is never closed fails closed: its read does not run past </main> to a notice outside it.
-test('witness A-1: a Thai element that is never closed is refused, even when a Thai notice sits after </main>', () => {
+// A language element that is never closed fails closed: its read does not run past </main> to a notice outside it.
+test('witness: a Thai element that is never closed is refused, even when a Thai notice sits after </main>', () => {
   withCopy(d => edit(d, 'web/th/index.html', s => { const i = s.indexOf('<main'); return s.slice(0, i) + '<main id="main" tabindex="-1"><p>ภาษาไทย</p></div><p>ยังไม่เปิดให้ใช้งาน</p></body></html>'; }), d => {
     assert.ok(problems(d).some(p => p.startsWith('th:') && p.includes('web/th/index.html carries no th notice')), JSON.stringify(problems(d)));
   });

@@ -7,7 +7,7 @@ dependency (see "Dependency overrides" below); it declares no runtime dependency
 
 ## Production: Workers Builds, on push to main
 
-**Merging to `main` is the deploy.** A change reaches `main` only through a pull request (card BB-722), and that merge is the push that Cloudflare's Workers Builds integration watches the
+**Merging to `main` is the deploy.** A change reaches `main` only through a pull request, and that merge is the push that Cloudflare's Workers Builds integration watches the
 repository and republishes the site. Nobody runs a deploy command by hand, and nobody needs
 credentials on their machine to ship.
 
@@ -85,16 +85,16 @@ and nothing else. `kolwen.com` does not end in `.previews.kolwen.com`, and the b
 semantics (the preview host matches; `kolwen.com` and `www.kolwen.com` do not). That matcher is not
 Cloudflare's engine, so a live read of a preview's headers is the check that decides it.
 
-The Worker's own responses on a preview host (its status and subscribe answers and its 404) carry the same header from `secured()` in `worker/index.mjs` (K-192), because `web/_headers` does not reach them. `secured()` adds it only when the host ends in `.previews.kolwen.com`, so production hosts get neither.
+The Worker's own responses on a preview host (its status and subscribe answers and its 404) carry the same header from `secured()` in `worker/index.mjs`, because `web/_headers` does not reach them. `secured()` adds it only when the host ends in `.previews.kolwen.com`, so production hosts get neither.
 
 - **The workers.dev rule is gone.** It was `https://:version.:subdomain.workers.dev/*`, which also
   matched production's own `workers.dev` alias. With the workers.dev previews off, no rule of this file
   names a workers.dev host.
 - **Cloudflare adds `noindex` only on workers.dev.** The Custom domains page: "Cloudflare adds this header automatically to `workers.dev` Preview URLs, but not to custom domain Preview URLs." So on `previews.kolwen.com` this rule is what sends it. A Preview URL is `<preview-name>.previews.kolwen.com` and a deployment URL `<deployment>-<preview-name>.previews.kolwen.com` (the Previews page, "URLs"); both are one label before the host, so the rule covers both.
 - **The repo-side gate.** `scripts/surface-check.mjs` (rule 16) holds the other half of "production
-  never says noindex" (its named exceptions: the six pages in `NOINDEX_META_OK`, the 404, subprocessors and legal pages in English and Thai, and the `/status.json` record, K-194): it fails a production page outside that list that carries a robots `noindex` (or `none`) meta tag,
+  never says noindex" (its named exceptions: the six pages in `NOINDEX_META_OK`, the 404, subprocessors and legal pages in English and Thai, and the `/status.json` record): it fails a production page outside that list that carries a robots `noindex` (or `none`) meta tag,
   and any `web/_headers` rule that sets `X-Robots-Tag` noindex on a pattern that is not an absolute URL
-  whose host is one label, or one placeholder, before `.previews.kolwen.com` (K-191). It is the list of record for what it checks.
+  whose host is one label, or one placeholder, before `.previews.kolwen.com`. It is the list of record for what it checks.
 
 ## Security headers
 
@@ -150,7 +150,7 @@ serve two policies instead of one.
     `x-robots-tag: noindex`, `X-Content-Type-Options: nosniff` and a 15,913-byte body, the byte length of
     `web/404.html` (title "Not found — Kolwen"): the site's own page, with the preview host's `_headers`
     rules. `/subscribe` (switched off) answered 404 `text/plain` with `x-robots-tag: noindex`, from
-    `secured()` (K-192). The measurement is two paths on one preview (`/no-such-page-xyz` and `/subscribe`), read live by the department head on 2026-11-21. Cloudflare's headers page says rules
+    `secured()`. The measurement is two paths on one preview (`/no-such-page-xyz` and `/subscribe`), read live by the department head on 2026-11-21. Cloudflare's headers page says rules
     apply to assets served from the assets pipeline, not to Worker-generated responses; it does not name
     this case. `deploy-check` run
     with `--origin` on a preview prints a note and skips the 404 headers rather than failing.

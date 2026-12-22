@@ -1057,7 +1057,7 @@ test('a HEAD request gets no body and a GET the whole page, on whichever route t
   } finally { await page.close(); await server.close(); }
 });
 
-// Q-11: a page listens for the browser's events (Log.entryAdded, Network.*, Fetch.requestPaused, Page.loadEventFired), and the connection used to keep every handler for as long as it lived, so a long
+// A page listens for the browser's events (Log.entryAdded, Network.*, Fetch.requestPaused, Page.loadEventFired), and the connection used to keep every handler for as long as it lived, so a long
 // run held one set per page ever opened, each filtering on a session id that no longer existed. A closed page now takes its handlers with it, and a load wait takes its own away once it is over.
 test('a page that is closed leaves no event handler on the connection, and a navigation leaves none behind', { skip: SKIP }, async () => {
   const server = await browser.serve(join(ROOT, 'web'), { headers: false });
@@ -1164,7 +1164,7 @@ test('the scan for a script that starts itself refuses the ways to ask "am I the
     // Reading an argument is no question about the main module
     "if (process.argv.includes('--help')) usage();", "const web = process.argv.indexOf('--web') !== -1;", 'const [, , ...args] = process.argv;', 'const [,, first, second] = process.argv;', 'const x = process.argv[10];',
     'const rest = process.argv.slice(2).filter(a => a !== "--write");', "const w = process.argv.slice(3).includes('--write');",
-    // Q-12: the literal forms that stay allowed: any quote, a template with no `${`, a second argument, a slice that ends at its start or at a comma
+    // The literal forms that stay allowed: any quote, a template with no `${`, a second argument, a slice that ends at its start or at a comma
     "process.argv.includes(`--help`)", 'process.argv.includes("--help")', "process.argv.includes('--a', 3)", 'process.argv.slice( 2 )', 'process.argv.slice(2, 4)', 'process.argv.slice(10)', "process.argv.indexOf( '--web' ) > -1",
     // PR #62: valid escaped literals stay allowed (the escape pair is consumed, so the literal ends where the source ends it): an escaped quote of each kind, an escaped backtick, an escaped
     // backslash, an escaped interpolation, a lone dollar sign, an escape letter, and a second argument after any of them
@@ -1224,7 +1224,7 @@ test('the self-running scripts of scripts/ are exactly the list this test checks
   }
 });
 
-// Q-10: decap-battery once started on the NAME of the file it was run as (`argv[1].endsWith('decap-battery.mjs')`), so any file with that name that merely imports it ran the whole command line. It starts
+// decap-battery once started on the NAME of the file it was run as (`argv[1].endsWith('decap-battery.mjs')`), so any file with that name that merely imports it ran the whole command line. It starts
 // through isMainModule now: a same-named file that imports it runs nothing (the old guard ran the label printer, or ended in a crash for want of web/ic.json in the bare copy).
 test('decap-battery and reply-language-check start only as the main module: a file of the same name that imports each of them runs nothing', () => {
   const { root, real, run } = bareCopy();
@@ -1287,7 +1287,7 @@ test('the WSL script and the native route start the browser with the same switch
   assert.ok(browserLib.COMMON_ARGS.includes('--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1'), 'no host name resolves');
 });
 
-// Q-14 (the pending 4 of PR #57's unit): a one-run hinting knob. The WSL route runs the browser with the font hinting OFF, which is what makes its layout repeatable; a Linux visitor's browser often applies
+// A one-run hinting knob. The WSL route runs the browser with the font hinting OFF, which is what makes its layout repeatable; a Linux visitor's browser often applies
 // FreeType's medium or full hinting, which makes the Thai text wider (the plan table needs 275.6 px with none and 290 px with medium or full, measured at 320 px against 238 px of card content). KOLWEN_FONT_HINTING
 // (none, slight, medium or full; unset is none) is read by scripts/wsl/browser-run.sh, so the rendered check can be run once with another hinting as a watch on the table's slack; it reaches the distro through
 // WSLENV, and the run says which hinting it used.
@@ -1390,7 +1390,7 @@ test('lockProfile: a listen refused with EACCES is one line saying the system re
 test('a lock port that the system reserves (Windows keeps ranges of the dynamic ports) is one line saying so, not a raw listen error', async t => {
   const tryListen = port => new Promise(res => { const s = createServer(); s.once('error', e => res(e.code)); s.listen(port, '127.0.0.1', () => s.close(() => res('ok'))); });
   // a capability probe: every port of the lock's range is tried (in batches, at once), then paths are hashed (nothing is bound) until one maps to a reserved port; the lock range moved under the
-  // client ranges (Q-13), where a system reserves little: Windows lists one port there on the box this was written on, so the paths are searched, not the ports of 6000 of them
+  // client ranges, where a system reserves little: Windows lists one port there on the box this was written on, so the paths are searched, not the ports of 6000 of them
   const reserved = new Set();
   const started = Date.now();
   let probed = 0;
@@ -1530,7 +1530,7 @@ test('a glyph read the browser refuses is that element\'s own record, and the ne
   assert.equal(checkLib.glyphVerdict(out[1].fonts), null);
 });
 
-// ── skip, header, keys: the header specs (C1 to C4), on the built pages and on a planted defect each ──────────────────────────────────────────────
+// ── skip, header, keys: the header's design rules, on the built pages and on a planted defect each ──────────────────────────────────────────────
 test('the built pages pass the skip link, the header and the keyboard checks, in both languages', { skip: SKIP }, async () => {
   const { failures, measured } = await run(join(ROOT, 'web'), ['skip', 'header', 'keys']);
   assert.deepEqual(failures, []);

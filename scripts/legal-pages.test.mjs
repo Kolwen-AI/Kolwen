@@ -1152,7 +1152,7 @@ test('surface-check rule 4 also refuses U+2800, U+2028 and U+2029, and an invisi
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// Q-9 / H4: GitHub draws a Markdown file through a renderer that decodes entity references outside code, so a published README can carry an invisible character as `&#x200B;`. Rule 4 reads a Markdown
+// GitHub draws a Markdown file through a renderer that decodes entity references outside code, so a published README can carry an invisible character as `&#x200B;`. Rule 4 reads a Markdown
 // file with its code (fenced blocks and inline code spans) and its comments taken out, decodes the TERMINATED references (CommonMark decodes no other: `&nbsp` with no semicolon is text, and so is a
 // name it does not know), and refuses what a page refuses.
 test('surface-check rule 4 reads the character references of a Markdown file outside its code, as GitHub draws it', () => {
@@ -1223,7 +1223,7 @@ test('surface-check rule 17 allows no live button: the switch is a link, so a bu
     const page = join(dir, 'web/th/pricing.html'), real = readFileSync(page, 'utf8');
     assert.ok(real.includes('<a class="lang-link" href="/pricing" lang="en" hreflang="en">'), 'the Thai page holds its plain switch link to the English address');
     assert.ok(!/<button(?![^>]*\sdisabled)/.test(real), 'every button on the page is a disabled buy button, which rule 17 allows');
-    // The page's main element, as the renderer writes it (id and tabindex for the skip link's target, C1): the cases insert their markup right after it.
+    // The page's main element, as the renderer writes it (id and tabindex for the skip link's target): the cases insert their markup right after it.
     const MAIN_OPEN = '<main id="main" tabindex="-1">';
     const cases = [
       ['a buy button in main', x => x.replace(MAIN_OPEN, () => MAIN_OPEN + '<button type="button">Buy now</button>')],
@@ -1261,7 +1261,7 @@ function css(html) { return (html.match(/<style>[\s\S]*?<\/style>/g) || []).join
 const varIn = (text, name) => { const m = new RegExp('--' + name + ':(#[0-9a-fA-F]{6})').exec(text); assert.ok(m, 'var --' + name); return rgb(m[1]); };
 
 // The one allowed divergence (the head's ruling, 2026-11-16): the skip link draws over the page content when it is focused, so it names its own ground and its
-// text colour, the body's own pair (--txt on --bg, C1 spec item 6). Only a rule whose selector is .skip (or .skip:focus-visible) may set those two values. Every other header rule is
+// text colour, the body's own pair (--txt on --bg). Only a rule whose selector is .skip (or .skip:focus-visible) may set those two values. Every other header rule is
 // held to inherit for its colour, and to transparent, inherit or none for its background.
 const SKIP_SELECTOR = /^\.skip(:focus-visible)?$/;
 // The one other background: the footer box's strip of layered rock. It sits in the box's own top padding, above the text, and sets no colour.

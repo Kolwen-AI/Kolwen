@@ -213,7 +213,7 @@ $check = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-HumanAutho
 $merge = @($commands | Where-Object { $_.GetCommandName() -eq 'Invoke-RestMethod' -and $_.Extent.Text.Contains('-Method Put') })
 if ($check.Count -eq 1 -and $merge.Count -eq 1 -and $check[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 checks the author before its merge write' }
 else { Write-Output "FAIL kw-merge.ps1 does not check the author before its merge write (checks $($check.Count), merge writes $($merge.Count))"; $script:fails++ }
-# Item 1: the prefix is refused before the first network read. Item 2: the pages are read through the pager. Item 3: the risky decision is made before the one merge write.
+# The prefix is refused before the first network read. The pages are read through the pager. The risky decision is made before the one merge write.
 $net = @($commands | Where-Object { $_.GetCommandName() -in @('Invoke-RestMethod', 'Invoke-WebRequest') })
 $pref = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-HeadPrefix' })
 $firstNet = ($net | ForEach-Object { $_.Extent.StartOffset } | Measure-Object -Minimum).Minimum

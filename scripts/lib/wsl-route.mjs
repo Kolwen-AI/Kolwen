@@ -60,7 +60,7 @@ export function findWslRoute({ env = process.env, run = wslRun, distro = null, s
   return { kind: 'wsl', distro: name };
 }
 
-// THE HINTING KNOB (Q-14): KOLWEN_FONT_HINTING is none, slight, medium or full (unset or empty is none). The WSL route runs the browser with the font hinting OFF, which makes its layout repeatable; a Linux
+// THE HINTING KNOB: KOLWEN_FONT_HINTING is none, slight, medium or full (unset or empty is none). The WSL route runs the browser with the font hinting OFF, which makes its layout repeatable; a Linux
 // visitor's browser often applies FreeType's medium or full hinting, and the Thai text is wider then (the plan table: 275.6 px against 290 px at 320 px, measured), so the rendered check can be run once with
 // another value as a watch on the slack of such a table. browser-run.sh reads the variable and passes it to the browser's --font-render-hinting; this file checks the value first, so nothing else ever reaches
 // that switch, and makes the variable cross from Windows into the distro (WSLENV).

@@ -142,7 +142,7 @@ async function headerCheck(page, origin, path, lang, tag, fail, measured) {
   const m = await page.evaluate(`(${measureHeader})()`);
   measured.push({ ...tag, check: 'header', rows: m.rows, items: m.items });
   if (!m.navs || m.items < 3) { fail('header', `the header's visible items at 320 px were ${m.items || 0}, so the header check measured too little`); return; }
-  if (m.rows > 2) fail('header', `at 320 px the header items sit on ${m.rows} rows, past the two the design allows (C3's trigger: reopen the menu decision)`);
+  if (m.rows > 2) fail('header', `at 320 px the header items sit on ${m.rows} rows, past the two the design allows (a trigger to reopen the menu decision)`);
   for (const o of m.outside) fail('header', `at 320 px the header item ${reportField(o)} is outside the viewport`);
   for (const n of m.notContained) fail('header', `a header link's visible text is not in its accessible name: ${reportField(n)}`);
   for (const d of m.dupes) fail('header', `two header links share the label ${reportField(d)}`);

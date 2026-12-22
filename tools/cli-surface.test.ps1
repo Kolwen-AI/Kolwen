@@ -357,7 +357,7 @@ if (-not $isChild) {
   if ($n4.Out -match 'SKIPPED') { Write-Output "PASS child summary names the skipped legs" }
   else { Write-Output "FAIL child summary names no skipped legs (a skipped leg would read as a pass)"; $fails++ }
 }
-if ($isChild) { Write-Output 'SKIPPED in a mutant child (-MutantChild): the rerequest leg, the N2 anchor leg and the N1 and N3 mutant legs; this run checks the per-file rules only' }
+if ($isChild) { Write-Output 'SKIPPED in a mutant child (-MutantChild): the re-request leg, the anchor leg and the two mutant legs; this run checks the per-file rules only' }
 Write-Output "checked $($names.Count) tool file(s), $fails with a finding"
 if ($fails -gt 0) { exit 1 }
 Write-Output 'ALL PASS'

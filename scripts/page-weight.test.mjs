@@ -1,4 +1,4 @@
-// Tests for the transfer-size budget (scripts/page-weight.mjs, web-build rule W-PERF-08). Fixtures are small built trees in a temp folder; the real tree is measured read-only.
+// Tests for the transfer-size budget (scripts/page-weight.mjs). Fixtures are small built trees in a temp folder; the real tree is measured read-only.
 // Node builtins only. Every child process has a heap cap and a kill timeout.
 import test from 'node:test';
 import assert from 'node:assert/strict';

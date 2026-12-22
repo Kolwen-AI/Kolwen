@@ -122,7 +122,7 @@ test('HEAD /status.json answers as GET does, with every header GET carries and n
   // The length GET sends, computed from GET's own body (the live GET carries Content-Length: 805).
   const getBody = await get.text();
   const getLength = String(new TextEncoder().encode(getBody).length);
-  assert.equal(head.headers.get('content-length'), getLength, 'HEAD carries the Content-Length of the body GET sends (K-173)');
+  assert.equal(head.headers.get('content-length'), getLength, 'HEAD carries the Content-Length of the body GET sends');
   assert.equal(get.headers.get('content-length'), getLength, 'GET carries its own Content-Length');
   assert.deepEqual([...head.headers].sort(), [...get.headers].sort(), 'HEAD carries exactly the headers GET carries, Content-Length included');
   assert.equal(head.headers.get('cache-control'), 'no-store');
