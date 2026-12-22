@@ -14,7 +14,7 @@
 // On the WSL route nothing listens: a server on Windows 127.0.0.1 is not reachable from the distro (NAT), and the distro has no Node to run one, so the browser is told to ask the DevTools channel
 // for every request to the origin (Fetch.enable) and the same responder that backs the HTTP server answers it (Fetch.fulfillRequest), headers and Content-Security-Policy included.
 //
-// A CHECKED PAGE REACHES ITS OWN ORIGIN ONLY (K-17). Every request a page makes is paused (Fetch.requestPaused, both routes): one to the serving origin is answered (the WSL route,
+// A CHECKED PAGE REACHES ITS OWN ORIGIN ONLY. Every request a page makes is paused (Fetch.requestPaused, both routes): one to the serving origin is answered (the WSL route,
 // by the responder) or continued (the native route, where the real server answers); a web request to any other address, 127.0.0.1 on another port included, is failed as blocked by the
 // client (routePaused). The WSL shell script needs no change: the flags stay, and the interception runs in this process over the DevTools channel that reaches the distro.
 // ONE PROFILE, REUSED, NEVER DELETED (native route). Every run uses the same profile folder: KOLWEN_BROWSER_PROFILE if set, else kolwen-browser-profile in the user's own cache folder, never in a
@@ -249,7 +249,7 @@ export const NAME_NOT_RESOLVED = 'net::ERR_NAME_NOT_RESOLVED';
 // The Fetch.fulfillRequest parameters for the responder's answer `out` to a request of this method: the headers always, the body for every method but HEAD (a HEAD answer has none, as over HTTP).
 export const fulfillParams = (requestId, method, out) => ({ requestId, responseCode: out.status, responseHeaders: Object.entries(out.headers).map(([name, value]) => ({ name, value: String(value) })), body: method === 'HEAD' ? '' : out.body.toString('base64') });
 
-// K-17: a checked page reaches its own origin and no other. A request to the serving origin is answered by the responder (the WSL route) or continued (the native route); a web request
+// A checked page reaches its own origin and no other. A request to the serving origin is answered by the responder (the WSL route) or continued (the native route); a web request
 // to any other address, 127.0.0.1 on another port included, is failed as blocked by the client; a request that is not a web one (data:, blob:) is continued, as before.
 function routePaused(p, web, send) {
   const requestId = p.requestId;
@@ -310,7 +310,7 @@ async function drive({ endpoint, profile, label, commandTimeoutMs, isExited, cle
       listen('Network.requestWillBeSent', (p, sid) => { if (sid === sessionId) urls.set(p.requestId, p.request.url); });
       listen('Network.loadingFailed', (p, sid) => { if (sid === sessionId) resourceFailures.push({ url: urls.get(p.requestId) ?? '', errorText: p.errorText }); });
       if (web.origin) {
-        // K-17: every request the page makes is paused and answered here (routePaused), on both routes
+        // Every request the page makes is paused and answered here (routePaused), on both routes
         await send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
         listen('Fetch.requestPaused', (p, sid) => { if (sid === sessionId) routePaused(p, web, send).catch(() => { /* the page went away */ }); });
       }

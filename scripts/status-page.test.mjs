@@ -28,7 +28,7 @@ test('the status page loads nothing from a third-party origin: every script, ima
   assert.deepEqual(loads.filter(u => /^(?:https?:)?\/\//.test(u) && !u.startsWith('https://kolwen.com/')), []);
 });
 
-// Each language is its own page (ORDER 1017j): both files fetch /status.json and nothing else.
+// Each language is its own page: both files fetch /status.json and nothing else.
 for (const f of ['web/status.html', 'web/th/status.html']) test(`the status page (${f}) fetches /status.json and nothing else`, () => {
   const html = read(f);
   // The page script finds the status page by its data-status attribute (legal-render.mjs: document.querySelector('[data-status]')), so the test pins the attribute, not the tag's other attributes.
@@ -37,7 +37,7 @@ for (const f of ['web/status.html', 'web/th/status.html']) test(`the status page
   assert.deepEqual(targets, ['/status.json']);
 });
 
-test('the "no check yet" line is in each language, in its own file (ORDER 1017j: one language per page)', () => {
+test('the "no check yet" line is in each language, in its own file (one language per page)', () => {
   const html = read('web/status.html'), thHtml = read('web/th/status.html');
   assert.match(html, /No stored check result is available yet\./, 'English file');
   assert.doesNotMatch(html, /ยังไม่มีผลการตรวจที่บันทึกไว้/, 'the English file holds no Thai line');

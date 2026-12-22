@@ -116,7 +116,7 @@ test('the plan table scrolls inside its own wrapper: a table wider than 320 px n
   const server = await browser.serve(web, { headers: false });
   const page = await browser.newPage();
   try {
-    // one wrapper in each language's own file: the English pricing page and the Thai one (ORDER 1017j)
+    // one wrapper in each language's own file: the English pricing page and the Thai one
     for (const [path, lang] of [['/pricing', 'en'], ['/th/pricing', 'th']]) {
       await page.setViewport(320, 800);
       await page.goto(server.origin + path);
@@ -197,7 +197,7 @@ test('classifyLogs: a CSP violation is a violation, a Permissions-Policy or Feat
 });
 
 test('a page whose html lang is not its file\'s language fails, and a page is measured in the language of its own file (one language per file, nothing clicked)', { skip: SKIP }, async () => {
-  // The language is the file's own (ORDER 1017j): a file that declares another language is measured in that language, so it is named, and the check does not guess.
+  // The language is the file's own: a file that declares another language is measured in that language, so it is named, and the check does not guess.
   const web = copyWeb(w => editPage(w, 'pricing.html', h => h.replace('<html lang="en"', '<html lang="th"')));
   const { failures } = await run(web, ['reflow']);
   const lang = failures.filter(f => f.check === 'language');
@@ -216,7 +216,7 @@ test('the reading theme: prose pages are solid and follow the device in both col
   const { failures, measured } = await run(join(ROOT, 'web'), ['theme', 'contrast', 'lineheight', 'measure'], true);
   assert.deepEqual(failures, []);
   const prose = ['accessibility.html', 'changelog.html', 'legal.html', 'privacy.html', 'refund.html', 'subprocessors.html', 'terms.html'];
-  // one language per file (ORDER 1017j): each prose page is two files, the English one and its Thai twin under web/th/, and each is measured in its own language
+  // one language per file: each prose page is two files, the English one and its Thai twin under web/th/, and each is measured in its own language
   const files = prose.flatMap(p => [[p, 'en', p], [p, 'th', 'th/' + p]]);
   for (const [, lang, f] of files) for (const scheme of ['light', 'dark']) {
     const th = measured.find(m => m.page === f && m.check === 'theme' && m.scheme === scheme);
@@ -301,7 +301,7 @@ test('a rendered Latin line of more than 80 characters fails the measure check; 
   assert.deepEqual((await run(thai, ['measure'])).failures, [], 'a long Thai line is recorded and is not a failure');
 });
 
-// BB-208 (the owner, 2026-10-20: "เอาลำดับ 18 21 24 30"): the type ladder of the reading pages, read from the browser. Title 30 px, h2 24 px, h3 21 px, body 18 px, in both languages and at every width
+// The owner, 2026-10-20: "เอาลำดับ 18 21 24 30": the type ladder of the reading pages, read from the browser. Title 30 px, h2 24 px, h3 21 px, body 18 px, in both languages and at every width
 // (390, 1280, 1920 and 2560 px), and each step larger than the one below. The home, pricing and 404 pages do not move: their page title is still the fluid 20 to 24 px of font.size.title and
 // title-home (the sizes measured on main at 8d01a78 at 1280 px: pricing 24 px, home 21 px, 404 21.6 px).
 test('the reading ladder: on every prose page, in both languages and at 390, 1280, 1920 and 2560 px, the title is 30 px, h2 24 px, h3 21 px and the body 18 px, each above the one below; the other pages keep their title', { skip: SKIP }, async () => {
@@ -356,7 +356,7 @@ test('the theme check finds a prose page with a background image, one without a 
   assert.ok((await run(leak, ['theme'])).failures.some(f => f.page === 'index.html' && /leaked into it/.test(f.detail)));
 });
 
-// ── RED proofs for the four checks the one-language scheme added (ORDER 1017j, round 5): each planted defect is red here and the built pages are green in the full render check ─────
+// ── RED proofs for the four checks the one-language scheme added: each planted defect is red here and the built pages are green in the full render check ─────
 test('RED lang-url: one alternate link removed from the English page fails lang-url on that page, and names the missing hreflang', { skip: SKIP }, async () => {
   const web = copyWeb(w => editPage(w, 'terms.html', h => h.replace('<link rel="alternate" hreflang="th" href="https://kolwen.com/th/terms">', '')));
   const { failures } = await run(web, ['lang-url']);
@@ -423,7 +423,7 @@ test('RED m5 id: a section heading id read from the page that is not s-N is a fi
 });
 
 
-// CodeQL #65, round 2 (K-169): a section id is a heading slug, which starts with a letter or digit: an id that starts with a dash is not one, so a finding, and no measurement
+// CodeQL #65, round 2: a section id is a heading slug, which starts with a letter or digit: an id that starts with a dash is not one, so a finding, and no measurement
 test('RED m5 section id shape: an id that starts with a dash is a finding, not a measurement', { skip: SKIP }, async () => {
   const web = copyWeb(w => editPage(w, 'terms.html', h => h.replace(/<h2 id="([a-z0-9-]+)"/g, '<h2 id="-leading"')));
   const { failures } = await run(web, ['m5']);
@@ -555,7 +555,7 @@ test('lockProfile: a profile is locked once; a second lock fails at once with on
 
 // The lock's port used to be in 49152 to 65535, which is the whole dynamic range of Windows and macOS (IANA) and overlaps Linux's client-port range, 32768 to 60999
 // (`/proc/sys/net/ipv4/ip_local_port_range`, read in WSL on 2026-10-20; a listener cannot take a port an outgoing connection owns, so a plain client socket could make the lock report "a program that is
-// not this check"). Measured in WSL with kw1017i-u6/ephemeral-probe.py: of 3,000 outgoing connections to a local listener, 44% were given a port inside the old range and none a port inside 16384 to 32767;
+// not this check"). Measured in WSL with a small probe: of 3,000 outgoing connections to a local listener, 44% were given a port inside the old range and none a port inside 16384 to 32767;
 // and a lock-style listen on the ports of 400 open outgoing connections was refused 400 times. The range is now 16384 to 32767: above the registered ports a system hands out by chance, below every default
 // client range (Linux 32768, Windows, macOS and the IANA dynamic range 49152). What lives there is real servers, which the lock names as what they are.
 test('the lock port range lies below every default client-port range: 16384 to 32767, and on a system that states its own client range (Linux) the two do not overlap', async t => {
@@ -1448,10 +1448,10 @@ test('on the WSL route a run leaves no folder of its own in the distro, and two 
 });
 const toWslProbe = () => wslLib.toWslPath(join(wslLib.WSL_SCRIPTS, 'probe.sh'));
 
-// K-17: a checked page reaches only its own origin. The page asks for an image on another loopback port; the request is failed as blocked by the client, and the server on that
+// A checked page reaches only its own origin. The page asks for an image on another loopback port; the request is failed as blocked by the client, and the server on that
 // port gets no request. On the WSL route that server (on Windows) is not reachable from the distro, so the request is refused by the page, and its errorText is the witness there;
 // the native route's proof is the CI runner, where the server is reachable and the hit count is the witness as well.
-test('K-17: a checked page reaches only its own origin: a request to another loopback port is blocked, and the other server sees nothing', { skip: SKIP }, async () => {
+test('a checked page reaches only its own origin: a request to another loopback port is blocked, and the other server sees nothing', { skip: SKIP }, async () => {
   let hits = 0;
   const other = createHttpServer((req, res) => { hits++; res.end(); });
   await new Promise(r => other.listen(0, '127.0.0.1', r));
@@ -1564,7 +1564,7 @@ test('a header language link taken out of the tab order fails the keys check: th
   assert.equal(failures.every(f => f.page === 'terms.html'), true, 'no other page fails: ' + JSON.stringify(failures));
 });
 
-// ── the reviewer's findings on the skip, header and keys checks (C151b-2, C151b-3) ────────────────────────────────────────────────────────────────
+// ── the reviewer's findings on the skip, header and keys checks ────────────────────────────────────────────────────────────────
 // m1: a clip-path that clips nothing. The link is visible at rest, so the centre of its box is hit: the rest check fails it in both languages.
 test('a skip link whose clip-path clips nothing is visible at rest, and fails the skip check on its own page', { skip: SKIP }, async () => {
   const web = copyWeb(w => editPage(w, 'terms.html', h => h.replace('clip-path:inset(50%)}', 'clip-path:inset(0px)}')));
@@ -1591,9 +1591,9 @@ test('a header whose nav is a column stacks its items on more than two rows, and
 
 // CodeQL #78 witness: a string reaches page code only as the character codes it is built from, and the codes read back unchanged, quotes, backslashes and template characters included.
 import { charCodesOf } from './rendered-check.mjs';
-// K-184: the witnesses hold a real backslash (the source 'a\b' is a backspace) and an astral character (a surrogate pair, which must read back whole).
+// The witnesses hold a real backslash (the source 'a\b' is a backspace) and an astral character (a surrogate pair, which must read back whole).
 const WITNESSES = ['compare-title', 'a"b', 'a\\b', "a'b`c${d}", 'th', 'main', '', 'x😀y'];
-test('K-184: the witnesses hold a backslash and an astral character', () => {
+test('the witnesses hold a backslash and an astral character', () => {
   assert.ok(WITNESSES.some(s => s.includes(String.fromCharCode(92))), 'the witness list has no backslash');
   assert.ok(WITNESSES.some(s => /[\uD800-\uDFFF]/.test(s)), 'the witness list has no astral character');
 });

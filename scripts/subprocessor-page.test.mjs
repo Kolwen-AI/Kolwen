@@ -46,11 +46,11 @@ const resolvesTo = (href, target, base = SITE) => {
   try { path = decodeURIComponent(u.pathname); } catch { return false; }
   return path.replace(/\/+$/, '').replace(/\.html$/i, '').toLowerCase() === target;
 };
-// A head link (canonical or alternate) names the page itself; it is not a link to it (ORDER 1017j).
+// A head link (canonical or alternate) names the page itself; it is not a link to it.
 const linksTo = (text, target) => hrefsIn(text.replace(/<link\b[^>]*\brel="(?:canonical|alternate)"[^>]*>/gi, '')).filter(h => resolvesTo(h, target));
 
 // A page's own language switch (a.lang-link) is a link to its twin, the other dark page, so it is not a link from elsewhere. The generator writes the switch as
-// class then href. The exemption is only the twin's own switch, on the twin's own page (K-152): web/subprocessors.html and web/th/subprocessors.html, and the same
+// class then href. The exemption is only the twin's own switch, on the twin's own page: web/subprocessors.html and web/th/subprocessors.html, and the same
 // pair for /legal. Its switch blocks (the header's and the footer's) are cut out by position, and only a block that holds exactly that one link is cut; any other
 // page, and any block with another href, stays in the text, so every link in it is scanned.
 const TWIN = { '/subprocessors': 'web/th/subprocessors.html', '/th/subprocessors': 'web/subprocessors.html', '/legal': 'web/th/legal.html', '/th/legal': 'web/legal.html' };
@@ -63,7 +63,7 @@ const withoutOwnSwitches = (text, t) => {
     const b = text.indexOf(CLOSE_DIV, a);
     if (b < 0) return out + text.slice(i);
     const end = b + CLOSE_DIV.length, block = text.slice(a, end);
-    // every URL attribute in the block counts, in any quoting (K-152b): a block with one more link than its own switch is not cut out
+    // every URL attribute in the block counts, in any quoting: a block with one more link than its own switch is not cut out
     const own = hrefsIn(block).length === 1 && block.includes('class="lang-link" href="' + t + '"');
     out += text.slice(i, own ? a : end);
     i = end;
@@ -75,7 +75,7 @@ const unexplainedHits = (text, file, targets) => targets.flatMap(t => {
 });
 
 // The no-link scan over one tree: the pages, both language directories, the page templates and the shared block module. A test can plant a link in a copy
-// of the tree and run the same scan, so each check is seen to report what it claims to (K-152).
+// of the tree and run the same scan, so each check is seen to report what it claims to.
 const scanRoot = (root, targets) => {
   const sources = [
     ...readdirSync(join(root, 'web')).filter(f => f.endsWith('.html')).map(f => 'web/' + f),
@@ -211,11 +211,11 @@ test('the legal hub is dark: noindex, no sitemap entry, and no page, template or
   assert.deepEqual(hits, [], 'no page, template or shared block links to the legal hub');
 });
 
-// ── K-152: a language-switch link to a dark page is not exempt on a public page. Each planted link is a hit, on an English and on a Thai page ──────────
+// ── A language-switch link to a dark page is not exempt on a public page. Each planted link is a hit, on an English and on a Thai page ──────────
 const DARK = ['/subprocessors', '/th/subprocessors', '/legal', '/th/legal'];
 const SWITCH = t => '<a class="lang-link" href="' + t + '" lang="en" hreflang="en">x</a>';
 for (const t of DARK) for (const f of ['web/index.html', 'web/th/index.html']) {
-  test(`K-152: a language-switch link to ${t} on ${f}, a public page and not that page's twin, is a hit`, () => {
+  test(`a language-switch link to ${t} on ${f}, a public page and not that page's twin, is a hit`, () => {
     const dir = copyTree(d => plantBefore(d, f, '</main>', SWITCH(t)));
     try {
       const hits = scanRoot(dir, DARK);
@@ -223,23 +223,23 @@ for (const t of DARK) for (const f of ['web/index.html', 'web/th/index.html']) {
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 }
-test('K-152: a switch-shaped link to /legal on the subprocessor page is a hit: only its own twin is exempt', () => {
+test('a switch-shaped link to /legal on the subprocessor page is a hit: only its own twin is exempt', () => {
   const dir = copyTree(d => plantBefore(d, 'web/subprocessors.html', '</main>', SWITCH('/legal')));
   try {
     const hits = scanRoot(dir, ['/legal', '/th/legal']);
     assert.ok(hits.includes('web/subprocessors.html href="/legal"'), JSON.stringify(hits));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
-test('K-152 control: a plain link to /subprocessors on a public page is a hit', () => {
+test('control: a plain link to /subprocessors on a public page is a hit', () => {
   const dir = copyTree(d => plantBefore(d, 'web/index.html', '</main>', '<a href="/subprocessors">x</a>'));
   try {
     const hits = scanRoot(dir, DARK);
     assert.ok(hits.includes('web/index.html href="/subprocessors"'), JSON.stringify(hits));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
-// K-152b: the own-switch exemption counts every URL attribute in the block, whatever its quoting. A second, single-quoted link to the twin's own address,
+// The own-switch exemption counts every URL attribute in the block, whatever its quoting. A second, single-quoted link to the twin's own address,
 // planted inside the twin's own switch block, must still be scanned (it is not cut out with the block).
-test('K-152b: a single-quoted link to the twin address, inside the twin page\'s own switch block, is a hit', () => {
+test('a single-quoted link to the twin address, inside the twin page\'s own switch block, is a hit', () => {
   const dir = copyTree(d => {
     const p = join(d, 'web/subprocessors.html'), text = readFileSync(p, 'utf8');
     const a = text.indexOf('<div class="lswitch"');

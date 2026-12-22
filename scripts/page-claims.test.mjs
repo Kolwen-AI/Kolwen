@@ -103,7 +103,7 @@ test('rule 16 reads web/_headers: an X-Robots-Tag noindex or none on a productio
     const a = lineOf(after, after.indexOf('  X-Robots-Tag: noindex\n\n/probe-b')), b = lineOf(after, after.indexOf('  x-robots-tag: none'));
     assert.ok(r.out.includes(`web/_headers: line ${a}: sets X-Robots-Tag "noindex" on "/probe-a"`), r.out);
     assert.ok(r.out.includes(`web/_headers: line ${b}: sets X-Robots-Tag "none, nofollow" on "/probe-b"`), r.out);
-    // K-191: a host with two labels, or a splat, is not one preview label, so each is named (the exemption admits one label or one placeholder only).
+    // A host with two labels, or a splat, is not one preview label, so each is named (the exemption admits one label or one placeholder only).
     for (const p of ['https://a.b.previews.kolwen.com/*', 'https://*.previews.kolwen.com/*']) assert.ok(r.out.includes(`sets X-Robots-Tag "noindex" on "${p}"`), `${p} is not a preview host and is named`);
     // The hostname of every https URL the output names, parsed. A substring test would also match a lookalike that carries the host in its query.
     const hostsNamed = [...r.out.matchAll(/https?:\/\/[^\s"]+/g)].map(m => { try { return new URL(m[0]).hostname; } catch { return null; } });
@@ -287,7 +287,7 @@ test('passagesOf and pinnedHitter: passages in order with a text fingerprint, an
   assert.equal(pinnedHitter('web/x.html', page, pin(ps[0].fp, 1))(page.indexOf('two')), false, 'a pasted copy excuses none');
   assert.equal(pinnedHitter('web/x.html', page, pin(ps[1].fp, 1))(0), false, 'a hit outside the passage');
   assert.equal(pinnedHitter('web/x.html', page, [])(at), false, 'no pins');
-  // LWK2-080: a pinned passage excuses its TEXT only. A claim in an attribute, the opener's own or a nested tag's, is reported.
+  // A pinned passage excuses its TEXT only. A claim in an attribute, the opener's own or a nested tag's, is reported.
   const marked = '<p class="t" title="no trackers">x <a href="#" title="no trackers">y</a> no trackers</p>';
   const fpM = passagesOf(marked)[0].fp;
   const occurrences = word => { const out = []; for (let i = marked.indexOf(word); i !== -1; i = marked.indexOf(word, i + 1)) out.push(i); return out; };
@@ -296,7 +296,7 @@ test('passagesOf and pinnedHitter: passages in order with a text fingerprint, an
   assert.equal(pinnedM(openerAttr), false, 'a claim in the opener attribute is not excused');
   assert.equal(pinnedM(nestedAttr), false, 'a claim in a nested tag attribute is not excused');
   assert.equal(pinnedM(textHit), true, 'a claim in the passage text is excused by its pin');
-  // C188-2: a claim inside an HTML comment in a pinned passage is reported, as a claim inside a tag is; the words after the comment stay excused.
+  // A claim inside an HTML comment in a pinned passage is reported, as a claim inside a tag is; the words after the comment stay excused.
   const commented = '<p class="t">history <!-- no trackers --> text</p>';
   const pinnedC = pinnedHitter('web/x.html', commented, pin(passagesOf(commented)[0].fp, 1));
   assert.equal(pinnedC(commented.indexOf('no trackers')), false, 'a claim inside an HTML comment is not excused');
@@ -325,7 +325,7 @@ test('passagesOf and pinnedHitter (CodeRabbit #210): a tag longer than META_MAX 
   assert.equal(pinned(long.indexOf('plain text')), true, 'text after a tag longer than META_MAX is excused by its pin');
 });
 
-// K-195: a construct the tokenizer reads as NOT text (a processing instruction, `</` before a non-letter, `<!` that opens no comment, a CDATA section
+// A construct the tokenizer reads as NOT text (a processing instruction, `</` before a non-letter, `<!` that opens no comment, a CDATA section
 // in HTML content, a DOCTYPE) ends at its first `>`, and a claim inside it is reported. One test per form, so each is red on its own.
 for (const [form, html] of [
   ['<? (a processing instruction)', '<p class="t">history <? no trackers> text</p>'],
@@ -334,7 +334,7 @@ for (const [form, html] of [
   ['<![CDATA[ (in HTML content)', '<p class="t">history <![CDATA[ no trackers]]> text</p>'],
   ['<!DOCTYPE', '<p class="t">history <!DOCTYPE no trackers> text</p>'],
 ]) {
-  test(`passagesOf and pinnedHitter (K-195): ${form} is not text, so a claim inside it is reported and the text after it stays excused`, async () => {
+  test(`passagesOf and pinnedHitter: ${form} is not text, so a claim inside it is reported and the text after it stays excused`, async () => {
     const { passagesOf, pinnedHitter } = await lib();
     const pinned = pinnedHitter('web/x.html', html, [{ file: 'web/x.html', fp: passagesOf(html)[0].fp, count: 1 }]);
     assert.equal(pinned(html.indexOf('no trackers')), false, 'a claim inside the construct is not excused');
@@ -423,12 +423,12 @@ const finishedNamed = (r, label, msgs) => {
   assert.equal(r.status, 1, label + ': finished, and it must name the page: ' + (r.stdout + r.stderr).slice(0, 400));
   for (const m of msgs) assert.match(r.stdout + r.stderr, m, label + ': the finding of its own rule is missing');
 };
-// K-178: the growth row counts scan work as the characters the string primitives charCodeAt, indexOf and slice read or copy inside the planted region (a count, never a
+// The growth row counts scan work as the characters the string primitives charCodeAt, indexOf and slice read or copy inside the planted region (a count, never a
 // clock), counted in the child, which keeps the production reader unchanged. A quadratic reader grows that count 16 times for 4 times the openers, a linear one 4 times.
 // The sizes are 5,000 and 20,000, so a quadratic mutant finishes inside the 60 s clock and is refused by its count; the timer stays a kill ceiling.
 // Not counted: includes, lastIndexOf, startsWith, endsWith, substring, and split with a string; a search made with them is unseen.
-// K-180: RegExp exec is counted only when its caller's frame chain holds scanStartTag, the reader's start-tag search (the child reads the chain to its depth), and then by the
-// characters the search scans. A sticky (y) search is charged only the characters its one attempt examines (K-186). A failed sticky (y) search is charged the one position it attempts, which holds for the rules' fixed-prefix patterns (`<(name)\b`), not for a sticky pattern whose start can walk (`[^>]*…`). The page-wide rules' short attempts (at most SPAN_STACK characters) are charged without the chain check (K-187) and grow linearly; their longer searches are not charged, because no chain holds scanStartTag, and their whole span is K-186's row.
+// RegExp exec is counted only when its caller's frame chain holds scanStartTag, the reader's start-tag search (the child reads the chain to its depth), and then by the
+// characters the search scans. A sticky (y) search is charged only the characters its one attempt examines. A failed sticky (y) search is charged the one position it attempts, which holds for the rules' fixed-prefix patterns (`<(name)\b`), not for a sticky pattern whose start can walk (`[^>]*…`). The page-wide rules' short attempts (at most SPAN_STACK characters) are charged without the chain check and grow linearly; their longer searches are not charged, because no chain holds scanStartTag, and their whole span is what the test below checks: the exec span of the page-wide element rules.
 const GROWTH_SMALL = 5000, GROWTH_LARGE = 20000;
 const bulkWork = (dir, unit, n) => {
   const after = edit(dir, 'web/index.html', s => s.replace('</body>', unit.repeat(n) + '</body>'));
@@ -471,13 +471,13 @@ const bulkWork = (dir, unit, n) => {
 };
 // Four times the openers must do less than eight times the work.
 const growthOk = (small, large) => Number.isSafeInteger(small) && small > 0 && Number.isSafeInteger(large) && large >= small && large < 8 * small;
-// C183-1: a single ratio at 5,000 and 20,000 is diluted by a charge that does not grow with the openers (the mutant's own work on unplanted tags, and the
+// A single ratio at 5,000 and 20,000 is diluted by a charge that does not grow with the openers (the mutant's own work on unplanted tags, and the
 // derived base the count charges on the whole pipeline), so the increments over three sizes decide: linear work gives an increment ratio near 2, a quadratic
 // one near 4, and the threshold 3 sits between them.
 // Its floor: the increments include the real reader's own linear work (about 103.5 M per 5,000 openers), so a quadratic is refused only when its own charge at 5,000 openers exceeds about 35 M (one third of that increment); a sparser quadratic (measured: an unbounded search from about 1 tag in 21, 17 M at 5,000) passes. A mutant row can subtract the real reader measured in the same run and test the difference, which has no floor of this kind.
 const growthLinear = (w1, w2, w4) => [w1, w2, w4].every(x => Number.isSafeInteger(x) && x > 0) && w2 >= w1 && w4 >= w2 && (w4 - w2) < 3 * Math.max(1, w2 - w1);
 const GROWTH_MID = 10000;
-// The three sizes of one unit, each child in its own copy. `mutate`, when given, edits the copies' reader first (the K-178 mutants).
+// The three sizes of one unit, each child in its own copy. `mutate`, when given, edits the copies' reader first (the growth-check mutants).
 const growthRun = (unit, mutate) => {
   const out = {};
   for (const [key, n] of [['a', GROWTH_SMALL], ['m', GROWTH_MID], ['b', GROWTH_LARGE]]) {
@@ -498,106 +498,106 @@ const growthRow = (t, unit, finding, label) => {
   t.diagnostic(`GROWTH ${label}: ${incrementsOf(m)}; largest child ${Math.max(m.a.ms, m.m.ms, m.b.ms)} ms`);
   assert.ok(growthLinear(m.a.work, m.m.work, m.b.work), `${label}: scan work is not linear (${incrementsOf(m)})`);
 };
-// K-183: a refusal by count counts only when all three children finished normally and named the finding, and each printed a positive safe-integer count; then the
-// increments decide (C183-1: the three-size check, not the single ratio).
+// A refusal by count counts only when all three children finished normally and named the finding, and each printed a positive safe-integer count; then the
+// increments decide (the three-size check, not the single ratio).
 const refusedByCount = (t, m, label, finding) => {
   sizesFinished(m, label, finding);
   t.diagnostic(`GROWTH ${label}: ${incrementsOf(m)}; largest child ${Math.max(m.a.ms, m.m.ms, m.b.ms)} ms`);
   assert.ok(measuredSpan(m.a.work) && measuredSpan(m.m.work) && measuredSpan(m.b.work), `${label}: a child did not print its scan count, so nothing is refused`);
   assert.equal(growthLinear(m.a.work, m.m.work, m.b.work), false, `${label}: the count must refuse the growth (${incrementsOf(m)})`);
 };
-// K-178 mutants: one unbounded search per start tag (indexOf), and one copy and search of the rest of the page per start tag (slice). Both must fail by their count.
+// Mutants: one unbounded search per start tag (indexOf), and one copy and search of the rest of the page per start tag (slice). Both must fail by their count.
 const mutateIndexOf = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace('export function scanStartTag(s, nameEnd, max = META_MAX, collect = false) {', m => m + '\n  s.indexOf(String.fromCharCode(62), nameEnd); // mutant'));
 const mutateSlice = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace('export function scanStartTag(s, nameEnd, max = META_MAX, collect = false) {', m => m + '\n  s.slice(nameEnd).search(/>/); // mutant'));
-test('CLASS B gate row, rules 13 and 16: <meta " openers finish at three sizes, and their scan work grows linearly (K-176)', t => {
+test('CLASS B gate row, rules 13 and 16: <meta " openers finish at three sizes, and their scan work grows linearly', t => {
   growthRow(t, '<meta "', [/web\/index\.html: has \d+ <meta> tag\(s\) the reader cannot read to its end/], '<meta "');
 });
-test('K-172: <link openers finish at three sizes, and their scan work grows linearly', t => {
+test('<link openers finish at three sizes, and their scan work grows linearly', t => {
   growthRow(t, '<link ', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/], '<link ');
 });
-test('CLASS B gate row, rules 13 and 17: <a openers finish at three sizes, and their scan work grows linearly (K-176)', t => {
+test('CLASS B gate row, rules 13 and 17: <a openers finish at three sizes, and their scan work grows linearly', t => {
   growthRow(t, '<a ', [
     /web\/index\.html: has \d+ start tag\(s\) the reader cannot read to its end \(first at line \d+\), so rule 13 cannot check it/,
     /web\/index\.html: has \d+ start tag\(s\) the reader cannot read to their end \(first at line \d+\), so the buy-control and payment checks cannot read them/,
   ], '<a ');
 });
-test('CLASS B gate row, rule 17: <a> elements finish at three sizes, and their scan work grows linearly (K-176)', t => {
+test('CLASS B gate row, rule 17: <a> elements finish at three sizes, and their scan work grows linearly', t => {
   growthRow(t, '<a>', [/web\/index\.html: has \d+ <a> element\(s\) with no closer/], '<a>');
 });
-test('K-178: the growth check refuses an indexOf mutant and a slice mutant by their own count, with all three sizes finishing inside the clock', t => {
+test('the growth check refuses an indexOf mutant and a slice mutant by their own count, with all three sizes finishing inside the clock', t => {
   for (const [name, mutate] of [['indexOf', mutateIndexOf], ['slice', mutateSlice]]) {
     const m = growthRun('<link ', mutate);
     t.diagnostic(`${name} mutant: ${incrementsOf(m)}; ${m.a.ms}, ${m.m.ms} and ${m.b.ms} ms`);
     refusedByCount(t, m, `${name} mutant`, [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
   }
 });
-// K-180: a regex mutant, one unbounded exec per start tag from its name to the next '>' (the planted openers hold no '>', so each search runs to the page's end).
+// A regex mutant, one unbounded exec per start tag from its name to the next '>' (the planted openers hold no '>', so each search runs to the page's end).
 const mutateRegexExec = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace('  const stop = Math.min(s.length, nameEnd + max);', m => m + "\n  { const re = new RegExp('>', 'g'); re.lastIndex = nameEnd; re.exec(s); } // mutant"));
-test('K-180: the growth check refuses a regex-exec mutant of the start-tag scan by its own count, with all three sizes finishing', t => {
+test('the growth check refuses a regex-exec mutant of the start-tag scan by its own count, with all three sizes finishing', t => {
   const m = growthRun('<link ', mutateRegexExec);
   t.diagnostic(`regex-exec mutant: ${incrementsOf(m)}; ${m.a.ms}, ${m.m.ms} and ${m.b.ms} ms`);
   refusedByCount(t, m, 'regex-exec mutant', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
 });
-// K-188: the same search on a derived subject (a suffix copy from nameEnd), which the page-subject charge never sees.
+// The same search on a derived subject (a suffix copy from nameEnd), which the page-subject charge never sees.
 const mutateSuffix = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace('  const stop = Math.min(s.length, nameEnd + max);', m => m + "\n  />/.exec(s.substring(nameEnd)); // mutant"));
-test('K-188: the count refuses a regex search on a derived subject (s.substring) inside scanStartTag, by its own count', t => {
+test('the count refuses a regex search on a derived subject (s.substring) inside scanStartTag, by its own count', t => {
   const m = growthRun('<link ', mutateSuffix);
   t.diagnostic(`suffix mutant: ${incrementsOf(m)}; ${m.a.ms}, ${m.m.ms} and ${m.b.ms} ms`);
   refusedByCount(t, m, 'suffix mutant', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
 });
-// K-189, the stated limit: a sticky attempt is charged one unit however far it walks, so one sticky walk per start tag (`/[^>]*x/y`) grows superlinearly in
+// The stated limit: a sticky attempt is charged one unit however far it walks, so one sticky walk per start tag (`/[^>]*x/y`) grows superlinearly in
 // time (4.3 s and 23 s at 5,000 and 20,000 openers, 5.3 times for 4 times) while its count stays the real reader's (each attempt one unit; a probe counted
 // 51,831 and 231,831 such attempts). This row records that fact; a count that later charges the walk flips it, by design.
 const mutateStickyWalk = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace('  const stop = Math.min(s.length, nameEnd + max);', m => m + "\n  { const re = /[^>]*x/y; re.lastIndex = nameEnd; re.exec(s); } // mutant"));
-test('K-189: the count passes a single sticky walk per start tag, the stated limit: linear in count, so the clock is its only guard', t => {
+test('the count passes a single sticky walk per start tag, the stated limit: linear in count, so the clock is its only guard', t => {
   const m = growthRun('<link ', mutateStickyWalk);
   sizesFinished(m, 'sticky walk', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
   t.diagnostic(`sticky walk: ${incrementsOf(m)}; ${m.a.ms}, ${m.m.ms} and ${m.b.ms} ms`);
   assert.ok(measuredSpan(m.a.work) && measuredSpan(m.m.work) && measuredSpan(m.b.work), 'sticky walk: no count printed');
   assert.equal(growthLinear(m.a.work, m.m.work, m.b.work), true, 'sticky walk: the count passes it today (the stated limit)');
 });
-// K-189, the reviewer's shape: a sticky attempt every 256 characters from nameEnd to the end, each a page-subject search, each one unit. The count PASSES it
+// The reviewer's shape: a sticky attempt every 256 characters from nameEnd to the end, each a page-subject search, each one unit. The count PASSES it
 // today: the mutant's charge grows 4.7 times for 4 times the openers (6.07 M and 28.6 M, the reviewer's own figures), and its time 2.1 times on this run, so
 // the count and the clock both see a linear shape here. This row is the stated limit with its witness; a count that later charges these attempts flips it.
 const mutateStickyShort = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace('  const stop = Math.min(s.length, nameEnd + max);', m => m + "\n  { const re = /x/y; for (let i = nameEnd; i < s.length; i += 256) { re.lastIndex = i; re.exec(s); } } // mutant"));
-test('K-189: the reviewer\'s sticky-attempt shape passes the count today, the stated limit (the total count grows under 8 times for 4 times the openers)', t => {
+test('the reviewer\'s sticky-attempt shape passes the count today, the stated limit (the total count grows under 8 times for 4 times the openers)', t => {
   const m = growthRun('<link ', mutateStickyShort);
   sizesFinished(m, 'sticky attempts', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
   t.diagnostic(`sticky attempts: ${incrementsOf(m)}; ${m.a.ms}, ${m.m.ms} and ${m.b.ms} ms; the old single ratio ${(m.b.work / m.a.work).toFixed(2)}`);
   assert.ok(measuredSpan(m.a.work) && measuredSpan(m.m.work) && measuredSpan(m.b.work), 'sticky attempts: no count printed');
   assert.equal(growthLinear(m.a.work, m.m.work, m.b.work), true, 'sticky attempts: the count passes it today (the stated limit)');
 });
-// K-190: a matchAll over a derived subject inside scanStartTag. Its stack capture (10 frames on each derived call) timed it out at 60 s on this box, so a derived
+// A matchAll over a derived subject inside scanStartTag. Its stack capture (10 frames on each derived call) timed it out at 60 s on this box, so a derived
 // call is charged in full with no chain check and the shape finishes inside the clock. Its work is quadratic: the single ratio at 5,000 and 20,000 read 4.53 and
-// passed the old check, because a constant base dilutes it; over three sizes the increments grow about 3.8 times, so the count refuses it (C183-1).
+// passed the old check, because a constant base dilutes it; over three sizes the increments grow about 3.8 times, so the count refuses it.
 const mutateMatchAll = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace('  const stop = Math.min(s.length, nameEnd + max);', m => m + "\n  { [...s.substring(nameEnd).matchAll(/>/g)]; } // mutant"));
-test('K-190: the count refuses a matchAll over a derived subject inside scanStartTag by its increments over three sizes', t => {
+test('the count refuses a matchAll over a derived subject inside scanStartTag by its increments over three sizes', t => {
   const m = growthRun('<link ', mutateMatchAll);
   sizesFinished(m, 'matchAll mutant', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
   t.diagnostic(`matchAll mutant: the old single ratio ${(m.b.work / m.a.work).toFixed(2)} (the old check ${growthOk(m.a.work, m.b.work) ? 'passes' : 'refuses'}); the three sizes: ${incrementsOf(m)}; ${m.a.ms}, ${m.m.ms} and ${m.b.ms} ms`);
   assert.ok(measuredSpan(m.a.work) && measuredSpan(m.m.work) && measuredSpan(m.b.work), 'matchAll mutant: no count printed');
   assert.equal(growthLinear(m.a.work, m.m.work, m.b.work), false, `matchAll mutant: the count must refuse the growth (${incrementsOf(m)})`);
 });
-// C180-1: the same search made by a method other than exec (test), and by exec moved into a helper that scanStartTag calls. Both must be charged.
+// The same search made by a method other than exec (test), and by exec moved into a helper that scanStartTag calls. Both must be charged.
 const mutateRegexTest = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace('  const stop = Math.min(s.length, nameEnd + max);', m => m + "\n  { const re = new RegExp('>', 'g'); re.lastIndex = nameEnd; re.test(s); } // mutant"));
 const mutateRegexHelper = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace('export function scanStartTag(s, nameEnd, max = META_MAX, collect = false) {', m => "function findGt(s, from) { const re = new RegExp('>', 'g'); re.lastIndex = from; return re.exec(s); }\n" + m).replace('  const stop = Math.min(s.length, nameEnd + max);', m => m + '\n  findGt(s, nameEnd); // mutant'));
-test('C180-1: the count refuses a regex test() mutant of the start-tag scan by its own count, with all three sizes finishing', t => {
+test('the count refuses a regex test() mutant of the start-tag scan by its own count, with all three sizes finishing', t => {
   const m = growthRun('<link ', mutateRegexTest);
   t.diagnostic(`test mutant: ${incrementsOf(m)}; ${m.a.ms}, ${m.m.ms} and ${m.b.ms} ms`);
   refusedByCount(t, m, 'test mutant', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
 });
-test('C180-1: the count refuses a regex exec-in-helper mutant (findGt, called by scanStartTag) by its own count, with all three sizes finishing', t => {
+test('the count refuses a regex exec-in-helper mutant (findGt, called by scanStartTag) by its own count, with all three sizes finishing', t => {
   const m = growthRun('<link ', mutateRegexHelper);
   t.diagnostic(`helper mutant: ${incrementsOf(m)}; ${m.a.ms}, ${m.m.ms} and ${m.b.ms} ms`);
   refusedByCount(t, m, 'helper mutant', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
 });
-test('C180-1: the real reader stays linear under the deeper frame chain, and its ratio is shown', t => {
+test('the real reader stays linear under the deeper frame chain, and its ratio is shown', t => {
   const m = growthRun('<link ');
   sizesFinished(m, 'real reader', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
   t.diagnostic(`real reader: ${incrementsOf(m)}`);
   assert.ok(growthLinear(m.a.work, m.m.work, m.b.work), 'real reader: scan work must grow linearly');
 });
-// K-186: the exec span of every regex the page's rules run over the page (the ticket's measure), counted on the real reader. MODE 'ticket' charges a failed search to the
+// The exec span of every regex the page's rules run over the page, counted on the real reader. MODE 'ticket' charges a failed search to the
 // end of the string; MODE 'sticky' charges a sticky (y) search only the characters its one attempt examines. `mutate`, when given, edits the copy first.
 const ruleSpanWork = (dir, unit, n, mode, mutate) => {
   const after = edit(dir, 'web/index.html', s => s.replace('</body>', unit.repeat(n) + '</body>'));
@@ -624,11 +624,11 @@ const ruleSpanWork = (dir, unit, n, mode, mutate) => {
 // A span the child printed: a positive safe integer. A child that ends without its line gives NaN, and NaN must never pass for a measured count (CodeRabbit #203).
 const measuredSpan = x => Number.isSafeInteger(x) && x > 0;
 const ruleSpanRun = (n, mode, mutate) => { const dir = surfaceCopy(); try { return ruleSpanWork(dir, '<link ', n, mode, mutate); } finally { rmSync(dir, { recursive: true, force: true }); } };
-// K-186: the sticky rules' span, counted as the engine walks it, grows linearly; the ticket's measure (a failed sticky search charged to the string's end) read 15 times for
+// The sticky rules' span, counted as the engine walks it, grows linearly; the other measure, MODE 'ticket' (a failed sticky search charged to the string's end), read 15 times for
 // 4 times the openers, and that was the instrument: a sticky search attempts one position (0.5 ms at both sizes, probe 2026-11-21), so the rules never walked the page.
 // The mutant below drops the sticky flag (each opener searches the page to its end) and must be refused by the same count.
 const mutateStickyDropped = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace("re.flags.replace(/[gy]/g, '') + 'y');", "re.flags.replace(/[gy]/g, '') + 'g');"));
-test('K-186: the page-wide element rules\' exec span grows linearly on the real reader (5,000 vs 20,000 unrelated openers)', t => {
+test('the page-wide element rules\' exec span grows linearly on the real reader (5,000 vs 20,000 unrelated openers)', t => {
   const a = ruleSpanRun(GROWTH_SMALL, 'sticky'), b = ruleSpanRun(GROWTH_LARGE, 'sticky');
   finishedNamed(a.r, `rule span, ${GROWTH_SMALL} openers`, [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
   finishedNamed(b.r, `rule span, ${GROWTH_LARGE} openers`, [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
@@ -639,7 +639,7 @@ test('K-186: the page-wide element rules\' exec span grows linearly on the real 
   assert.ok(measuredSpan(b.work), `K-186 rule span: no span printed at ${GROWTH_LARGE} openers, so nothing is measured`);
   assert.ok(growthOk(a.work, b.work), `rule span grew from ${a.work} to ${b.work} for 4 times the openers`);
 });
-test('K-186: the span count refuses a page-wide rule that drops the sticky flag and searches from each opener, by its own count', t => {
+test('the span count refuses a page-wide rule that drops the sticky flag and searches from each opener, by its own count', t => {
   const a = ruleSpanRun(GROWTH_SMALL, 'sticky', mutateStickyDropped), b = ruleSpanRun(GROWTH_LARGE, 'sticky', mutateStickyDropped);
   t.diagnostic(`no-sticky mutant: span ${a.work} at ${GROWTH_SMALL} openers, ${b.work} at ${GROWTH_LARGE} (ratio ${(b.work / a.work).toFixed(2)}); ${a.ms} ms and ${b.ms} ms`);
   finishedNamed(a.r, `no-sticky mutant, ${GROWTH_SMALL} openers`, [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
@@ -649,19 +649,19 @@ test('K-186: the span count refuses a page-wide rule that drops the sticky flag 
   assert.equal(growthOk(a.work, b.work), false, 'no-sticky mutant: the count must refuse the growth');
 });
 
-// K-183: a mutant child that exits before the reader finishes prints no count (or a zero one), so growthOk is false and the refusal assertion would pass vacuously.
+// A mutant child that exits before the reader finishes prints no count (or a zero one), so growthOk is false and the refusal assertion would pass vacuously.
 const mutateEarlyExit = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace('  const stop = Math.min(s.length, nameEnd + max);', m => m + '\n  process.exit(0); // mutant'));
-test('K-183: an early-exit mutant is not a refusal: all three children must finish and name the finding, so the old count assertion cannot pass on it', t => {
+test('an early-exit mutant is not a refusal: all three children must finish and name the finding, so the old count assertion cannot pass on it', t => {
   const m = growthRun('<link ', mutateEarlyExit);
   assert.throws(() => refusedByCount(t, m, 'early exit', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]), /finished, and it must name the page/);
 });
-// C178-1: one 200,000-opener finish row is the clock ceiling for the work the count does not see; the real reader finishes it inside the clock.
+// One 200,000-opener finish row is the clock ceiling for the work the count does not see; the real reader finishes it inside the clock.
 const BULK_N = 200000;
 const bulkGate = (dir, unit) => {
   edit(dir, 'web/index.html', s => s.replace('</body>', unit.repeat(BULK_N) + '</body>'));
   return spawnSync(process.execPath, ['--max-old-space-size=512', join(dir, 'scripts/surface-check.mjs')], { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL', cwd: dir, env: childEnv(dir), maxBuffer: 64 << 20 });
 };
-test('K-178: the 200,000-opener <link finish row finishes on the real reader, inside its clock', t => {
+test('the 200,000-opener <link finish row finishes on the real reader, inside its clock', t => {
   const dir = surfaceCopy();
   try {
     const t0 = Date.now();
@@ -670,7 +670,7 @@ test('K-178: the 200,000-opener <link finish row finishes on the real reader, in
     finishedNamed(r, '<link , 200,000 openers', [/web\/index\.html: has \d+ <link> tag\(s\) the reader cannot read to its end/]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
-test('K-172: the growth check accepts linear work and refuses quadratic or missing measurements', () => {
+test('the growth check accepts linear work and refuses quadratic or missing measurements', () => {
   assert.equal(growthLinear(1000, 2000, 4000), true);
   assert.equal(growthLinear(1000, 4000, 16000), false);
   assert.equal(growthOk(1000, 4000), true);

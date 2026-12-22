@@ -1,4 +1,4 @@
-// The domain seams (BB-197 item 7): each seam has a planted defect that must be found, and the real tree must be clean.
+// The domain seams: each seam has a planted defect that must be found, and the real tree must be clean.
 // Run from the repository root: node --test scripts/domain-seams.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

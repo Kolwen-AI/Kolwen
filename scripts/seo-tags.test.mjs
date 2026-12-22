@@ -39,10 +39,10 @@ test('/status carries the meta description the SEO text gives it', () => {
   assert.equal(metaByName(page('status'), 'description'), 'Kolwen checks the fourteen pages in its sitemap every 15 minutes; this page shows the last stored check result.');
 });
 
-// K-167: every Thai page in web/th/ carries one nonempty meta description. The presence leg reads the folder, so a Thai page added later is checked too.
+// Every Thai page in web/th/ carries one nonempty meta description. The presence leg reads the folder, so a Thai page added later is checked too.
 // Its og:description is that same text on the public pages, except index (its own pair, as the English home has). Every miss is
 // collected before the assertion, so one run names every page that fails.
-test('every Thai page (web/th/) carries a nonempty meta description, and its og:description is that text on the public pages (K-167)', () => {
+test('every Thai page (web/th/) carries a nonempty meta description, and its og:description is that text on the public pages', () => {
   const thaiPages = readdirSync(new URL('../web/th/', import.meta.url)).filter(f => f.endsWith('.html')).map(f => f.slice(0, -'.html'.length));
   assert.ok(thaiPages.length > 0, 'web/th/ holds Thai pages to read');
   const misses = [];

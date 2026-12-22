@@ -9,10 +9,10 @@ import { parseHeadersFile, declarations, parsePolicy, patternMatches, resolveHea
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // KOLWEN_WEB_DIR, when set, is the web/ folder the shipped list is read from: a test-only way to hold a scratch copy to the same assertions.
 const WEB = process.env.KOLWEN_WEB_DIR || join(ROOT, 'web');
-// K-175: the shipped list is read from web/ (every image and font file there), never written by hand.
+// The shipped list is read from web/ (every image and font file there), never written by hand.
 const shippedFiles = readdirSync(WEB, { recursive: true }).map(p => '/' + String(p).split('\\').join('/')).filter(p => /\.(png|jpe?g|svg|ico|woff2)$/i.test(p));
 
-test('K-175: every shipped font file has its own one-year immutable rule, every one-year rule names a shipped font file, and a missing font path matches none', () => {
+test('every shipped font file has its own one-year immutable rule, every one-year rule names a shipped font file, and a missing font path matches none', () => {
   const file = process.env.KOLWEN_HEADERS_FILE || join(WEB, '_headers');
   const rules = parseHeadersFile(readFileSync(file, 'utf8'));
   const year = rules.filter(r => r.headers.some(h => h.name === 'Cache-Control' && /max-age=31536000/.test(h.value)));
@@ -94,9 +94,9 @@ test('the served policy limits connections to the site itself: connect-src is \'
   assert.ok(limited, `${file}: connect-src is ${connect ? connect.join(' ') : 'absent'}, and with no connect-src the connection control falls back to default-src, which is ${fallback.join(' ') || 'absent'}; under CSP Level 3 "directive fallback" (https://www.w3.org/TR/CSP3/#directive-fallback-list) neither limits connections to 'self'`);
 });
 
-// K-170: a one-day image rule is named for each shipped image, so a missing image path matches none. Cloudflare JOINS the values of every matching
+// A one-day image rule is named for each shipped image, so a missing image path matches none. Cloudflare JOINS the values of every matching
 // rule, so a wildcard image rule could never sit beside a named one.
-test('a missing .jpg, .png or .svg path matches no one-day Cache-Control rule, and every shipped image has a rule of its own (K-170)', () => {
+test('a missing .jpg, .png or .svg path matches no one-day Cache-Control rule, and every shipped image has a rule of its own', () => {
   const file = process.env.KOLWEN_HEADERS_FILE || join(ROOT, 'web', '_headers');
   const rules = parseHeadersFile(readFileSync(file, 'utf8'));
   const oneDay = rules.filter(r => r.headers.some(h => h.name === 'Cache-Control' && /max-age=86400/.test(h.value)));
@@ -105,30 +105,30 @@ test('a missing .jpg, .png or .svg path matches no one-day Cache-Control rule, a
     assert.deepEqual(hits, [], `${file}: ${missing} matches a one-day rule`);
   }
   assert.deepEqual(oneDay.filter(r => r.pattern.includes('*')).map(r => r.pattern), [], `${file}: no one-day rule is a wildcard`);
-  // C177b-1: the shipped images are read from web/, not written by hand, so a seventh image added later fails here until its rule exists.
+  // The shipped images are read from web/, not written by hand, so a seventh image added later fails here until its rule exists.
   for (const shipped of shippedFiles.filter(p => !p.startsWith('/fonts/'))) {
     assert.ok(oneDay.some(r => r.pattern === shipped), `${file}: ${shipped} has its own named one-day rule`);
   }
 });
 
-// AW-35 (1), BB-535: previews are served on previews.kolwen.com. The host is the scope of the noindex, never a path, and kolwen.com never carries it.
+// Previews are served on previews.kolwen.com. The host is the scope of the noindex, never a path, and kolwen.com never carries it.
 // A host pattern is matched here by a local matcher over the documented placeholder semantics (one dot-delimited label per placeholder, * greedy to the end).
 const hostMatches = (pattern, url) => new RegExp('^' + pattern.split(/(\*|:[A-Za-z]\w*)/).filter(p => p !== '').map(p => p === '*' ? '.*' : /^:[A-Za-z]/.test(p) ? '[^./]+' : p.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('') + '$').test(url);
 const noindexRules = () => parseHeadersFile(readFileSync(join(WEB, '_headers'), 'utf8')).filter(r => r.headers.some(h => h.name.toLowerCase() === 'x-robots-tag' && /\bnoindex\b/i.test(h.value)));
 
-test('AW-35 (1): the preview host previews.kolwen.com carries X-Robots-Tag noindex from web/_headers', () => {
+test('the preview host previews.kolwen.com carries X-Robots-Tag noindex from web/_headers', () => {
   assert.ok(noindexRules().some(r => r.pattern === 'https://:preview.previews.kolwen.com/*'), 'web/_headers has no noindex rule on https://:preview.previews.kolwen.com/*');
   for (const u of ['https://pr-12.previews.kolwen.com/', 'https://abc123-pr-12.previews.kolwen.com/pricing']) assert.ok(hostMatches('https://:preview.previews.kolwen.com/*', u), u);
   assert.ok(!hostMatches('https://:preview.previews.kolwen.com/*', 'https://previews.kolwen.com/'));
 });
 
-test('AW-35 (1): no noindex rule matches kolwen.com, www.kolwen.com, or sets noindex on a production path', () => {
+test('no noindex rule matches kolwen.com, www.kolwen.com, or sets noindex on a production path', () => {
   for (const r of noindexRules()) {
     assert.ok(!r.pattern.startsWith('/'), `${r.pattern} sets noindex on a path, which is a production path`);
     for (const host of ['https://kolwen.com/', 'https://www.kolwen.com/', 'https://kolwen.com/index.html']) assert.ok(!hostMatches(r.pattern, host), `${r.pattern} matches ${host}`);
   }
 });
 
-test('AW-35 (1): the workers.dev preview rule is gone with the workers.dev previews, so no noindex rule names a workers.dev host', () => {
+test('the workers.dev preview rule is gone with the workers.dev previews, so no noindex rule names a workers.dev host', () => {
   assert.deepEqual(noindexRules().map(r => r.pattern).filter(p => /workers\.dev/.test(p)), []);
 });

@@ -1,6 +1,6 @@
 // Kolwen post-deploy smoke check — is what is SERVED what we committed?
 //
-// Closes LWK-077 O1-O3: Workers Builds deploys on push, outside Actions, and has silently
+// Workers Builds deploys on push, outside Actions, and has silently
 // produced no build at all before (acf684f served stale content until a human curled it).
 //
 // Usage: node scripts/post-deploy-check.mjs [--wait <seconds>] [--origin <url>]
@@ -28,7 +28,7 @@ async function main() {
     if (!Number.isFinite(v) || v <= 0) { console.error(`--wait needs a positive number, got ${JSON.stringify(args[w + 1])}`); process.exitCode = 2; return; }
     budget = v;
   }
-  // LWK-168: --wait is a promise about how long this job runs, so it is a DEADLINE, computed once.
+  // --wait is a promise about how long this job runs, so it is a DEADLINE, computed once.
   // `budget` used to be read only at the top of each round, and the fetch() calls below carried no
   // timeout, so a request that never answered held the job open long past `--wait 300`.
   const started = Date.now();
@@ -36,7 +36,7 @@ async function main() {
 
   // R1: kolwen.com refused datacenter egress (HTTP 403 on every attempt from a GitHub runner, 200 from
   // a residential IP) until a runner first reached it on 2026-10-02. It may refuse again. The workers.dev
-  // alias used to be the second origin; LWK-220 item 3 disables that alias (`workers_dev: false`, it
+  // alias used to be the second origin; the config disables that alias (`workers_dev: false`, it
   // bypassed the zone and accepted TLS 1.0 and 1.1), so kolwen.com is the only default origin. If it
   // refuses a runner again, the check reports that it could not OBSERVE anything, which is a failure,
   // never a pass; a hand run from a box kolwen.com accepts, or `--origin <url>` (a Workers Preview, a
@@ -49,7 +49,7 @@ async function main() {
     ORIGINS = [u.origin + '/'];
   }
 
-  // LWK-211: what web/_headers declares for every response. Read once; a file that declares none of it is a
+  // What web/_headers declares for every response. Read once; a file that declares none of it is a
   // finding, not a pass, because a served-header check with nothing to compare against would print success.
   let DECLARED;
   let RULES;
@@ -71,7 +71,7 @@ async function main() {
   // R4: strip Cloudflare's injected script STRUCTURALLY — any script mentioning /cdn-cgi/ or its
   // __CF$cv$params global — rather than by a byte-prefix of today's minified output. A literal
   // prefix breaks the day the edge changes its bundler, reddening a correct deploy.
-  // The strip is lib/injected-strip.mjs (K-16): one bounded pass per round, not a pattern rescanned from every opener.
+  // The strip is lib/injected-strip.mjs: one bounded pass per round, not a pattern rescanned from every opener.
   // Applied to a FIXED POINT, not once. This closes the ITERATE-ONCE case, where removing one
   // match reveals another (CodeQL js/incomplete-multi-character-sanitization). It does NOT close
   // the reassembly case: stripping a match can weld "<scr" to "ipt>" into a fresh "<script" that
@@ -95,7 +95,7 @@ async function main() {
   const files = servedFiles('web');
   const TEXT = /\.(html|xml|txt|svg|json|css)$/i;
 
-  // LWK-179: the deadline above bounds the JOB; it did not bound each origin's SHARE of it, so a first
+  // The deadline above bounds the JOB; it did not bound each origin's SHARE of it, so a first
   // origin that hung consumed the whole remaining --wait and the second origin (then the workers.dev
   // alias) was never tried. With the alias off there is one default origin, so today the share is the
   // whole budget; the arithmetic still holds for any list. Two guards, and they are not interchangeable:

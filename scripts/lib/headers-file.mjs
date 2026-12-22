@@ -165,7 +165,7 @@ export function servedHeaderMisses(hostname, headers, declared) {
   return out;
 }
 
-// The rail, for EVERY response from a production host, not only HTML: production never says noindex. The `/status.json` record is exempt by design (K-194: a machine-read status record, kept out of search on purpose; `worker/index.mjs`, `statusResponse`), but this helper takes no path, so it reports that response as a miss: a caller that reads `/status.json` leaves it out before calling.
+// The rail, for EVERY response from a production host, not only HTML: production never says noindex. The `/status.json` record is exempt by design (a machine-read status record, kept out of search on purpose; `worker/index.mjs`, `statusResponse`), but this helper takes no path, so it reports that response as a miss: a caller that reads `/status.json` leaves it out before calling.
 export function robotsRailMisses(hostname, headers) {
   const v = headers.get('X-Robots-Tag');
   return PRODUCTION_HOSTS.has(hostname.toLowerCase()) && v !== null ? [`X-Robots-Tag is "${v}" on a production host; noindex belongs to preview hosts only`] : [];
@@ -176,7 +176,7 @@ export function robotsRailMisses(hostname, headers) {
 // Cloudflare will serve (its SSG/404 page: "Workers will serve the contents of the nearest `404.html`
 // file with a `404 Not Found` status"), and only that response is an asset response `_headers` is applied to.
 //
-// Measured 2026-09-25, LWK-211. On the production hosts a `/*.svg` path rule reached the 404 for a missing
+// Measured 2026-09-25. On the production hosts a `/*.svg` path rule reached the 404 for a missing
 // `/x.svg` (Cache-Control: max-age=86400 on kolwen.com and on the workers.dev alias), so a path rule DOES
 // reach the fallback there. On a Workers Preview the same request got a 9-byte "Not found", none of the
 // asset service's default headers, no `_headers` rule (neither the path rule nor the host rule) and a
@@ -202,7 +202,7 @@ export const FONT_CACHE_CONTROL = 'public, max-age=31536000, immutable';
 const ONE_YEAR = 31536000;
 
 // Does a `_headers` path pattern match a request path? A `*` splat matches any run of characters (not a line break, as `.` never matched one), a `:name` placeholder one path
-// segment, everything else literally. A dynamic programme over the pattern's tokens and the path's positions (K-16): each token turns the positions the match can have reached into
+// segment, everything else literally. A dynamic programme over the pattern's tokens and the path's positions: each token turns the positions the match can have reached into
 // the next set in one sweep, so the cost is linear in the path for each token. The regex this replaces, one greedy `.*` per splat, backtracks through every split of the path.
 const LINE_BREAK = new Set(['\n', '\r', '\u2028', '\u2029']);
 // stop[p]: the first index at or after p holding a character that ends the run (the path's length when none), so a run from p may end at any index up to stop[p].

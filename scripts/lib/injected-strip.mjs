@@ -1,4 +1,4 @@
-// The injected scripts a served page may carry, stripped before the deploy check compares it (post-deploy-check.mjs, K-16). The old pattern scanned to the end of the page from
+// The injected scripts a served page may carry, stripped before the deploy check compares it (post-deploy-check.mjs). The old pattern scanned to the end of the page from
 // every `<script` opener, so a page of many openers cost a quadratic scan, and the fixed point repeated it. This is one pass over the page: the closing tag and the markers are
 // found by cursors that only move forward, so the cost is linear in the page. The fixed point is bounded at MAX_PASSES: a page still changing after them is returned as it is,
 // and the comparison then fails on it, which is the safe side (the strip is an improvement, not a sanitizer, as post-deploy-check.mjs says).

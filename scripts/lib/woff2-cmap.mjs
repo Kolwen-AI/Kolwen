@@ -3,7 +3,7 @@
 // table in directory order. The cmap table is never transformed (only glyf and loca are, by default), so its bytes in the stream are the plain cmap table.
 import { brotliDecompressSync } from 'node:zlib';
 
-// THE BOUNDS (K-15). A font's own sizes are not trusted: the brotli output is capped at the sizes its directory declares, a cmap may visit no more code points in total than
+// THE BOUNDS. A font's own sizes are not trusted: the brotli output is capped at the sizes its directory declares, a cmap may visit no more code points in total than
 // eight copies of Unicode's range, and the name records may hold no more than MAX_NAME_BYTES bytes. A violation throws one line that names the bound; nothing is allocated past it.
 const MAX_CODE_POINTS = 0x110000;
 const CMAP_VISITS = MAX_CODE_POINTS * 8;

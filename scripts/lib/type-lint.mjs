@@ -56,14 +56,14 @@ function calls(value, fn) {
 }
 
 // A value with every var(--x) replaced by the definition of --x (or its fallback). Returns { value, missing: [names] }.
-// K-16: each definition is expanded once per definitions map (a memo), so a chain whose definitions each name the one before it many times costs the chain's size, not its
+// Each definition is expanded once per definitions map (a memo), so a chain whose definitions each name the one before it many times costs the chain's size, not its
 // fan-out; the chain stays bounded at depth 8, as before; and an expansion past EXPAND_MAX characters is cut there, its name reported missing, so no value grows past the bound.
 const EXPAND_MAX = 1 << 16;
 const CUT_MARK = '(a cut expansion)'; // not a name: marks an expansion the bound cut
 const CUT_WHY = 'a custom-property expansion passed 65536 characters and was cut';
 const memos = new WeakMap();
 const MEMO_MAX = 1 << 22; // the characters the memo keeps across names (a value's length, and each missing name's length): past it a name is stored as its cut, so the memo's size stays bounded (CR-2)
-const MEMO_MARK = '(a memo cut)'; // not a name: marks a name the memo's bound cut (K-25)
+const MEMO_MARK = '(a memo cut)'; // not a name: marks a name the memo's bound cut
 const MEMO_WHY = 'the custom-property memo passed 4194304 characters and later names were cut';
 function expand(value, defs) {
   if (!memos.has(defs)) memos.set(defs, { map: new Map(), kept: 0 });
@@ -71,7 +71,7 @@ function expand(value, defs) {
 }
 function expandWith(value, defs, memo, depth) {
   const missing = new Set(); // names, once each: a name reached through many references is still one name
-  let size = 0, cut = false; // the length of the replacement built so far: once past EXPAND_MAX, nothing more is built (F-2)
+  let size = 0, cut = false; // the length of the replacement built so far: once past EXPAND_MAX, nothing more is built
   const out = value.replace(/var\(\s*(--[^\s,)]+)\s*(?:,([^)]*))?\)/g, (all, name, fallback) => {
     if (cut) return '';
     let rep;
@@ -138,7 +138,7 @@ export function sizeProblem(value) {
 // The findings of a set of stylesheet texts that make one page: [{ prop, value, why }].
 // What the lint says of a name the expansion could not resolve: the cut has its own line (ruling (a)), a missing name the usual one.
 const expansionWhy = name => (name === CUT_MARK ? CUT_WHY : name === MEMO_MARK ? MEMO_WHY : 'var(' + name + ') resolves to nothing, so its size cannot be judged');
-// A missing name is reported once per run: the first declaration that names it carries the line, so N declarations naming one name cost one problem (K-25).
+// A missing name is reported once per run: the first declaration that names it carries the line, so N declarations naming one name cost one problem.
 // A problem quotes at most EXCERPT characters of its declaration, and at most MISSING_MAX names are listed; the rest are counted in one line.
 const EXCERPT = 120;
 const MISSING_MAX = 200;

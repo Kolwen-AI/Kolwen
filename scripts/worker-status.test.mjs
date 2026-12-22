@@ -105,11 +105,11 @@ test('/status.json answers "No stored check result is available yet." when the s
   const after = await worker.fetch(new Request('https://kolwen.com/status.json'), env);
   const body = await after.json();
   assert.equal(typeof body.checked, 'string');
-  assert.equal(body.probes.length, 14); // the sitemap's 14 public pages (ORDER 1017j)
+  assert.equal(body.probes.length, 14); // the sitemap's 14 public pages
   assert.equal(after.headers.get('x-robots-tag'), 'noindex');
 });
 
-test('HEAD /status.json answers as GET does, with every header GET carries and no body (K-168, RFC 9110 §9.3.2)', async () => {
+test('HEAD /status.json answers as GET does, with every header GET carries and no body (RFC 9110 §9.3.2)', async () => {
   const store = kv();
   const env = { STATUS: store, ASSETS: { fetch: async () => new Response('<!doctype html>not found', { status: 404, headers: HTML }) } };
   await monitor({ STATUS: store, EMAIL: mailbox().EMAIL }, { fetchImpl: fetchWith() });
@@ -119,7 +119,7 @@ test('HEAD /status.json answers as GET does, with every header GET carries and n
   assert.ok(get.headers.get('content-security-policy'), 'GET carries the global Content-Security-Policy');
   assert.equal(head.status, 200, 'HEAD answers 200, not the 404 page');
   assert.equal(await head.text(), '', 'HEAD has no body');
-  // K-173: the length GET sends, computed from GET's own body (the live GET carries Content-Length: 805).
+  // The length GET sends, computed from GET's own body (the live GET carries Content-Length: 805).
   const getBody = await get.text();
   const getLength = String(new TextEncoder().encode(getBody).length);
   assert.equal(head.headers.get('content-length'), getLength, 'HEAD carries the Content-Length of the body GET sends (K-173)');

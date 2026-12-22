@@ -1,4 +1,4 @@
-// Kolwen reply-language conformance — LWK-131.
+// Kolwen reply-language conformance.
 //
 // The owner's standard: "ถาม English ตอบไทยกลับ ไม่ว่าด้วยวิธีใด นั่นคือความล้มเหลว
 // เอาไปขายต่างชาติไม่ได้." The reply is in the language of the MESSAGE, on every path.

@@ -1,4 +1,4 @@
-// How the test of scripts/rendered-check.test.mjs finds a script that starts itself, and which spellings it refuses (PR #56 round 2, Q-8c: `process.argv.at(1)` and `import.meta.url.endsWith(...)`
+// How the test of scripts/rendered-check.test.mjs finds a script that starts itself, and which spellings it refuses (PR #56 round 2: `process.argv.at(1)` and `import.meta.url.endsWith(...)`
 // both passed the first scan). A script may start itself only through isMainModule(import.meta.url) (scripts/lib/entry-guard.mjs); every other way to learn "which file is the main module" is read as a
 // guard of its own. The refused spellings are the text of the source with its comments removed: `import.meta.main` and `import.meta.filename`; a test or compare on `import.meta.url` (a method of the
 // string, `==` or `===` and their negations, directly or through fileURLToPath); and any use of `process.argv` other than an argument. An argument read is `argv[N]` for N of 2 or more, `argv.slice(N)` for

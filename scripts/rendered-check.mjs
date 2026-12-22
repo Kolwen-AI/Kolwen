@@ -13,10 +13,10 @@
 //   contrast   every element that holds text has a computed text colour against the colour it really sits on of at least 4.5:1, or 3:1 for large text (SC 1.4.3). A translucent colour is composited
 //              over what lies beneath it, up to the first opaque ground; the element's own opacity counts; a disabled control is exempt, as the standard exempts it. A background IMAGE is not
 //              read (the reading theme has none; the default pages' faint gradient is outside this check);
-//   lineheight the computed line height of the text of a prose page is at least 1.5 times its font size in the English document, and 1.65 in the Thai one (W-I18N-09, SC 1.4.8 as a target).
+//   lineheight the computed line height of the text of a prose page is at least 1.5 times its font size in the English document, and 1.65 in the Thai one (SC 1.4.8 as a target).
 //   measure    no rendered line of Latin text in a prose page holds more than 80 characters (SC 1.4.8 as a target, never claimed as met). The line is read from the browser: each word of a text node is
 //              asked for its box, the boxes are grouped into lines by their top, and the characters of a line are its words and the spaces between them. The Thai document is MEASURED, never failed:
-//              Thai sets no spaces between words, so the WCAG character count does not transfer (W-I18N-14); its words are the ICU word segments (Intl.Segmenter, a dictionary), and what is recorded is the
+//              Thai sets no spaces between words, so the WCAG character count does not transfer; its words are the ICU word segments (Intl.Segmenter, a dictionary), and what is recorded is the
 //              column width in em of the Thai font size, and the characters per line, so a measure is taken from the rendered column and never borrowed from the Latin number.
 // And for every page, the other way: a page that declares data-job="default" does not carry the reading theme's color-scheme, so the theme has not leaked into it (that the default pages
 // render as they did is shown by comparing their screenshots, not by this check).
@@ -36,13 +36,13 @@
 //            fine: KW Mono's unicode-range keeps Thai out of it. LIMIT: the protocol reports faces per ELEMENT, not per character, so a Thai character shaped by a face the site ships but that
 //            lacks the glyph, in an element that also holds a face with Thai, is not seen; hidden text (the other language's document) is not read.
 // And for every page, in both languages, the header's keyboard and layout (the header specs C1 to C4; check names: skip, header, keys). Each starts from a fresh load in its language:
-//   skip     at rest the page's skip link (C1) is clipped away, not hidden, and its accessible name is the catalogue's shared.skip; the first Tab from a fresh load focuses it, inside the
+//   skip     at rest the page's skip link is clipped away, not hidden, and its accessible name is the catalogue's shared.skip; the first Tab from a fresh load focuses it, inside the
 //            viewport and unclipped; Enter on it moves focus to main#main; the other language's copy is display:none (out of the tab order). LIMIT: one viewport height (400 px), not every
 //            height. Its contrast is NOT read here: the focused link takes the body's own pair (--txt on --bg), which the contrast check reads on the prose pages only, so on the default pages
 //            the pair is named, not measured.
 //   header   at 320 CSS px the header's visible items sit on at most two rows (C3's trigger for the menu decision) and each is inside the viewport; each header link's visible text is in its
 //            accessible name (WCAG 2.5.3, Label in Name); no two header links share a name. LIMIT: the names are the page's aria-label or text, not the browser's full name computation.
-//   keys     Tab from a fresh load visits the skip link, the mark, Pricing, English and ไทย in that order (C4); Space and Enter on the other language move the html lang and the focus to the
+//   keys     Tab from a fresh load visits the skip link, the mark, Pricing, English and ไทย in that order; Space and Enter on the other language move the html lang and the focus to the
 //            same-language header button now shown, and leave the scroll position unchanged; the language already shown changes neither. LIMIT: the scroll is 200 px into the page, so a page shorter
 //            than 300 px fails as "cannot be read" rather than passing.
 //   lang-url each page names its own address as canonical and carries its alternates and og:locale; the 404 pages carry neither link.
@@ -76,7 +76,7 @@ export const ALL_CHECKS = ['reflow', 'images', 'zoom', 'csp', 'theme', 'contrast
 const READING_CHECKS = ['theme', 'contrast', 'lineheight', 'measure'];
 export const MAX_LATIN_CHARS = 80; // SC 1.4.8 (AAA), the target the reading theme holds itself to
 export const urlPathOf = file => (file === 'index.html' ? '/' : '/' + file.replace(/\.html$/, '').replace(/\/index$/, '/'));
-// One language per file: web/th/* is Thai, every other page English (ORDER 1017j, one language per URL).
+// One language per file: web/th/* is Thai, every other page English (one language per URL).
 const langOf = file => (file.startsWith('th/') ? 'th' : 'en');
 
 // ── page-side measurements, as functions whose source is sent to the page ────────────────────────────────────────
@@ -371,7 +371,7 @@ export function langUrlProblems(head, path, lang, file) {
 }
 // M5, measured: the English page is scrolled to its middle at the given width, the section at the top of the window is named, the other-language link is clicked, and the same
 // section, looked up on the page the click opens, must sit at the top of the window. Without the page script's fragment the browser opens the top of the page instead.
-// The one shape a section id can take: the slug of its heading (sectionIds, K-169). An id read from the page is code only through this pattern (CodeQL #65).
+// The one shape a section id can take: the slug of its heading (sectionIds). An id read from the page is code only through this pattern (CodeQL #65).
 const SECTION_ID = /^[a-z0-9][a-z0-9-]*$/;
 // CodeQL #65: the id read from the page is data, and it never reaches page code as a string. Page code gets only the character codes of an id that the pattern admits
 // (String.fromCharCode of numbers), so no string sanitizer is in the flow. A regex test is a check, not a sanitizer CodeQL takes.
@@ -403,7 +403,7 @@ async function measureFragmentSwitch(page, origin, path, width) {
   const after = await page.evaluate(`(() => { const h = document.getElementById(String.fromCharCode(${codes})); return h ? h.getBoundingClientRect().top : null; })()`);
   return { id: before.id, after, vh: before.vh };
 }
-// K-179: a fragment landing, then the switch, in the browser. From `path#fragment` the language link is focused (the keyboard path) and activated (Enter is a click). The
+// A fragment landing, then the switch, in the browser. From `path#fragment` the language link is focused (the keyboard path) and activated (Enter is a click). The
 // other address must carry the same fragment. The numbers say why it does not: where the target sits, and how far the page can scroll.
 // `move` is a page expression run after the landing (the page grows, or the reader scrolls); `there` is then the last section heading above the top edge.
 async function measureFragmentLanding(page, origin, path, width, fragment, move) {
@@ -427,7 +427,7 @@ async function measureFragmentLanding(page, origin, path, width, fragment, move)
   await pause(200);
   return { before, there, hash: await page.evaluate('location.hash') };
 }
-// K-181: a keyboard switch from `path#compare-title` writes the section into the link; Back restores that page, and a POINTER switch at the top (a real mouse press, detail 1)
+// A keyboard switch from `path#compare-title` writes the section into the link; Back restores that page, and a POINTER switch at the top (a real mouse press, detail 1)
 // must open the other language at its top. A stale href from the first switch would open the section instead: the check reads the address the pointer switch opens.
 const waitPathname = async (page, want) => { let now = null; for (let i = 0; i < 60 && now !== want; i++) { await pause(150); now = await page.evaluate('location.pathname'); } return now === want; };
 async function measureBackAfterSwitch(page, origin, path, width) {
@@ -454,7 +454,7 @@ async function measureBackAfterSwitch(page, origin, path, width) {
   await pause(200);
   return { hash: await page.evaluate('location.hash'), restored };
 }
-// C180-2 (K-181): the pageshow reset. A persisted pageshow must strip the links' fragments, and the remembered section must become the page's own hash (none here), so a
+// The pageshow reset. A persisted pageshow must strip the links' fragments, and the remembered section must become the page's own hash (none here), so a
 // keyboard activation at the top adds no fragment. Both are read from the link itself. Red: the reset removed in a scratch copy of web/ (its persisted test disabled).
 async function measurePageshowReset(page, origin, path, width) {
   await page.setViewport(width, 800);
@@ -615,7 +615,7 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
             const th = await page.evaluate(`(${measureTheme})()`);
             const stag = { ...tag, scheme };
             const wantBg = scheme === 'light' ? READING.light.bg : READING.dark.bg;
-            // the theme is a property of the page's file, measured in that file's own language (one language per file, ORDER 1017j)
+            // the theme is a property of the page's file, measured in that file's own language (one language per file)
             if (checks.includes('theme')) {
               measured.push({ ...stag, check: 'theme', job: th.job, image: th.image, color: th.color, colorScheme: th.scheme });
               if (th.job === 'prose') {

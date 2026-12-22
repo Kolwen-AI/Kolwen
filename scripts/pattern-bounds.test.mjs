@@ -1,4 +1,4 @@
-// Tests for the matching and expansion on repository-controlled text (K-16): the `_headers` path patterns (scripts/lib/headers-file.mjs patternMatches), the `var()` expansion of the
+// Tests for the matching and expansion on repository-controlled text: the `_headers` path patterns (scripts/lib/headers-file.mjs patternMatches), the `var()` expansion of the
 // type lint (scripts/lib/type-lint.mjs, reached through fontSizeProblems), and the strip of injected scripts (scripts/lib/injected-strip.mjs stripEdge, used by post-deploy-check).
 // Each pathological witness runs in a child with a heap cap and a kill timeout: a matcher that goes super-linear is killed, and the test fails. Their bounds are time only: the
 // matchers are not instrumented to count steps, so a wall-clock kill is the only observable, and the bound (30 s) is far above what a linear run takes. The equivalence tests compare
@@ -18,7 +18,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const url = rel => pathToFileURL(join(ROOT, ...rel)).href;
 const HEAP_MB = 256, KILL_MS = 30000;
 
-// The matcher and the injected-script pattern as they stood before K-16, verbatim: the reference for the equivalence tests.
+// The matcher and the injected-script pattern as they stood before the fix, verbatim: the reference for the equivalence tests.
 function legacyPatternMatches(pattern, path) {
   const re = pattern.split(/(\*|:[A-Za-z]\w*)/).map(part => (part === '*' ? '.*' : /^:[A-Za-z]/.test(part) ? '[^/]+' : part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('');
   return new RegExp('^' + re + '$').test(path);
@@ -42,14 +42,14 @@ function inChild(body, env = {}, heapMb = HEAP_MB) {
 const PATTERNS = ['/*', '/fonts/thai/*.woff2', '/blog/:slug', '/index.html', '/*.svg', '/a/*/b/*', ':x', '*', '/', '', '/:a/:b', '/a*c', '/a/*', '/*/*/*', '/x/:y/*.css', '/a?b', '/a/*/:b'];
 const PATHS = ['/', '/fonts/thai/kw.0123.woff2', '/fonts/thai/OFL.txt', '/blog/x', '/blog/x/y', '/indexxhtml', '/index.html', '/favicon.svg', '/a/b/c/d/b/e', 'x', 'a\nb', 'a\rb', 'a\u2028b', 'a\u2029b', 'a b', '/a/c', '/abc', '/a/q/r', '', '/a/b', '/x/yy/q.css', '/a?b', '/a/bc/d/c', '/a/b/'];
 
-test('K-16 (1) a pattern of many splats against a path it does not match is matched in time linear in the path', () => {
+test('a pattern of many splats against a path it does not match is matched in time linear in the path', () => {
   // the path holds the pattern's last character, so the old matcher's search goes on; it backtracks through every way twenty `.*` can split the path and never finishes
   const out = inChild(`import { patternMatches } from ${JSON.stringify(url(['scripts', 'lib', 'headers-file.mjs']))};
 console.log('OK ' + patternMatches(process.env.PAT, process.env.PATH_IN));`, { PAT: '/' + '*/'.repeat(20) + 'x', PATH_IN: '/' + 'a/'.repeat(40) + 'x/' });
   assert.equal(out, 'OK false');
 });
 
-test('K-16 (2) the path matcher keeps the results of the old matcher on a grid of patterns and paths, the dot, the placeholder and the splat included', () => {
+test('the path matcher keeps the results of the old matcher on a grid of patterns and paths, the dot, the placeholder and the splat included', () => {
   for (const p of PATTERNS) for (const path of PATHS) assert.equal(patternMatches(p, path), legacyPatternMatches(p, path), JSON.stringify([p, path]));
 });
 
@@ -60,14 +60,14 @@ function fanOutCss(levels, width) {
   return css + `}p{font-size:var(--d${levels})}`;
 }
 
-test('K-16 (3) a chain of custom properties that each name the previous one many times expands in time linear in its size', () => {
+test('a chain of custom properties that each name the previous one many times expands in time linear in its size', () => {
   const out = inChild(`import { fontSizeProblems } from ${JSON.stringify(url(['scripts', 'lib', 'type-lint.mjs']))};
 const problems = fontSizeProblems([process.env.CSS]);
 console.log('OK ' + problems.some(p => /passed 65536 characters and was cut/.test(p.why)));`, { CSS: fanOutCss(12, 20) });
   assert.equal(out, 'OK true', 'the lint completes, and names the expansion it cut at its character bound');
 });
 
-test('K-16 (4) the expansion keeps the results of the old expansion on the chains and fallbacks it judges today', () => {
+test('the expansion keeps the results of the old expansion on the chains and fallbacks it judges today', () => {
   const css = [
     [':root{--a:1rem}p{font-size:var(--a)}', []],
     [':root{--a:1rem;--b:var(--a);--c:var(--b)}p{font-size:var(--c)}', []],
@@ -79,8 +79,8 @@ test('K-16 (4) the expansion keeps the results of the old expansion on the chain
   for (const [text, whys] of css) assert.deepEqual(fontSizeProblems([text]).map(p => p.why), whys, text);
 });
 
-// The injected-script strip: K-16's bounded scan, against the old pattern on fixtures and on random strings built from its tokens.
-test('K-16 (5) the strip of injected scripts keeps the results of the old pattern, fixed point included', async () => {
+// The injected-script strip: the bounded scan, against the old pattern on fixtures and on random strings built from its tokens.
+test('the strip of injected scripts keeps the results of the old pattern, fixed point included', async () => {
   const { stripEdge } = await import(url(['scripts', 'lib', 'injected-strip.mjs']));
   const fixtures = ['<script src="/cdn-cgi/x.js"></script><p>a</p>', '<script>var a=1</script>', '<scripts>/cdn-cgi/</scripts>', '<script>__CF$cv$params</script>x<script type="a">/cdn-cgi/</script>y',
     '<script><script>/cdn-cgi/</script>', '<scr<script>/cdn-cgi/</script>ipt>'];
@@ -95,7 +95,7 @@ test('K-16 (5) the strip of injected scripts keeps the results of the old patter
   }
 });
 
-test('K-16 (6) a page of many unclosed script openers is stripped in time linear in its size', () => {
+test('a page of many unclosed script openers is stripped in time linear in its size', () => {
   // the old pattern scans to the end of the page from every opener: quadratic in the openers, and the fixed point repeats it
   const out = inChild(`import { stripEdge } from ${JSON.stringify(url(['scripts', 'lib', 'injected-strip.mjs']))};
 const t = '<script>'.repeat(60000) + '</script>';
@@ -135,7 +135,7 @@ console.log('OK ' + problems.some(p => /the custom-property memo passed 4194304 
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('K-24 many aliases of a definition with many unresolved names are cut once the memo counts their missing-name lists, and the lint says so', () => {
+test('many aliases of a definition with many unresolved names are cut once the memo counts their missing-name lists, and the lint says so', () => {
   // --base holds 4000 unresolved names; 200 aliases each name it, and each alias keeps its own copy of the 4000 names: values stay empty, so only the names can fill the memo
   const names = Array.from({ length: 4000 }, (_, i) => `var(--u${i})`).join(' ');
   const defs = [`--base:${names}`], uses = [];
@@ -153,7 +153,7 @@ console.log('OK ' + problems.some(p => /the custom-property memo passed 4194304 
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('K-25 one definition naming 200 unresolved names, used by 500 declarations, reports each missing name once', () => {
+test('one definition naming 200 unresolved names, used by 500 declarations, reports each missing name once', () => {
   // --base names 200 unresolved names and 500 font-size declarations use it. Each name is one missing name, reported once per run, so each of the 200 appears in the problems exactly once: a name that is dropped, or reported twice, fails
   const names = Array.from({ length: 200 }, (_, i) => 'var(--u' + i + ')').join(' ');
   const defs = ['--base:' + names], uses = [];

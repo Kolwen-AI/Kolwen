@@ -7,9 +7,9 @@
 // read yet (the first one is the price data file, design note section 3d), and a brace that is not markup is a problem.
 // An EMPTY value says "this language's document has no such element" (the Thai home page has no sub line); it is allowed only where no slot of a template renders it (page-template.mjs).
 //
-// WHAT THIS FILE CHECKS (catalogueProblems), on the bytes of the files so a planted BOM or bad UTF-8 is seen: the file name is a valid BCP 47 tag (C-I18N-03); UTF-8 with no BOM (C-I18N-01);
-// valid JSON with no repeated key; keys and values of the shape above; no U+0E4D U+0E32 pair, no U+FFFD, no U+FEFF, no control character (C-I18N-06); no plain space before the Thai repetition
-// mark (W-I18N-12); markup balanced, known and the same in every language; the same key set in every language, both directions (C-I18N-17); and the names that do not translate (the brand, the
+// WHAT THIS FILE CHECKS (catalogueProblems), on the bytes of the files so a planted BOM or bad UTF-8 is seen: the file name is a valid BCP 47 tag; UTF-8 with no BOM;
+// valid JSON with no repeated key; keys and values of the shape above; no U+0E4D U+0E32 pair, no U+FFFD, no U+FEFF, no control character; no plain space before the Thai repetition
+// mark; markup balanced, known and the same in every language; the same key set in every language, both directions; and the names that do not translate (the brand, the
 // two language names, the product names) equal in every language. Limits, stated: Suppress-Script is checked against the small table below, not the whole IANA registry (a language that is not
 // in it is not checked); the Thai text is judged for the two rules above and no other typography.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -47,7 +47,7 @@ export const escText = s => s.replace(/[&<>"']/g, c => ENT[c]);
 export const escAttr = s => s.replace(/[&<>"']/g, c => ENT[c]);
 
 // ── BCP 47 ──────────────────────────────────────────────────────────────────────────────────────
-// null when the tag is a valid BCP 47 tag in canonical form with no redundant script, otherwise the reason (C-I18N-03).
+// null when the tag is a valid BCP 47 tag in canonical form with no redundant script, otherwise the reason.
 export function bcp47Problem(tag) {
   if (typeof tag !== 'string' || tag === '') return 'is empty';
   let canon;

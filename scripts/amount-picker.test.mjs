@@ -363,7 +363,7 @@ test('with the EU line switch on, the built top-up page carries the EU line text
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// Item 2 (R1): the picker script of the BUILT switch-on page runs in node:vm against a minimal document stub.
+// The picker script of the BUILT switch-on page runs in node:vm against a minimal document stub.
 // The stub holds only what the script touches: the form, the radios, the field, the elements the script creates, and the replacement of the picker section by the review section.
 function pickerDom(radioValue, fieldValue) {
   const doc = { byId: {}, inserted: [], replaced: [], focused: null };
@@ -490,7 +490,7 @@ test('the vm harness fails on a broken embedding: a picker script that lost its 
   assert.throws(() => submit(runPicker(broken, pickerDom('other', '19'))), e => e.name === 'ReferenceError');
 });
 
-// Item 2 (R1): the review the buyer sees is the served script's review, so the EU line and the expiry line are checked there, on real builds.
+// The review the buyer sees is the served script's review, so the EU line and the expiry line are checked there, on real builds.
 const reviewLines = review => allUnder(review).filter(e => e.tag === 'li').map(e => e.textContent);
 const reviewEuLines = review => allUnder(review).filter(e => e.tag === 'p' && e.className === 'eu-line');
 

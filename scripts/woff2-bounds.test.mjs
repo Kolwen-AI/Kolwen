@@ -1,4 +1,4 @@
-// Tests for the WOFF2 reader (scripts/lib/woff2-cmap.mjs) on crafted fonts (K-15): a reader that trusts a font's own sizes inflates what it is not asked to, maps code points
+// Tests for the WOFF2 reader (scripts/lib/woff2-cmap.mjs) on crafted fonts: a reader that trusts a font's own sizes inflates what it is not asked to, maps code points
 // past Unicode, and holds more name bytes than a name table should. Each witness runs the reader in a child process with a heap cap and a kill timeout: a reader that runs away
 // is killed and the test fails, instead of hanging the runner. The refusal is one line and exit 3. Run: node --test scripts/woff2-bounds.test.mjs
 import test from 'node:test';
@@ -89,33 +89,33 @@ function refuses(call, font, pattern, why) {
   assert.equal(r.stdout, r.stdout.split(String.fromCharCode(10))[0] + String.fromCharCode(10), why + ': one line, nothing after it: ' + JSON.stringify(r.stdout));
 }
 
-test('K-15 (1) a table that runs past the bytes its brotli stream inflates to is refused, not read short', () => {
+test('a table that runs past the bytes its brotli stream inflates to is refused, not read short', () => {
   const font = woff2({ tables: [{ tag: 'cmap', data: cmapWithGroups([[0x41, 0x41, 1]]) }], lengths: [5000] });
   refuses('m.woff2Cmap(b)', font, /^ERR woff2: table "cmap" runs past/, 'a declared 5000-byte cmap over a shorter stream');
 });
 
-test('K-15 (2) a brotli stream that inflates past the sizes its directory declares is refused before it is allocated', () => {
+test('a brotli stream that inflates past the sizes its directory declares is refused before it is allocated', () => {
   const font = woff2({ tables: [{ tag: 'cmap', data: cmapWithGroups([[0x41, 0x41, 1]]) }], lengths: [16], payload: Buffer.alloc(8 * 1024 * 1024) });
   refuses('m.woff2Cmap(b)', font, /^ERR woff2: the brotli stream does not decode to the sizes/, 'an 8 MiB stream under a 16-byte directory');
 });
 
-test('K-15 (3) a format 12 group that ends past U+10FFFF is refused', () => {
+test('a format 12 group that ends past U+10FFFF is refused', () => {
   const font = woff2({ tables: [{ tag: 'cmap', data: cmapWithGroups([[0, 0xffffffff, 1]]) }] });
   refuses('m.woff2Cmap(b)', font, /^ERR woff2: a format 12 cmap group runs from 0 to 4294967295/, 'a group ending at 2^32 - 1');
 });
 
-test('K-15 (4) a format 12 group that starts after it ends is refused', () => {
+test('a format 12 group that starts after it ends is refused', () => {
   const font = woff2({ tables: [{ tag: 'cmap', data: cmapWithGroups([[0x100, 0x10, 1]]) }] });
   refuses('m.woff2Cmap(b)', font, /^ERR woff2: a format 12 cmap group runs from 256 to 16/, 'a group from 256 back to 16');
 });
 
-test('K-15 (5) the code points a cmap visits are bounded in total across its subtables', () => {
+test('the code points a cmap visits are bounded in total across its subtables', () => {
   // nine groups of the whole range: 9 * 1114112 visits, past the bound of eight Unicode ranges
   const font = woff2({ tables: [{ tag: 'cmap', data: cmapWithGroups(Array.from({ length: 9 }, () => [0, 0x10ffff, 1])) }] });
   refuses('m.woff2Cmap(b)', font, /^ERR woff2: the cmap visits more code points/, 'nine whole-range groups');
 });
 
-test('K-15 (6) a name table whose records hold more bytes than the bound is refused', () => {
+test('a name table whose records hold more bytes than the bound is refused', () => {
   const font = woff2({ tables: [{ tag: 'name', data: nameWithRecords(17) }] });
   refuses('m.woff2Names(b)', font, /^ERR woff2: the name records hold more than/, 'seventeen records of 65534 bytes');
 });

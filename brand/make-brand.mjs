@@ -10,13 +10,13 @@ import { strict as assert } from 'node:assert';
 const OUT = dirname(fileURLToPath(import.meta.url));
 mkdirSync(OUT, { recursive: true });
 
-// LWK-139 — A DUPLICATE KEEPS ONE PLACE. Three files under web/ are the same bytes as three
+// A DUPLICATE KEEPS ONE PLACE. Three files under web/ are the same bytes as three
 // brand assets, and they used to be hand copies: a second book. They are now written HERE, by
 // the one writer that already owns the mark's geometry, so the copy cannot drift because nobody
 // writes it by hand. `brand/kolwen-icon.svg` is the BOOK for the favicon; web/favicon.svg is
 // derived from the same call, not copied from the file.
 const WEB_OUT = `${OUT}/../web`;
-mkdirSync(WEB_OUT, { recursive: true });   // reviewer, LWK-139: a build tool owns every path it writes
+mkdirSync(WEB_OUT, { recursive: true });   // A build tool owns every path it writes
 
 // Framed so the mark fills 83% of its box - Material's 20-of-24dp live area.
 const BARS = [
@@ -60,7 +60,7 @@ writeFileSync(`${OUT}/kolwen-mark-onlight.svg`, svg(AMBER_LIGHT_GROUND, null));
 writeFileSync(`${OUT}/kolwen-mark-mono.svg`,    svg('currentColor', null));
 const ICON_SVG = svg(AMBER_DARK_GROUND, CHARCOAL);
 writeFileSync(`${OUT}/kolwen-icon.svg`,         ICON_SVG);
-writeFileSync(`${WEB_OUT}/favicon.svg`,         ICON_SVG);   // LWK-139: derived, never copied
+writeFileSync(`${WEB_OUT}/favicon.svg`,         ICON_SVG);   // Derived, never copied
 
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 
@@ -82,7 +82,7 @@ function png(size, fg, bg, bars = BARS) {
       }
       const a = hits / (SS * SS);
       const i = row + 1 + x * 4;
-      // LWK-168: PNG alpha is STRAIGHT (the spec's model): the colour channels hold the ink's own
+      // PNG alpha is STRAIGHT (the spec's model): the colour channels hold the ink's own
       // colour and coverage lives in alpha alone. With no ground (`bg` null) this used to write
       // the ink already multiplied by its coverage AND put the coverage in alpha, so a compositor
       // applied it a second time and every anti-aliased edge came out darker than the ink. With a
@@ -149,7 +149,7 @@ for (const [name, size, fg, bg, bars] of [
 ]) {
   const buf = png(size, fg, bg, bars);
   writeFileSync(`${OUT}/${name}`, buf);
-  // LWK-139: the two web/ PNGs are the SAME buffer, written once from the same call. A hand
+  // The two web/ PNGs are the SAME buffer, written once from the same call. A hand
   // copy would be a second book; this is one writer with two destinations.
   const webName = WEB_COPIES[name];
   if (webName) { writeFileSync(`${WEB_OUT}/${webName}`, buf); }

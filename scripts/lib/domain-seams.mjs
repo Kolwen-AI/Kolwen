@@ -1,4 +1,4 @@
-// The domain seams (BB-197 item 7): what keeps a group of pages able to move to its own host later. Today the map holds one group, the company site at kolwen.com.
+// The domain seams: what keeps a group of pages able to move to its own host later. Today the map holds one group, the company site at kolwen.com.
 // Nothing here buys a domain or moves a page. web-src/seams.json is the map; surface-check rule 20 runs `seamProblems` on a snapshot of the tree, and
 // scripts/domain-seams.test.mjs proves each seam with a planted defect, using neutral fixture groups on reserved .invalid hosts. Zero dependencies; every function is pure over a
 // snapshot, so a test can plant a defect in memory.
@@ -217,7 +217,7 @@ const GAP = '(?:\\s|' + BLOCK_COMMENT + '|\\/\\/[^' + LINE_END + ']*[' + LINE_EN
 const GAP_SAME_LINE = '(?:[ \\t]|\\/\\*(?:[^*' + LINE_END + ']|\\*(?!\\/))*\\*\\/)*'; // no line break: JavaScript allows none before a postfix ++ or --
 // One letter of a word as itself or as an escape: \uXXXX and \u{X...} in an identifier, and \xXX and the legacy octal \NNN too in a string (a classic inline script is sloppy mode, which accepts it). The
 // word is lower-case ASCII, so every letter's octal code has exactly three digits, no leading zero: one more literal alternative, disjoint from the others, so the pattern stays linear.
-// INSPECT L-3 (1017j) closes the last two string forms: an identity escape (a backslash before a letter that is no escape character yields the letter, in sloppy and strict mode alike; the letters of
+// The last two string forms are closed here: an identity escape (a backslash before a letter that is no escape character yields the letter, in sloppy and strict mode alike; the letters of
 // `cookie` are none of b f n r t v u x 0-9, so each is its own alternative, disjoint from the others by the character after the backslash) and a LINE CONTINUATION (a backslash and a line break
 // yield nothing) at either end of the key and between any two letters. A continuation starts with a backslash too, but a line break follows it where every letter alternative has a letter, a digit, u or
 // x, so no position has two ways to match and the pattern stays linear (timed in the stress test of scripts/domain-seams.test.mjs).
@@ -262,7 +262,7 @@ function codeCookieUses(code, sets, domains) {
   if (ASSIGN_COOKIE.test(code)) sets.push('writes document.cookie');
   if (DOMAIN_OPTION.test(code)) domains.push(1);
 }
-// INSPECT L-4 (1017j): the patterns above skip a block comment by scanning from its opener to the next end marker, so a text of many openers with no marker near them costs the square of their count (at the
+// The patterns above skip a block comment by scanning from its opener to the next end marker, so a text of many openers with no marker near them costs the square of their count (at the
 // base commit `document[/*x` repeated: 1,000 times 109 ms, 4,000 times 1,803 ms). The bound that keeps the check linear: the SPAN of a text is the sum, over every `/*`, of its distance to the next `*/`
 // (or to the end of the text when none follows), found in one pass with a pointer that never moves back. A real file has each opener close to its own end marker, so its span is about its length; a text
 // whose span passes max(SPAN_FACTOR x its length, SPAN_FLOOR) is not read and is a FINDING (fail loud, never quiet), so the work the patterns can be given is bounded by that number.
