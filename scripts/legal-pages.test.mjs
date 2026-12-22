@@ -1264,6 +1264,8 @@ const varIn = (text, name) => { const m = new RegExp('--' + name + ':(#[0-9a-fA-
 // text colour, the body's own pair (--txt on --bg, C1 spec item 6). Only a rule whose selector is .skip (or .skip:focus-visible) may set those two values. Every other header rule is
 // held to inherit for its colour, and to transparent, inherit or none for its background.
 const SKIP_SELECTOR = /^\.skip(:focus-visible)?$/;
+// The one other background: the footer box's strip of layered rock. It sits in the box's own top padding, above the text, and sets no colour.
+const STRIP = 'url(/footer-strata.svg) 50% 0/max(100%,2400px) auto no-repeat';
 function headerColourViolations(css) {
   const out = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -1272,7 +1274,8 @@ function headerColourViolations(css) {
       const prop = d[1], value = d[2];
       const plain = prop === 'color' ? value === 'inherit' : ['transparent', 'inherit', 'none'].includes(value);
       const skipOwn = SKIP_SELECTOR.test(selector) && (prop === 'color' ? value === 'var(--txt)' : value === 'var(--bg)');
-      if (!plain && !skipOwn) out.push(selector + ' sets ' + prop + ':' + value);
+      const strip = selector === '.site-footer' && prop === 'background' && value === STRIP;
+      if (!plain && !skipOwn && !strip) out.push(selector + ' sets ' + prop + ':' + value);
     }
   }
   return out;
@@ -1287,6 +1290,8 @@ test('the footer and header css have no opacity and no hover colour, so no text 
 test('the colour check is not vacuous: a header rule that sets a colour, or a skip rule with another colour, is a violation', () => {
   assert.deepEqual(headerColourViolations(HEADER_CSS + '\n.site-header nav{color:var(--txt)}'), ['.site-header nav sets color:var(--txt)']);
   assert.deepEqual(headerColourViolations(HEADER_CSS + '\n.skip{color:var(--quiet)}'), ['.skip sets color:var(--quiet)']);
+  assert.deepEqual(headerColourViolations('.site-footer a{background:' + STRIP + '}'), ['.site-footer a sets background:' + STRIP]);
+  assert.deepEqual(headerColourViolations('.site-footer{background:var(--bg)}'), ['.site-footer sets background:var(--bg)']);
 });
 
 test('every footer text colour measures at least 4.5:1 on every page background (dark pages with the brightest gradient point, the 404 page in both colour schemes)', () => {
