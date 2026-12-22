@@ -1,4 +1,4 @@
-// The one reader of a file a CI check reads by a path it was given (K-19): page-weight reads a page's assets, sitemap-lastmod reads the
+// The one reader of a file a CI check reads by a path it was given: page-weight reads a page's assets, sitemap-lastmod reads the
 // pages its record names. A path is resolved to its real location first. A real location outside the root is refused; a file that is
 // not a regular file, or is over the read cap, is refused before it is read. Callers key a visited set on `file`, the real path, so one
 // file reached under two URLs (a directory alias) is read once.

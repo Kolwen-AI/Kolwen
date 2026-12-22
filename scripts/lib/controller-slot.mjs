@@ -1,4 +1,4 @@
-// The controller name slot: the privacy page, and no other page, names the data controller (the brand Kolwen together with the owner's own name; owner card BB-214 (a)).
+// The controller name slot: the privacy page, and no other page, names the data controller (the brand Kolwen together with the owner's own name, approved by the owner).
 //
 // ONE SOURCE. The name is read from legal/controller.json, a record of exactly two keys: { "schema": 1, "name": "" }. It is a file of its own and not a field of legal/legal-state.json, because that record's
 // rail (scripts/lib/legal-state.mjs) holds state and dates only, no owner identifier. The slot is the token {{controller-name}}; PRIVACY.md carries it where the name belongs, and the build puts the name in

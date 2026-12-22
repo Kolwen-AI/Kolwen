@@ -1,4 +1,4 @@
-// The domain seams (BB-197 item 7): what keeps a group of pages able to move to its own host later. Today the map holds one group, the company site at kolwen.com.
+// The domain seams : what keeps a group of pages able to move to its own host later. Today the map holds one group, the company site at kolwen.com.
 // Nothing here buys a domain or moves a page. web-src/seams.json is the map; surface-check rule 20 runs `seamProblems` on a snapshot of the tree, and
 // scripts/domain-seams.test.mjs proves each seam with a planted defect, using neutral fixture groups on reserved .invalid hosts. Zero dependencies; every function is pure over a
 // snapshot, so a test can plant a defect in memory.
