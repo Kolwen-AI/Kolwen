@@ -166,7 +166,7 @@ foreach ($path in $names) {
 }
 # The failure leg of rerequest.ps1. It copies the script and github-token.ps1 into a scratch folder, puts a stub after the param( line that shadows
 # Invoke-WebRequest with a function that throws, and runs the copy in a child with a fixture token. No request leaves the machine. A source with no param( line has
-# no place for the stub: the leg then starts no child (N2: fail closed).
+# no place for the stub: the leg then starts no child (it fails closed).
 function Invoke-RerequestLeg([string]$SourcePath, [string]$TokenLibrary) {
   $legDir = Join-Path ([IO.Path]::GetTempPath()) ('cli-surface-' + [guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $legDir | Out-Null
@@ -216,7 +216,7 @@ if (-not $isChild) {
   elseif ($rr.Out -notmatch 'FAIL rerequest: witness: simulated failed request') { Write-Output "FAIL rerequest.ps1: a failed request printed no FAIL line naming the failure"; $fails++ }
   else { Write-Output "PASS rerequest.ps1: a failed request prints a FAIL line and exits 1" }
 
-  # N2: a source with no param( line fails closed: the leg reports a problem and starts no child.
+  # A source with no param( line fails closed: the leg reports a problem and starts no child.
   $anchorDir = Join-Path ([IO.Path]::GetTempPath()) ('cli-surface-anchor-' + [guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $anchorDir | Out-Null
   try {
@@ -229,12 +229,12 @@ if (-not $isChild) {
   }
   finally { Remove-Item -LiteralPath $anchorDir -Recurse -Force }
 
-  # N1: a copy of the tools with a second, contrary $ErrorActionPreference line in joblog.ps1 must fail the mode check.
+  # A copy of the tools with a second, contrary $ErrorActionPreference line in joblog.ps1 must fail the mode check.
   $n1 = Invoke-MutantRun 'joblog.ps1' { param($l) @($l) + @('$ErrorActionPreference = ''Continue'' # a contrary second mode line, late in the file') }
   if ($n1.Code -eq 1 -and $n1.Out -match 'FAIL joblog\.ps1: more than one \$ErrorActionPreference') { Write-Output "PASS joblog.ps1 mutant: a second, contrary error-mode line fails the mode check" }
   else { Write-Output "FAIL joblog.ps1 mutant: a second, contrary error-mode line passed the mode check (exit $($n1.Code))"; $fails++ }
 
-  # N3: a network call after the last catch, and one before the first try, must each fail the try check with the call's line.
+  # A network call after the last catch, and one before the first try, must each fail the try check with the call's line.
   $n3a = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$z = Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1"') }
   if ($n3a.Code -eq 1 -and $n3a.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant: a request after the catch fails the try check" }
   else { Write-Output "FAIL qa-body.ps1 mutant: a request after the catch was not flagged as outside the try block (exit $($n3a.Code))"; $fails++ }
@@ -318,7 +318,7 @@ if (-not $isChild) {
   Invoke-DeadlinePlant 'D13 a module-qualified irm, no deadline' 'try { $z = Microsoft.PowerShell.Utility\irm -Uri $u } catch { }' $true
   Invoke-DeadlinePlant 'D14 the full name Invoke-WebRequest, no deadline' 'try { $z = Invoke-WebRequest -Uri $u } catch { }' $true
   Invoke-DeadlinePlant 'D15 a splatted call with no explicit deadline (a stated false red)' 'try { $z = irm @p } catch { }' $true
-  # N2: a literal 0 is the default of the 5.1 cmdlets, which means no time-out, so it is no deadline; a literal below 1 is the same; a variable is accepted (a stated limit).
+  # A literal 0 is the default of the 5.1 cmdlets, which means no time-out, so it is no deadline; a literal below 1 is the same; a variable is accepted (a stated limit).
   Invoke-DeadlinePlant 'N2a -TimeoutSec 0 is no deadline' 'try { $z = irm -Uri $u -TimeoutSec 0 } catch { }' $true
   Invoke-DeadlinePlant 'N2b -TimeoutSec:0 is no deadline' 'try { $z = irm -Uri $u -TimeoutSec:0 } catch { }' $true
   Invoke-DeadlinePlant 'N2c -TimeoutSec -1 is no deadline' 'try { $z = irm -Uri $u -TimeoutSec -1 } catch { }' $true
@@ -357,7 +357,7 @@ if (-not $isChild) {
   if ($n4.Out -match 'SKIPPED') { Write-Output "PASS child summary names the skipped legs" }
   else { Write-Output "FAIL child summary names no skipped legs (a skipped leg would read as a pass)"; $fails++ }
 }
-if ($isChild) { Write-Output 'SKIPPED in a mutant child (-MutantChild): the re-request leg, the anchor leg and the two mutant legs; this run checks the per-file rules only' }
+if ($isChild) { Write-Output 'SKIPPED in a mutant child (-MutantChild): the rerequest leg, the anchor leg and the two mutant legs; this run checks the per-file rules only' }
 Write-Output "checked $($names.Count) tool file(s), $fails with a finding"
 if ($fails -gt 0) { exit 1 }
 Write-Output 'ALL PASS'

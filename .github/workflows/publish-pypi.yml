@@ -29,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15 # never run yet, so unmeasured: an upper guess
     environment: pypi
-    # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it
+    # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it.
     # Without `contents: read` here, `contents` is `none` inside this job and the gate's
     # two API calls (git/ref/tags, git/tags) cannot read the tag: the release path would fail on
     # its first real run. Do not "tidy" this back to id-token alone.

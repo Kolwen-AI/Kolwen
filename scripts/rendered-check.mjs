@@ -50,7 +50,7 @@
 //   fragment an address that names a section keeps it through the language link, on the terms and pricing pages.
 //   billing  on the pricing pages, the chosen period has a mark of its own, its group holds only the two periods, and a change moves nothing.
 //   large-text  on a narrow screen at 200% text: one footer column, no footer word cut, no page wider than the screen; and the footer's column counts.
-//   Not checked here (the header rules list them): the dark and light schemes for the header checks (default scheme only), the Tab after Enter into main, axe and the Nu checker, text spacing at 320 px, visual order after wrapping, the footer's language toggle, a throwing localStorage, and keyboard traps.
+//   Not checked here: the dark and light schemes for the header checks (default scheme only), the Tab after Enter into main, axe and the Nu checker, text spacing at 320 px, visual order after wrapping, the footer's language toggle, a throwing localStorage, and keyboard traps.
 // Usage: node scripts/rendered-check.mjs [--web <dir>] [--only reflow,zoom,csp,theme,contrast,lineheight,measure,glyphs,skip,header,keys,billing,large-text,focus] [--no-headers]
 import { isMainModule } from './lib/entry-guard.mjs'; // by real path: a run through a junction or a symlink still runs
 import { fileURLToPath } from 'node:url';
@@ -369,7 +369,7 @@ export function langUrlProblems(head, path, lang, file) {
   if (head.locale !== wantLocale) out.push(`og:locale is ${reportField(String(head.locale))}, not ${wantLocale}`);
   return out;
 }
-// Measured: the English page is scrolled to its middle at the given width, the section at the top of the window is named, the other-language link is clicked, and the same
+// The m5 check, measured: the English page is scrolled to its middle at the given width, the section at the top of the window is named, the other-language link is clicked, and the same
 // section, looked up on the page the click opens, must sit at the top of the window. Without the page script's fragment the browser opens the top of the page instead.
 // The one shape a section id can take: the slug of its heading (sectionIds). An id read from the page is code only through this pattern (CodeQL #65).
 const SECTION_ID = /^[a-z0-9][a-z0-9-]*$/;

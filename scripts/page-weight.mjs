@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The transfer-size budget : for each built page, the bytes of a cold load (the HTML plus every same-origin asset it loads, each counted as it is
+// The transfer-size budget: for each built page, the bytes of a cold load (the HTML plus every same-origin asset it loads, each counted as it is
 // served, compressed) and the number of requests, against a ceiling derived from the CURRENT HTTP Archive Web Almanac median home page.
 //
 //   node scripts/page-weight.mjs                 measure every page of web/ (subfolders too) and print one row per page; exit 1 when a page fails

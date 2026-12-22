@@ -973,7 +973,7 @@ const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 // Production kolwen.com must be indexable. Only the preview host says noindex, and it says it in a response
 // header (web/_headers, the absolute-URL rule on `*.previews.kolwen.com`), never in a page. So: no tracked production page
 // (the home page included) carries a robots `noindex` meta, and no `web/_headers` rule on a production path sets
-// an X-Robots-Tag with noindex. The reviewer's mutant I1 (a noindex meta on the home page) passed every gate
+// an X-Robots-Tag with noindex. The reviewer's mutant (a noindex meta on the home page) passed every gate
 // before this rule.
 //
 // What counts: a `<meta>` whose `name` is `robots` and whose `content` holds `noindex` or `none` (robots `none` means

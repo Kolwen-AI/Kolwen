@@ -48,7 +48,7 @@ The `/chat` unit builds its system prompt from this section. It is not advisory.
    in the user's language, never selected from a canned string. This pairs with the no-canned-
    refusal rule in `docs/NEVER-A-CLONE.md`.
 
-**This ships in the SAME unit as `/chat`**, alongside the cookie and privacy wording binds
+**This ships in the SAME unit as `/chat`**, alongside the cookie and privacy wording that is bound
 to that ship. One unit, or the page is lying about one of them for the length of the gap.
 
 ## Detection is per MESSAGE—BINDS AT SURFACE

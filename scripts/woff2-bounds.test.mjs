@@ -120,7 +120,7 @@ test('a name table whose records hold more bytes than the bound is refused', () 
   refuses('m.woff2Names(b)', font, /^ERR woff2: the name records hold more than/, 'seventeen records of 65534 bytes');
 });
 
-test('F-1 a font that declares a table past the fixed ceiling is refused before anything is inflated', () => {
+test('a font that declares a table past the fixed ceiling is refused before anything is inflated', () => {
   // a small font whose stream inflates to 256 MiB, declared as a 256 MiB cmap: the font's own declared size would allow it, so the fixed ceiling must refuse the declaration
   const size = 256 * 1024 * 1024;
   const font = woff2({ tables: [{ tag: 'cmap', data: cmapWithGroups([[0x41, 0x41, 1]]) }], lengths: [size], payload: Buffer.alloc(size), quality: 1 });

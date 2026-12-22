@@ -1604,7 +1604,7 @@ test('CodeQL #78: an id or language holding a quote, a backslash, a backquote or
   }
 });
 
-// Item (a), red first: the own-folder helper makes a folder, removes it, and refuses a folder it did not make.
+// Red first: the own-folder helper makes a folder, removes it, and refuses a folder it did not make.
 test('the own-folder helper makes a folder, removes that folder, and refuses one it did not make', async () => {
   const { makeOwnFolder, removeOwnFolder } = await import('./lib/temp-copy.mjs');
   const { mkdtempSync, mkdirSync, existsSync, rmSync } = await import('node:fs');

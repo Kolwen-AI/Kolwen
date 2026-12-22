@@ -45,7 +45,7 @@ not reproduced here, and no wording in this file should be treated as final.**
 
 ## Support opens an account only with recorded permission
 
-**PRELIMINARY: the wording below is counsel's draft not yet signed. Nothing in it is in force until it is signed.**
+**PRELIMINARY: the wording below is counsel's draft, not yet signed. Nothing in it is in force until it is signed.**
 
 > **Support opens an account only with your permission, recorded on the case.** A support seat, human or agent, answers from what you send in the case. It opens your account, usage or stored data only after you give permission for that case.
 > - **Who, where.** The account holder, in the case's own channel (the chat, or a reply from the account's address on the case thread), in plain words and by a clear act. Silence, an earlier case or a box ticked at sign-up is not permission.
@@ -54,7 +54,7 @@ not reproduced here, and no wording in this file should be treated as final.**
 > - **Withdrawal.** Any time, in the same channel and as easily as it was given. Access stops at once. We tell you what withdrawing means for the case. The record of what was opened stays.
 > - **Without permission.** Support sees only the case's own messages and answers from them. If that is not enough it says what it needs and why. You decide.
 
-Exceptions a law forces, a lawful order or legal duty and a danger to life, body or health, are counsel's open questions (section 2) and are not covered by this rule; a fraud or abuse investigation runs through the abuse process in `TERMS.md`, not the support seat.
+Exceptions a law forces, a lawful order or legal duty and a danger to life, body or health, are counsel's open questions and are not covered by this rule; a fraud or abuse investigation runs through the abuse process in `TERMS.md`, not the support seat.
 
 ## Account enforcement, appeals and the person behind the AI
 

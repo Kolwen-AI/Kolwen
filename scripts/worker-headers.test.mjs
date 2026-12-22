@@ -115,8 +115,8 @@ test('on kolwen.com and www.kolwen.com the Worker adds no X-Robots-Tag, and a ho
   assert.equal(lookalike.headers.get('x-robots-tag'), null);
 });
 
-// R-079: /subscribe refuses an oversized form body before it parses it, whether or not the request declares a length (the cap is worker/index.mjs MAX_SUBSCRIBE_BODY, 4096 bytes).
-test('R-079: /subscribe answers 413 to a form body over the cap, declared or streamed, and stores nothing', async () => {
+// /subscribe refuses an oversized form body before it parses it, whether or not the request declares a length (the cap is worker/index.mjs MAX_SUBSCRIBE_BODY, 4096 bytes).
+test('/subscribe answers 413 to a form body over the cap, declared or streamed, and stores nothing', async () => {
   const big = 'x'.repeat(10 * 1024);
   const stored = [];
   const on = { SUBSCRIBE: 'on', SUBSCRIBERS: { put: async (k, v) => { stored.push(k, v); }, delete: async () => {}, get: async () => null, list: async () => ({ keys: [] }) } };
