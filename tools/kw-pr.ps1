@@ -15,7 +15,7 @@ The head branch.
 The file whose text is the body.
 
 .EXAMPLE
-.\tools\kw-pr.ps1 -Title "Fix the rendered check" -Head kw289-cli -BodyFile body.md
+.\tools\kw-pr.ps1 -Title "Fix the rendered check" -Head fix/rendered-check -BodyFile body.md
 
 #>
 [CmdletBinding()]

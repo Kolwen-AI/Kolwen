@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { reportRuns, judge } from './ciwait.mjs';
 import { githubToken } from './github-token.mjs';
 
-// The token helper (C194b-1): the process environment first, the Windows User environment on Windows, and a plain error naming the variable.
+// The token helper: the process environment first, the Windows User environment on Windows, and a plain error naming the variable.
 test('githubToken returns the process environment value without a shell', () => {
   const saved = process.env.GITHUB_TOKEN;
   try {
