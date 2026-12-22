@@ -597,7 +597,7 @@ test('the real reader stays linear under the deeper frame chain, and its ratio i
   t.diagnostic(`real reader: ${incrementsOf(m)}`);
   assert.ok(growthLinear(m.a.work, m.m.work, m.b.work), 'real reader: scan work must grow linearly');
 });
-// The exec span of every regex the page's rules run over the page (the ticket's measure), counted on the real reader. MODE 'ticket' charges a failed search to the
+// The exec span of every regex the page's rules run over the page, counted on the real reader. MODE 'ticket' charges a failed search to the
 // end of the string; MODE 'sticky' charges a sticky (y) search only the characters its one attempt examines. `mutate`, when given, edits the copy first.
 const ruleSpanWork = (dir, unit, n, mode, mutate) => {
   const after = edit(dir, 'web/index.html', s => s.replace('</body>', unit.repeat(n) + '</body>'));
@@ -624,7 +624,7 @@ const ruleSpanWork = (dir, unit, n, mode, mutate) => {
 // A span the child printed: a positive safe integer. A child that ends without its line gives NaN, and NaN must never pass for a measured count (CodeRabbit #203).
 const measuredSpan = x => Number.isSafeInteger(x) && x > 0;
 const ruleSpanRun = (n, mode, mutate) => { const dir = surfaceCopy(); try { return ruleSpanWork(dir, '<link ', n, mode, mutate); } finally { rmSync(dir, { recursive: true, force: true }); } };
-// The sticky rules' span, counted as the engine walks it, grows linearly; the ticket's measure (a failed sticky search charged to the string's end) read 15 times for
+// The sticky rules' span, counted as the engine walks it, grows linearly; the other measure, MODE 'ticket' (a failed sticky search charged to the string's end), read 15 times for
 // 4 times the openers, and that was the instrument: a sticky search attempts one position (0.5 ms at both sizes, probe 2026-11-21), so the rules never walked the page.
 // The mutant below drops the sticky flag (each opener searches the page to its end) and must be refused by the same count.
 const mutateStickyDropped = dir => edit(dir, 'scripts/lib/page-claims.mjs', t => t.replace("re.flags.replace(/[gy]/g, '') + 'y');", "re.flags.replace(/[gy]/g, '') + 'g');"));

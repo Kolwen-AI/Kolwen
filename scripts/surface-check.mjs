@@ -396,7 +396,7 @@ if (existsSync('web/ic.json')) {
 }
 
 // ── 10. Every legal GAP in a legal draft carries its counsel-pending marker ──
-// The same rule, extended to TERMS.md. The draft privacy notice and the draft
+// Written for PRIVACY.md first, then extended to TERMS.md. The draft privacy notice and the draft
 // terms are published as DRAFTS precisely because clauses that need a lawyer carry a
 // `[pending legal review]` marker instead of an answer. The check every seat ran was a single-line
 // grep for that marker: it returned 5 against a real 6, because GAP 3's marker wraps across a line
@@ -450,7 +450,7 @@ const gapNote = gapNotes.length ? ' · ' + gapNotes.join(' · ') : '';
 // workflow with zero jobs is invalid to GitHub, so a file this reader parses to zero jobs is a
 // finding naming THAT file, never folded into one global note that a single parseable workflow
 // elsewhere would silence. `.yaml` is read alongside `.yml` — GitHub reads both, and a file
-// this reader never even opens cannot become an F1 finding either; the two cures are independent.
+// this reader never even opens cannot become that finding either; the two cures are independent.
 // The block scan skips blank and comment lines while looking for `contents:` and a `#`-led line is
 // never read as a real `uses: actions/checkout@` — a checker must not flag a document for its
 // OWN formatting choices, the exact class this room already hardened rule 10 against. `{}` reads as
