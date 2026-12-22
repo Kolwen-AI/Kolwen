@@ -95,60 +95,60 @@ for (const [label, c] of REFUSE) {
   });
 }
 
-// F1: an armed pull request is disarmed when the condition stops holding; only what this workflow armed.
-test('F1: armed by the workflow, then a person pushes: disarmed, not armed', () => {
+// An armed pull request is disarmed when the condition stops holding; only what this workflow armed.
+test('armed by the workflow, then a person pushes: disarmed, not armed', () => {
   assert.ok(disarmExpr, 'disarm step not found');
   const c = { ...base, actor: 'HetCreep', eco: '', names: '', upd: '', armedBy: GA };
   assert.equal(arms(jobExpr, armExpr, c), false);
   assert.equal(evaluate(disarmExpr, c), true);
 });
-test('F1: armed, then Dependabot re-pushes a major: disarmed', () => {
+test('armed, then Dependabot re-pushes a major: disarmed', () => {
   assert.ok(disarmExpr, 'disarm step not found');
   const c = { ...base, upd: 'version-update:semver-major', armedBy: GA };
   assert.equal(arms(jobExpr, armExpr, c), false);
   assert.equal(evaluate(disarmExpr, c), true);
 });
-test('F1: armed, still a valid bump: armed, never disarmed', () => {
+test('armed, still a valid bump: armed, never disarmed', () => {
   assert.ok(disarmExpr, 'disarm step not found');
   const c = { ...base, armedBy: GA };
   assert.equal(arms(jobExpr, armExpr, c), true);
   assert.equal(evaluate(disarmExpr, c), false);
 });
-test('F1: armed by the maintainer by hand: left alone', () => {
+test('armed by the maintainer by hand: left alone', () => {
   assert.ok(disarmExpr, 'disarm step not found');
   const c = { ...base, upd: 'version-update:semver-major', armedBy: 'HetCreep' };
   assert.equal(evaluate(disarmExpr, c), false);
 });
-test('F1: nothing armed: the disarm step is skipped', () => {
+test('nothing armed: the disarm step is skipped', () => {
   assert.ok(disarmExpr, 'disarm step not found');
   const c = { ...base, upd: 'version-update:semver-major', armedBy: null };
   assert.equal(evaluate(disarmExpr, c), false);
 });
-// N1: the disarm condition is the exact negation of the arming condition, and runs after a failed step too.
-test('N1: the disarm condition starts with !cancelled() and negates the arming condition', () => {
+// The disarm condition is the exact negation of the arming condition, and runs after a failed step too.
+test('the disarm condition starts with !cancelled() and negates the arming condition', () => {
   assert.ok(disarmExpr && armExpr, 'disarm or arming condition missing');
   assert.ok(disarmExpr.startsWith('!cancelled() && '), 'disarm condition does not start with !cancelled() && ');
   assert.ok(disarmExpr.endsWith('!(' + armExpr + ')'), 'disarm condition does not end with !( arming condition )');
 });
 
-// F2: the arming step pins the head it judged.
-test('F2: the arming step passes the event head through env and matches it', () => {
+// The arming step pins the head it judged.
+test('the arming step passes the event head through env and matches it', () => {
   assert.ok(ARM, 'arming step not found');
   assert.ok(ARM.includes('HEAD_SHA: ${{ github.event.pull_request.head.sha }}'), 'HEAD_SHA not set from the event head');
   assert.ok(ARM.includes('--match-head-commit "$HEAD_SHA"'), '--match-head-commit "$HEAD_SHA" not in the arming command');
 });
 
-// F6: exactly one line arms; it sits in the merge step; the trigger and the job permissions are pinned.
-test('F6: exactly one line arms, and it is in the arming step', () => {
+// Exactly one line arms; it sits in the merge step; the trigger and the job permissions are pinned.
+test('exactly one line arms, and it is in the arming step', () => {
   const arming = lines.filter(l => !l.trim().startsWith('#') && l.includes('gh pr merge') && !l.includes('--disable-auto'));
   assert.equal(arming.length, 1, `${arming.length} lines arm; expected 1`);
   assert.ok(ARM.includes(arming[0]), 'the arming line is not in the arming step');
 });
-test('F6: the trigger is pull_request', () => {
+test('the trigger is pull_request', () => {
   assert.ok(lines.some(l => l === 'on: pull_request'), 'trigger is not exactly on: pull_request');
   assert.equal(lines.some(l => /pull_request_target/.test(l)), false, 'pull_request_target found');
 });
-test('F6: the job permissions are exactly contents: write and pull-requests: write', () => {
+test('the job permissions are exactly contents: write and pull-requests: write', () => {
   const at = lines.findIndex(l => l === '    permissions:');
   assert.ok(at >= 0, 'job permissions block not found');
   const scopes = [];

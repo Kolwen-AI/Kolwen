@@ -1,4 +1,4 @@
-// Tests for the long cache of the font files (web-build rule W-PERF-02): the files carry a hash of their bytes in their names, fonts.css names exactly those files, web/_headers
+// Tests for the long cache of the font files: the files carry a hash of their bytes in their names, fonts.css names exactly those files, web/_headers
 // serves them `public, max-age=31536000, immutable` and nothing unhashed that way, and post-deploy-check asserts the header on a font url it reads from the live fonts.css.
 // Node builtins only. A test that needs a changed copy of the site works on a copy in a temp folder.
 import test from 'node:test';
@@ -65,7 +65,7 @@ test('web/_headers: every versioned font url gets exactly one Cache-Control rule
     assert.equal(hits[0].value, FONT_CACHE_CONTROL, url);
   }
   for (const path of ['/fonts/fonts.css', '/fonts/thai/OFL.txt', '/fonts/mono/OFL.txt']) assert.deepEqual(cache.filter(d => patternMatches(d.pattern, path)), [], path + ' keeps the platform default');
-  for (const r of rules.filter(r => r.headers.some(h => /immutable/i.test(h.value)))) assert.ok(manifestUrls().includes(r.pattern), 'immutable only on a named, hashed font file (K-175)');
+  for (const r of rules.filter(r => r.headers.some(h => /immutable/i.test(h.value)))) assert.ok(manifestUrls().includes(r.pattern), 'immutable only on a named, hashed font file');
 });
 
 test('fontCacheMiss accepts the long immutable value and names what is wrong with any other', () => {

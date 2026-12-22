@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Cuts the site's font files down to the glyphs the built pages render, and renames the family (web-build rule W-PERF-06).
+// Cuts the site's font files down to the glyphs the built pages render, and renames the family.
 //
 //   node scripts/font-subset.mjs --src <dir> --python <python> [--pythonpath <dir>]     cut every file named by web/fonts/fonts.css
 //   node scripts/font-subset.mjs --help                                                 this text

@@ -303,7 +303,7 @@ test('the test copy carries only the tracked files: an ignored file planted in t
   } finally { rmSync(root, { recursive: true, force: true }); if (sandbox) rmSync(sandbox, { recursive: true, force: true }); }
 });
 
-// Item A (red first): the Thai build's picker carries the Thai error text from the catalogue, not the English.
+// Red first: the Thai build's picker carries the Thai error text from the catalogue, not the English.
 const copyOf = lang => Object.fromEntries(TEXT_KEYS.map(k => [k, catalogueText(lang, k)]));
 const EN = copyOf('en');
 test('the Thai picker shows the Thai minimum error from the catalogue, never the English', () => {
@@ -314,7 +314,7 @@ test('the Thai picker shows the Thai minimum error from the catalogue, never the
   assert.doesNotMatch(html, /The minimum is/);
 });
 
-// Item B (red first): the page script is one inline script with no src and no network call, and it runs the lib's own parse rule and stub.
+// Red first: the page script is one inline script with no src and no network call, and it runs the lib's own parse rule and stub.
 test('the page script is an inline script with no src, no network call, no eval and no inline handler', () => {
   const script = pickerScriptHtml({ copy: EN, euOn: false });
   assert.ok(script.startsWith('<script>'));
@@ -343,7 +343,7 @@ test('with the page switch on, the built top-up page runs the picker script, eac
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// Item 1 (R3, red first): the unreviewed EU line text is in the page's data only while its switch is on.
+// Red first: the unreviewed EU line text is in the page's data only while its switch is on.
 const EU_TEXT = /full refund within 14 days/;
 test('with the EU line switch unset, the built top-up page source carries no EU line text', () => {
   const dir = copyTree();
@@ -514,7 +514,7 @@ test('with the EU line switch off, the served review has no EU line', () => {
   assert.equal(reviewEuLines(dom.doc.replaced[0].new).length, 0);
 });
 
-// Item 3 (R4, SC 3.3.1): Continue with nothing chosen says so, tied to the fieldset, and sets the error state.
+// SC 3.3.1: Continue with nothing chosen says so, tied to the fieldset, and sets the error state.
 test('Continue with nothing chosen shows the choice message, tied to the fieldset, with the error state', () => {
   const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom(null, '')));
   assert.equal(dom.fieldset.attrs['aria-invalid'], 'true');
@@ -551,7 +551,7 @@ test('Back moves focus to the choice that was made', () => {
   assert.equal(dom.doc.focused, dom.radios[1], 'focus is on the chosen preset');
 });
 
-// Item 4a (outside finding 1): a preset's label is its amount in whole dollars from the review's own formatter; no label is stored and no key is added.
+// A preset's label is its amount in whole dollars from the review's own formatter; no label is stored and no key is added.
 test('preset labels are the amount in whole dollars from the same formatter as the review, with no stored label', () => {
   assert.ok(PRESETS.every(pr => !('label' in pr)), 'no preset stores a label');
   const labels = PRESETS.map(pr => amountText(EN['topup.amount'], String(pr.minor)));
@@ -560,7 +560,7 @@ test('preset labels are the amount in whole dollars from the same formatter as t
   for (const l of labels) assert.ok(html.includes('> ' + l + '</label>'), 'the picker shows ' + l);
 });
 
-// Item 4b (outside finding 2, red first): a switch-off build removes exactly the two top-up files; a switch-off check fails while either exists.
+// Red first: a switch-off build removes exactly the two top-up files; a switch-off check fails while either exists.
 const TOPUP_FILES = ['web/top-up.html', 'web/th/top-up.html'];
 test('a switch-off build removes exactly the two top-up files, and the check fails while either is put back', () => {
   const dir = copyTree();
@@ -585,7 +585,7 @@ test('a switch-off build removes exactly the two top-up files, and the check fai
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// Item 4c (outside finding 3): the git children of these tests read no developer's global git config.
+// The git children of these tests read no developer's global git config.
 test('a git child under the test sandbox reads no global user.name from the developer profile', () => {
   const dir = mkdtempSync(join(tmpdir(), 'amount-picker-git-'));
   try {
@@ -596,7 +596,7 @@ test('a git child under the test sandbox reads no global user.name from the deve
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// L1 (red first): the sandbox also ignores the system git config, so a system file planted through GIT_CONFIG_SYSTEM is not read.
+// Red first: the sandbox also ignores the system git config, so a system file planted through GIT_CONFIG_SYSTEM is not read.
 test('a git child under the test sandbox reads no system git config', () => {
   const dir = mkdtempSync(join(tmpdir(), 'amount-picker-git-'));
   try {
@@ -610,7 +610,7 @@ test('a git child under the test sandbox reads no system git config', () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// L2: the EU-absence check and the review tests run on the Thai build too, with the Thai texts.
+// The EU-absence check and the review tests run on the Thai build too, with the Thai texts.
 const TH = copyOf('th');
 const thaiCache = new Map();
 const builtThai = (extra = { KOLWEN_TOPUP: '1' }) => {
@@ -650,7 +650,7 @@ test('the Thai review shows the Thai amount line and expiry line, and the EU lin
   assert.equal(eu[0].textContent, TH['topup.eu.line']);
 });
 
-// N1 (red first): a choice made after the empty-choice message clears the focus stop that message set.
+// Red first: a choice made after the empty-choice message clears the focus stop that message set.
 test('a choice made after the empty-choice message clears the fieldset focus stop it set', () => {
   const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom(null, '')));
   assert.equal(dom.fieldset.attrs.tabindex, '-1', 'the message sets the focus stop');
@@ -660,7 +660,7 @@ test('a choice made after the empty-choice message clears the fieldset focus sto
   assert.equal(dom.doc.replaced.length, 1, 'the review replaces the picker');
 });
 
-// N2 (red first): the lib's nothing-chosen state and the served script's use the same element and id, inside the fieldset.
+// Red first: the lib's nothing-chosen state and the served script's use the same element and id, inside the fieldset.
 test('the nothing-chosen state is one markup: the element and id the served script uses, inside the fieldset', () => {
   const html = renderPicker({ copy: EN, chosen: null, error: { code: 'nothing_chosen' }, submitting: false });
   assert.match(html, /<p id="amount-choose-error" class="error">/, 'the lib names the same id the script does');
@@ -668,7 +668,7 @@ test('the nothing-chosen state is one markup: the element and id the served scri
   assert.ok(!html.includes('id="amount-error"'), 'no second markup for the same state');
 });
 
-// Item 4 (red first): the focus leg's pure pieces, testable without a browser. The module is imported inside each test, so each fails on its own until it exists.
+// Red first: the focus leg's pure pieces, testable without a browser. The module is imported inside each test, so each fails on its own until it exists.
 test('a control shows visible focus when :focus-visible matches and its outline or shadow shows, and not otherwise', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const plain = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', boxShadow: 'none' };
@@ -691,7 +691,7 @@ test('an undersized target passes the spacing exception only when every other ce
   assert.equal(targetOk(small, [{ x: 30, y: 0, w: 16, h: 16 }, { x: 0, y: 10, w: 16, h: 16 }]), false, 'every other target counts, not only the first');
 });
 
-// Item 1 (red first): the amount format comes from the catalogue, so a preset label takes the catalogue's currency symbol.
+// Red first: the amount format comes from the catalogue, so a preset label takes the catalogue's currency symbol.
 test('the amount format comes from the catalogue: a preset label takes its currency symbol', async () => {
   const { amountText } = await import('./lib/amount-picker.mjs');
   assert.equal(amountText('€[amount]', '2000'), '€20', 'the symbol is the catalogue\'s, the digits are whole dollars');
@@ -701,7 +701,7 @@ test('the amount format comes from the catalogue: a preset label takes its curre
   assert.equal(TH['topup.amount'], '$[amount]', 'the Thai catalogue carries the dollar format');
 });
 
-// Item 2 (red first): Back keeps its place in both switch states; the EU line is shown after the Confirm and Back row.
+// Red first: Back keeps its place in both switch states; the EU line is shown after the Confirm and Back row.
 test('Back keeps its place in the review whether or not the EU line shows, and the EU line comes after the row', () => {
   const kidsOf = review => review.children.map(c => c.tag + (c.className ? '.' + c.className : '') + ':' + c.textContent);
   const off = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', ''))).doc.replaced[0].new;
@@ -711,12 +711,12 @@ test('Back keeps its place in the review whether or not the EU line shows, and t
   assert.equal(on.children[on.children.length - 1].className, 'eu-line', 'the EU line is the last element');
 });
 
-// Item 5 (red first): one build per environment. The counter is the number of page builds; the key set is the number of distinct environments.
+// Red first: one build per environment. The counter is the number of page builds; the key set is the number of distinct environments.
 test('the page is built once per distinct environment, not once per test', () => {
   assert.equal(pageBuilds.count, pageBuilds.keys.size, 'builds ' + pageBuilds.count + ', distinct environments ' + pageBuilds.keys.size);
 });
 
-// Step 1 (red first, the focus helper's witnesses): a focus that only removes a shadow, or paints it transparent, shows nothing.
+// Red first (the focus helper's witnesses): a focus that only removes a shadow, or paints it transparent, shows nothing.
 test('a focus that only removes or fades a shadow, or paints a transparent outline, shows no focus', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const plainShadow = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: '0 0 0 2px rgb(0, 0, 255)' };
@@ -728,7 +728,7 @@ test('a focus that only removes or fades a shadow, or paints a transparent outli
   assert.equal(focusVisible(clearOutline, { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' }), false, 'a transparent outline shows nothing');
 });
 
-// Step 1 (red first): the SC 2.5.8 witnesses, boxes as x, y, w, h.
+// Red first: the SC 2.5.8 witnesses, boxes as x, y, w, h.
 test('target size: the reviewer case fails, 24 px centres pass, 20 px centres fail', async () => {
   const { targetOk } = await import('./lib/focus-visible.mjs');
   const tiny = { x: 0, y: 0, w: 16, h: 16 };
@@ -740,7 +740,7 @@ test('target size: the reviewer case fails, 24 px centres pass, 20 px centres fa
   assert.equal(targetOk({ x: 0, y: 0, w: 24, h: 24 }, []), true, 'a 24 by 24 target needs no spacing');
 });
 
-// Step 2 (red first): the focus leg's line. A control that passes is a FOCUS line with its JSON; a control that fails is a FAIL line naming the reason.
+// Red first: the focus leg's line. A control that passes is a FOCUS line with its JSON; a control that fails is a FAIL line naming the reason.
 test('the focus leg prints one FOCUS line per passing control and one FAIL line naming the reason per failing one', async () => {
   const { focusLine } = await import('./rendered-check.mjs');
   assert.equal(typeof focusLine, 'function', 'rendered-check exports focusLine');
@@ -752,7 +752,7 @@ test('the focus leg prints one FOCUS line per passing control and one FAIL line 
   assert.match(small, /^FAIL focus th review Back: .*24 CSS px/, 'an undersized target is named');
 });
 
-// Item (a), red first: the arrow walk over the radio group must name every expected control it did not reach.
+// Red first: the arrow walk over the radio group must name every expected control it did not reach.
 test('the reach list names each radio the arrow keys did not reach', async () => {
   const { missingReach } = await import('./rendered-check.mjs');
   assert.equal(typeof missingReach, 'function', 'rendered-check exports missingReach');
@@ -760,7 +760,7 @@ test('the reach list names each radio the arrow keys did not reach', async () =>
   assert.deepEqual(missingReach(['2000'], new Set(['2000'])), [], 'a full reach names nothing');
 });
 
-// Item (b), red first, with a fake browser and a fake copy: a language that throws is one FAIL line, and the other language still runs.
+// Red first, with a fake browser and a fake copy: a language that throws is one FAIL line, and the other language still runs.
 test('a language whose page throws is one FAIL line, and the other language still runs, and the copy is removed', async () => {
   const { focusLeg } = await import('./rendered-check.mjs');
   const { makeOwnFolder } = await import('./lib/temp-copy.mjs');
@@ -781,7 +781,7 @@ test('a language whose page throws is one FAIL line, and the other language stil
   assert.equal(existsSync(dir), false, 'the copy is removed');
 });
 
-// Item (c), red first: the server's close rejects, and the copy is still removed (the error is rethrown after).
+// Red first: the server's close rejects, and the copy is still removed (the error is rethrown after).
 test('the copy is removed even when the server close rejects', async () => {
   const { focusLeg } = await import('./rendered-check.mjs');
   const { makeOwnFolder } = await import('./lib/temp-copy.mjs');
@@ -793,14 +793,14 @@ test('the copy is removed even when the server close rejects', async () => {
   assert.equal(existsSync(dir), false, 'the copy is removed although close rejected');
 });
 
-// Item (d), the reviewer's N1: an outline that is the same focused and unfocused adds nothing, so it does not count.
+// An outline that is the same focused and unfocused adds nothing, so it does not count.
 test('an unchanged solid 2px blue outline and no shadow is not a visible focus', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const same = { outlineStyle: 'solid', outlineWidth: '2px', outlineColor: 'rgb(0, 0, 255)', boxShadow: 'none' };
   assert.equal(focusVisible({ ...same, focusVisible: true }, { ...same, focusVisible: false }), false, 'the outline did not change on focus');
 });
 
-// Item (e1), red first: with the page switch off, a removal that fails is one FAIL line naming the file, and the build exits non-zero before any page is written.
+// Red first: with the page switch off, a removal that fails is one FAIL line naming the file, and the build exits non-zero before any page is written.
 test('a switch-off removal that fails names its file, and the build writes no page', async () => {
   const { join } = await import('node:path');
   const { mkdirSync: mk } = await import('node:fs');
@@ -814,7 +814,7 @@ test('a switch-off removal that fails names its file, and the build writes no pa
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// Item (e3), red first: the picker lib is loaded through the guarded loader, so a broken one is one FAIL line and a non-zero exit.
+// Red first: the picker lib is loaded through the guarded loader, so a broken one is one FAIL line and a non-zero exit.
 test('a broken scripts/lib/amount-picker.mjs is one FAIL line from the page check', async () => {
   const { join } = await import('node:path');
   const { rmSync: rm } = await import('node:fs');
@@ -827,7 +827,7 @@ test('a broken scripts/lib/amount-picker.mjs is one FAIL line from the page chec
   } finally { rm(dir, { recursive: true, force: true }); }
 });
 
-// Item (f), red first: every shadow in the list counts, an inset keyword is skipped, and a comma inside rgba(...) splits nothing.
+// Red first: every shadow in the list counts, an inset keyword is skipped, and a comma inside rgba(...) splits nothing.
 test('a shadow list shows when any of its shadows is visible, and inset is never read as a colour', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' };
@@ -836,7 +836,7 @@ test('a shadow list shows when any of its shadows is visible, and inset is never
   assert.equal(focusVisible(focusedWith('inset 0 0 0 2px transparent'), unfocused), false, 'inset is skipped, and the transparent colour does not show');
 });
 
-// Item (e2): Confirm calls the checkout stub with the chosen amount and currency. The served script declares its own startCheckout inside its IIFE,
+// Confirm calls the checkout stub with the chosen amount and currency. The served script declares its own startCheckout inside its IIFE,
 // so no global spy reaches it: the test swaps the stub's declaration text in the BUILT script for a recorder, then clicks through the real handler.
 test('Confirm calls startCheckout with 5000 and "USD" for the $50 preset', () => {
   const stub = 'var startCheckout = (' + startCheckoutLib.toString() + ');';
@@ -854,7 +854,7 @@ test('Confirm calls startCheckout with 5000 and "USD" for the $50 preset', () =>
   assert.equal(JSON.stringify(ctx.__checkoutCalls), JSON.stringify([[5000, 'USD']]), 'startCheckout is called once with the integer minor units and the currency');
 });
 
-// Item (a), red first: every Tab stop the design requires is named; a missing one is named, never a shorter count.
+// Red first: every Tab stop the design requires is named; a missing one is named, never a shorter count.
 test('a required Tab stop the walk did not reach is named', async () => {
   const { missingTab } = await import('./rendered-check.mjs');
   assert.equal(typeof missingTab, 'function', 'rendered-check exports missingTab');
@@ -862,7 +862,7 @@ test('a required Tab stop the walk did not reach is named', async () => {
   assert.deepEqual(missingTab(['other', 'continue'], new Set(['other', 'continue'])), [], 'a full walk names nothing');
 });
 
-// Item (b), red first: a shadow paints only if it has an offset, a blur or a positive spread; a negative spread with no offset and no blur paints nothing.
+// Red first: a shadow paints only if it has an offset, a blur or a positive spread; a negative spread with no offset and no blur paints nothing.
 test('an outer shadow with a negative spread and no offset or blur is not a visible focus; a positive spread and a visible inset still are', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' };
@@ -872,7 +872,7 @@ test('an outer shadow with a negative spread and no offset or blur is not a visi
   assert.equal(focusVisible(focusedWith('inset 0px 0px 0px 2px rgb(0, 0, 255)'), unfocused), true, 'a visible inset shadow counts');
 });
 
-// Item (c), red first: the focused state must ADD a visible shadow; an unchanged visible shadow with a transparent one appended adds nothing.
+// Red first: the focused state must ADD a visible shadow; an unchanged visible shadow with a transparent one appended adds nothing.
 test('an unchanged visible shadow with a transparent shadow appended is not a visible focus', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const shown = '0px 0px 0px 2px rgb(0, 0, 255)';
@@ -883,7 +883,7 @@ test('an unchanged visible shadow with a transparent shadow appended is not a vi
   assert.equal(focusVisible(added, unfocused), true, 'a new visible shadow shows');
 });
 
-// Item (d), red first: the control under test is dropped by its index only, so a second control on the same box still counts as a neighbour.
+// Red first: the control under test is dropped by its index only, so a second control on the same box still counts as a neighbour.
 test('two 16 by 16 controls on one box both fail, because each sees the other', async () => {
   const { othersOf } = await import('./rendered-check.mjs');
   const { targetOk } = await import('./lib/focus-visible.mjs');
@@ -895,7 +895,7 @@ test('two 16 by 16 controls on one box both fail, because each sees the other', 
   assert.equal(targetOk(targets[1], othersOf(targets, 1)), false, 'the second control sees the first on the same box');
 });
 
-// Item (e), red first: a focus leg whose setup throws is one named focus FAIL beside the other findings, and the run does not throw.
+// Red first: a focus leg whose setup throws is one named focus FAIL beside the other findings, and the run does not throw.
 test('a focus leg whose setup throws keeps the other findings and adds one named focus FAIL', async () => {
   const { runChecks } = await import('./rendered-check.mjs');
   const got = await runChecks({ webDir: '.', browser: {}, checks: ['focus'], headers: true, root: '.', focusOptions: { makeCopy: () => { throw new Error('git ls-files failed for the switch-on copy'); } } });
@@ -904,7 +904,7 @@ test('a focus leg whose setup throws keeps the other findings and adds one named
   assert.match(legFails[0].detail, /did not run: .*git ls-files failed/, 'the failure says the leg did not run and why');
 });
 
-// Item (g), red first (design 3.3.2): the minimum is tied to the GROUP (the fieldset) in the normal state, and the nothing-chosen state ties both the minimum and the error.
+// Red first (design 3.3.2): the minimum is tied to the GROUP (the fieldset) in the normal state, and the nothing-chosen state ties both the minimum and the error.
 test('the fieldset is described by the minimum, and by the minimum and the error when nothing is chosen', () => {
   const normal = renderPicker({ copy: EN, chosen: null, limitMinor: null, env: {} });
   assert.match(normal, /<fieldset aria-describedby="amount-minimum">/, 'server markup: the group is described by the minimum');
@@ -917,7 +917,7 @@ test('the fieldset is described by the minimum, and by the minimum and the error
   assert.equal(dom.fieldset.attrs['aria-describedby'], 'amount-minimum', 'served script: a choice clears the error and keeps the minimum on the group');
 });
 
-// Item (h1), red first: the removal count's sentence takes a plural by count.
+// Red first: the removal count's sentence takes a plural by count.
 test('two failed removals say "2 removals failed"', async () => {
   const { join } = await import('node:path');
   const { mkdirSync: mk } = await import('node:fs');
@@ -931,7 +931,7 @@ test('two failed removals say "2 removals failed"', async () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// Item (a), red first: a stale page on the switch-off list is never read; an unreadable stale page does not stop the documents the policy governs.
+// Red first: a stale page on the switch-off list is never read; an unreadable stale page does not stop the documents the policy governs.
 test('the stale top-up page is never read by the document lister', async () => {
   const { governedDocuments } = await import('./lib/web-files.mjs');
   const reader = p => { if (p === 'web/top-up.html') throw new Error('unreadable stale page'); return 'x'; };
@@ -939,7 +939,7 @@ test('the stale top-up page is never read by the document lister', async () => {
   assert.deepEqual(got, { 'web/index.html': 'x' });
 });
 
-// Item (b), red first: a focused control whose effective opacity is 0 (its own or an ancestor's) is not a visible focus, whatever its outline or shadow.
+// Red first: a focused control whose effective opacity is 0 (its own or an ancestor's) is not a visible focus, whatever its outline or shadow.
 test('a focused control at effective opacity 0 is not a visible focus', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' };

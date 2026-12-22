@@ -78,7 +78,7 @@ test('RED PROOF: a tag never closed but followed by a ">" throws a named error, 
   assert.deepEqual(kinds('a<b'), ['text:a'], 'a tag name cut off by the end of the input');
 });
 
-// L1 of the review of PR 49: `=` opens a value only in the before-attribute-value state (after a name), whitespace is exactly tab, LF, FF, CR and space.
+// `=` opens a value only in the before-attribute-value state (after a name), whitespace is exactly tab, LF, FF, CR and space.
 test('RED PROOF: an "=" that starts a name (the first character of a tag\'s attributes, or right after a quoted value) opens no value, so a quote after it is a name character', () => {
   const THAI = String.fromCodePoint(0x0e01);
   assert.deepEqual(kinds(`<a b="x"="y>z">${THAI}`), ['<a', `text:z">${THAI}`], 'after a quoted value the next character starts a name, even "="');
@@ -100,7 +100,7 @@ test('RED PROOF: only tab, LF, FF, CR and space are HTML whitespace: a no-break 
   }
 });
 
-// L2: nothing pinned that an unquoted value ends at whitespace.
+// Nothing pinned that an unquoted value ends at whitespace.
 test('RED PROOF: an unquoted value ends at whitespace and at ">", so a quoted value after it still hides its own ">"', () => {
   const THAI = String.fromCodePoint(0x0e01);
   for (const ws of ['\t', '\n', '\f', '\r', ' ']) {

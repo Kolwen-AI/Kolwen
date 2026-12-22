@@ -1,4 +1,4 @@
-// Tests for the font subset (web-build rule W-PERF-06): the characters the pages render are derived, every font file carries every character it must (read from the
+// Tests for the font subset: the characters the pages render are derived, every font file carries every character it must (read from the
 // file's own cmap), the cut files carry the new family name and not the reserved one, and the pages ask for no layout feature the cut dropped.
 // Node builtins only. A test that needs a changed copy of the site works on a copy in a temp folder; the real tree is never written.
 import test from 'node:test';
@@ -43,7 +43,7 @@ const WEB = join(ROOT, 'web');
 const fontFiles = () => fileUrlsOf(readFileSync(join(WEB, 'fonts/fonts.css'), 'utf8').replace(/\r\n/g, '\n'));
 const cp = s => s.codePointAt(0);
 
-test('Q-9: an attribute value decodes its character references as the attribute state does: a legacy name with no semicolon before = or a letter or digit stays as written', () => {
+test('an attribute value decodes its character references as the attribute state does: a legacy name with no semicolon before = or a letter or digit stays as written', () => {
   assert.equal(decodeAttribute('/a?x=1&copy=2'), '/a?x=1&copy=2', 'a query string, not the copyright sign');
   assert.equal(decodeAttribute('&copyx'), '&copyx');
   assert.equal(decodeAttribute('&copy 2026'), String.fromCharCode(0xa9) + ' 2026', 'a space after it: decoded');
@@ -88,7 +88,7 @@ test('CSS content is read as the browser reads it: the property name in any case
   assert.equal(style(`a::after{CONTENT:"${arrow}"}`), ARROW);
   assert.equal(style(`a::after{Content : '${arrow}'}`), ARROW);
   assert.equal(style(`a::after{cOnTeNt:"${arrow}"}`), ARROW);
-  // T1: text that draws nothing is not read
+  // text that draws nothing is not read
   assert.equal(cssContentOf(`<!-- <style>a::after{content:"${arrow}"}</style> -->`), '', 'a commented-out <style> block');
   assert.equal(cssContentOf(`<!-- x --><style>a::after{content:"q"}</style><!-- <style>b::after{content:"z"}</style> -->`), 'q', 'the live block beside a commented one');
   assert.equal(cssContentOf(`<script>var s = "<style>a::after{content:'q'}</style>";</script>`), '', 'a <style> inside a script string is script text');
