@@ -468,14 +468,14 @@ export const SCRIPT = `(function () {
     var h = document.getElementById(hashSection() || ''), at = h && h.getBoundingClientRect().top;
     return h && at > 0 && at < window.innerHeight && at + window.scrollY > document.documentElement.scrollHeight - window.innerHeight + 1 && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 40 ? h.id : found;
   }
-  // K-179: focusing the language link (Tab) scrolls the page to the top, where no section is above, so the last section read while nothing had the link's focus is kept. A
+  // Focusing the language link (Tab) scrolls the page to the top, where no section is above, so the last section read while nothing had the link's focus is kept. A
   // keyboard activation (detail 0) uses it when the live read is empty; a mouse click reads the live section only, as before.
-  // The section the page opened at, when its fragment names one, is known before any scroll event (K-179), so it starts the remembered value.
+  // The section the page opened at, when its fragment names one, is known before any scroll event, so it starts the remembered value.
   function hashSection() { var h = location.hash.slice(1), el = h && document.getElementById(h); el = el && el.closest('main h2[id]'); return el ? el.id : null; }
   var links = document.querySelectorAll('a.lang-link'), kept = hashSection();
   function languageFocused() { var a = document.activeElement; return !!a && a.classList.contains('lang-link'); }
   window.addEventListener('scroll', function () { var s = sectionAbove(); if (s || !languageFocused()) kept = s; }, { passive: true });
-  // K-181: every activation writes the href, so an address a keyboard switch left behind is never reused: no fragment when no section applies. A page the browser restores from
+  // Every activation writes the href, so an address a keyboard switch left behind is never reused: no fragment when no section applies. A page the browser restores from
   // its back-forward cache (persisted) keeps the last href and the remembered section of the earlier visit, so both are reset to the page's own address.
   for (var i = 0; i < links.length; i++) {
     links[i].addEventListener('click', function (e) {
@@ -595,7 +595,7 @@ ${pageScriptHtml()}
   return localizeLinks(sectionIdsFor(path, lang, html), lang);
 }
 
-// K-169: each h2 takes its id from its own heading text, not from its place on the page, so inserting a section moves no other id. A legal page's Thai file renders
+// Each h2 takes its id from its own heading text, not from its place on the page, so inserting a section moves no other id. A legal page's Thai file renders
 // the same English heading text, so one section has one id in both files (the switch's fragment, M5). A template page whose Thai headings differ carries its ids in
 // the template. The old positional fragments, s-1, s-2 ..., are kept by a frozen map (legal-section-legacy.mjs, by path and language): each is an empty span before
 // its heading, so `#s-N` still reaches the section it reached. The span is not an h2, so the language switch does not read it.
