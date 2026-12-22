@@ -235,6 +235,7 @@ the pointer to it.
 - The Terms and the pricing page now state that bought credit expires 12 months after purchase, as the owner decided on 2026-11-28; this replaces the earlier "does not expire". The Terms passages are held pending counsel; the pricing page shows its text, marked pending counsel. The order in which credit is used and the treatment of a remainder below one cent change with it, and the pricing page now names how a refund you ask for is rounded.
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
+- Every page now has a strip of layered rock above its footer in place of a 1 px line: one shared picture, `web/footer-strata.svg`, 32 px high on windows up to 2,400 px wide, set as a CSS background, so no page's markup changed and a screen reader has nothing to announce.
 
 ### Fixed
 
