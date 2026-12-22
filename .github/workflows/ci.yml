@@ -28,7 +28,7 @@ on:
     # contexts on main. A paths-ignore on pull_request means the context never reports, and a
     # required context that never reports leaves the PR permanently unmergeable — measured on
     # PR #4, which touched only web/robots.txt and sat at mergeable_state=blocked. The push
-    # filter below keeps owner rail 1's discipline where it actually saves work and gates
+    # filter below skips those runs where that actually saves work and gates
     # nothing. Divergence from the Coal* shape, named: the seniors carry the same latent
     # defect and have not hit it because their heads push directly rather than through PRs.
 
@@ -228,8 +228,8 @@ jobs:
       # bounds a file, because Node 24's --test-timeout applies to each test inside the file and the file's own wrapper has none (measured
       # by CodeRabbit on #207). --test-timeout (360000 ms) bounds each single test inside its file. Each file has its own step, so a
       # missing file fails its own step: Node 24 runs the other file and passes when one of two listed paths is missing.
-      # The 360 s figure is sized from the canon's measurement: secret-gate.test.mjs runs 88 tests in about 168 s on a Windows runner,
-      # its slowest single test about 8 s (THE CANON COPY ROUND OF 2026-11-21; ci-evidence chose 360 s per file). This job runs on
+      # The 360 s figure is sized from a measurement: secret-gate.test.mjs runs 88 tests in about 168 s on a Windows runner,
+      # its slowest single test about 8 s (recorded 2026-11-21). This job runs on
       # ubuntu, a different machine, so the margin (about 2.1 times the Windows figure) is the stated allowance, not a measurement here.
       # The heap cap is the one the rendered job uses for the same kind of test run.
       - name: scanner tests (secret-scan.test.mjs)
@@ -333,7 +333,7 @@ jobs:
     timeout-minutes: 5 # max 5 s over 11 runs
     # `if: always()` makes this job run whatever its needs did, so it must judge them: a
     # needed job counts ONLY if its result is exactly `success`. `skipped` and `cancelled` are red,
-    # not a pass -- a required check that goes green because a job did not run is the row-1 defect
+    # not a pass -- a required check that goes green because a job did not run is an earlier defect
     # again (a battery never run). It iterates the `needs` context itself instead of a hand-copied
     # list of job names, so adding a job to `needs:` above gates it here with no second edit, and an
     # empty context is a failure rather than a vacuous pass. The context arrives through the

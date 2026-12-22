@@ -303,7 +303,7 @@ test('the test copy carries only the tracked files: an ignored file planted in t
   } finally { rmSync(root, { recursive: true, force: true }); if (sandbox) rmSync(sandbox, { recursive: true, force: true }); }
 });
 
-// Item A (red first): the Thai build's picker carries the Thai error text from the catalogue, not the English.
+// Red first: the Thai build's picker carries the Thai error text from the catalogue, not the English.
 const copyOf = lang => Object.fromEntries(TEXT_KEYS.map(k => [k, catalogueText(lang, k)]));
 const EN = copyOf('en');
 test('the Thai picker shows the Thai minimum error from the catalogue, never the English', () => {
@@ -314,7 +314,7 @@ test('the Thai picker shows the Thai minimum error from the catalogue, never the
   assert.doesNotMatch(html, /The minimum is/);
 });
 
-// Item B (red first): the page script is one inline script with no src and no network call, and it runs the lib's own parse rule and stub.
+// Red first: the page script is one inline script with no src and no network call, and it runs the lib's own parse rule and stub.
 test('the page script is an inline script with no src, no network call, no eval and no inline handler', () => {
   const script = pickerScriptHtml({ copy: EN, euOn: false });
   assert.ok(script.startsWith('<script>'));
@@ -716,7 +716,7 @@ test('the page is built once per distinct environment, not once per test', () =>
   assert.equal(pageBuilds.count, pageBuilds.keys.size, 'builds ' + pageBuilds.count + ', distinct environments ' + pageBuilds.keys.size);
 });
 
-// Step 1 (red first, the focus helper's witnesses): a focus that only removes a shadow, or paints it transparent, shows nothing.
+// Red first (the focus helper's witnesses): a focus that only removes a shadow, or paints it transparent, shows nothing.
 test('a focus that only removes or fades a shadow, or paints a transparent outline, shows no focus', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const plainShadow = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: '0 0 0 2px rgb(0, 0, 255)' };
@@ -728,7 +728,7 @@ test('a focus that only removes or fades a shadow, or paints a transparent outli
   assert.equal(focusVisible(clearOutline, { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' }), false, 'a transparent outline shows nothing');
 });
 
-// Step 1 (red first): the SC 2.5.8 witnesses, boxes as x, y, w, h.
+// Red first: the SC 2.5.8 witnesses, boxes as x, y, w, h.
 test('target size: the reviewer case fails, 24 px centres pass, 20 px centres fail', async () => {
   const { targetOk } = await import('./lib/focus-visible.mjs');
   const tiny = { x: 0, y: 0, w: 16, h: 16 };
@@ -740,7 +740,7 @@ test('target size: the reviewer case fails, 24 px centres pass, 20 px centres fa
   assert.equal(targetOk({ x: 0, y: 0, w: 24, h: 24 }, []), true, 'a 24 by 24 target needs no spacing');
 });
 
-// Step 2 (red first): the focus leg's line. A control that passes is a FOCUS line with its JSON; a control that fails is a FAIL line naming the reason.
+// Red first: the focus leg's line. A control that passes is a FOCUS line with its JSON; a control that fails is a FAIL line naming the reason.
 test('the focus leg prints one FOCUS line per passing control and one FAIL line naming the reason per failing one', async () => {
   const { focusLine } = await import('./rendered-check.mjs');
   assert.equal(typeof focusLine, 'function', 'rendered-check exports focusLine');
@@ -752,7 +752,7 @@ test('the focus leg prints one FOCUS line per passing control and one FAIL line 
   assert.match(small, /^FAIL focus th review Back: .*24 CSS px/, 'an undersized target is named');
 });
 
-// Item (a), red first: the arrow walk over the radio group must name every expected control it did not reach.
+// Red first: the arrow walk over the radio group must name every expected control it did not reach.
 test('the reach list names each radio the arrow keys did not reach', async () => {
   const { missingReach } = await import('./rendered-check.mjs');
   assert.equal(typeof missingReach, 'function', 'rendered-check exports missingReach');
@@ -760,7 +760,7 @@ test('the reach list names each radio the arrow keys did not reach', async () =>
   assert.deepEqual(missingReach(['2000'], new Set(['2000'])), [], 'a full reach names nothing');
 });
 
-// Item (b), red first, with a fake browser and a fake copy: a language that throws is one FAIL line, and the other language still runs.
+// Red first, with a fake browser and a fake copy: a language that throws is one FAIL line, and the other language still runs.
 test('a language whose page throws is one FAIL line, and the other language still runs, and the copy is removed', async () => {
   const { focusLeg } = await import('./rendered-check.mjs');
   const { makeOwnFolder } = await import('./lib/temp-copy.mjs');
@@ -781,7 +781,7 @@ test('a language whose page throws is one FAIL line, and the other language stil
   assert.equal(existsSync(dir), false, 'the copy is removed');
 });
 
-// Item (c), red first: the server's close rejects, and the copy is still removed (the error is rethrown after).
+// Red first: the server's close rejects, and the copy is still removed (the error is rethrown after).
 test('the copy is removed even when the server close rejects', async () => {
   const { focusLeg } = await import('./rendered-check.mjs');
   const { makeOwnFolder } = await import('./lib/temp-copy.mjs');
@@ -800,7 +800,7 @@ test('an unchanged solid 2px blue outline and no shadow is not a visible focus',
   assert.equal(focusVisible({ ...same, focusVisible: true }, { ...same, focusVisible: false }), false, 'the outline did not change on focus');
 });
 
-// Item (e1), red first: with the page switch off, a removal that fails is one FAIL line naming the file, and the build exits non-zero before any page is written.
+// Red first: with the page switch off, a removal that fails is one FAIL line naming the file, and the build exits non-zero before any page is written.
 test('a switch-off removal that fails names its file, and the build writes no page', async () => {
   const { join } = await import('node:path');
   const { mkdirSync: mk } = await import('node:fs');
@@ -814,7 +814,7 @@ test('a switch-off removal that fails names its file, and the build writes no pa
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// Item (e3), red first: the picker lib is loaded through the guarded loader, so a broken one is one FAIL line and a non-zero exit.
+// Red first: the picker lib is loaded through the guarded loader, so a broken one is one FAIL line and a non-zero exit.
 test('a broken scripts/lib/amount-picker.mjs is one FAIL line from the page check', async () => {
   const { join } = await import('node:path');
   const { rmSync: rm } = await import('node:fs');
@@ -827,7 +827,7 @@ test('a broken scripts/lib/amount-picker.mjs is one FAIL line from the page chec
   } finally { rm(dir, { recursive: true, force: true }); }
 });
 
-// Item (f), red first: every shadow in the list counts, an inset keyword is skipped, and a comma inside rgba(...) splits nothing.
+// Red first: every shadow in the list counts, an inset keyword is skipped, and a comma inside rgba(...) splits nothing.
 test('a shadow list shows when any of its shadows is visible, and inset is never read as a colour', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' };
@@ -836,7 +836,7 @@ test('a shadow list shows when any of its shadows is visible, and inset is never
   assert.equal(focusVisible(focusedWith('inset 0 0 0 2px transparent'), unfocused), false, 'inset is skipped, and the transparent colour does not show');
 });
 
-// Item (e2): Confirm calls the checkout stub with the chosen amount and currency. The served script declares its own startCheckout inside its IIFE,
+// Confirm calls the checkout stub with the chosen amount and currency. The served script declares its own startCheckout inside its IIFE,
 // so no global spy reaches it: the test swaps the stub's declaration text in the BUILT script for a recorder, then clicks through the real handler.
 test('Confirm calls startCheckout with 5000 and "USD" for the $50 preset', () => {
   const stub = 'var startCheckout = (' + startCheckoutLib.toString() + ');';
@@ -854,7 +854,7 @@ test('Confirm calls startCheckout with 5000 and "USD" for the $50 preset', () =>
   assert.equal(JSON.stringify(ctx.__checkoutCalls), JSON.stringify([[5000, 'USD']]), 'startCheckout is called once with the integer minor units and the currency');
 });
 
-// Item (a), red first: every Tab stop the design requires is named; a missing one is named, never a shorter count.
+// Red first: every Tab stop the design requires is named; a missing one is named, never a shorter count.
 test('a required Tab stop the walk did not reach is named', async () => {
   const { missingTab } = await import('./rendered-check.mjs');
   assert.equal(typeof missingTab, 'function', 'rendered-check exports missingTab');
@@ -862,7 +862,7 @@ test('a required Tab stop the walk did not reach is named', async () => {
   assert.deepEqual(missingTab(['other', 'continue'], new Set(['other', 'continue'])), [], 'a full walk names nothing');
 });
 
-// Item (b), red first: a shadow paints only if it has an offset, a blur or a positive spread; a negative spread with no offset and no blur paints nothing.
+// Red first: a shadow paints only if it has an offset, a blur or a positive spread; a negative spread with no offset and no blur paints nothing.
 test('an outer shadow with a negative spread and no offset or blur is not a visible focus; a positive spread and a visible inset still are', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' };
@@ -872,7 +872,7 @@ test('an outer shadow with a negative spread and no offset or blur is not a visi
   assert.equal(focusVisible(focusedWith('inset 0px 0px 0px 2px rgb(0, 0, 255)'), unfocused), true, 'a visible inset shadow counts');
 });
 
-// Item (c), red first: the focused state must ADD a visible shadow; an unchanged visible shadow with a transparent one appended adds nothing.
+// Red first: the focused state must ADD a visible shadow; an unchanged visible shadow with a transparent one appended adds nothing.
 test('an unchanged visible shadow with a transparent shadow appended is not a visible focus', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const shown = '0px 0px 0px 2px rgb(0, 0, 255)';
@@ -895,7 +895,7 @@ test('two 16 by 16 controls on one box both fail, because each sees the other', 
   assert.equal(targetOk(targets[1], othersOf(targets, 1)), false, 'the second control sees the first on the same box');
 });
 
-// Item (e), red first: a focus leg whose setup throws is one named focus FAIL beside the other findings, and the run does not throw.
+// Red first: a focus leg whose setup throws is one named focus FAIL beside the other findings, and the run does not throw.
 test('a focus leg whose setup throws keeps the other findings and adds one named focus FAIL', async () => {
   const { runChecks } = await import('./rendered-check.mjs');
   const got = await runChecks({ webDir: '.', browser: {}, checks: ['focus'], headers: true, root: '.', focusOptions: { makeCopy: () => { throw new Error('git ls-files failed for the switch-on copy'); } } });
@@ -904,7 +904,7 @@ test('a focus leg whose setup throws keeps the other findings and adds one named
   assert.match(legFails[0].detail, /did not run: .*git ls-files failed/, 'the failure says the leg did not run and why');
 });
 
-// Item (g), red first (design 3.3.2): the minimum is tied to the GROUP (the fieldset) in the normal state, and the nothing-chosen state ties both the minimum and the error.
+// Red first (design 3.3.2): the minimum is tied to the GROUP (the fieldset) in the normal state, and the nothing-chosen state ties both the minimum and the error.
 test('the fieldset is described by the minimum, and by the minimum and the error when nothing is chosen', () => {
   const normal = renderPicker({ copy: EN, chosen: null, limitMinor: null, env: {} });
   assert.match(normal, /<fieldset aria-describedby="amount-minimum">/, 'server markup: the group is described by the minimum');
@@ -917,7 +917,7 @@ test('the fieldset is described by the minimum, and by the minimum and the error
   assert.equal(dom.fieldset.attrs['aria-describedby'], 'amount-minimum', 'served script: a choice clears the error and keeps the minimum on the group');
 });
 
-// Item (h1), red first: the removal count's sentence takes a plural by count.
+// Red first: the removal count's sentence takes a plural by count.
 test('two failed removals say "2 removals failed"', async () => {
   const { join } = await import('node:path');
   const { mkdirSync: mk } = await import('node:fs');
@@ -931,7 +931,7 @@ test('two failed removals say "2 removals failed"', async () => {
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// Item (a), red first: a stale page on the switch-off list is never read; an unreadable stale page does not stop the documents the policy governs.
+// Red first: a stale page on the switch-off list is never read; an unreadable stale page does not stop the documents the policy governs.
 test('the stale top-up page is never read by the document lister', async () => {
   const { governedDocuments } = await import('./lib/web-files.mjs');
   const reader = p => { if (p === 'web/top-up.html') throw new Error('unreadable stale page'); return 'x'; };
@@ -939,7 +939,7 @@ test('the stale top-up page is never read by the document lister', async () => {
   assert.deepEqual(got, { 'web/index.html': 'x' });
 });
 
-// Item (b), red first: a focused control whose effective opacity is 0 (its own or an ancestor's) is not a visible focus, whatever its outline or shadow.
+// Red first: a focused control whose effective opacity is 0 (its own or an ancestor's) is not a visible focus, whatever its outline or shadow.
 test('a focused control at effective opacity 0 is not a visible focus', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
   const unfocused = { focusVisible: false, outlineStyle: 'none', outlineWidth: '0px', outlineColor: 'rgb(0, 0, 0)', boxShadow: 'none' };

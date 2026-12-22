@@ -88,7 +88,7 @@ test('CSS content is read as the browser reads it: the property name in any case
   assert.equal(style(`a::after{CONTENT:"${arrow}"}`), ARROW);
   assert.equal(style(`a::after{Content : '${arrow}'}`), ARROW);
   assert.equal(style(`a::after{cOnTeNt:"${arrow}"}`), ARROW);
-  // T1: text that draws nothing is not read
+  // text that draws nothing is not read
   assert.equal(cssContentOf(`<!-- <style>a::after{content:"${arrow}"}</style> -->`), '', 'a commented-out <style> block');
   assert.equal(cssContentOf(`<!-- x --><style>a::after{content:"q"}</style><!-- <style>b::after{content:"z"}</style> -->`), 'q', 'the live block beside a commented one');
   assert.equal(cssContentOf(`<script>var s = "<style>a::after{content:'q'}</style>";</script>`), '', 'a <style> inside a script string is script text');
