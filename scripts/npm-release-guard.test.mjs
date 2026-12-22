@@ -3,6 +3,11 @@
 // Run: node --test scripts/npm-release-guard.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { checkRelease, checkRun, checkTagName } from './npm-release-guard.mjs';
 
 const pkg = version => JSON.stringify({ name: 'kolwen', version });
@@ -76,4 +81,36 @@ test('a package.json whose version cannot be read is refused: missing, not a str
   assert.equal(checkRelease('npm-v0.0.2', JSON.stringify({ version: null })).ok, false, 'null');
   assert.equal(checkRelease('npm-v0.0.2', '{ not json').ok, false, 'not JSON');
   assert.equal(checkRelease('npm-v0.0.2', 'null').ok, false, 'JSON null');
+});
+
+// The CLI is the gate the workflow runs: only its exit code stops a publish, so each refusal is read from a spawned run.
+const GUARD = fileURLToPath(new URL('./npm-release-guard.mjs', import.meta.url));
+const cli = (args, env = {}) => spawnSync(process.execPath, [GUARD, ...args], {
+  encoding: 'utf8', timeout: 30000, env: { SystemRoot: process.env.SystemRoot ?? '', ...env },
+});
+
+test('the spawned version check exits 1 on each refusal, 2 on a missing argument, 0 on a match', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'npm-guard-test-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'package.json');
+  writeFileSync(file, pkg('0.0.2'));
+  const is = (args, status) => { const r = cli(args); assert.equal(r.status, status, JSON.stringify(args) + ' ' + r.stdout + r.stderr); };
+  is(['npm-v0.0.2', file], 0);
+  is(['npm-v0.0.3', file], 1);
+  is(['xnpm-v0.0.2', file], 1);
+  is(['npm-v0.0.2', join(dir, 'absent.json')], 1);
+  is(['npm-v0.0.2'], 2);
+  is([], 2);
+});
+
+test('the spawned run check exits 1 on each refusal and on an empty environment, 0 on a bound run', () => {
+  const good = { EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/tags/npm-v0.0.2', GITHUB_SHA: COMMIT, TAG: 'npm-v0.0.2', COMMIT, TAG_OBJECT_NAME: 'npm-v0.0.2' };
+  const is = (env, status, why) => { const r = cli(['run'], env); assert.equal(r.status, status, why + ': ' + r.stdout + r.stderr); };
+  is(good, 0, 'the control');
+  is({ ...good, EVENT_NAME: 'schedule' }, 1, 'wrong event');
+  is({ ...good, GITHUB_REF: 'refs/heads/main' }, 1, 'wrong ref');
+  is({ ...good, GITHUB_SHA: 'f'.repeat(40) }, 1, 'wrong commit');
+  is({ ...good, TAG_OBJECT_NAME: 'npm-v0.0.3' }, 1, 'wrong tag object name');
+  is({ ...good, TAG_OBJECT_NAME: '' }, 1, 'missing tag object name');
+  is({}, 1, 'nothing set');
 });

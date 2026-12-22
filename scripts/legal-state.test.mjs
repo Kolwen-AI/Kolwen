@@ -157,3 +157,14 @@ test('the committed tree is consistent: the real record is inactive, the real TE
   assert.match(clause, /7 วัน/);
   assert.match(clause, /\{\{since\}\}/);
 });
+
+test('an end marker before the begin marker is refused by --check and by --write, and --write leaves the file as it was', t => {
+  const terms = termsWith(END + '\n\n' + BEGIN);
+  const d = fixture(t, { terms });
+  for (const args of [['--check'], ['--write']]) {
+    const r = run(d, args);
+    assert.equal(r.status, 1, args[0] + ': ' + r.stdout + r.stderr);
+    assert.match(r.stdout, /legal-state: ./, args[0] + ' must say why');
+    assert.equal(termsOf(d), terms, args[0] + ' must not change TERMS.md');
+  }
+});
