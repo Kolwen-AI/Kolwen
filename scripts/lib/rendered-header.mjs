@@ -1,11 +1,11 @@
-// The header and keyboard checks of scripts/rendered-check.mjs (the header specs C1 to C4): moved out unchanged in logic, so the
+// The header and keyboard checks of scripts/rendered-check.mjs: moved out unchanged in logic, so the
 // run file stays under its size signal. rendered-check.mjs imports them and re-exports the names it always exported.
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reportField } from './report-field.mjs';
 
-// ── skip, header, keys: the header's keyboard and layout (the header specs C1 to C4, the design seat's order 2026-11-16b) ────────────────────────
+// ── skip, header, keys: the header's keyboard and layout ────────────────────────
 // Every such check starts from a FRESH load in the language it measures: the language is put in the store and the page is loaded again, so the page script applies it on load and
 // nothing is clicked (a click moves focus, which is the thing being checked). Keys go through Input.dispatchKeyEvent, so the browser's own key handling moves focus and presses.
 // The catalogue strings come from web-src/i18n (the file, never a copy here); the header's names and order are read from the page.

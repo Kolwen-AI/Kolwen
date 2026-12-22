@@ -43,7 +43,7 @@ export const items = body => body.split('\n').filter(l => l.trim() && !l.trim().
 //
 // The line terminator goes FIRST. `$` in a non-multiline regex is end-of-INPUT and `.` never
 // matches a CR, so on a CRLF line `/#.*$/` matched NOTHING and the key survived whole — found
-// by INSPECT, then reproduced on the live fixture with its newlines rewritten. The checkout is
+// in review, then reproduced on the live fixture with its newlines rewritten. The checkout is
 // LF today; it is one `core.autocrlf` away from not being.
 export const stripKey = line => line.replace(/[\r\n]+$/, '').replace(/#.*$/, '').trimEnd();
 
