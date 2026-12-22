@@ -85,32 +85,48 @@ test('a package.json whose version cannot be read is refused: missing, not a str
 
 // The CLI is the gate the workflow runs: only its exit code stops a publish, so each refusal is read from a spawned run.
 const GUARD = fileURLToPath(new URL('./npm-release-guard.mjs', import.meta.url));
-const cli = (args, env = {}) => spawnSync(process.execPath, [GUARD, ...args], {
-  encoding: 'utf8', timeout: 30000, env: { SystemRoot: process.env.SystemRoot ?? '', ...env },
-});
+// Each run is confined: a heap cap, and a home and temp folder of its own, removed after. Linux reads HOME and TMPDIR, Windows USERPROFILE, TEMP and TMP.
+const cli = (args, env = {}) => {
+  const own = mkdtempSync(join(tmpdir(), 'npm-guard-child-'));
+  try {
+    return spawnSync(process.execPath, ['--max-old-space-size=2048', GUARD, ...args], {
+      encoding: 'utf8', timeout: 30000,
+      env: { SystemRoot: process.env.SystemRoot ?? '', HOME: own, USERPROFILE: own, TMPDIR: own, TEMP: own, TMP: own, ...env },
+    });
+  } finally { rmSync(own, { recursive: true, force: true }); }
+};
 
 test('the spawned version check exits 1 on each refusal, 2 on a missing argument, 0 on a match', t => {
   const dir = mkdtempSync(join(tmpdir(), 'npm-guard-test-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const file = join(dir, 'package.json');
   writeFileSync(file, pkg('0.0.2'));
-  const is = (args, status) => { const r = cli(args); assert.equal(r.status, status, JSON.stringify(args) + ' ' + r.stdout + r.stderr); };
+  // A crash also exits 1, so each refusal is also known by its own words.
+  const is = (args, status, words) => {
+    const r = cli(args);
+    assert.equal(r.status, status, JSON.stringify(args) + ' ' + r.stdout + r.stderr);
+    if (words) assert.match(r.stderr, words, JSON.stringify(args));
+  };
   is(['npm-v0.0.2', file], 0);
-  is(['npm-v0.0.3', file], 1);
-  is(['xnpm-v0.0.2', file], 1);
-  is(['npm-v0.0.2', join(dir, 'absent.json')], 1);
+  is(['npm-v0.0.3', file], 1, /npm-v0\.0\.3 names version 0\.0\.3 but package\.json declares 0\.0\.2/);
+  is(['xnpm-v0.0.2', file], 1, /'xnpm-v0\.0\.2' is not an npm-vX\.Y\.Z tag/);
+  is(['npm-v0.0.2', join(dir, 'absent.json')], 1, /cannot read .*absent\.json \(ENOENT\)/);
   is(['npm-v0.0.2'], 2);
   is([], 2);
 });
 
 test('the spawned run check exits 1 on each refusal and on an empty environment, 0 on a bound run', () => {
   const good = { EVENT_NAME: 'workflow_dispatch', GITHUB_REF: 'refs/tags/npm-v0.0.2', GITHUB_SHA: COMMIT, TAG: 'npm-v0.0.2', COMMIT, TAG_OBJECT_NAME: 'npm-v0.0.2' };
-  const is = (env, status, why) => { const r = cli(['run'], env); assert.equal(r.status, status, why + ': ' + r.stdout + r.stderr); };
+  const is = (env, status, why, words) => {
+    const r = cli(['run'], env);
+    assert.equal(r.status, status, why + ': ' + r.stdout + r.stderr);
+    if (words) assert.match(r.stderr, words, why);
+  };
   is(good, 0, 'the control');
-  is({ ...good, EVENT_NAME: 'schedule' }, 1, 'wrong event');
-  is({ ...good, GITHUB_REF: 'refs/heads/main' }, 1, 'wrong ref');
-  is({ ...good, GITHUB_SHA: 'f'.repeat(40) }, 1, 'wrong commit');
-  is({ ...good, TAG_OBJECT_NAME: 'npm-v0.0.3' }, 1, 'wrong tag object name');
-  is({ ...good, TAG_OBJECT_NAME: '' }, 1, 'missing tag object name');
-  is({}, 1, 'nothing set');
+  is({ ...good, EVENT_NAME: 'schedule' }, 1, 'wrong event', /this run's event is 'schedule': only a workflow_dispatch or a tag push may publish/);
+  is({ ...good, GITHUB_REF: 'refs/heads/main' }, 1, 'wrong ref', /started on refs\/heads\/main, not on the tag npm-v0\.0\.2; start the run from the tag npm-v0\.0\.2/);
+  is({ ...good, GITHUB_SHA: 'f'.repeat(40) }, 1, 'wrong commit', /this run's commit f{40} is not the verified commit of npm-v0\.0\.2/);
+  is({ ...good, TAG_OBJECT_NAME: 'npm-v0.0.3' }, 1, 'wrong tag object name', /the tag object reads npm-v0\.0\.3, not npm-v0\.0\.2/);
+  is({ ...good, TAG_OBJECT_NAME: '' }, 1, 'missing tag object name', /the tag object for npm-v0\.0\.2 carries no readable name/);
+  is({}, 1, 'nothing set', /the tag object for undefined carries no readable name/);
 });
