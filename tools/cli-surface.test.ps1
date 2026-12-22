@@ -333,10 +333,10 @@ if (-not $isChild) {
   Invoke-DeadlinePlant 'P7 Get-Alias naming irm is not a call to irm' '$s = Get-Alias irm' $false
   Invoke-DeadlinePlant 'P8 a variable named $irm is not a call' '$irm = 1' $false
   Invoke-DeadlinePlant 'P9 curl.exe run by name is a native program, not the alias' '$s = curl.exe -s $u' $false
-  # R1 (expected-red, a standing guard): a line that does not parse makes the mutant exit 1 with no deadline scan. The pass rule must refuse it; the leg passes when it does.
+  # R1 (expected-red, a standing guard): a line that does not parse makes the mutant exit 1 with no deadline scan. The leg passes when the pass rule refuses it AND the child printed its own 'does not parse' line for that file, so a refusal for another reason is red.
   $r1 = Invoke-MutantRun 'qa-body.ps1' ({ param($l) @($l) + @('try { $z = irm -Uri $u -TimeoutSec 5') }.GetNewClosure())
-  if (-not (Test-PassPlantClean $r1.Out $r1.Code)) { Write-Output "PASS qa-body.ps1 deadline plant R1 an unparsable pass plant is refused by the pass rule (mutant exit $($r1.Code))" }
-  else { Write-Output "FAIL qa-body.ps1 deadline plant R1: the pass rule accepted an unparsable plant as clean (exit $($r1.Code))"; $script:fails++ }
+  if (-not (Test-PassPlantClean $r1.Out $r1.Code) -and $r1.Out -match '(?m)^FAIL qa-body\.ps1: does not parse\r?$') { Write-Output "PASS qa-body.ps1 deadline plant R1 an unparsable pass plant is refused by the pass rule (mutant exit $($r1.Code))" }
+  else { Write-Output "FAIL qa-body.ps1 deadline plant R1: the unparsable plant was accepted as clean, or the child printed no 'does not parse' line (exit $($r1.Code))"; $script:fails++ }
   # The PowerShell token library (github-token.ps1): Get-GitHubToken refuses a name outside its set by parameter validation, and accepts a name in it.
   # Run in a scope of its own; the process variable it stubs is restored after.
   $gt = & {
