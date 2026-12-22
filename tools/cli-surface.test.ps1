@@ -40,7 +40,7 @@ catch { Write-Output "FAIL witness: cannot list $PSScriptRoot ($($_.Exception.Me
 # A floor: at least one tool besides this witness. A folder holding only the witness is not a pass.
 $self = Split-Path -Leaf $PSCommandPath
 if (@($names | Where-Object { (Split-Path -Leaf $_) -ne $self }).Count -eq 0) { Write-Output "FAIL witness: no tool other than $self found in $PSScriptRoot"; exit 1 }
-# The network-command finder (kw291j, kw291l): every command in the tree whose name is Invoke-RestMethod or Invoke-WebRequest, or one of their aliases as the live
+# The network-command finder: every command in the tree whose name is Invoke-RestMethod or Invoke-WebRequest, or one of their aliases as the live
 # session defines them (Get-Alias, never a typed list), after a module qualifier is stripped. Each is reported with its line, whether it sits in the body of a try
 # statement, and whether it sits inside a function with one of the two full names (a test stub, not a call). Comments and strings are not commands in the tree. The guard walk stops at the first function definition or script block written in place, since both run later than a try around them, and counts only a try that has a catch clause (kw291m, kw291n).
 function Get-NetworkCommands($ast) {
@@ -51,10 +51,10 @@ function Get-NetworkCommands($ast) {
     if ([string]::IsNullOrEmpty($name)) { continue }
     $short = ($name -split '\\')[-1]
     if ($names -notcontains $short) { continue }
-    # Stub (kw291n): any ancestor function with one of the two full names. Its own walk, so no guard can end it early.
+    # Stub: any ancestor function with one of the two full names. Its own walk, so no guard can end it early.
     $stub = $false
     for ($p = $c.Parent; $null -ne $p; $p = $p.Parent) { if ($p -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $p.Name -match '^Invoke-(RestMethod|WebRequest)$') { $stub = $true; break } }
-    # Guard (kw291n): the nearest try whose body holds the command AND which has a catch clause. A catchless try is passed and the walk goes on outward.
+    # Guard: the nearest try whose body holds the command AND which has a catch clause. A catchless try is passed and the walk goes on outward.
     # The walk stops, unguarded, at a function definition or a script block written in place: both run later than the try that holds them.
     $guarded = $false; $child = $c; $node = $c.Parent
     while ($null -ne $node) {
@@ -152,7 +152,7 @@ foreach ($path in $names) {
       if (-not $text.Contains('FAIL ' + [IO.Path]::GetFileNameWithoutExtension($leaf) + ':')) { $why += "a Stop tool that calls a network cmdlet prints no 'FAIL <name>:' line" }
     }
   }
-  # The try rule, read from the parse tree (kw291j): in a Stop file every network command sits inside the body of a try statement. A file that does not parse fails.
+  # The try rule, read from the parse tree: in a Stop file every network command sits inside the body of a try statement. A file that does not parse fails.
   if ($mode -eq 'Stop') {
     if ($errs.Count -gt 0) { $why += 'the try rule cannot be read: the file does not parse' }
     else { foreach ($line in @(Get-NetworkCallsOutsideTry $ast)) { $why += "a network call (line $line) sits outside the try block" } }
@@ -164,9 +164,9 @@ foreach ($path in $names) {
   if ($why.Count -gt 0) { $fails++; foreach ($w in $why) { Write-Output "FAIL ${leaf}: $w" } }
   else { Write-Output "PASS ${leaf}: help, [CmdletBinding()], undeclared parameter refused before any work" }
 }
-# The failure leg of rerequest.ps1 (LWK4-072). It copies the script and github-token.ps1 into a scratch folder, puts a stub after the param( line that shadows
+# The failure leg of rerequest.ps1. It copies the script and github-token.ps1 into a scratch folder, puts a stub after the param( line that shadows
 # Invoke-WebRequest with a function that throws, and runs the copy in a child with a fixture token. No request leaves the machine. A source with no param( line has
-# no place for the stub: the leg then starts no child (kw290i, N2: fail closed).
+# no place for the stub: the leg then starts no child (N2: fail closed).
 function Invoke-RerequestLeg([string]$SourcePath, [string]$TokenLibrary) {
   $legDir = Join-Path ([IO.Path]::GetTempPath()) ('cli-surface-' + [guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $legDir | Out-Null
@@ -216,7 +216,7 @@ if (-not $isChild) {
   elseif ($rr.Out -notmatch 'FAIL rerequest: witness: simulated failed request') { Write-Output "FAIL rerequest.ps1: a failed request printed no FAIL line naming the failure"; $fails++ }
   else { Write-Output "PASS rerequest.ps1: a failed request prints a FAIL line and exits 1" }
 
-  # N2 (kw290i): a source with no param( line fails closed: the leg reports a problem and starts no child.
+  # N2: a source with no param( line fails closed: the leg reports a problem and starts no child.
   $anchorDir = Join-Path ([IO.Path]::GetTempPath()) ('cli-surface-anchor-' + [guid]::NewGuid().ToString('N'))
   New-Item -ItemType Directory -Path $anchorDir | Out-Null
   try {
@@ -229,12 +229,12 @@ if (-not $isChild) {
   }
   finally { Remove-Item -LiteralPath $anchorDir -Recurse -Force }
 
-  # N1 (kw290i): a copy of the tools with a second, contrary $ErrorActionPreference line in joblog.ps1 must fail the mode check.
+  # N1: a copy of the tools with a second, contrary $ErrorActionPreference line in joblog.ps1 must fail the mode check.
   $n1 = Invoke-MutantRun 'joblog.ps1' { param($l) @($l) + @('$ErrorActionPreference = ''Continue'' # a contrary second mode line, late in the file') }
   if ($n1.Code -eq 1 -and $n1.Out -match 'FAIL joblog\.ps1: more than one \$ErrorActionPreference') { Write-Output "PASS joblog.ps1 mutant: a second, contrary error-mode line fails the mode check" }
   else { Write-Output "FAIL joblog.ps1 mutant: a second, contrary error-mode line passed the mode check (exit $($n1.Code))"; $fails++ }
 
-  # N3 (kw291d): a network call after the last catch, and one before the first try, must each fail the try check with the call's line.
+  # N3: a network call after the last catch, and one before the first try, must each fail the try check with the call's line.
   $n3a = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$z = Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1"') }
   if ($n3a.Code -eq 1 -and $n3a.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant: a request after the catch fails the try check" }
   else { Write-Output "FAIL qa-body.ps1 mutant: a request after the catch was not flagged as outside the try block (exit $($n3a.Code))"; $fails++ }
@@ -242,7 +242,7 @@ if (-not $isChild) {
   if ($n3b.Code -eq 1 -and $n3b.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant: a request before the try fails the try check" }
   else { Write-Output "FAIL qa-body.ps1 mutant: a request before the try was not flagged as outside the try block (exit $($n3b.Code))"; $fails++ }
 
-  # Plants for the try rule (kw291j, F1 and F2): a request in a one-line function called after the catch (P5), a catch opened with code and a request after it (P8),
+  # Plants for the try rule: a request in a one-line function called after the catch (P5), a catch opened with code and a request after it (P8),
   # and a cmdlet name in a string and in a trailing comment after the catch (P6, P7: text, not calls).
   $p5 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('function Invoke-GitHub { Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1" }', 'Invoke-GitHub') }
   if ($p5.Code -eq 1 -and $p5.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P5: a request in a one-line function called after the catch fails the try check" }
@@ -256,18 +256,18 @@ if (-not $isChild) {
   $p7 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$s = 1 # Invoke-RestMethod named in a trailing comment') }
   if ($p7.Code -eq 0 -and $p7.Out -notmatch 'sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P7: a cmdlet name in a trailing comment after the catch is not a call" }
   else { Write-Output "FAIL qa-body.ps1 mutant P7: a cmdlet name in a trailing comment after the catch was read as a call (exit $($p7.Code))"; $fails++ }
-  # Plants for the alias and qualified forms (kw291l, F3): an alias (irm) and a module-qualified name, after the catch, must each be flagged.
+  # Plants for the alias and qualified forms: an alias (irm) and a module-qualified name, after the catch, must each be flagged.
   $p9 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$z = irm -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1"') }
   if ($p9.Code -eq 1 -and $p9.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P9: an alias (irm) after the catch fails the try check" }
   else { Write-Output "FAIL qa-body.ps1 mutant P9: an alias (irm) after the catch was not flagged (exit $($p9.Code))"; $fails++ }
   $p10 = Invoke-MutantRun 'qa-body.ps1' { param($l) @($l) + @('$z = Microsoft.PowerShell.Utility\Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1"') }
   if ($p10.Code -eq 1 -and $p10.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P10: a module-qualified name after the catch fails the try check" }
   else { Write-Output "FAIL qa-body.ps1 mutant P10: a module-qualified name after the catch was not flagged (exit $($p10.Code))"; $fails++ }
-  # P11 (kw291m, PR #243 review): a request in a function defined inside a try and called after it. A definition is not a call, so the outer try does not guard the function body.
+  # P11 (PR #243 review): a request in a function defined inside a try and called after it. A definition is not a call, so the outer try does not guard the function body.
   $p11 = Invoke-MutantRun 'qa-body.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { $o.Add($x); if ($x -match '^try \{') { $o.Add('function Invoke-GitHub { Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1" }') } }; $o.Add('Invoke-GitHub'); $o.ToArray() }
   if ($p11.Code -eq 1 -and $p11.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant P11: a request in a function defined inside a try and called after it fails the try check" }
   else { Write-Output "FAIL qa-body.ps1 mutant P11: a request in a function defined inside a try and called after it was not flagged (exit $($p11.Code))"; $fails++ }
-  # kw291n (PR #243 review, fourth round): plants for findings (a), (b), (d) and (c). (a) a request in a script block written in a try and run after it; (b) a request in a try with no catch, after the catch;
+  # PR #243 review, fourth round: plants for findings (a), (b), (d) and (c). (a) a request in a script block written in a try and run after it; (b) a request in a try with no catch, after the catch;
   # (d) a guarded try whose line does not start with try; (c) a try inside a stub function must not hide the stub from its own record (in-process: the text is parsed, never run).
   $p12 = Invoke-MutantRun 'qa-body.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { $o.Add($x); if ($x -match '^try \{') { $o.Add('$sb = { Invoke-RestMethod -TimeoutSec 60 -Headers $h "https://example.invalid/comments/1" }') } }; $o.Add('& $sb'); $o.ToArray() }
   if ($p12.Code -eq 1 -and $p12.Out -match 'FAIL qa-body\.ps1: a network call \(line \d+\) sits outside the try block') { Write-Output "PASS qa-body.ps1 mutant (a): a request in a script block stored in a try and run after it fails the try check" }
@@ -283,7 +283,7 @@ if (-not $isChild) {
   $recC = @(Get-NetworkCommands $astC)
   if ($recC.Count -eq 1 -and $recC[0].Stub -and $recC[0].Guarded) { Write-Output "PASS in-process (c): a try inside a stub function leaves the stub flag set" }
   else { Write-Output "FAIL in-process (c): a try inside a stub function hid the stub (records $($recC.Count), stub $(@($recC | ForEach-Object { $_.Stub }) -join ','))"; $fails++ }
-  # CR-b2 (kw291l, F4): prose inside a block comment in a Stop file with no network call is text, so no 'prints no FAIL line' finding.
+  # CR-b2: prose inside a block comment in a Stop file with no network call is text, so no 'prints no FAIL line' finding.
   $crb2 = Invoke-MutantRun 'kw-merge.test.ps1' { param($l) $o = New-Object System.Collections.Generic.List[string]; foreach ($x in $l) { $o.Add($x); if ($x -match '^\$ErrorActionPreference') { $o.Add('<#'); $o.Add('Invoke-RestMethod is named here, in prose.'); $o.Add('#>') } }; $o.ToArray() }
   if ($crb2.Out -notmatch "kw-merge\.test\.ps1: a Stop tool that calls a network cmdlet") { Write-Output "PASS kw-merge.test.ps1 mutant CR-b2: prose naming a cmdlet in a block comment is not a network call" }
   else { Write-Output "FAIL kw-merge.test.ps1 mutant CR-b2: prose naming a cmdlet in a block comment was read as a network call (exit $($crb2.Code))"; $fails++ }
@@ -352,7 +352,7 @@ if (-not $isChild) {
   }
   if ($gt.Refused -and $gt.Accepted) { Write-Output 'PASS github-token.ps1: Get-GitHubToken refuses a name outside its set by validation, and accepts one in it' }
   else { Write-Output "FAIL github-token.ps1: refused=$($gt.Refused) accepted=$($gt.Accepted) (a name outside the set must fail validation, a name in it must not)"; $fails++ }
-  # N4 (kw291d): a child run names the legs it skipped. Run with the argument on unmodified tools: the summary must say so.
+  # A child run names the legs it skipped. Run with the argument on unmodified tools: the summary must say so.
   $n4 = Invoke-MutantRun 'joblog.ps1' { param($l) $l }
   if ($n4.Out -match 'SKIPPED') { Write-Output "PASS child summary names the skipped legs" }
   else { Write-Output "FAIL child summary names no skipped legs (a skipped leg would read as a pass)"; $fails++ }
