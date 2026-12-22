@@ -29,7 +29,16 @@ function fixture(t, { record = rec({}), terms = termsWith(EMPTY), clause = CLAUS
   writeFileSync(join(dir, 'TERMS.md'), terms);
   return dir;
 }
-const run = (dir, args = []) => spawnSync(process.execPath, ['--max-old-space-size=2048', SCRIPT, ...args], { cwd: dir, encoding: 'utf8', timeout: 30000 });
+// Each run is confined: a heap cap, and a home and temp folder of its own, removed after. Linux reads HOME and TMPDIR, Windows USERPROFILE, TEMP and TMP.
+const run = (dir, args = []) => {
+  const own = mkdtempSync(join(tmpdir(), 'legal-state-home-'));
+  try {
+    return spawnSync(process.execPath, ['--max-old-space-size=2048', SCRIPT, ...args], {
+      cwd: dir, encoding: 'utf8', timeout: 30000,
+      env: { ...process.env, HOME: own, USERPROFILE: own, TMPDIR: own, TEMP: own, TMP: own },
+    });
+  } finally { rmSync(own, { recursive: true, force: true }); }
+};
 const termsOf = dir => readFileSync(join(dir, 'TERMS.md'), 'utf8');
 
 test('record inactive and the block empty: --check passes, and the clause is in neither language', t => {
@@ -156,4 +165,15 @@ test('the committed tree is consistent: the real record is inactive, the real TE
   assert.match(clause, /\*\*7 days\*\*/);
   assert.match(clause, /7 วัน/);
   assert.match(clause, /\{\{since\}\}/);
+});
+
+test('an end marker before the begin marker is refused by --check and by --write, and --write leaves the file as it was', t => {
+  const terms = termsWith(END + '\n\n' + BEGIN);
+  const d = fixture(t, { terms });
+  for (const args of [['--check'], ['--write']]) {
+    const r = run(d, args);
+    assert.equal(r.status, 1, args[0] + ': ' + r.stdout + r.stderr);
+    assert.match(r.stdout, /legal-state: the end marker comes before the begin marker/, args[0] + ' must say why');
+    assert.equal(termsOf(d), terms, args[0] + ' must not change TERMS.md');
+  }
 });
