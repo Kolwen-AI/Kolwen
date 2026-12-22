@@ -12,6 +12,7 @@ import { reEscape } from './lib/re-escape.mjs';
 import { READING } from './lib/layout-tokens.mjs';
 import { sectionIds, sectionIdsFor, headingText } from './lib/legal-render.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
+import { parseHeadersFile, resolveHeaders } from './lib/headers-file.mjs';
 
 // CodeRabbit 4638814826: a slug collision fails the render. A positional suffix would give a later heading a new fragment, and a heading inserted above would move an existing one.
 test('CodeRabbit 4638814826: two headings that slug alike fail the render, and a heading inserted above them is refused, so no fragment moves', () => {
@@ -936,6 +937,20 @@ test('the footer and the header are outside main on every page, so their width d
   }
 });
 
+test('every built page closes with a strip of layered rock above the footer, in place of the 1px line, and the picture has its own cache rule', () => {
+  const pages = readdirSync(join(ROOT, 'web'), { recursive: true }).map(p => 'web/' + String(p).split('\\').join('/')).filter(p => p.endsWith('.html'));
+  assert.ok(pages.length >= 22 && pages.includes('web/th/404.html'), 'the built pages of both languages are read: ' + pages.length);
+  for (const f of pages) {
+    const rules = css(read(f)).match(/\.site-footer\{[^}]*\}/g) || [];
+    assert.equal(rules.length, 1, f + ': one footer box rule');
+    assert.ok(rules[0].includes(';background:url(/footer-strata.svg) 50% 0/max(100%,2400px) auto no-repeat;'), f + ': the rule draws the strip');
+    assert.ok(rules[0].includes(';border-top:0;') && !rules[0].includes('border-top:1px'), f + ': the line is gone');
+    assert.ok(rules[0].includes(';padding-block:calc(var(--kw-space-footer-top) + 32px) var(--kw-space-footer-end);'), f + ': the text starts below the 32px strip');
+  }
+  assert.ok(existsSync(join(ROOT, 'web/footer-strata.svg')), 'the picture is in web/');
+  assert.equal(resolveHeaders(parseHeadersFile(read('web/_headers')), '/footer-strata.svg').get('cache-control'), 'public, max-age=86400');
+});
+
 test('the footer grid is 2 columns below 640px, 3 from 640px and 5 from 1024px, by viewport, with nothing else keyed to a width', () => {
   const media = [...FOOTER_CSS.matchAll(/@media \(min-width:(\d+)px\)\{[^{]*\{grid-template-columns:repeat\((\d+),minmax\(0,1fr\)\)\}\}/g)].map(m => [+m[1], +m[2]]);
   assert.deepEqual(media, [[640, 3], [1024, 5]]);
@@ -1249,6 +1264,8 @@ const varIn = (text, name) => { const m = new RegExp('--' + name + ':(#[0-9a-fA-
 // text colour, the body's own pair (--txt on --bg, C1 spec item 6). Only a rule whose selector is .skip (or .skip:focus-visible) may set those two values. Every other header rule is
 // held to inherit for its colour, and to transparent, inherit or none for its background.
 const SKIP_SELECTOR = /^\.skip(:focus-visible)?$/;
+// The one other background: the footer box's strip of layered rock. It sits in the box's own top padding, above the text, and sets no colour.
+const STRIP = 'url(/footer-strata.svg) 50% 0/max(100%,2400px) auto no-repeat';
 function headerColourViolations(css) {
   const out = [];
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
@@ -1257,7 +1274,8 @@ function headerColourViolations(css) {
       const prop = d[1], value = d[2];
       const plain = prop === 'color' ? value === 'inherit' : ['transparent', 'inherit', 'none'].includes(value);
       const skipOwn = SKIP_SELECTOR.test(selector) && (prop === 'color' ? value === 'var(--txt)' : value === 'var(--bg)');
-      if (!plain && !skipOwn) out.push(selector + ' sets ' + prop + ':' + value);
+      const strip = selector === '.site-footer' && prop === 'background' && value === STRIP;
+      if (!plain && !skipOwn && !strip) out.push(selector + ' sets ' + prop + ':' + value);
     }
   }
   return out;
@@ -1272,6 +1290,8 @@ test('the footer and header css have no opacity and no hover colour, so no text 
 test('the colour check is not vacuous: a header rule that sets a colour, or a skip rule with another colour, is a violation', () => {
   assert.deepEqual(headerColourViolations(HEADER_CSS + '\n.site-header nav{color:var(--txt)}'), ['.site-header nav sets color:var(--txt)']);
   assert.deepEqual(headerColourViolations(HEADER_CSS + '\n.skip{color:var(--quiet)}'), ['.skip sets color:var(--quiet)']);
+  assert.deepEqual(headerColourViolations('.site-footer a{background:' + STRIP + '}'), ['.site-footer a sets background:' + STRIP]);
+  assert.deepEqual(headerColourViolations('.site-footer{background:var(--bg)}'), ['.site-footer sets background:var(--bg)']);
 });
 
 test('every footer text colour measures at least 4.5:1 on every page background (dark pages with the brightest gradient point, the 404 page in both colour schemes)', () => {
