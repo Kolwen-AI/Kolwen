@@ -110,9 +110,9 @@ test('a passage carrying a marker is held, one without is shown as written', () 
 
 test('a marker is held however its words are spaced, in either language', () => {
   const md = ['A [pending  legal review] claim.', 'A [pending\tlegal\treview] claim.', 'A [pending\nlegal\nreview] claim.',
-    'Thai [รอที่ปรึกษากฎหมาย] claim.', 'Thai [รอ ที่ปรึกษา กฎหมาย] claim.'].join('\n\n');
+    'Thai [รอที่ปรึกษากฎหมาย] claim.', 'Thai [รอ ที่ปรึกษา กฎหมาย] claim.', 'Thai [รอ  ที่ปรึกษา\tกฎหมาย] claim.'].join('\n\n');
   const c = classify('X.md', md, {});
-  assert.deepEqual(c.items.map(i => i.held), [true, true, true, true, true]);
+  assert.deepEqual(c.items.map(i => i.held), [true, true, true, true, true, true]);
 });
 
 test('a marker on the head of a block quote holds every passage of the quote, an unmarked quote is not held', () => {

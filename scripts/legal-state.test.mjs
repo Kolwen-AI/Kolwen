@@ -164,7 +164,7 @@ test('an end marker before the begin marker is refused by --check and by --write
   for (const args of [['--check'], ['--write']]) {
     const r = run(d, args);
     assert.equal(r.status, 1, args[0] + ': ' + r.stdout + r.stderr);
-    assert.match(r.stdout, /legal-state: ./, args[0] + ' must say why');
+    assert.match(r.stdout, /legal-state: the end marker comes before the begin marker/, args[0] + ' must say why');
     assert.equal(termsOf(d), terms, args[0] + ' must not change TERMS.md');
   }
 });
