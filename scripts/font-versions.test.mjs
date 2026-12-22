@@ -1,4 +1,4 @@
-// Tests for the long cache of the font files (web-build rule W-PERF-02): the files carry a hash of their bytes in their names, fonts.css names exactly those files, web/_headers
+// Tests for the long cache of the font files: the files carry a hash of their bytes in their names, fonts.css names exactly those files, web/_headers
 // serves them `public, max-age=31536000, immutable` and nothing unhashed that way, and post-deploy-check asserts the header on a font url it reads from the live fonts.css.
 // Node builtins only. A test that needs a changed copy of the site works on a copy in a temp folder.
 import test from 'node:test';

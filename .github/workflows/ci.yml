@@ -41,7 +41,7 @@ concurrency:
 permissions:
   contents: read
 
-# Every checkout below sets `persist-credentials: false` (LWK-168). This workflow runs on
+# Every checkout below sets `persist-credentials: false`. This workflow runs on
 # `pull_request` and executes scripts out of the checked-out tree; by default the checkout leaves
 # the job's token in .git/config for every later step to read. No job here runs a git operation
 # that needs it -- they only read, regenerate and compare -- so none keeps it.
@@ -49,7 +49,7 @@ jobs:
   assets:
     name: assets (byte-identity)
     runs-on: ubuntu-latest
-    timeout-minutes: 10 # LWK-216: max 9 s over 11 runs
+    timeout-minutes: 10 # max 9 s over 11 runs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,7 +64,7 @@ jobs:
       # platform and Node major is UNMEASURED here. A matrix would risk reddening a correct
       # repo. Widen it once the Node-major and macOS axes are measured too.
       - run: node brand/make-brand.mjs
-      # LWK-139: web/ is in the diff too, because make-brand.mjs now WRITES three files
+      # web/ is in the diff too, because make-brand.mjs now WRITES three files
       # there. A generator that owns a file and a gate that does not check it is half a rule --
       # the copy could still be hand-edited between runs and nothing would say so.
       - run: git diff --exit-code -- brand/ web/favicon.svg web/favicon-32.png web/apple-touch-icon.png
@@ -105,7 +105,7 @@ jobs:
       - run: node scripts/legal-pages.mjs --check
       # Step zero's tests (tools/step-zero): standard library only, on the runner's own Python 3; the tokenizer library is not needed for them.
       - run: python3 -m unittest discover -s tools/step-zero -p "test_*.py"
-      # The transfer-size budget (web-build rule W-PERF-08): each page's cold-load bytes and requests against twice the HTTP Archive Web Almanac median home page; a FAIL above twice the median unless the page is a named divergence.
+      # The transfer-size budget: each page's cold-load bytes and requests against twice the HTTP Archive Web Almanac median home page; a FAIL above twice the median unless the page is a named divergence.
       - run: node scripts/page-weight.mjs
 
   rendered:
@@ -147,13 +147,13 @@ jobs:
       - run: node --max-old-space-size=1024 --test --test-timeout=1900000 scripts/rendered-check.test.mjs
         timeout-minutes: 35 # test clock: 4 x 469 s = 1876 s, see the job comment
   reply-language:
-    name: reply language (LWK-131, node ${{ matrix.node }})
+    name: reply language (node ${{ matrix.node }})
     strategy:
       fail-fast: false
       matrix:
         node: [22, 24, 26]
     runs-on: ubuntu-latest
-    timeout-minutes: 10 # LWK-216: max 13 s over 11 runs
+    timeout-minutes: 10 # max 13 s over 11 runs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,13 +171,13 @@ jobs:
       # The endpoint report's own test: a reply with control characters is written as one escaped field, and the finding stays on one line.
       - run: node --test --test-timeout=60000 scripts/reply-language-check.test.mjs
   clone-test:
-    name: never a clone (LWK-132, node ${{ matrix.node }})
+    name: never a clone (node ${{ matrix.node }})
     strategy:
       fail-fast: false
       matrix:
         node: [22, 24, 26]
     runs-on: ubuntu-latest
-    timeout-minutes: 10 # LWK-216: max 11 s over 11 runs
+    timeout-minutes: 10 # max 11 s over 11 runs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -194,7 +194,7 @@ jobs:
       # labelled, so what runs is the runner proving it DETECTS a relabel (a mocked wrong chip must
       # fail the assert). The real fixtures live outside this repo and are never
       # published here, so THIS checkout cannot run the fixture leg. The self-test is split for
-      # that reason (LWK-168): the legs that need no fixture run unconditionally and fail the job
+      # that reason: the legs that need no fixture run unconditionally and fail the job
       # on any failure; only the fixture leg is conditional, and it says so in the log and as a
       # workflow warning. The step is NOT guarded in shell: a required check that can pass with
       # nothing run is worse than a red one. Spec: docs/NEVER-A-CLONE.md
@@ -203,7 +203,7 @@ jobs:
       - name: battery self-test (fixture-free legs always; fixture leg skips loudly)
         run: node scripts/decap-battery.mjs --self-test
   secret-scan:
-    name: secret scan (LWK-239, node ${{ matrix.node }})
+    name: secret scan (node ${{ matrix.node }})
     strategy:
       fail-fast: false
       matrix:
@@ -330,8 +330,8 @@ jobs:
     needs: [assets, surface, rendered, reply-language, clone-test, secret-scan, windows-tools, lockfile-install, html-valid]
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 5 # LWK-216: max 5 s over 11 runs
-    # LWK-180. `if: always()` makes this job run whatever its needs did, so it must judge them: a
+    timeout-minutes: 5 # max 5 s over 11 runs
+    # `if: always()` makes this job run whatever its needs did, so it must judge them: a
     # needed job counts ONLY if its result is exactly `success`. `skipped` and `cancelled` are red,
     # not a pass -- a required check that goes green because a job did not run is the row-1 defect
     # again (a battery never run). It iterates the `needs` context itself instead of a hand-copied
@@ -339,7 +339,7 @@ jobs:
     # empty context is a failure rather than a vacuous pass. The context arrives through the
     # environment, never interpolated into the script.
     # jq: the runner ships 1.7.1; every construct used (to_entries, length, all, -e) predates 1.5,
-    # so this is not a version-sensitive step. Stated, not assumed (LWK-192 T4).
+    # so this is not a version-sensitive step. Stated, not assumed.
     env:
       NEEDS: ${{ toJSON(needs) }}
     steps:

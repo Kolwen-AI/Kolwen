@@ -1,4 +1,4 @@
-// The font manifest (web/fonts/fonts.css), the glyph set each font file must carry, and the check that every file carries it (web-build rule W-PERF-06).
+// The font manifest (web/fonts/fonts.css), the glyph set each font file must carry, and the check that every file carries it.
 // The glyph set of a file is DERIVED: every character the built pages render (rendered-text.mjs) that falls inside a unicode-range declared for that file, plus the
 // characters Thai shaping needs when the file serves Thai. The check reads each file's cmap itself (woff2-cmap.mjs), so it needs no font tool.
 // It over-approximates on purpose: a rendered character inside a face's range must be in that face's file whatever family actually draws it, because the page cascade

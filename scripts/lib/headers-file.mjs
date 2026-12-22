@@ -195,7 +195,7 @@ export function notFoundVerdict(hostname, bodyIsOurPage, headers, declared) {
   };
 }
 
-// ── the long cache of the versioned font files (web-build rule W-PERF-02) ──────────────────────────────────────────────────────
+// ── the long cache of the versioned font files ──────────────────────────────────────────────────────
 // The WOFF2 files under /fonts/ carry a hash of their bytes in their names (lib/font-coverage.mjs), so they are served `public, max-age=31536000, immutable`. fonts.css, the one
 // unhashed file that names them, and each OFL.txt keep the platform default (revalidated), because their urls never change.
 export const FONT_CACHE_CONTROL = 'public, max-age=31536000, immutable';

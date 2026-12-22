@@ -158,7 +158,7 @@ export function readingCss() {
     `  ${prose}[lang="th"] main,${prose}[lang="th"] main *{line-height:var(${tokenName('line-height.thai')})}`,
   ].join('\n');
 }
-// The <meta> lines a reading page carries for the browser chrome (W-DISC-10): the colour schemes it supports and a theme colour per scheme.
+// The <meta> lines a reading page carries for the browser chrome: the colour schemes it supports and a theme colour per scheme.
 export const readingMeta = () => [
   '<meta name="color-scheme" content="light dark">',
   `<meta name="theme-color" content="${READING.light.bg}" media="(prefers-color-scheme: light)">`,
