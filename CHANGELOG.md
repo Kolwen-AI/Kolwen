@@ -58,7 +58,7 @@ commit body rather than to a released entry.
   because that was never true.
 
 Documentation claims that did not match the code or the record, found by an external automated
-review of the repository and corrected in LWK-168. The earlier text is left in git history; this is
+review of the repository and corrected later. The earlier text is left in git history; this is
 the pointer to it.
 
 - **`governance/policies.md` and `docs/TRUST.md` said every published claim is machine-checked.**
@@ -141,29 +141,29 @@ the pointer to it.
 - **The test suites run on Node 22, 24 and 26 on Linux.** Three Node-suite jobs (`reply-language`, `clone-test`, `secret-scan`) run once per Node line; `surface` runs on all three on `main` and on a Dependabot pull request and on Node 24 alone on other pull requests, and `rendered` runs on Node 24 only. Every leg must pass before the merge gate. Three PowerShell tool witnesses run on Windows, in the `windows-tools` job. The byte-identity check of the brand assets stays on one Node line.
 - **The helper scripts under `tools/` have comment-based help and refuse an unknown parameter.** `Get-Help` shows each script's help, and the Windows CI job checks every script for this shape.
 - **The repository moved to the Kolwen-AI organisation.** Its links, badges and package metadata now name `Kolwen-AI/Kolwen`; the published packages keep the old links until the next publish.
-- **The changelog and the served pages name held drafts by topic only, never by their rules or values** (K-211).
-- **The refund entries of the terms gain named cases, a set-off and a change-of-terms clause, held pending counsel** (BB-572, BB-573).
+- **The changelog and the served pages name held drafts by topic only, never by their rules or values**.
+- **The refund entries of the terms gain named cases, a set-off and a change-of-terms clause, held pending counsel**.
 
-- **The liability, refund and price-change parts of the terms are redrafted and held pending counsel, and the credit wording follows the owner's signed refund decision, preliminary until counsel** (BB-558, BB-559, BB-568). The redrafted terms are not shown on the public pages.
+- **The liability, refund and price-change parts of the terms are redrafted and held pending counsel, and the credit wording follows the owner's signed refund decision, preliminary until counsel**. The redrafted terms are not shown on the public pages.
 
-- **The terms draft gains one prohibited-conduct entry, pending counsel** (LWK3-081). `TERMS.md` carries "Training on Outputs" as the first entry of the list of prohibited conduct. It is marked pending legal review and held on the public pages. Its authorisation address and its response time are open (owner card BB-551).
+- **The terms draft gains one prohibited-conduct entry, pending counsel**. `TERMS.md` carries "Training on Outputs" as the first entry of the list of prohibited conduct. It is marked pending legal review and held on the public pages. Its authorisation address and its response time are open with the owner.
 
-- **The Thai text of the "Training on Outputs" entry is drafted, pending counsel** (K-205). `TERMS.md` carries the Thai clause beside the English one, as a block quote marked pending legal review, so it is held on both public pages with the English.
+- **The Thai text of the "Training on Outputs" entry is drafted, pending counsel**. `TERMS.md` carries the Thai clause beside the English one, as a block quote marked pending legal review, so it is held on both public pages with the English.
 
-- **The "Training on Outputs" entry's two values are filled in the draft** (BB-551). The entry is still pending counsel and held on both public pages, so its values are not published here.
+- **The "Training on Outputs" entry's two values are filled in the draft**. The entry is still pending counsel and held on both public pages, so its values are not published here.
 
-- **The step-zero tool moves into `tools/step-zero/` (no entrant names, no roster, no schedule), and the credit and plan-limit wording on the served pages states the owner's signed decisions, preliminary until counsel** (BB-553, BB-554). The Terms entries those decisions come from stay held and are not shown.
+- **The step-zero tool moves into `tools/step-zero/` (no entrant names, no roster, no schedule), and the credit and plan-limit wording on the served pages states the owner's signed decisions, preliminary until counsel**. The Terms entries those decisions come from stay held and are not shown.
 
-- **Four signed-card entries are drafted in the terms and held, pending counsel** (BB-553, BB-554, BB-555, BB-556): on credit expiry, the order of use of plan allowance and credits, resale, and decisions about people. Each is held on both public terms pages, and none of its values is published here.
+- **Four entries that follow the owner's signed decisions are drafted in the terms and held, pending counsel**: on credit expiry, the order of use of plan allowance and credits, resale, and decisions about people. Each is held on both public terms pages, and none of its values is published here.
 
-- **The postmortem promise is now a target** (BB-544). A blameless postmortem is aimed at within 5 business days after an incident is closed, and when it will take longer, the public notice says when it will come. The notice promise is unchanged.
+- **The postmortem promise is now a target**. A blameless postmortem is aimed at within 5 business days after an incident is closed, and when it will take longer, the public notice says when it will come. The notice promise is unchanged.
 
-- **Workers Issues is on, and the Worker's own failures are logged at error level** (LWK2-065). `wrangler.jsonc` sets `observability.issues.enabled`, so Cloudflare groups errors and failed requests into issues. The alert-send, status-read and status-write failures now log at error level, with the error's class only. The privacy draft and the logging note say what an occurrence can hold, and that Cloudflare keeps it for seven days; on the public privacy pages that part waits for legal review.
+- **Workers Issues is on, and the Worker's own failures are logged at error level**. `wrangler.jsonc` sets `observability.issues.enabled`, so Cloudflare groups errors and failed requests into issues. The alert-send, status-read and status-write failures now log at error level, with the error's class only. The privacy draft and the logging note say what an occurrence can hold, and that Cloudflare keeps it for seven days; on the public privacy pages that part waits for legal review.
 
-- **Previews move to `previews.kolwen.com`, and the workers.dev preview and Version URLs are off** (AW-35 (1), BB-535). `wrangler.jsonc` sets
+- **Previews move to `previews.kolwen.com`, and the workers.dev preview and Version URLs are off**. `wrangler.jsonc` sets
   `preview_urls: false`, which also switches off Version URLs and aliased Version URLs (Cloudflare's Version URLs page). `web/_headers` gives the preview host `X-Robots-Tag: noindex` and no longer carries the workers.dev rule; production
-  `kolwen.com` carries no noindex. The preview hostname is attached to this Worker through the Cloudflare API on 2026-11-21 (the owner signed card BB-535; main pressed it). The host is attached. On 2026-11-21 a live read of `https://feat-previews-host.previews.kolwen.com` answered 200 with `x-robots-tag: noindex`, accepted TLS 1.2 and TLS 1.3, and refused TLS 1.0 and 1.1 with alert 70 (`protocol_version`); `kolwen.com` carries no `x-robots-tag`.
-- The preview host's `X-Robots-Tag: noindex` also covers every response the Worker builds itself (K-192), and the surface check's rule 16 exempts only one label or one placeholder before `.previews.kolwen.com` (K-191).
+  `kolwen.com` carries no noindex. The preview hostname is attached to this Worker through the Cloudflare API on 2026-11-21 (the owner approved it). The host is attached. On 2026-11-21 a live read of `https://feat-previews-host.previews.kolwen.com` answered 200 with `x-robots-tag: noindex`, accepted TLS 1.2 and TLS 1.3, and refused TLS 1.0 and 1.1 with alert 70 (`protocol_version`); `kolwen.com` carries no `x-robots-tag`.
+- The preview host's `X-Robots-Tag: noindex` also covers every response the Worker builds itself, and the surface check's rule 16 exempts only one label or one placeholder before `.previews.kolwen.com`.
 
 - The index says answers will ship with their sources and a confidence level, since nothing ships yet. The English and Thai catalogue entries for the title, the description and the structured data are in the future tense, including that answers which cannot be verified will be flagged, never hidden; the built pages follow from them.
 - CONTRIBUTING.md names the launch-form Release a first pre-release version gets, by pointer to the series release pattern.
