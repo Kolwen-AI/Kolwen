@@ -28,7 +28,7 @@ test('CodeQL #75: headingText decodes each entity once, so &amp;lt; is the text 
   assert.equal(headingText('A &lt; B'), 'A < B');
 });
 
-// K-169: section ids come from each section's heading (not its position), the English and Thai pages of one document share them, and the old s-N fragments
+// Section ids come from each section's heading (not its position), the English and Thai pages of one document share them, and the old s-N fragments
 // still reach the section they reached (their frozen map is scripts/lib/legal-section-legacy.mjs, keyed by page path and language).
 const K169_WEB = join(dirname(fileURLToPath(import.meta.url)), '..', 'web');
 const K169_LEGACY = (await import(new URL('./lib/legal-section-legacy.mjs', import.meta.url))).LEGACY_SECTIONS;
@@ -38,7 +38,7 @@ const k169H2 = html => [...html.matchAll(/<h2 id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>
 const k169IdOf = (html, text) => k169H2(html).find(h => h.text === text)?.id;
 const k169File = (path, lang) => (lang === 'th' ? 'th/' : '') + (path === '/' ? 'index' : path.slice(1)) + '.html';
 
-test('K-169: inserting a section leaves every other section id unchanged', () => {
+test('inserting a section leaves every other section id unchanged', () => {
   const before = '<main><h2>Alpha</h2><p>a</p><h2>Beta</h2><p>b</p></main>';
   const after = '<main><h2>New section</h2><p>n</p><h2>Alpha</h2><p>a</p><h2>Beta</h2><p>b</p></main>';
   const b = sectionIds(before, {}), a = sectionIds(after, {});
@@ -48,7 +48,7 @@ test('K-169: inserting a section leaves every other section id unchanged', () =>
   assert.equal(k169IdOf(a, 'Beta'), k169IdOf(b, 'Beta'), 'Beta keeps its id');
 });
 
-test('K-169: the English and Thai page of one document give each section the same id', () => {
+test('the English and Thai page of one document give each section the same id', () => {
   for (const path of Object.keys(K169_LEGACY)) {
     const en = k169H2(readFileSync(join(K169_WEB, k169File(path, 'en')), 'utf8')).map(h => h.id);
     const th = k169H2(readFileSync(join(K169_WEB, k169File(path, 'th')), 'utf8')).map(h => h.id);
@@ -68,7 +68,7 @@ test('a heading that slugs to an old link name of its page is refused', () => {
   assert.throws(() => sectionIdsFor('/terms', 'en', page), /limits-on-keys/);
 });
 
-test('K-169: each legacy s-N fragment still reaches the section it reached, on both pages', () => {
+test('each legacy s-N fragment still reaches the section it reached, on both pages', () => {
   for (const [path, langs] of Object.entries(K169_LEGACY)) {
     for (const lang of ['en', 'th']) {
       const file = k169File(path, lang);
@@ -1308,7 +1308,7 @@ test('every footer text colour measures at least 4.5:1 on every page background 
   assert.ok(rows.length >= 23, 'the sample covers nine pages, two backgrounds on the dark ones, and the 404 page in two schemes for its links and for its paragraphs');
 });
 
-// ── the controller name slot (card BB-214 (a): the privacy page alone names the data controller, the brand Kolwen with the owner's own name) ─────────────────────────────────────────────────────────
+// ── the controller name slot (the privacy page alone names the data controller, the brand Kolwen with the owner's own name) ─────────────────────────────────────────────────────────
 // The NAME is not in this repository yet: legal/controller.json holds an empty name, PRIVACY.md carries no slot, and the build is green. The slot ({{controller-name}}) is placed into PRIVACY.md by one
 // line when the name arrives; until then these tests carry a stand-in slot through the same render. The names below are made up for the tests and are nobody's.
 const SLOT = slotLib.SLOT;

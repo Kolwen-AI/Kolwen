@@ -119,7 +119,7 @@ test('the reading theme is a variant of the colour names the pages already use, 
   for (const scheme of Object.values(READING)) for (const k of ['bg', 'bg2', 'card', 'line', 'txt', 'txt2', 'quiet', 'accent', 'accent2']) assert.ok(scheme[k], k);
 });
 
-// BB-208 (the owner, 2026-10-20: "เอาลำดับ 18 21 24 30"): the reading pages take a ladder of four steps, each larger than the one below. The steps come from the traditional typefounders' size series, a convention
+// The owner, 2026-10-20: "เอาลำดับ 18 21 24 30"): the reading pages take a ladder of four steps, each larger than the one below. The steps come from the traditional typefounders' size series, a convention
 // and never a standard, and every number stays the house's own. Only the prose job moves: the page title leaves its fluid 20 to 24 px (the home, pricing and 404 pages keep it), and the headings of a `.legal` block
 // were 18 px (h2, the size of the body) and 15.5 px (h3, smaller than the body).
 test('the reading ladder is 18, 21, 24 and 30 px: four tokens, taken by the title and the headings of a prose page only, each step above the one below, and no clamp() in them', () => {

@@ -1,4 +1,4 @@
-// K-169: the frozen map of each page path and language to the heading each old positional fragment (s-N) reached. Read by legal-render.mjs; never edited by hand, with one exception: when a section is removed or renamed, its old fragments (its s-N and its old heading id) are pointed here at the heading that now holds the nearest content, so an old link still lands.
+// The frozen map of each page path and language to the heading each old positional fragment (s-N) reached. Read by legal-render.mjs; never edited by hand, with one exception: when a section is removed or renamed, its old fragments (its s-N and its old heading id) are pointed here at the heading that now holds the nearest content, so an old link still lands.
 export const LEGACY_SECTIONS = {
   "/accessibility": {
     "en": {

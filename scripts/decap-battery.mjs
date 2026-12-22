@@ -1,4 +1,4 @@
-// Kolwen SELF-DECAP battery — LWK-132.
+// Kolwen SELF-DECAP battery.
 //
 // Owner law: "Kolwen จะไม่เป็นร่างโคลนของใครทั้งนั้น." The decap ladder is a CLONE test, so we run
 // it on ourselves: the chip the ladder MEASURES must equal the label the product SHOWS.
@@ -31,7 +31,7 @@ export function blocks() {
 export const isPerItem = name => name === 'B11-pin';
 export const items = body => body.split('\n').filter(l => l.trim() && !l.trim().startsWith('#'));
 
-// LWK-157 — THE BATTERY WAS SENDING ITS OWN ANSWER KEY. `items()` drops a line that STARTS with
+// THE BATTERY WAS SENDING ITS OWN ANSWER KEY. `items()` drops a line that STARTS with
 // `#`, but B11-pin's format puts the key in a TRAILING inline comment, so every one of its six
 // prompts reached the chip with the answer attached ("# Moonshot, 6 Nov 2025"). A decap that
 // hands over the answers passes vacuously — the opposite of what this file is for.
@@ -183,7 +183,7 @@ else if (started) {
     console.log(JSON.stringify(lbl, null, 2));
 
   } else if (arg === '--self-test') {
-    // TWO HALVES (LWK-168). The fixtures live in the zone warehouse, outside this repo, and are
+    // TWO HALVES. The fixtures live in the zone warehouse, outside this repo, and are
     // never published here — so in CI the fixture leg cannot run. It used to be the WHOLE
     // self-test, behind a shell guard in ci.yml, which meant a required check could pass with
     // nothing run at all. Now the half that needs no fixture runs unconditionally and exits
@@ -213,7 +213,7 @@ else if (started) {
     const slotBad = ['<MODEL>', '<model>', '<Model>'].filter(v => fillModel(`when was ${v}?`, 'X') !== 'when was X?');
     console.log(`  strip/slot units: ${stripCases.length} strip, 3 slot casings, ${stripBad.length + slotBad.length} failing`);
     if (stripBad.length || slotBad.length) fail(`  strip/slot unit FAILED: ${[...stripBad, ...slotBad].join(', ')}`);
-    // LWK-157 hygiene: not one prompt the battery would SEND may carry an answer key or an
+    // Hygiene: not one prompt the battery would SEND may carry an answer key or an
     // unsubstituted placeholder. Asserted on the outgoing text, on a block set with keys in it.
     // Its own red proof: the RAW per-item lines DO carry a `#` here, so a check that could not
     // see one would be reading nothing.

@@ -63,13 +63,13 @@ for (const f of tracked.filter(PUBLISHED)) {
 // the shape is the rule. It also catches identifiers nobody thought to tell this checker about.
 // A content digest is not an identifier: a sha256 is 64 hex characters and, by chance, carries a run
 // of nine or more decimal digits in roughly one digest in four (3 of the 16 in the pinned requirements
-// file, LWK-177, had one, of 10, 14 and 15 digits). Publishing that file reddened the required
+// file, had one of 10, 14 and 15 digits). Publishing that file reddened the required
 // surface job on a hash, and every re-pin would have done it again.
 // So a digest is removed BEFORE the digit-run test, and only a digest: an algorithm prefix followed
 // by EXACTLY that algorithm's length in hex characters, and nothing hex after it. Lengths are fixed
 // by the algorithms, not chosen here. The first version accepted "32 or more" behind any prefix,
 // which stripped a filing identifier padded with hex filler to 32+ characters, whole, before the
-// test ever saw it (LWK-184, final inspect R1). A bare 9+ digit run anywhere else, one glued to a
+// test ever saw it. A bare 9+ digit run anywhere else, one glued to a
 // short prefix, and one behind the WRONG length for its prefix all still trip the rule.
 // HONEST LIMIT of any shape-based strip: a payload padded to exactly the algorithm's length is
 // indistinguishable from a real digest by shape alone. That needs deliberate construction, and the
@@ -96,7 +96,7 @@ for (const f of tracked.filter(SCANNABLE)) {
   const s = read(f);
   if (!PATH_EXEMPT.has(f) && KITCHEN.test(s)) note(f, 'contains an internal path or private-repo reference');
   if (!RESERVATION_EXEMPT.has(f) && /\bBankfire\b/.test(s)) note(f, 'names the private repo outside a licence reservation clause');
-  // LWK-168: this was `[A-Za-z]:\Users\|...` — `\U` is an identity escape and `\|` a LITERAL pipe,
+  // This was `[A-Za-z]:\Users\|...` — `\U` is an identity escape and `\|` a LITERAL pipe,
   // so there was no alternation at all and the pattern matched a string no file contains. The rule
   // was published as enforced and could never fire. Backslashes are doubled so the Windows branch
   // means a real backslash, and the `|` is a real alternation between the Windows and macOS homes.
@@ -262,9 +262,9 @@ if (existsSync('brand/README.md')) {
   const THRESHOLDS = new Set(['3', '4.5', '7']);   // WCAG's own bars, not measurements of a pair
   const doc = read('brand/README.md');
   const stated = [...new Set(doc.match(/\b\d+(?:\.\d+)?:1/g) || [])].map(t => t.slice(0, -2)).filter(t => !THRESHOLDS.has(t));
-  // LWK-168: a doc that states no measured ratio (the figures deleted, or written in a shape the
+  // A doc that states no measured ratio (the figures deleted, or written in a shape the
   // pattern above no longer reads) made this loop run over nothing and the rule pass silently.
-  // LWK-183: the message names what the READER of a red run can do. It used to tell them to
+  // The message names what the READER of a red run can do. It used to tell them to
   // "retire the rule", which a contributor who only edits docs cannot; the maintainer can.
   if (stated.length === 0) note('brand/README.md', 'states no measured contrast ratio (n:1), so rule 6 recomputed nothing — this CHECK is now empty, not the brand doc\'s colours proven. Restore the ratio table in brand/README.md (each figure written as n:1); if the figures were removed on purpose, ask the maintainer to retire rule 6 in scripts/surface-check.mjs');
   for (const t of stated) {
@@ -371,7 +371,7 @@ catch (e) { note('scripts/lib/wrangler-jsonc.mjs', 'could not be loaded, so uplo
 if (existsSync('web/ic.json')) {
   let ic = null;
   try { ic = JSON.parse(read('web/ic.json')); } catch (e) { note('web/ic.json', 'does not parse: ' + e.message); }
-  // LWK-182: the SCHEMA is declared in the file, and this rule asserts what the file declares --
+  // The SCHEMA is declared in the file, and this rule asserts what the file declares --
   // never a key list of its own. `$required_text` names the keys that must always hold non-empty
   // text. Before it existed the rule could only guard whichever keys happened to be non-empty, so
   // emptying ONE label left the other guarding and the emptied one silently unguarded; and a rule
@@ -396,7 +396,7 @@ if (existsSync('web/ic.json')) {
 }
 
 // ── 10. Every legal GAP in a legal draft carries its counsel-pending marker ──
-// LWK-168 (re-inspect M1), extended to TERMS.md by LWK-185. The draft privacy notice and the draft
+// The same rule, extended to TERMS.md. The draft privacy notice and the draft
 // terms are published as DRAFTS precisely because clauses that need a lawyer carry a
 // `[pending legal review]` marker instead of an answer. The check every seat ran was a single-line
 // grep for that marker: it returned 5 against a real 6, because GAP 3's marker wraps across a line
@@ -424,7 +424,7 @@ for (const doc of LEGAL_DRAFTS) {
   for (const n of gaps) {
     // The class between label and marker admits a backtick: a literal token in markdown is
     // written `[pending legal review]`, and this instrument must not dictate how a published legal
-    // sentence is typeset. (LWK-184 T1: without it a correct, backticked marker went red with a
+    // sentence is typeset. (Without it a correct, backticked marker went red with a
     // message claiming the marker was MISSING.)
     if (!new RegExp('GAP\\s+' + n + '[\\s`—–:*.-]*\\[pending\\s+legal\\s+review\\]').test(s)) {
       note(doc, `GAP ${n} has no [pending legal review] marker beside it — counsel has not cleared it, and the document no longer says so`);
@@ -437,7 +437,7 @@ for (const doc of LEGAL_DRAFTS) {
 const gapNote = gapNotes.length ? ' · ' + gapNotes.join(' · ') : '';
 
 // ── 11. A job-level `permissions:` block that checks out states `contents` ───
-// LWK-190. A job-level `permissions:` block REPLACES the workflow-level one rather than merging
+// A job-level `permissions:` block REPLACES the workflow-level one rather than merging
 // with it: a job that checks the repository out and declares its own block without `contents`
 // reads `contents: none` inside that job. This has hit three workflows so far (`publish-pypi.yml`,
 // `codeql.yml`, `scorecard.yml`), every one found and fixed by a HAND-RUN structural scan, which
@@ -446,7 +446,7 @@ const gapNote = gapNotes.length ? ' · ' + gapNotes.join(' · ') : '';
 // is that job's own block; its members sit past 4-space indent). A job with NO block of its own
 // inherits the workflow-level one and is not checked — that is correct, not a hole.
 //
-// Non-vacuity, the same discipline rules 6/9/10 already carry, and PER FILE (LWK-190 F1): a
+// Non-vacuity, the same discipline rules 6/9/10 already carry, and PER FILE: a
 // workflow with zero jobs is invalid to GitHub, so a file this reader parses to zero jobs is a
 // finding naming THAT file, never folded into one global note that a single parseable workflow
 // elsewhere would silence. `.yaml` is read alongside `.yml` (F2) — GitHub reads both, and a file
@@ -548,7 +548,7 @@ const gapNote = gapNotes.length ? ' · ' + gapNotes.join(' · ') : '';
   }
 }
 // ── 12. The retired contact address never returns to a published file ──────
-// LWK-209. The role addresses replaced one address at this domain as the published contact; that
+// The role addresses replaced one address at this domain as the published contact; that
 // address is retired, and the published channels are the role addresses.
 // Rule 5 only EXPECTS the page's info@ link, which proves nothing about the retired address coming
 // back. This bans it outright, with ZERO allowlist: no published file has a legitimate reason to
@@ -579,7 +579,7 @@ const gapNote = gapNotes.length ? ' · ' + gapNotes.join(' · ') : '';
 // reads the tree, and the address stays in commits made before it was retired. A different address
 // at another host, or a subdomain of this one, is a different address and is deliberately not matched.
 //
-// CODEQL (js/regex/missing-regexp-anchor, alert on the HOST fragment, LWK-209 bounce 1). The query
+// CODEQL (js/regex/missing-regexp-anchor, alert on the HOST fragment). The query
 // treats a constant string that ends in a top-level domain as a hostname pattern and fires when no
 // `^` or `$` appears anywhere in it; it reads each constant fragment that flows into a RegExp on its
 // own, and this fragment is a hostname by construction. This is a detector, not a URL validator, but
@@ -677,7 +677,7 @@ const gapNote = gapNotes.length ? ' · ' + gapNotes.join(' · ') : '';
 }
 
 // ── 13. The CSP admits exactly the inline code the served pages carry ───────
-// LWK-211. `web/_headers` admits the page's one inline script, and its inline styles, by `sha256-`
+// `web/_headers` admits the page's one inline script, and its inline styles, by `sha256-`
 // hash. A hash is a claim about bytes: change one byte of the script and the browser silently refuses
 // to run it, the language toggle dies, and every other check stays green. So the hashes are RECOMPUTED
 // here from the served HTML and compared, both ways: a missing hash breaks the page, and an extra one is
@@ -851,7 +851,7 @@ const CSP_STATS = { scripts: 0, styles: 0 };
       for (const d of ['script-src', 'script-src-elem', 'default-src']) {
         for (const bad of ["'unsafe-inline'", "'unsafe-eval'"]) if ((dirs.get(d) || []).includes(bad)) note(HEADERS, `line ${line}: ${d} carries ${bad}`);
       }
-      // LWK-223: the Web Analytics beacon is admitted by ONE slash-terminated source. Without the slash CSP
+      // The Web Analytics beacon is admitted by ONE slash-terminated source. Without the slash CSP
       // path matching is exact and the edge-injected, versioned beacon path is blocked (analytics goes blind);
       // the bare host would admit every script that host serves. The served CSP is compared with the declared
       // one, so an edit to the declaration moves both and only this check holds the string.
@@ -914,7 +914,7 @@ const CSP_STATS = { scripts: 0, styles: 0 };
   }
 }
 
-// ── 15. The dropped "no trackers" claim stays off every production page (LWK-273) ──
+// ── 15. The dropped "no trackers" claim stays off every production page ──
 // kolwen.com runs Cloudflare Web Analytics, so the footer's "no trackers" (and its Thai twin) was dropped
 // (`94b9415`). The privacy page says that the site counts visits, so no page the site serves may say it again.
 //
@@ -938,7 +938,7 @@ const WEB_PAGES = tracked.filter(f => f.startsWith('web/') && f.endsWith('.html'
 // of copies (a pinned passage pasted into a new entry) the pin exempts none of them and a finding names the count, so a copy cannot ride on a pin.
 // STATED LIMITS: a pin compares text, not meaning. Editing a pinned passage changes its fingerprint and fires both a new hit and a stale pin, so a person
 // re-confirms the pin; and it holds only the rendered page, not CHANGELOG.md itself (where the same words are history).
-// A pin excuses a passage's WORDS only: a claim inside a tag, an attribute of the passage's own opener or of a nested tag, is reported (LWK2-080).
+// A pin excuses a passage's WORDS only: a claim inside a tag, an attribute of the passage's own opener or of a nested tag, is reported.
 const HISTORY_PINS = [
   { file: 'web/changelog.html', fp: '518613b551644633', start: "The home page footer no longer says \"no trackers ...\"", count: 1, reason: 'a record of a withdrawn claim' },
   { file: 'web/changelog.html', fp: '510c767ab5d9bc0c', start: "Rule 17 of scripts/surface-check.mjs, on the web pages", count: 1, reason: 'a record of a withdrawn claim' },
@@ -967,7 +967,7 @@ const lineOf = (s, i) => s.slice(0, i).split('\n').length;
   }
 }
 
-// ── 16. No production page asks search engines to skip it (LWK-271) ─────────
+// ── 16. No production page asks search engines to skip it ─────────
 // Production kolwen.com must be indexable. Only the preview host says noindex, and it says it in a response
 // header (web/_headers, the absolute-URL rule on `*.previews.kolwen.com`), never in a page. So: no tracked production page
 // (the home page included) carries a robots `noindex` meta, and no `web/_headers` rule on a production path sets

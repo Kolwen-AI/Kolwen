@@ -371,7 +371,7 @@ export function langUrlProblems(head, path, lang, file) {
 }
 // M5, measured: the English page is scrolled to its middle at the given width, the section at the top of the window is named, the other-language link is clicked, and the same
 // section, looked up on the page the click opens, must sit at the top of the window. Without the page script's fragment the browser opens the top of the page instead.
-// The one shape a section id can take: the slug of its heading (sectionIds, K-169). An id read from the page is code only through this pattern (CodeQL #65).
+// The one shape a section id can take: the slug of its heading (sectionIds). An id read from the page is code only through this pattern (CodeQL #65).
 const SECTION_ID = /^[a-z0-9][a-z0-9-]*$/;
 // CodeQL #65: the id read from the page is data, and it never reaches page code as a string. Page code gets only the character codes of an id that the pattern admits
 // (String.fromCharCode of numbers), so no string sanitizer is in the flow. A regex test is a check, not a sanitizer CodeQL takes.
@@ -403,7 +403,7 @@ async function measureFragmentSwitch(page, origin, path, width) {
   const after = await page.evaluate(`(() => { const h = document.getElementById(String.fromCharCode(${codes})); return h ? h.getBoundingClientRect().top : null; })()`);
   return { id: before.id, after, vh: before.vh };
 }
-// K-179: a fragment landing, then the switch, in the browser. From `path#fragment` the language link is focused (the keyboard path) and activated (Enter is a click). The
+// A fragment landing, then the switch, in the browser. From `path#fragment` the language link is focused (the keyboard path) and activated (Enter is a click). The
 // other address must carry the same fragment. The numbers say why it does not: where the target sits, and how far the page can scroll.
 // `move` is a page expression run after the landing (the page grows, or the reader scrolls); `there` is then the last section heading above the top edge.
 async function measureFragmentLanding(page, origin, path, width, fragment, move) {
@@ -427,7 +427,7 @@ async function measureFragmentLanding(page, origin, path, width, fragment, move)
   await pause(200);
   return { before, there, hash: await page.evaluate('location.hash') };
 }
-// K-181: a keyboard switch from `path#compare-title` writes the section into the link; Back restores that page, and a POINTER switch at the top (a real mouse press, detail 1)
+// A keyboard switch from `path#compare-title` writes the section into the link; Back restores that page, and a POINTER switch at the top (a real mouse press, detail 1)
 // must open the other language at its top. A stale href from the first switch would open the section instead: the check reads the address the pointer switch opens.
 const waitPathname = async (page, want) => { let now = null; for (let i = 0; i < 60 && now !== want; i++) { await pause(150); now = await page.evaluate('location.pathname'); } return now === want; };
 async function measureBackAfterSwitch(page, origin, path, width) {
@@ -454,7 +454,7 @@ async function measureBackAfterSwitch(page, origin, path, width) {
   await pause(200);
   return { hash: await page.evaluate('location.hash'), restored };
 }
-// C180-2 (K-181): the pageshow reset. A persisted pageshow must strip the links' fragments, and the remembered section must become the page's own hash (none here), so a
+// The pageshow reset. A persisted pageshow must strip the links' fragments, and the remembered section must become the page's own hash (none here), so a
 // keyboard activation at the top adds no fragment. Both are read from the link itself. Red: the reset removed in a scratch copy of web/ (its persisted test disabled).
 async function measurePageshowReset(page, origin, path, width) {
   await page.setViewport(width, 800);
