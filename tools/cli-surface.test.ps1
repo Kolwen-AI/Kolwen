@@ -42,7 +42,7 @@ $self = Split-Path -Leaf $PSCommandPath
 if (@($names | Where-Object { (Split-Path -Leaf $_) -ne $self }).Count -eq 0) { Write-Output "FAIL witness: no tool other than $self found in $PSScriptRoot"; exit 1 }
 # The network-command finder: every command in the tree whose name is Invoke-RestMethod or Invoke-WebRequest, or one of their aliases as the live
 # session defines them (Get-Alias, never a typed list), after a module qualifier is stripped. Each is reported with its line, whether it sits in the body of a try
-# statement, and whether it sits inside a function with one of the two full names (a test stub, not a call). Comments and strings are not commands in the tree. The guard walk stops at the first function definition or script block written in place, since both run later than a try around them, and counts only a try that has a catch clause (kw291m, kw291n).
+# statement, and whether it sits inside a function with one of the two full names (a test stub, not a call). Comments and strings are not commands in the tree. The guard walk stops at the first function definition or script block written in place, since both run later than a try around them, and counts only a try that has a catch clause.
 function Get-NetworkCommands($ast) {
   $names = @('Invoke-RestMethod', 'Invoke-WebRequest') + @(Get-Alias -Definition 'Invoke-RestMethod', 'Invoke-WebRequest' | ForEach-Object { $_.Name })
   $commands = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true)
