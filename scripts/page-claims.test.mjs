@@ -370,7 +370,7 @@ test('the readers finish on bulk input that gives them nothing to match: untermi
     const hitBig = pinnedHitter('web/x.html', big, [{ file: 'web/x.html', fp: passagesOf(big)[0].fp, count: 1 }]);
     for (const m of big.matchAll(claims[0])) if (!hitBig(m.index)) throw new Error('a text hit in a pinned passage was reported');
     seen++;
-    // K-195: the five forms repeated on a page whose pin matches; a claim inside any of them is reported, so the scan reads every one.
+    // The five forms repeated on a page whose pin matches; a claim inside any of them is reported, so the scan reads every one.
     const bog = '<p class=' + Q + 't' + Q + '>' + ['<? no trackers>', '</ no trackers>', '<!x no trackers>', '<![CDATA[ no trackers]]>', '<!DOCTYPE no trackers>'].join(' ').repeat(N) + '</p>';
     const hitBog = pinnedHitter('web/x.html', bog, [{ file: 'web/x.html', fp: passagesOf(bog)[0].fp, count: 1 }]);
     for (const m of bog.matchAll(claims[0])) if (hitBog(m.index)) throw new Error('a claim inside a bogus construct in a pinned passage was excused');
@@ -447,10 +447,10 @@ const bulkWork = (dir, unit, n) => {
         const to = m ? m.index + m[0].length : (this.sticky ? from + 1 : s.length);
         // A search scanning at most SPAN_STACK characters costs a constant per start tag, so it is charged without the chain check (the stack capture is the slow part).
         // A search on a derived string is charged in full by the characters it scans, with no chain check: the stack capture on those calls is what
-        // timed the matchAll mutant out of the clock (K-190, measured 2026-11-21: over 120 s with the capture, 6.5 s without the wrapper).
+        // timed the matchAll mutant out of the clock (measured 2026-11-21: over 120 s with the capture, 6.5 s without the wrapper).
         // This charges every regex search on any string other than the page, in every rule and file (about 72 M on the real reader, nearly constant in n), so a growth check must read increments, not one ratio (C183-3).
         // A search on the page that scans more than SPAN_STACK characters is charged when its chain holds scanStartTag, by the page's characters.
-        // Many short searches per start tag are charged one unit each (a failed sticky attempt), so their number, not their length, carries a quadratic; this count may not refuse it at 5,000 and 20,000 (K-189).
+        // Many short searches per start tag are charged one unit each (a failed sticky attempt), so their number, not their length, carries a quadratic; this count may not refuse it at 5,000 and 20,000.
         if (s.length !== LEN) kinds.exec += Math.max(0, to - from);
         else if (to - from <= SPAN_STACK || new Error().stack.includes('scanStartTag')) charge('exec', from, to);
       }
@@ -635,8 +635,8 @@ test('the page-wide element rules\' exec span grows linearly on the real reader 
   const ta = ruleSpanRun(GROWTH_SMALL, 'ticket'), tb = ruleSpanRun(GROWTH_LARGE, 'ticket');
   t.diagnostic(`sticky span: ${a.work} at ${GROWTH_SMALL} openers, ${b.work} at ${GROWTH_LARGE} (ratio ${(b.work / a.work).toFixed(2)}); ${a.ms} ms and ${b.ms} ms. Ticket measure, for the record: ${ta.work} and ${tb.work} (ratio ${(tb.work / ta.work).toFixed(2)})`);
   // A child that ends without printing its span gives NaN, which growthOk already refuses; say so by the measurement, not by the comparison.
-  assert.ok(measuredSpan(a.work), `K-186 rule span: no span printed at ${GROWTH_SMALL} openers, so nothing is measured`);
-  assert.ok(measuredSpan(b.work), `K-186 rule span: no span printed at ${GROWTH_LARGE} openers, so nothing is measured`);
+  assert.ok(measuredSpan(a.work), `rule span: no span printed at ${GROWTH_SMALL} openers, so nothing is measured`);
+  assert.ok(measuredSpan(b.work), `rule span: no span printed at ${GROWTH_LARGE} openers, so nothing is measured`);
   assert.ok(growthOk(a.work, b.work), `rule span grew from ${a.work} to ${b.work} for 4 times the openers`);
 });
 test('the span count refuses a page-wide rule that drops the sticky flag and searches from each opener, by its own count', t => {

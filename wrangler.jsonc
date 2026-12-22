@@ -4,12 +4,12 @@
 	// Deployed automatically by Workers Builds on push to main.
 	"name": "kolwen",
 	"main": "worker/index.mjs",
-	// LWK-220 (Cloudflare audit WP F1): the production alias `kolwen.hetcreep.workers.dev` does not pass the
+	// The production alias `kolwen.hetcreep.workers.dev` does not pass the
 	// zone and accepted TLS 1.0 and 1.1 when measured on 2026-09-26. kolwen.com is the one production origin.
 	// Set here rather than only in the dashboard: Cloudflare says a dashboard-only switch is re-enabled by the next deploy.
 	"workers_dev": false,
 	// workers.dev Preview URLs, and Version URLs with their aliases, are OFF (Cloudflare's Version URLs page: "Disabling Version URLs disables routing to Version URLs and aliased Version URLs"); a pull request's preview is served on previews.kolwen.com, the preview hostname
-	// attached to this Worker through the Cloudflare API on 2026-11-21 (the owner signed card BB-535; main pressed it). Stated explicitly because the default of preview_urls follows workers_dev: Cloudflare's
+	// attached to this Worker through the Cloudflare API on 2026-11-21 (the owner approved it). Stated explicitly because the default of preview_urls follows workers_dev: Cloudflare's
 	// Preview URLs setting says "If omitted, Wrangler does not change an existing setting. If no setting exists, its initial value depends on workers_dev",
 	// so omitting it could switch previews on or off by accident on a fresh state.
 	"preview_urls": false,
@@ -24,7 +24,7 @@
 		"directory": "./web",
 		// The script reaches the pages through this binding (env.ASSETS in worker/index.mjs).
 		"binding": "ASSETS",
-		// 404-page (LWK-134a, owner-approved AM-6): an unmatched path returns 404 with web/404.html.
+		// 404-page (owner-approved): an unmatched path returns 404 with web/404.html.
 		// It used to be single-page-application, which answered 200 with the home page for every
 		// wrong URL -- measured 2026-09-03 -- so crawlers indexed nonexistent pages as real ones.
 		"not_found_handling": "404-page",
@@ -73,7 +73,7 @@
 		// The sender: an address on kolwen.com, allowed once kolwen.com is onboarded for Email Service (the owner's step).
 		"ALERT_FROM": "info@kolwen.com"
 	},
-	// Workers Previews (LWK-198): public by owner ruling, 2026-09-23, with no Cloudflare Access.
+	// Workers Previews: public by owner ruling, 2026-09-23, with no Cloudflare Access.
 	// Previews do not inherit the top-level (production) settings, and "Cron Triggers target production": the scheduler does not call a Preview's
 	// scheduled() handler (Cloudflare's Previews configuration and resources pages, read 2026-10-30). So a preview has no cron, no EMAIL binding,
 	// no ALERT_FROM var and no ALERT_TO secret. Its one binding is STATUS, on a separate namespace (kolwen-status-preview, created by the maintainer

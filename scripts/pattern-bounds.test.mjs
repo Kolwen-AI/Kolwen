@@ -103,7 +103,7 @@ console.log('OK ' + stripEdge(t).length);`);
   assert.equal(out, 'OK ' + ('<script>'.length * 60000 + '</script>'.length), 'nothing carries a marker, so nothing is removed');
 });
 
-test('F-2 a definition with many references to a capped name is cut inside the replacement, and the lint says it was cut', () => {
+test('a definition with many references to a capped name is cut inside the replacement, and the lint says it was cut', () => {
   // --b is 65000 characters and --a names it 20000 times: the whole replacement would be 1.3 G characters, past V8's string limit, so the cut must happen while it is built
   const css = `:root{--b:${'x'.repeat(65000)};--a:${'var(--b) '.repeat(20000)}}p{font-size:var(--a)}`;
   const dir = mkdtempSync(join(tmpdir(), 'pattern-bounds-'));
@@ -118,7 +118,7 @@ console.log('OK ' + problems.some(p => /passed 65536 characters and was cut/.tes
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('CR-2 many definitions each naming a near-cap value are cut once the memo holds its bound, and the lint says so', () => {
+test('many definitions each naming a near-cap value are cut once the memo holds its bound, and the lint says so', () => {
   // --big is 60000 characters and each of 100 definitions names it once: each expansion is under the per-expansion cap, but together they would keep 6 M characters in the memo
   const defs = [`--big:${'x'.repeat(60000)}`], uses = [];
   for (let i = 0; i < 100; i++) { defs.push(`--n${i}:var(--big)`); uses.push(`p.c${i}{font-size:var(--n${i})}`); }

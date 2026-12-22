@@ -10,7 +10,7 @@ import { MTA_STS_HOST, MTA_STS_PATH, MTA_STS_POLICY } from './mta-sts.mjs';
 // shortcut: whether a cron or a secret reaches a preview deployment is not on the Cloudflare pages read for this file; the ALERT_TO secret is the guard until a preview setting is read.
 // shortcut: KV is eventually consistent; the window is not on the pages read, so /status.json can lag a run by that window.
 
-// The public pages: the English ones and their Thai twins under /th/ (ORDER 1017j). The sitemap lists the same 14 addresses (worker-monitor.test.mjs holds them equal).
+// The public pages: the English ones and their Thai twins under /th/. The sitemap lists the same 14 addresses (worker-monitor.test.mjs holds them equal).
 export const PATHS = ['/', '/pricing', '/terms', '/privacy', '/refund', '/changelog', '/accessibility', '/th/', '/th/pricing', '/th/terms', '/th/privacy', '/th/refund', '/th/changelog', '/th/accessibility'];
 const ORIGIN = 'https://kolwen.com';
 const TIMEOUT_MS = 10_000;
@@ -25,7 +25,7 @@ const SITE_HEADERS = {
   'cross-origin-opener-policy': 'same-origin',
   'cross-origin-resource-policy': 'same-origin',
 };
-// K-192: the preview host (a host ending in .previews.kolwen.com) answers noindex on every response the Worker builds itself. web/_headers reaches
+// The preview host (a host ending in .previews.kolwen.com) answers noindex on every response the Worker builds itself. web/_headers reaches
 // only the static assets, so the Worker sets it here, in secured(), the one place every such response passes through. kolwen.com gets nothing added.
 export const isPreviewHost = host => String(host ?? '').toLowerCase().endsWith('.previews.kolwen.com');
 const secured = (res, host = '') => { for (const [name, value] of Object.entries(SITE_HEADERS)) res.headers.set(name, value); if (isPreviewHost(host)) res.headers.set('x-robots-tag', 'noindex'); return res; };
@@ -123,9 +123,9 @@ export async function monitor(env, { fetchImpl = fetch, now = new Date() } = {})
 export async function statusResponse(env, host = '') {
   const state = (await readState(env)) ?? { checked: null, message: 'No stored check result is available yet.' };
   const body = JSON.stringify(state);
-  // The byte length of THIS body, computed here, never a constant: HEAD copies these headers and sends no body (K-173).
+  // The byte length of THIS body, computed here, never a constant: HEAD copies these headers and sends no body.
   const length = String(new TextEncoder().encode(body).length);
-  // K-194: the machine-read status record is kept out of search indexes on purpose, on every host: a named exception to the production-never-noindex rail.
+  // The machine-read status record is kept out of search indexes on purpose, on every host: a named exception to the production-never-noindex rail.
   return secured(new Response(body, { headers: { 'content-type': 'application/json; charset=utf-8', 'content-length': length, 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } }), host);
 }
 
@@ -142,7 +142,7 @@ export function emailShape(email) {
 }
 const TOKEN_SHAPE = /^[0-9a-f]{48}$/;
 
-// R-079: the largest form body /subscribe reads. One address is under 300 bytes; the cap is generous and refuses a body that would be parsed whole.
+// The largest form body /subscribe reads. One address is under 300 bytes; the cap is generous and refuses a body that would be parsed whole.
 const MAX_SUBSCRIBE_BODY = 4096;
 
 // Reads the request body up to MAX_SUBSCRIBE_BODY bytes, from its declared length first and from the stream otherwise. Null when over the cap: the body is not parsed.
@@ -194,9 +194,9 @@ export async function handleSubscription(request, env) {
 }
 
 // The paths the Worker answers itself. Every other path goes to the assets; a navigation to one of these reaches the Worker only through run_worker_first (wrangler.jsonc).
-// RFC 8461 policy for mta-sts.kolwen.com: testing mode, served on that host only (LWK-220 item 1; dark until its DNS record exists). The body is the design's, CRLF line endings.
+// RFC 8461 policy for mta-sts.kolwen.com: testing mode, served on that host only (dark until its DNS record exists). The body is the design's, CRLF line endings.
 const mtaStsResponse = (method, host = '') => secured(new Response(method === 'HEAD' ? null : MTA_STS_POLICY, { headers: { 'content-type': 'text/plain; charset=utf-8', 'content-length': String(new TextEncoder().encode(MTA_STS_POLICY).length), 'cache-control': 'no-store' } }), host);
-// R-109 (the head's ruling, 2026-11-30): /status.json and the MTA-STS policy are read-only GETs and owe no app-level rate limit. /subscribe owes a rate limit and CSRF protection before it is switched on, as it owes them now that its route is in code.
+// Ruled on 2026-11-30: /status.json and the MTA-STS policy are read-only GETs and owe no app-level rate limit. /subscribe owes a rate limit and CSRF protection before it is switched on, as it owes them now that its route is in code.
 export const WORKER_ROUTES = ['/status.json', '/subscribe', MTA_STS_PATH];
 
 export default {
@@ -207,7 +207,7 @@ export default {
       if (hostname !== MTA_STS_HOST || (request.method !== 'GET' && request.method !== 'HEAD')) return env.ASSETS.fetch(request);
       return mtaStsResponse(request.method, hostname);
     }
-    // RFC 9110 §9.3.2: HEAD answers as GET does, with the same status and headers and no body (K-168).
+    // RFC 9110 §9.3.2: HEAD answers as GET does, with the same status and headers and no body.
     if ((request.method === 'GET' || request.method === 'HEAD') && pathname === '/status.json') {
       const res = await statusResponse(env, hostname);
       return request.method === 'HEAD' ? secured(new Response(null, { status: res.status, headers: res.headers }), hostname) : res;

@@ -27,10 +27,10 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # LWK-216: never run yet, so unmeasured: an upper guess
+    timeout-minutes: 15 # never run yet, so unmeasured: an upper guess
     environment: pypi
-    # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it
-    # (LWK-168). Without `contents: read` here, `contents` is `none` inside this job and the gate's
+    # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it.
+    # Without `contents: read` here, `contents` is `none` inside this job and the gate's
     # two API calls (git/ref/tags, git/tags) cannot read the tag: the release path would fail on
     # its first real run. Do not "tidy" this back to id-token alone.
     permissions:
@@ -38,7 +38,7 @@ jobs:
       id-token: write # Trusted Publishing — no API token stored anywhere
     steps:
       # ── THE GATE: only a SIGNED ANNOTATED tag may publish. Fail-closed, every branch. ─────────
-      # LWK-135. A publish is irreversible at its version, so "who authorised this exact tree" is
+      # A publish is irreversible at its version, so "who authorised this exact tree" is
       # answered before anything is built, never after.
       #
       # A LIGHTWEIGHT tag is a ref pointing straight at a commit: no tag object, nothing signed,
@@ -96,7 +96,7 @@ jobs:
           persist-credentials: false
 
       # ── THE VERSION GUARD: a release tag must NAME the version the tree actually builds. ─────
-      # LWK-168. The gate above proves who signed the tag; it says nothing about whether the tag
+      # The gate above proves who signed the tag; it says nothing about whether the tag
       # and py/pyproject.toml agree. Without this, a signed py-v0.1.0 over a tree still declaring
       # some other version builds and uploads THAT version to real PyPI -- permanently, at a
       # version that then can never carry the right release. Fail-closed: a version this step
@@ -126,7 +126,7 @@ jobs:
           python-version: "3.12"
 
       # The toolchain is installed from requirements-build.txt, generated with hashes for build AND
-      # the hatchling backend and its whole closure (LWK-177). --no-isolation makes the build use
+      # the hatchling backend and its whole closure. --no-isolation makes the build use
       # THAT installed, hashed backend: build isolation would resolve its own, unhashed one from
       # pyproject's [build-system].requires, so the hash set would not cover what actually builds.
       # The exact hatchling pin in pyproject must equal the one in requirements-build.in; if the two

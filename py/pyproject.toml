@@ -1,6 +1,6 @@
 [build-system]
 # Exact, and the same version as py/requirements-build.in: the release build runs with
-# --no-isolation against that hashed set, so a disagreement here fails the build (LWK-177).
+# --no-isolation against that hashed set, so a disagreement here fails the build.
 requires = ["hatchling==1.32.4"]
 build-backend = "hatchling.build"
 

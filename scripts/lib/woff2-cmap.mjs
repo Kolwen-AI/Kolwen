@@ -1,4 +1,4 @@
-// The set of code points a WOFF2 font file maps to a glyph, read from the file itself with node builtins only (the coverage check of web-build rule W-PERF-06).
+// The set of code points a WOFF2 font file maps to a glyph, read from the file itself with node builtins only (for the font coverage check).
 // WOFF2 (W3C Recommendation 2024-08-08): a 48-byte header, a table directory (flag byte, optional tag, UIntBase128 lengths), then ONE brotli stream holding every
 // table in directory order. The cmap table is never transformed (only glyf and loca are, by default), so its bytes in the stream are the plain cmap table.
 import { brotliDecompressSync } from 'node:zlib';

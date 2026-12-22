@@ -1,4 +1,4 @@
-// Tests for the transfer-size budget (scripts/page-weight.mjs, web-build rule W-PERF-08). Fixtures are small built trees in a temp folder; the real tree is measured read-only.
+// Tests for the transfer-size budget (scripts/page-weight.mjs). Fixtures are small built trees in a temp folder; the real tree is measured read-only.
 // Node builtins only. Every child process has a heap cap and a kill timeout.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -186,7 +186,7 @@ function tree(files) {
 }
 const urlsOf = row => row.parts.map(p => p.url).sort();
 
-// F1: a link, an image, a srcset and an inline style are read in all three HTML attribute forms; one that is skipped would count as zero, not as missing.
+// A link, an image, a srcset and an inline style are read in all three HTML attribute forms; one that is skipped would count as zero, not as missing.
 const FORMS = { 'double-quoted': v => `"${v}"`, 'single-quoted': v => `'${v}'`, unquoted: v => v };
 for (const [form, q] of Object.entries(FORMS)) {
   test(`RED PROOF: href, src, srcset and an inline style url() are counted when written ${form}`, () => {
@@ -207,7 +207,7 @@ test('an attribute name inside another name is not read: data-href, data-src and
   try { assert.deepEqual(urlsOf(only(checkTree(dir))), ['/index.html']); } finally { gone(dir); }
 });
 
-// G4: the attributes of a tag are tokenised in order, and an attribute is the one whose WHOLE name is href, src, srcset, rel, as or style.
+// The attributes of a tag are tokenised in order, and an attribute is the one whose WHOLE name is href, src, srcset, rel, as or style.
 test('RED PROOF: an attribute is found by its whole name: href= inside another attribute\'s value, xlink:href, data-src and a duplicate are not it, and a > inside a quoted value does not end the tag', () => {
   const dir = tree({
     's.css': "@font-face{font-family:'S';src:url('/f.woff2');unicode-range:U+0020-007E;}", 'f.woff2': Buffer.alloc(600, 1), 'favicon.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
@@ -225,7 +225,7 @@ test('RED PROOF: an attribute is found by its whole name: href= inside another a
   } finally { gone(dir); }
 });
 
-// G1: a url that any link names as a stylesheet is a stylesheet, whatever kind it was first met as.
+// A url that any link names as a stylesheet is a stylesheet, whatever kind it was first met as.
 test('RED PROOF: a stylesheet hinted by <link rel=preload as=style> before (or without) its stylesheet link is still walked', () => {
   const files = { 's.css': "@import 'imp.css'; @font-face{font-family:'S';src:url('/f.woff2');unicode-range:U+0020-007E;}", 'imp.css': 'p{margin:0}', 'f.woff2': Buffer.alloc(600, 1), 'x.woff2': Buffer.alloc(300, 2) };
   const page = links => `<!doctype html><html><head>${links}</head><body>hello</body></html>`;
@@ -244,7 +244,7 @@ test('RED PROOF: a stylesheet hinted by <link rel=preload as=style> before (or w
   try { const r = only(checkTree(dir)); assert.deepEqual(urlsOf(r), ['/index.html', '/x.woff2']); assert.equal(r.parts.find(p => p.url === '/x.woff2').kind, 'other', 'a font hint is a file, not a stylesheet'); } finally { gone(dir); }
 });
 
-// G2 and G3: @import with no space before its string, and comments that hide an @import or a url().
+// @import with no space before its string, and comments that hide an @import or a url().
 test('RED PROOF: @import"x.css" with no space is followed, and an @import or url() inside a CSS (or HTML) comment is not', () => {
   const dir = tree({
     's.css': '/* @import "gone.css"; */\n@import"a.css";@import\'b.css\'  screen;\n/* body{background:url(gone.png)} */ p{background:url(c.png)}',
@@ -254,7 +254,7 @@ test('RED PROOF: @import"x.css" with no space is followed, and an @import or url
   try { assert.deepEqual(urlsOf(only(checkTree(dir))), ['/a.css', '/b.css', '/c.png', '/d.png', '/index.html', '/s.css']); } finally { gone(dir); }
 });
 
-// G5: the 13 months end on the last day of the target month, and a read date is a real date.
+// The 13 months end on the last day of the target month, and a read date is a real date.
 test('RED PROOF: the stale warning starts the day after the 13th month ends, also from a month end, and a date that does not exist is not a date', () => {
   const day = s => new Date(s + 'T12:00:00Z');
   const on = (readOn, today) => staleWarning({ ...ALMANAC, readOn }, day(today));
@@ -269,7 +269,7 @@ test('RED PROOF: the stale warning starts the day after the 13th month ends, als
   for (const bad of ['2026-02-30', '2026-13-01', '2026-00-10', '2026-1-5', 'soon', '']) assert.match(on(bad, '2026-10-18'), /^WARNING: .* is not a date/, JSON.stringify(bad));
 });
 
-// F2: an @import, in either form, is a stylesheet walked like a linked one: its own @font-face faces and url() count, and a cycle ends.
+// An @import, in either form, is a stylesheet walked like a linked one: its own @font-face faces and url() count, and a cycle ends.
 test('RED PROOF: an @import (string or url()), nested, in a linked or an inline stylesheet, is a css asset whose own fonts and urls are counted; a cycle ends', () => {
   const dir = tree({
     's.css': '@import "b.css";\n@import url(c.css) screen;\n@import url("/d.css");\np{color:red}',
@@ -294,7 +294,7 @@ test('an @import of a file that is not in the built tree is a named failure', ()
   try { const row = checkTree(dir).find(r => r.page === 'index.html'); assert.equal(row.level, 'fail'); assert.match(row.notes.join(' '), /index\.html: loads \/gone\.css, which is not in the built tree/); } finally { gone(dir); }
 });
 
-// F3: one page lister for the font coverage check and this one.
+// One page lister for the font coverage check and this one.
 test('RED PROOF: a page in a subfolder is measured too, and the lister is the one the font coverage check uses', () => {
   const dir = tree({ 'index.html': '<!doctype html><html><body>hi</body></html>', 'th/index.html': '<!doctype html><html lang="th"><body>' + String.fromCodePoint(0x0e01) + '<img src="/img/big.png" alt=""></body></html>', 'img/big.png': randomBytes(MEDIAN * 2 + 50_000) });
   try {
@@ -308,7 +308,7 @@ test('RED PROOF: a page in a subfolder is measured too, and the lister is the on
   assert.deepEqual(checkTree(join(ROOT, 'web')).map(r => r.page), htmlPages(join(ROOT, 'web')));
 });
 
-// F4: an exception lives only while it is used.
+// An exception lives only while it is used.
 const FLOOR = 'Every asset is compressed, the fonts are subset, the images are in modern formats at the size shown, and no code is unused.';
 const TRIED = 'Re-encoded the image at lower quality, which lost the detail the page exists to show; dropping it removes the page\'s one function.';
 test('RED PROOF: a named divergence whose page is under the ceiling, whose page is absent, whose metric is under the ceiling, or that names no metric is a FAIL with a message that names it', () => {
@@ -335,7 +335,7 @@ test('RED PROOF: a named divergence whose page is under the ceiling, whose page 
   } finally { gone(small); gone(big); }
 });
 
-// F6: the median is re-read from each new edition, and a reader is told when that is overdue. Frozen dates, never the clock.
+// The median is re-read from each new edition, and a reader is told when that is overdue. Frozen dates, never the clock.
 test('RED PROOF: a WARNING (not a failure) names the URL pattern to re-read once the Almanac was read more than 13 months ago; a frozen date drives it', () => {
   const day = s => new Date(s + 'T12:00:00Z');
   assert.equal(staleWarning(ALMANAC, day('2026-10-18')), '');
@@ -436,7 +436,7 @@ test('RED PROOF: an <img>, a <link>, a <style> with an @import and a <script src
   try { assert.deepEqual(urlsOf(only(checkTree(dir))), ['/index.html', '/live.png', '/s.css']); } finally { gone(dir); }
 });
 
-// L1 of the review of PR 49: the real index with a tag whose first attribute character is "=" before its stylesheet link.
+// From the review of PR 49: the real index with a tag whose first attribute character is "=" before its stylesheet link.
 test("RED PROOF: a tag that starts its attributes with =\" before the stylesheet link (<a =\"x>z</a>) leaves the real index's parts unchanged", () => {
   const dir = mkdtempSync(join(tmpdir(), 'page-weight-eq-'));
   try {

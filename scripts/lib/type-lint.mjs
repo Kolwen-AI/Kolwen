@@ -62,7 +62,7 @@ const EXPAND_MAX = 1 << 16;
 const CUT_MARK = '(a cut expansion)'; // not a name: marks an expansion the bound cut
 const CUT_WHY = 'a custom-property expansion passed 65536 characters and was cut';
 const memos = new WeakMap();
-const MEMO_MAX = 1 << 22; // the characters the memo keeps across names (a value's length, and each missing name's length): past it a name is stored as its cut, so the memo's size stays bounded (CR-2)
+const MEMO_MAX = 1 << 22; // the characters the memo keeps across names (a value's length, and each missing name's length): past it a name is stored as its cut, so the memo's size stays bounded
 const MEMO_MARK = '(a memo cut)'; // not a name: marks a name the memo's bound cut
 const MEMO_WHY = 'the custom-property memo passed 4194304 characters and later names were cut';
 function expand(value, defs) {
@@ -136,7 +136,7 @@ export function sizeProblem(value) {
 }
 
 // The findings of a set of stylesheet texts that make one page: [{ prop, value, why }].
-// What the lint says of a name the expansion could not resolve: the cut has its own line (ruling (a)), a missing name the usual one.
+// What the lint says of a name the expansion could not resolve: the cut has its own line, a missing name the usual one.
 const expansionWhy = name => (name === CUT_MARK ? CUT_WHY : name === MEMO_MARK ? MEMO_WHY : 'var(' + name + ') resolves to nothing, so its size cannot be judged');
 // A missing name is reported once per run: the first declaration that names it carries the line, so N declarations naming one name cost one problem.
 // A problem quotes at most EXCERPT characters of its declaration, and at most MISSING_MAX names are listed; the rest are counted in one line.
@@ -201,7 +201,7 @@ export function pageTypeProblems(html, extraCss = []) {
   return out;
 }
 
-// The job a page declares for itself (layout-tokens.mjs, THE READING THEME), and what a prose page must carry for the browser chrome (W-DISC-10).
+// The job a page declares for itself (layout-tokens.mjs, THE READING THEME), and what a prose page must carry for the browser chrome.
 export function pageJobProblems(html) {
   const tokens = htmlTokens(html, { scripting: false });
   const root = tokens.find(t => t.type === 'tag' && !t.closing && t.name === 'html');

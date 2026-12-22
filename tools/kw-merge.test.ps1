@@ -64,7 +64,7 @@ Expect-AuthorRefused 'a pull request with no user object is refused' ([pscustomo
 Expect-AuthorRefused 'a pull request whose user is null is refused' ([pscustomobject]@{ number = 247; user = $null }) 'has no author login'
 Expect-AuthorRefused 'a pull request with an empty login is refused' (Test-PullBy '') 'has no author login'
 Expect-AuthorRefused 'Dependabot[bot] in capitals is refused' (Test-PullBy 'Dependabot[bot]') 'dependabot[bot]'
-# The head prefix (item 1): 7 to 40 hex characters, refused by name before any network read. A one-character prefix would bind and match one head in sixteen.
+# The head prefix: 7 to 40 hex characters, refused by name before any network read. A one-character prefix would bind and match one head in sixteen.
 function Expect-Throws([string]$label, [scriptblock]$act, [string]$mustName) {
   try { & $act | Out-Null; Write-Output "FAIL ${label}: passed through"; $script:fails++ }
   catch {
@@ -114,7 +114,7 @@ $hundred = @(1..99 | ForEach-Object { Run-Check "ok job $_" }) + @(Run-Check 'al
 Expect-Goes 'one page of exactly 100 runs, all green, is read and judged green' { Assert-GreenRuns -Runs (Read-HeadRuns @(Test-RunsPage 100 $hundred)); 'green' } 'green'
 Expect-Throws 'a head with total_count 101 is refused naming the limit' { Read-HeadRuns @(Test-RunsPage 101 @(1..100 | ForEach-Object { Run-Check "big $_" })) } 'more than the 100'
 Expect-Goes 'one page that holds every run passes through green' { Assert-GreenRuns -Runs (Resolve-CheckRuns -Response $onePage); 'green' } 'green'
-# The risky class (item 3). A hand-built pull request, hand-built check runs and review events; a CodeRabbit run counts only from the vendor's app.
+# The risky class. A hand-built pull request, hand-built check runs and review events; a CodeRabbit run counts only from the vendor's app.
 function Test-Pull([string]$sha, [string]$base = 'main') { [pscustomobject]@{ number = 9; user = [pscustomobject]@{ login = 'some-maintainer' }; head = [pscustomobject]@{ sha = $sha }; base = [pscustomobject]@{ ref = $base } } }
 function Cr-Run([string]$conclusion, [string]$slug = 'coderabbitai') { [pscustomobject]@{ name = 'CodeRabbit'; status = 'completed'; conclusion = $conclusion; app = [pscustomobject]@{ slug = $slug } } }
 $BASE = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
@@ -213,7 +213,7 @@ $check = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-HumanAutho
 $merge = @($commands | Where-Object { $_.GetCommandName() -eq 'Invoke-RestMethod' -and $_.Extent.Text.Contains('-Method Put') })
 if ($check.Count -eq 1 -and $merge.Count -eq 1 -and $check[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 checks the author before its merge write' }
 else { Write-Output "FAIL kw-merge.ps1 does not check the author before its merge write (checks $($check.Count), merge writes $($merge.Count))"; $script:fails++ }
-# Item 1: the prefix is refused before the first network read. Item 2: the pages are read through the pager. Item 3: the risky decision is made before the one merge write.
+# The prefix is refused before the first network read. The pages are read through the pager. The risky decision is made before the one merge write.
 $net = @($commands | Where-Object { $_.GetCommandName() -in @('Invoke-RestMethod', 'Invoke-WebRequest') })
 $pref = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-HeadPrefix' })
 $firstNet = ($net | ForEach-Object { $_.Extent.StartOffset } | Measure-Object -Minimum).Minimum

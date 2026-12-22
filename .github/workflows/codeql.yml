@@ -23,7 +23,7 @@ on:
     # contexts on main. A paths-ignore on pull_request means the context never reports, and a
     # required context that never reports leaves the PR permanently unmergeable — measured on
     # PR #4, which touched only web/robots.txt and sat at mergeable_state=blocked. The push
-    # filter below keeps owner rail 1's discipline where it actually saves work and gates
+    # filter below skips those runs where that actually saves work and gates
     # nothing. Divergence from the Coal* shape, named: the seniors carry the same latent
     # defect and have not hit it because their heads push directly rather than through PRs.
   schedule:
@@ -43,9 +43,9 @@ jobs:
   analyze:
     name: analyze (javascript)
     runs-on: ubuntu-latest
-    timeout-minutes: 20 # LWK-216: max 71 s over 12 runs
-    # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it
-    # (LWK-181), so without `contents: read` here `contents` is `none` inside this job. Harmless
+    timeout-minutes: 20 # max 71 s over 12 runs
+    # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it,
+    # so without `contents: read` here `contents` is `none` inside this job. Harmless
     # while the repo is public (it clones anonymously); the day it is made private the checkout
     # loses its read, and this job feeds the REQUIRED `analyze (javascript)` context. Do not tidy
     # this back to security-events alone.
@@ -55,7 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false  # LWK-168: the analysis reads the tree; the SARIF upload uses the job token input, not .git/config
+          persist-credentials: false  # the analysis reads the tree; the SARIF upload uses the job token input, not .git/config
       - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: javascript-typescript

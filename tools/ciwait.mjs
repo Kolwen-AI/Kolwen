@@ -1,7 +1,7 @@
 // node ciwait.mjs <fullsha> [maxSeconds]: polls the check runs of a commit every 30 s until all are completed or time runs out; prints each run's name, status,
 // conclusion and id, then a verdict. It JUDGES: exit 0 only when the check named all-green concluded success and no completed check concluded a failure;
 // exit 1 on RED (each failing check named); exit 3 while runs are still open at the time limit. A successful, skipped or neutral run is not a failure.
-// Token (GITHUB_TOKEN): check runs are readable only with it, GET only (main's rule, 2026-11-25). The judgment is pure (judge, reportRuns) so a test can feed it a recorded list; the CLI sits behind the entry guard.
+// Token (GITHUB_TOKEN): check runs are readable only with it, GET only (the rule since 2026-11-25). The judgment is pure (judge, reportRuns) so a test can feed it a recorded list; the CLI sits behind the entry guard.
 import { githubToken } from './github-token.mjs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

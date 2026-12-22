@@ -455,7 +455,7 @@ test('the guard also reads a host the way a browser does: fullwidth and ideograp
   const F = String.fromCharCode;
   const caught = ['kolwen' + F(0x3002) + 'ai', 'kolwen' + F(0xff0e) + 'ai', 'kolwen' + F(0xff61) + 'ai', F(0xff4b, 0xff4f, 0xff4c, 0xff57, 0xff45, 0xff4e) + '.ai', 'kolwen%2Eai', 'kolwen%2eai', 'kolwen.com.' + F(0xad) + 'au', 'kolwen.com.' + F(0x200b) + 'au',
     'kol' + F(0xad) + 'wen.ai', 'kolwen.' + F(0x2060) + 'ai', F(0xff4b, 0xff4f, 0xff4c, 0xff57, 0xff45, 0xff4e, 0x3002, 0xff43, 0xff4f, 0xff4d, 0x3002, 0xff41, 0xff55) + '', 'https://kolwen%2Ecom%2Eau/x',
-    // Q-8b: the three stops that map to a dot, percent-encoded as the UTF-8 bytes of U+3002, U+FF0E and U+FF61
+    // The three stops that map to a dot, percent-encoded as the UTF-8 bytes of U+3002, U+FF0E and U+FF61
     'kolwen%E3%80%82ai', 'kolwen%e3%80%82ai', 'kolwen%EF%BC%8Eai', 'kolwen%EF%BD%A1ai', 'https://kolwen%E3%80%82com%E3%80%82au/x', 'kolwen%EF%BC%8Ecom%EF%BC%8Eau'];
   for (const host of caught) assert.ok(namesOtherHost(host), JSON.stringify(host));
   // the held hosts stay clean in every spelling, and so does a sentence end in a fullwidth form
