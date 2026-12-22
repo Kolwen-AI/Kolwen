@@ -63,7 +63,7 @@ for (const f of tracked.filter(PUBLISHED)) {
 // the shape is the rule. It also catches identifiers nobody thought to tell this checker about.
 // A content digest is not an identifier: a sha256 is 64 hex characters and, by chance, carries a run
 // of nine or more decimal digits in roughly one digest in four (3 of the 16 in the pinned requirements
-// file, had one of 10, 14 and 15 digits). Publishing that file reddened the required
+// file had one, of 10, 14 and 15 digits). Publishing that file reddened the required
 // surface job on a hash, and every re-pin would have done it again.
 // So a digest is removed BEFORE the digit-run test, and only a digest: an algorithm prefix followed
 // by EXACTLY that algorithm's length in hex characters, and nothing hex after it. Lengths are fixed
@@ -241,7 +241,7 @@ if (existsSync('web/index.html')) {
     for (const b of ldBlocks) { try { JSON.parse(b.body); } catch (e) { note('web/index.html', 'ld+json does not parse: ' + e.message); } }
   }
   if (!/<html lang="en"(?: data-job="[a-z]+")?>/.test(s)) note('web/index.html', 'default document language is not English');
-  // One language per file (ORDER 1017j): the English page holds no Thai block, and the Thai page (web/th/index.html) is English-free in its language attribute.
+  // One language per file: the English page holds no Thai block, and the Thai page (web/th/index.html) is English-free in its language attribute.
   if (/id="doc-(en|th)"/.test(s)) note('web/index.html', 'carries a language block (doc-en or doc-th); each language is its own file now, so the English page holds English only');
   // A Thai page the gate cannot read is named once, in the unreadable list above; this rule reads it inside its own try so the rules after it still run (CodeRabbit 4601272506)
   if (existsSync('web/th/index.html')) {
@@ -315,7 +315,7 @@ const SHIPPED = new Set([
   'web/terms.html', 'web/privacy.html', 'web/refund.html',
   // The changelog page (rendered from CHANGELOG.md by the same script): a PRODUCTION page.
   'web/changelog.html',
-  // The Thai pages (ORDER 1017j, one language per file): each page above has its Thai twin under web/th/, the same rules, the same exemptions by name.
+  // The Thai pages (one language per file): each page above has its Thai twin under web/th/, the same rules, the same exemptions by name.
   'web/th/index.html', 'web/th/pricing.html', 'web/th/404.html', 'web/th/status.html', 'web/th/subprocessors.html', 'web/th/legal.html',
   'web/th/accessibility.html', 'web/th/terms.html', 'web/th/privacy.html', 'web/th/refund.html', 'web/th/changelog.html',
   // The plain-text guide for language models (llmstxt.org shape); it states only what the pages state and is not in the sitemap.
@@ -449,13 +449,13 @@ const gapNote = gapNotes.length ? ' · ' + gapNotes.join(' · ') : '';
 // Non-vacuity, the same discipline rules 6/9/10 already carry, and PER FILE: a
 // workflow with zero jobs is invalid to GitHub, so a file this reader parses to zero jobs is a
 // finding naming THAT file, never folded into one global note that a single parseable workflow
-// elsewhere would silence. `.yaml` is read alongside `.yml` (F2) — GitHub reads both, and a file
+// elsewhere would silence. `.yaml` is read alongside `.yml` — GitHub reads both, and a file
 // this reader never even opens cannot become an F1 finding either; the two cures are independent.
 // The block scan skips blank and comment lines while looking for `contents:` and a `#`-led line is
-// never read as a real `uses: actions/checkout@` (F4) — a checker must not flag a document for its
+// never read as a real `uses: actions/checkout@` — a checker must not flag a document for its
 // OWN formatting choices, the exact class this room already hardened rule 10 against. `{}` reads as
 // an empty block (no contents, same as the bare-word class); `read-all`/`write-all` read as
-// granting contents, per GitHub's own docs (F3).
+// granting contents, per GitHub's own docs.
 //
 // FAIL CLOSED, for the structure this reader reads: a job key line, a member line of a job (at the indent of the job's first member line), and the lines of a permissions: block.
 // A job key with text after its colon (a trailing comment is not text) or a key that is not a plain name is named, and the job is still opened: its members are read with

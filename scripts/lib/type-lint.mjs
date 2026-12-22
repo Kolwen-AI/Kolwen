@@ -71,7 +71,7 @@ function expand(value, defs) {
 }
 function expandWith(value, defs, memo, depth) {
   const missing = new Set(); // names, once each: a name reached through many references is still one name
-  let size = 0, cut = false; // the length of the replacement built so far: once past EXPAND_MAX, nothing more is built (F-2)
+  let size = 0, cut = false; // the length of the replacement built so far: once past EXPAND_MAX, nothing more is built
   const out = value.replace(/var\(\s*(--[^\s,)]+)\s*(?:,([^)]*))?\)/g, (all, name, fallback) => {
     if (cut) return '';
     let rep;

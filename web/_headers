@@ -99,7 +99,7 @@
 #  - script-src: NO 'unsafe-inline'. The one inline script in index.html is admitted by its hash; any
 #    byte change breaks it, and surface-check rule 13 recomputes it. 'self' stays for same-origin
 #    scripts and Cloudflare's own same-origin /cdn-cgi/ paths; web/ ships no .js file (rule 7).
-#    The one named origin is Cloudflare Web Analytics' beacon (owner pick): the edge injects it
+#    The one named origin is Cloudflare Web Analytics' beacon, which the owner chose to allow: the edge injects it
 #    with a VERSIONED path under https://static.cloudflareinsights.com/beacon.min.js/, which an exact-path
 #    source (no trailing slash) does not match. CSP path matching treats a source path that ends in `/` as
 #    a prefix, so `https://static.cloudflareinsights.com/beacon.min.js/` admits that path and any version

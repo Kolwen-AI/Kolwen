@@ -45,7 +45,7 @@ export function nearSlotTokens(text) {
 
 export function fillController(file, text, rec) {
   if (file === PRIVACY_FILE) {
-    // INSPECT L-1 (1017j): without this a misspelt slot is held as an unset placeholder, the controller sentence leaves the page, and the build stays green.
+    // Without this a misspelt slot is held as an unset placeholder, the controller sentence leaves the page, and the build stays green.
     const near = [...new Set(nearSlotTokens(text))].slice(0, 5);
     if (near.length) return { text, problems: near.map(t => `${PRIVACY_FILE} carries the token ${JSON.stringify(t)}, which reads as the controller name slot but is not the exact slot ${SLOT}: spell it exactly, or take it out`) };
   }

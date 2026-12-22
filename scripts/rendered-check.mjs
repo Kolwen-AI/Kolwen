@@ -13,10 +13,10 @@
 //   contrast   every element that holds text has a computed text colour against the colour it really sits on of at least 4.5:1, or 3:1 for large text (SC 1.4.3). A translucent colour is composited
 //              over what lies beneath it, up to the first opaque ground; the element's own opacity counts; a disabled control is exempt, as the standard exempts it. A background IMAGE is not
 //              read (the reading theme has none; the default pages' faint gradient is outside this check);
-//   lineheight the computed line height of the text of a prose page is at least 1.5 times its font size in the English document, and 1.65 in the Thai one (W-I18N-09, SC 1.4.8 as a target).
+//   lineheight the computed line height of the text of a prose page is at least 1.5 times its font size in the English document, and 1.65 in the Thai one (SC 1.4.8 as a target).
 //   measure    no rendered line of Latin text in a prose page holds more than 80 characters (SC 1.4.8 as a target, never claimed as met). The line is read from the browser: each word of a text node is
 //              asked for its box, the boxes are grouped into lines by their top, and the characters of a line are its words and the spaces between them. The Thai document is MEASURED, never failed:
-//              Thai sets no spaces between words, so the WCAG character count does not transfer (W-I18N-14); its words are the ICU word segments (Intl.Segmenter, a dictionary), and what is recorded is the
+//              Thai sets no spaces between words, so the WCAG character count does not transfer; its words are the ICU word segments (Intl.Segmenter, a dictionary), and what is recorded is the
 //              column width in em of the Thai font size, and the characters per line, so a measure is taken from the rendered column and never borrowed from the Latin number.
 // And for every page, the other way: a page that declares data-job="default" does not carry the reading theme's color-scheme, so the theme has not leaked into it (that the default pages
 // render as they did is shown by comparing their screenshots, not by this check).
@@ -36,13 +36,13 @@
 //            fine: KW Mono's unicode-range keeps Thai out of it. LIMIT: the protocol reports faces per ELEMENT, not per character, so a Thai character shaped by a face the site ships but that
 //            lacks the glyph, in an element that also holds a face with Thai, is not seen; hidden text (the other language's document) is not read.
 // And for every page, in both languages, the header's keyboard and layout (the header specs C1 to C4; check names: skip, header, keys). Each starts from a fresh load in its language:
-//   skip     at rest the page's skip link (C1) is clipped away, not hidden, and its accessible name is the catalogue's shared.skip; the first Tab from a fresh load focuses it, inside the
+//   skip     at rest the page's skip link is clipped away, not hidden, and its accessible name is the catalogue's shared.skip; the first Tab from a fresh load focuses it, inside the
 //            viewport and unclipped; Enter on it moves focus to main#main; the other language's copy is display:none (out of the tab order). LIMIT: one viewport height (400 px), not every
 //            height. Its contrast is NOT read here: the focused link takes the body's own pair (--txt on --bg), which the contrast check reads on the prose pages only, so on the default pages
 //            the pair is named, not measured.
 //   header   at 320 CSS px the header's visible items sit on at most two rows (C3's trigger for the menu decision) and each is inside the viewport; each header link's visible text is in its
 //            accessible name (WCAG 2.5.3, Label in Name); no two header links share a name. LIMIT: the names are the page's aria-label or text, not the browser's full name computation.
-//   keys     Tab from a fresh load visits the skip link, the mark, Pricing, English and ไทย in that order (C4); Space and Enter on the other language move the html lang and the focus to the
+//   keys     Tab from a fresh load visits the skip link, the mark, Pricing, English and ไทย in that order; Space and Enter on the other language move the html lang and the focus to the
 //            same-language header button now shown, and leave the scroll position unchanged; the language already shown changes neither. LIMIT: the scroll is 200 px into the page, so a page shorter
 //            than 300 px fails as "cannot be read" rather than passing.
 //   lang-url each page names its own address as canonical and carries its alternates and og:locale; the 404 pages carry neither link.
@@ -76,7 +76,7 @@ export const ALL_CHECKS = ['reflow', 'images', 'zoom', 'csp', 'theme', 'contrast
 const READING_CHECKS = ['theme', 'contrast', 'lineheight', 'measure'];
 export const MAX_LATIN_CHARS = 80; // SC 1.4.8 (AAA), the target the reading theme holds itself to
 export const urlPathOf = file => (file === 'index.html' ? '/' : '/' + file.replace(/\.html$/, '').replace(/\/index$/, '/'));
-// One language per file: web/th/* is Thai, every other page English (ORDER 1017j, one language per URL).
+// One language per file: web/th/* is Thai, every other page English (one language per URL).
 const langOf = file => (file.startsWith('th/') ? 'th' : 'en');
 
 // ── page-side measurements, as functions whose source is sent to the page ────────────────────────────────────────
@@ -615,7 +615,7 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
             const th = await page.evaluate(`(${measureTheme})()`);
             const stag = { ...tag, scheme };
             const wantBg = scheme === 'light' ? READING.light.bg : READING.dark.bg;
-            // the theme is a property of the page's file, measured in that file's own language (one language per file, ORDER 1017j)
+            // the theme is a property of the page's file, measured in that file's own language (one language per file)
             if (checks.includes('theme')) {
               measured.push({ ...stag, check: 'theme', job: th.job, image: th.image, color: th.color, colorScheme: th.scheme });
               if (th.job === 'prose') {

@@ -21,7 +21,7 @@ const CLAIM = {
   en: { every: /(not yet available|no product ships yet)[^.]*says so on every page/i, home: /(not yet available|no product ships yet)[^.]*and the home page says so/i },
   th: { every: /ยังไม่มีผลิตภัณฑ์ใดเปิดให้ใช้งาน[^.]*บอกเช่นนี้ในทุกหน้า/, home: /ยังไม่มีผลิตภัณฑ์ใดเปิดให้ใช้งาน[^.]*หน้าแรกของเว็บไซต์บอกเช่นนี้/ },
 };
-// One language per file (ORDER 1017j): a language's block is its page's <main>, in web/ (English) or web/th/ (Thai).
+// One language per file: a language's block is its page's <main>, in web/ (English) or web/th/ (Thai).
 const ID = { en: 'main', th: 'main' };
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 // The visible text of one language element: its own text, through its matching closing tag, and not the text under a hidden element.

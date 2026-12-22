@@ -58,7 +58,7 @@ function usedKeysOfShared() {
 test('(a) the four pages are rendered from the templates and the catalogue, and the committed pages are that render, byte for byte', () => {
   const { pages, problems } = renderSitePages({ templates: TEMPLATES, messages: CAT.messages });
   assert.deepEqual(problems, []);
-  // Each page is written twice, once per language, in its own file (ORDER 1017j): web/<page>.html English, web/th/<page>.html Thai.
+  // Each page is written twice, once per language, in its own file: web/<page>.html English, web/th/<page>.html Thai.
   assert.deepEqual(Object.keys(pages).sort(), SITE_PAGES.flatMap(p => [p.file, p.file.replace('web/', 'web/th/')]).sort());
   for (const [file, html] of Object.entries(pages)) assert.equal(html, read(file), file + ' is the render of its template');
 });
@@ -162,7 +162,7 @@ test('(b) a template that holds a literal visible string fails: a text node, a v
   assert.deepEqual(templateProblems(fine, 'home'), [], 'urls, an email, a type and a style block with no content string are not visible strings');
 });
 
-// ── (c) key parity, both directions (C-I18N-17) ─────────────────────────────────────────────────────────────────
+// ── (c) key parity, both directions ─────────────────────────────────────────────────────────────────
 test('(c) a key in one language and not in the other fails, both directions, and names the key and the file', () => {
   const noTh = edited('th', o => { delete o.pricing.title; });
   assert.ok(catalogueProblems(noTh).some(p => /pricing\.title/.test(p) && /th\.json/.test(p) && /missing/.test(p)), JSON.stringify(catalogueProblems(noTh)));
@@ -224,7 +224,7 @@ test('a name that is not translated is the same in every language, and the defau
   assert.ok(catalogueProblems({ 'th.json': files()['th.json'] }).some(p => /en\.json is missing/.test(p) && /default language/.test(p)));
 });
 
-// ── (d) BCP 47 (C-I18N-03) ──────────────────────────────────────────────────────────────────────────────────────
+// ── (d) BCP 47 ──────────────────────────────────────────────────────────────────────────────────────
 test('(d) every catalogue file name and every lang value is a valid BCP 47 tag: th and en pass; th-Thai, th_TH, TH, a made-up word and an empty tag fail', () => {
   for (const ok of ['en', 'th', 'th-TH', 'zh-Hant', 'en-GB', 'sr-Latn']) assert.equal(bcp47Problem(ok), null, ok);
   for (const [bad, re] of [['th-Thai', /suppress/i], ['en-Latn', /suppress/i], ['th_TH', /not a valid/], ['TH', /canonical/], ['english', /not a valid/], ['', /empty/], ['th-', /not a valid/], ['zh-hant', /canonical/]]) {
@@ -243,7 +243,7 @@ test('(d) the lang values the build writes are valid BCP 47: every region of a t
   for (const [file, html] of Object.entries(pages)) for (const t of htmlTokens(html, { scripting: false })) if (t.type === 'tag' && t.attrs?.has('lang')) assert.equal(bcp47Problem(t.attrs.get('lang')), null, file + ' lang=' + t.attrs.get('lang'));
 });
 
-// ── (e) text hygiene (C-I18N-01, -05, -06) ──────────────────────────────────────────────────────────────────────
+// ── (e) text hygiene ──────────────────────────────────────────────────────────────────────
 test('(e) a U+0E4D U+0E32 pair, a BOM, invalid UTF-8 and a replacement character in the catalogue each fail', () => {
   const bad = String.fromCharCode(0xe4d, 0xe32);
   assert.ok(catalogueProblems(edited('th', o => { o.notfound.title = 'ก' + bad; })).some(p => /notfound\.title/.test(p) && /U\+0E4D U\+0E32/.test(p)), 'the split sara am');
@@ -274,7 +274,7 @@ test('(e) the real catalogue files are UTF-8 without a BOM and use LF, and no so
   }
 });
 
-// ── (f) concatenation of keys in a template (C-I18N-16) ─────────────────────────────────────────────────────────
+// ── (f) concatenation of keys in a template ─────────────────────────────────────────────────────────
 test('(f) a template that joins catalogue keys fails: two slots in one text node, two in one attribute, a slot beside literal text, a key built in a slot', () => {
   const ok = '<html lang="en"><body>\n<p>{{home.origin}}</p>\n<p>{{home.disclosure}}</p>\n</body></html>\n';
   assert.deepEqual(templateProblems(ok, 'home'), []);
@@ -302,7 +302,7 @@ test('(f) a template reads its own page group and the shared one only, and a mis
   assert.ok(usageProblems({ templates: region, messages: m, codeKeys: codeKeysOfAll() }).some(p => /fr/.test(p) && /no catalogue/.test(p)));
 });
 
-// ── (g) the non-breaking space before the Thai repetition mark (W-I18N-12) ───────────────────────────────────────
+// ── (g) the non-breaking space before the Thai repetition mark ───────────────────────────────────────
 test('(g) a plain space before the Thai repetition mark fails; a no-break space passes; the shipped Thai text carries the no-break space', () => {
   const plain = ' ' + AFTER_MATH;
   assert.ok(catalogueProblems(edited('th', o => { o.pricing.soon = 'เร็ว' + plain + ' นี้'; })).some(p => /pricing\.soon/.test(p) && /no-break space/.test(p)), 'a plain space');

@@ -116,7 +116,7 @@ test('the plan table scrolls inside its own wrapper: a table wider than 320 px n
   const server = await browser.serve(web, { headers: false });
   const page = await browser.newPage();
   try {
-    // one wrapper in each language's own file: the English pricing page and the Thai one (ORDER 1017j)
+    // one wrapper in each language's own file: the English pricing page and the Thai one
     for (const [path, lang] of [['/pricing', 'en'], ['/th/pricing', 'th']]) {
       await page.setViewport(320, 800);
       await page.goto(server.origin + path);
@@ -197,7 +197,7 @@ test('classifyLogs: a CSP violation is a violation, a Permissions-Policy or Feat
 });
 
 test('a page whose html lang is not its file\'s language fails, and a page is measured in the language of its own file (one language per file, nothing clicked)', { skip: SKIP }, async () => {
-  // The language is the file's own (ORDER 1017j): a file that declares another language is measured in that language, so it is named, and the check does not guess.
+  // The language is the file's own: a file that declares another language is measured in that language, so it is named, and the check does not guess.
   const web = copyWeb(w => editPage(w, 'pricing.html', h => h.replace('<html lang="en"', '<html lang="th"')));
   const { failures } = await run(web, ['reflow']);
   const lang = failures.filter(f => f.check === 'language');
@@ -216,7 +216,7 @@ test('the reading theme: prose pages are solid and follow the device in both col
   const { failures, measured } = await run(join(ROOT, 'web'), ['theme', 'contrast', 'lineheight', 'measure'], true);
   assert.deepEqual(failures, []);
   const prose = ['accessibility.html', 'changelog.html', 'legal.html', 'privacy.html', 'refund.html', 'subprocessors.html', 'terms.html'];
-  // one language per file (ORDER 1017j): each prose page is two files, the English one and its Thai twin under web/th/, and each is measured in its own language
+  // one language per file: each prose page is two files, the English one and its Thai twin under web/th/, and each is measured in its own language
   const files = prose.flatMap(p => [[p, 'en', p], [p, 'th', 'th/' + p]]);
   for (const [, lang, f] of files) for (const scheme of ['light', 'dark']) {
     const th = measured.find(m => m.page === f && m.check === 'theme' && m.scheme === scheme);
@@ -301,7 +301,7 @@ test('a rendered Latin line of more than 80 characters fails the measure check; 
   assert.deepEqual((await run(thai, ['measure'])).failures, [], 'a long Thai line is recorded and is not a failure');
 });
 
-// The owner, 2026-10-20: "เอาลำดับ 18 21 24 30"): the type ladder of the reading pages, read from the browser. Title 30 px, h2 24 px, h3 21 px, body 18 px, in both languages and at every width
+// The owner, 2026-10-20: "เอาลำดับ 18 21 24 30": the type ladder of the reading pages, read from the browser. Title 30 px, h2 24 px, h3 21 px, body 18 px, in both languages and at every width
 // (390, 1280, 1920 and 2560 px), and each step larger than the one below. The home, pricing and 404 pages do not move: their page title is still the fluid 20 to 24 px of font.size.title and
 // title-home (the sizes measured on main at 8d01a78 at 1280 px: pricing 24 px, home 21 px, 404 21.6 px).
 test('the reading ladder: on every prose page, in both languages and at 390, 1280, 1920 and 2560 px, the title is 30 px, h2 24 px, h3 21 px and the body 18 px, each above the one below; the other pages keep their title', { skip: SKIP }, async () => {
@@ -356,7 +356,7 @@ test('the theme check finds a prose page with a background image, one without a 
   assert.ok((await run(leak, ['theme'])).failures.some(f => f.page === 'index.html' && /leaked into it/.test(f.detail)));
 });
 
-// ── RED proofs for the four checks the one-language scheme added (ORDER 1017j, round 5): each planted defect is red here and the built pages are green in the full render check ─────
+// ── RED proofs for the four checks the one-language scheme added: each planted defect is red here and the built pages are green in the full render check ─────
 test('RED lang-url: one alternate link removed from the English page fails lang-url on that page, and names the missing hreflang', { skip: SKIP }, async () => {
   const web = copyWeb(w => editPage(w, 'terms.html', h => h.replace('<link rel="alternate" hreflang="th" href="https://kolwen.com/th/terms">', '')));
   const { failures } = await run(web, ['lang-url']);

@@ -46,7 +46,7 @@ const resolvesTo = (href, target, base = SITE) => {
   try { path = decodeURIComponent(u.pathname); } catch { return false; }
   return path.replace(/\/+$/, '').replace(/\.html$/i, '').toLowerCase() === target;
 };
-// A head link (canonical or alternate) names the page itself; it is not a link to it (ORDER 1017j).
+// A head link (canonical or alternate) names the page itself; it is not a link to it.
 const linksTo = (text, target) => hrefsIn(text.replace(/<link\b[^>]*\brel="(?:canonical|alternate)"[^>]*>/gi, '')).filter(h => resolvesTo(h, target));
 
 // A page's own language switch (a.lang-link) is a link to its twin, the other dark page, so it is not a link from elsewhere. The generator writes the switch as

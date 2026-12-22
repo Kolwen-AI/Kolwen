@@ -217,7 +217,7 @@ function refundBody(clauseMd, termsClass, lang, opts) {
 // practice, not a standard). WCAG 2.2 SC 1.4.10 (reflow at 320px) is the one standard width: every track may shrink to the width it has, every link may break
 // anywhere, and the header's row wraps, so nothing in either has a width of its own.
 // THE LANGUAGE is the page's own: each file is one language (its <html lang> and its own copies of the header, the footer and the text). A page has one <nav> and one footer,
-// and the switch to the other language is a plain link to that language's copy of the page: no script, no stored choice (W-I18N-07, W-I18N-03).
+// and the switch to the other language is a plain link to that language's copy of the page: no script, no stored choice.
 export const HEADER_CSS = [
   "  .site-header{border-bottom:1px solid rgba(128,128,128,.35);padding-block:var(--kw-space-header-top) var(--kw-space-header-block);padding-inline:var(--kw-space-gutter-inline)}",
   "  .site-header nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;width:100%;max-width:var(--kw-size-container-wide);margin:0 auto;font-size:var(--kw-font-size-header-link)}",
@@ -231,7 +231,7 @@ export const HEADER_CSS = [
   "  .lswitch a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}",
   "  .lswitch [aria-current=\"page\"]{border-color:currentColor;font-weight:600}",
   "  .site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}",
-  // The skip link (C1): one per page, in the page's own language, written before the header. At rest it is clipped to nothing, not hidden: it stays in the tab order and in the
+  // The skip link: one per page, in the page's own language, written before the header. At rest it is clipped to nothing, not hidden: it stays in the tab order and in the
   // accessibility tree, and a display:none would take it out of both. On :focus-visible it appears at the header's top-left, inside the gutter, over the header, with the page's own tokens.
   ".skip{position:absolute;z-index:100;inset-block-start:var(--kw-space-header-top);inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-left, 0px));display:inline-flex;align-items:center;min-height:var(--kw-size-header-row);padding-inline:var(--kw-space-button);color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:var(--kw-font-size-header-link);text-decoration:none;clip-path:inset(50%)}",
   ".skip:focus-visible{clip-path:none;outline:2px solid currentColor;outline-offset:2px}",
@@ -268,7 +268,7 @@ const NAMES = new Set(['github', 'huggingface', 'npm', 'llms']); // product name
 // placeholder text, no empty element), and is set only after the registration and the lawyer's issue are in.
 export const REGISTRATION = null;
 // A page's own address: the English page keeps its path (/, /terms); the Thai page of the same page is under /th/ (/th/, /th/terms). The English address is the default
-// and the x-default, so nothing assumes a Thai reader (ORDER 1017j CONTINUE 152).
+// and the x-default, so nothing assumes a Thai reader.
 export const LANGS = ['en', 'th'];
 // The switch is a plain link now: no live button is written, so rule 17 allows none.
 export const SWITCH_BUTTONS = [];
@@ -301,7 +301,7 @@ const switchHtml = ctx => {
   return `<div class="lswitch" role="group" aria-label="${escAttr(t(lang, 'shared.header.language'))}"><span lang="${lang}" aria-current="page">${tHtml('en', 'shared.switch.' + lang)}</span><a class="lang-link" href="${escAttr(to)}" lang="${other}" hreflang="${other}">${tHtml('en', 'shared.switch.' + other)}</a></div>`;
 };
 
-// The skip link (C1): one per page, in the page's language, immediately before the header. Its target is the page's main (id="main", tabindex="-1").
+// The skip link: one per page, in the page's language, immediately before the header. Its target is the page's main (id="main", tabindex="-1").
 const skipLinkHtml = lang => `<a class="skip" href="#main" lang="${lang}">${tHtml(lang, 'shared.skip')}</a>`;
 // The header: the skip link, then the Kolwen mark linking to the home page, Pricing, and the switch. No Dashboard and no Sign in until the service exists.
 export const siteHeaderHtml = ctx => {
@@ -455,7 +455,7 @@ export const NOSCRIPT_STYLE = '';
 
 // The page script. A page's language is its own address (no choice is stored), so the script does two small things and nothing else:
 //   1. it removes the one key a version before this one kept in the browser, so nothing is stored any more;
-//   2. following the other-language link keeps the reader's place (M5): the link goes to the same section of the other page. The section is the last h2 whose top is above the top of
+//   2. following the other-language link keeps the reader's place: the link goes to the same section of the other page. The section is the last h2 whose top is above the top of
 //      the viewport; each language's h2 carries the same id (the renderer writes them in order), so the other page's section has the same id. With no such h2, the link goes to the top.
 // With the script blocked, the link still works and lands at the top of the other page.
 export const SCRIPT = `(function () {
@@ -596,7 +596,7 @@ ${pageScriptHtml()}
 }
 
 // Each h2 takes its id from its own heading text, not from its place on the page, so inserting a section moves no other id. A legal page's Thai file renders
-// the same English heading text, so one section has one id in both files (the switch's fragment, M5). A template page whose Thai headings differ carries its ids in
+// the same English heading text, so one section has one id in both files (the switch's fragment). A template page whose Thai headings differ carries its ids in
 // the template. The old positional fragments, s-1, s-2 ..., are kept by a frozen map (legal-section-legacy.mjs, by path and language): each is an empty span before
 // its heading, so `#s-N` still reaches the section it reached. The span is not an h2, so the language switch does not read it.
 // One pass over the entities: each is decoded once, so an escaped entity (`&amp;lt;`) stays text (`&lt;`) and is never decoded again (CodeQL #75).

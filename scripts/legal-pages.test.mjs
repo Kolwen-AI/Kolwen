@@ -95,7 +95,7 @@ const holds = JSON.parse(read('scripts/lib/legal-holds.json'));
 const state = JSON.parse(read('legal/legal-state.json'));
 const inputs = () => ({ terms: read('TERMS.md'), privacy: read('PRIVACY.md'), clause: read('legal/thai-7day-clause.md'), changelog: read('CHANGELOG.md'), state, holds });
 const count = (s, needle) => s.split(needle).length - 1;
-// The document of a page: the text inside its <main>. One language per file (ORDER 1017j), so a page's <main> holds its one language's document.
+// The document of a page: the text inside its <main>. One language per file, so a page's <main> holds its one language's document.
 const docEn = html => html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 // The Thai twin of an English page address: web/terms.html -> web/th/terms.html.
 const thFile = file => file.replace('web/', 'web/th/');
@@ -301,7 +301,7 @@ test('the same inputs give the same pages', () => {
 // ── the CLI, against a throwaway copy of the tree ──────────────────────────────────────────────
 const FILES = ['web/band-404.svg', 'scripts/lib/sitemap-content.json', 'web/band-home.svg', 'web/accessibility.html', 'web/legal.html', 'scripts/legal-pages.mjs','scripts/lib/legal-render.mjs', 'scripts/lib/amount-picker.mjs', 'scripts/lib/picker-script.mjs', 'scripts/lib/legal-section-legacy.mjs', 'scripts/lib/layout-tokens.mjs', 'scripts/lib/legal-page-text.mjs', 'scripts/lib/legal-state.mjs', 'scripts/lib/legal-holds.json', 'TERMS.md', 'PRIVACY.md', 'legal/thai-7day-clause.md', 'legal/legal-state.json', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/pricing.html', 'CHANGELOG.md', 'web/changelog.html', 'web/index.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/_headers', 'scripts/lib/headers-file.mjs', 'scripts/lib/page-sync.mjs', 'scripts/lib/csp-hashes.mjs', 'scripts/lib/page-claims.mjs',
   'scripts/lib/i18n-catalogue.mjs', 'scripts/lib/page-template.mjs', 'scripts/lib/html-tokens.mjs', 'scripts/lib/rendered-text.mjs', 'scripts/lib/contained-read.mjs', 'scripts/lib/web-files.mjs', 'scripts/lib/html-entities.json', 'web-src/i18n/en.json', 'web-src/i18n/th.json', 'web-src/pages/home.html', 'web-src/pages/accessibility.html', 'web-src/pages/legal.html', 'web-src/pages/pricing.html', 'web-src/pages/notfound.html', 'web-src/pages/status.html', 'web-src/pages/subprocessors.html', 'scripts/lib/controller-slot.mjs', 'legal/controller.json',
-  // the Thai pages: each in its own file, the same sources and the same shared blocks (ORDER 1017j)
+  // the Thai pages: each in its own file, the same sources and the same shared blocks
   'web/th/index.html', 'web/th/pricing.html', 'web/th/404.html', 'web/th/status.html', 'web/th/subprocessors.html', 'web/th/legal.html', 'web/th/accessibility.html', 'web/th/terms.html', 'web/th/privacy.html', 'web/th/refund.html', 'web/th/changelog.html'];
 function copyTree() {
   return builtFolder(tmpdir(), 'legal-pages-', dir => {
@@ -541,7 +541,7 @@ test('the CLI child runs with HOME, USERPROFILE and the temp variables inside th
 // ── the shared blocks: --write generates the four template pages with them between fixed markers, and --check names the block that drifted ──────────
 const WATCHED = [...TEMPLATE_PAGES, 'web/_headers', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/changelog.html'];
 const mk = (name, css) => (css ? { name, begin: `/* ${name}:begin */`, end: `/* ${name}:end */` } : { name, begin: `<!-- ${name}:begin -->`, end: `<!-- ${name}:end -->` });
-// One footer per file (ORDER 1017j): each page carries one footer pair, in its own language. The nine blocks are SYNC_BLOCKS.
+// One footer per file: each page carries one footer pair, in its own language. The nine blocks are SYNC_BLOCKS.
 const MARK = { links: mk('site-links'), fonts: mk('site-fonts'), tokens: mk('site-tokens-css', true), hcss: mk('site-header-css', true), css: mk('site-footer-css', true), ncss: mk('site-noscript-css', true), header: mk('site-header'), footer: mk('site-footer'), script: mk('site-script', true) };
 const LABEL = { links: 'head links', fonts: 'font manifest link', tokens: 'layout tokens', hcss: 'header css', css: 'footer css', ncss: 'noscript css', header: 'header', footer: 'footer', script: 'page script' };
 const lf = s => s.replace(/\r\n/g, '\n');
@@ -890,7 +890,7 @@ test('surface-check rule 13 judges style-src-elem and script-src-elem, the direc
 });
 
 // ── the header, the footer as a zone of its own, the grid, the switch ──────────────────────────────────────────────────────────
-// All 22 pages as text (ORDER 1017j, one language per file): the eight rendered from their Markdown sources and the seven template pages, each in its English file and its Thai one (the committed files, read from disk).
+// All 22 pages as text (one language per file): the eight rendered from their Markdown sources and the seven template pages, each in its English file and its Thai one (the committed files, read from disk).
 const eightPages = () => { const pages = { ...renderPages(inputs()).pages }; for (const f of TEMPLATE_PAGES) { pages[f] = read(f); pages[thFile(f)] = read(thFile(f)); } return pages; };
 function mainOf(html) { return html.slice(html.indexOf('<main'), html.indexOf('</main>') + 7); }
 
@@ -1222,7 +1222,7 @@ test('surface-check rule 17 allows no live button: the switch is a link, so a bu
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-// ── the switch is a link (ORDER 1017j): focus and the section fragment are measured in the render check, not here ─────────────────────
+// ── the switch is a link: focus and the section fragment are measured in the render check, not here ─────────────────────
 // The old tests pressed a switch button and read which block took focus. The scheme has no button to press: the switch is an <a> with its own
 // address, so Tab reaches it, Enter follows it and the page script adds the section fragment. rendered-check.mjs measures all three (keys, m5).
 
@@ -1238,7 +1238,7 @@ const mix = (fg, a, bg) => fg.map((c, i) => Math.round(c * a + bg[i] * (1 - a)))
 function css(html) { return (html.match(/<style>[\s\S]*?<\/style>/g) || []).join('\n').replace(/\/\* site-tokens-css:begin \*\/[\s\S]*?\/\* site-tokens-css:end \*\//, ''); }
 const varIn = (text, name) => { const m = new RegExp('--' + name + ':(#[0-9a-fA-F]{6})').exec(text); assert.ok(m, 'var --' + name); return rgb(m[1]); };
 
-// The one allowed divergence (the head's ruling, 2026-11-16, UNIT 2 of CONTINUE 151): the skip link draws over the page content when it is focused, so it names its own ground and its
+// The one allowed divergence (the head's ruling, 2026-11-16): the skip link draws over the page content when it is focused, so it names its own ground and its
 // text colour, the body's own pair (--txt on --bg, C1 spec item 6). Only a rule whose selector is .skip (or .skip:focus-visible) may set those two values. Every other header rule is
 // held to inherit for its colour, and to transparent, inherit or none for its background.
 const SKIP_SELECTOR = /^\.skip(:focus-visible)?$/;
