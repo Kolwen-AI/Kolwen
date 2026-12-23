@@ -15,7 +15,7 @@
 5. Replace the keys it held or could see (card 2, step A2).
 ### C. We found it late
 1. Check it is real (plan A5).
-2. Take the data and the keys as used; replace them now (card 2, step A2).
+2. Take the data and the keys as used; replace the keys and end the sessions now (card 2, steps A1 and A2).
 3. Save the logs that are left, and write down which are gone (card 2, step A4).
 4. Ask when it began and whether it has stopped.
 5. Read the logs that are left, from today back to that day.
@@ -26,7 +26,13 @@
 2. The people affected, without delay, if the risk is high.
 3. The customer, without delay, within 48 hours of first knowing (all of it within 72), if the data is a customer's that we process.
 4. The provider whose system or key is involved.
-- **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
+- **US (if anyone affected is there):** call counsel on day one; every other state has its own rules.
+  - Tell the people affected within 30 days of finding the breach. For New York, count from the day of the breach for now.
+  - Vermont: tell the attorney general within 14 business days, or sooner if the people affected are told sooner.
+  - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
+  - Minnesota: where more than 500 people must be told, tell the credit reporting agencies within 48 hours.
+  - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
+  - Health, ID or card details typed into a chat can trigger a notice.
 - Unsure? Ask counsel; the clock keeps running while you wait.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 1; the register is plan A9.
 
@@ -49,7 +55,7 @@
 5. เปลี่ยนกุญแจที่เขาถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2)
 ### ค. พบช้า
 1. ตรวจว่าจริง (แผน A5)
-2. ถือว่าข้อมูลและกุญแจถูกใช้ไปแล้ว เปลี่ยนตอนนี้ (การ์ดที่ 2 ข้อ ก.2)
+2. ถือว่าข้อมูลและกุญแจถูกใช้ไปแล้ว เปลี่ยนกุญแจและยกเลิกเซสชันตอนนี้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2)
 3. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว (การ์ดที่ 2 ข้อ ก.4)
 4. ถามว่าเริ่มเมื่อไร และหยุดหรือยัง
 5. อ่านบันทึกที่ยังเหลืออยู่ ตั้งแต่วันนี้ย้อนกลับไปถึงวันนั้น
@@ -60,6 +66,12 @@
 2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
 3. ลูกค้า โดยไม่ชักช้า ภายใน 48 ชั่วโมงนับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
 4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
-- **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
+- **สหรัฐฯ (ถ้ามีผู้ได้รับผลกระทบอยู่ที่นั่น):** เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก รัฐอื่นทุกรัฐมีข้อกำหนดของตัวเอง
+  - แจ้งผู้ได้รับผลกระทบภายใน 30 วันนับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
+  - เวอร์มอนต์: แจ้งอัยการรัฐภายใน 14 วันทำการ หรือเร็วกว่านั้นถ้าแจ้งผู้ได้รับผลกระทบก่อน
+  - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงานก่อนแจ้งผู้ได้รับผลกระทบ
+  - มินนิโซตา: ถ้าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิตภายใน 48 ชั่วโมง
+  - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
+  - ข้อมูลสุขภาพ เลขประจำตัว หรือเลขบัตรที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
 - **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 1 ทะเบียนคือแผน A9

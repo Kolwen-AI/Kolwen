@@ -160,3 +160,7 @@ reviews:
     - path: "CHANGELOG.md"
       instructions: |
         The format is Keep a Changelog, and the dash in the house style is the unspaced em dash. No product has shipped. Two name reservations were published from this repository, kolwen 0.0.1 on PyPI and kolwen 0.0.2 on npm, and each has a dated entry; everything else sits under Unreleased. web/changelog.html is generated from this file by scripts/legal-pages.mjs. A released entry is never rewritten: a correction is a forward-pointing note in the new entry. The entries under Unreleased are edited in place. Report a rewritten released entry, a figure the code or a tool output contradicts, and a claim that a product has shipped.
+    # Restates the head of governance/incident-cards/README.md and section A7 of governance/incident-response.md.
+    - path: "governance/{incident-response.md,incident-cards/**}"
+      instructions: |
+        governance/incident-response.md is the authority for every clock, order of steps and notice. The cards under governance/incident-cards/ are its short forms, one per playbook, each in English and in Thai, and are read against it: a card says nothing the plan does not say, and where the two differ the plan holds. Report a card line the plan contradicts, and a Thai line that says more or less than its English.

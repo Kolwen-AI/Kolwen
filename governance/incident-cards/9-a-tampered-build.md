@@ -3,7 +3,7 @@
 ## When did you notice?
 ### A. It is happening now
 1. Write down the time, the version and the channel. Keep one copy of the bad build and its fingerprint.
-2. Pull it. PyPI: the project's Releases page > Options > Delete (it cannot be undone; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"` (a warning only: it can still be installed). If it is the site: Cloudflare: the Worker > Settings > Builds > Disconnect, then Domains & Routes. Put nothing back yet.
+2. Pull it. PyPI: the project's Releases page > Options > Delete (it cannot be undone; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"` (a warning only: it can still be installed). If it is the site: Cloudflare: the Worker > Settings > Builds > Disconnect, then Domains & Routes (write down every address first). Put nothing back until the way in is closed.
 3. Freeze publishing on every path: stop the workflows (GitHub: repository Settings > Actions > General > Actions permissions), disconnect the site's builds (Cloudflare: the Worker > Settings > Builds > Disconnect), and remove the trusted publisher (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher).
 4. Replace every credential the pipeline held, from a trusted computer.
 5. Tell users which versions. Uninstalling may not be enough.
@@ -26,7 +26,13 @@
 2. The people affected, without delay, if the risk is high.
 3. The customer, without delay, within 48 hours of first knowing (all of it within 72), if the data is a customer's that we process.
 4. The provider whose system or key is involved.
-- **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
+- **US (if anyone affected is there):** call counsel on day one; every other state has its own rules.
+  - Tell the people affected within 30 days of finding the breach. For New York, count from the day of the breach for now.
+  - Vermont: tell the attorney general within 14 business days, or sooner if the people affected are told sooner.
+  - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
+  - Minnesota: where more than 500 people must be told, tell the credit reporting agencies within 48 hours.
+  - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
+  - Health, ID or card details typed into a chat can trigger a notice.
 - Unsure? Ask counsel; the clock keeps running while you wait.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 9; the register is plan A9.
 
@@ -37,7 +43,7 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลา เวอร์ชัน และช่องทาง เก็บสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลง และลายนิ้วมือของมัน
-2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (กู้คืนไม่ได้ คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes ยังไม่คืนอะไรกลับ
+2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (กู้คืนไม่ได้ คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes (จดที่อยู่ทุกรายการไว้ก่อน) ยังไม่คืนอะไรกลับจนกว่าจะปิดทางเข้าแล้ว
 3. หยุดการเผยแพร่ทุกทาง: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) ตัดการเชื่อมต่อบิลด์ของเว็บไซต์ (Cloudflare: the Worker > Settings > Builds > Disconnect) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
 4. เปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากคอมพิวเตอร์ที่ไว้ใจได้
 5. บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ
@@ -60,6 +66,12 @@
 2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
 3. ลูกค้า โดยไม่ชักช้า ภายใน 48 ชั่วโมงนับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
 4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
-- **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
+- **สหรัฐฯ (ถ้ามีผู้ได้รับผลกระทบอยู่ที่นั่น):** เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก รัฐอื่นทุกรัฐมีข้อกำหนดของตัวเอง
+  - แจ้งผู้ได้รับผลกระทบภายใน 30 วันนับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
+  - เวอร์มอนต์: แจ้งอัยการรัฐภายใน 14 วันทำการ หรือเร็วกว่านั้นถ้าแจ้งผู้ได้รับผลกระทบก่อน
+  - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงานก่อนแจ้งผู้ได้รับผลกระทบ
+  - มินนิโซตา: ถ้าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิตภายใน 48 ชั่วโมง
+  - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
+  - ข้อมูลสุขภาพ เลขประจำตัว หรือเลขบัตรที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
 - **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 9 ทะเบียนคือแผน A9
