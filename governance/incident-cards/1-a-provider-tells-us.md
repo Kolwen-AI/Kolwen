@@ -26,7 +26,7 @@
 2. The people affected, without delay, if the risk is high.
 3. The customer, without delay, within 48 hours of first knowing (all of it within 72), if the data is a customer's that we process.
 4. The provider whose system or key is involved.
-- **US (if anyone affected is there):** call counsel on day one; every other state has its own rules.
+- **US (if anyone affected lives there):** call counsel on day one; every other state has its own rules.
   - Tell the people affected within 30 days of finding the breach. For New York, count from the day of the breach for now.
   - Vermont: tell the attorney general within 14 business days, or sooner if the people affected are told sooner.
   - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
@@ -66,7 +66,7 @@
 2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
 3. ลูกค้า โดยไม่ชักช้า ภายใน 48 ชั่วโมงนับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
 4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
-- **สหรัฐฯ (ถ้ามีผู้ได้รับผลกระทบอยู่ที่นั่น):** เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก รัฐอื่นทุกรัฐมีข้อกำหนดของตัวเอง
+- **สหรัฐฯ (ถ้ามีผู้ได้รับผลกระทบอาศัยอยู่ที่นั่น):** เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก รัฐอื่นทุกรัฐมีข้อกำหนดของตัวเอง
   - แจ้งผู้ได้รับผลกระทบภายใน 30 วันนับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
   - เวอร์มอนต์: แจ้งอัยการรัฐภายใน 14 วันทำการ หรือเร็วกว่านั้นถ้าแจ้งผู้ได้รับผลกระทบก่อน
   - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงานก่อนแจ้งผู้ได้รับผลกระทบ
