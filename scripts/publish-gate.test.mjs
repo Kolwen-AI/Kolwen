@@ -1,6 +1,6 @@
 // Tests for the shell steps of the two publish workflows (publish-npm.yml and publish-pypi.yml). Each step's own text is cut out of the
-// workflow file and run by bash, with only the environment keys the step declares and the ones the runner always sets. `curl` is a shell
-// function that answers from made-up files, so nothing here reaches the network.
+// workflow file and run by bash, with only the environment keys the step declares, the ones the runner always sets and a heap cap for
+// node. `curl` is a shell function that answers from made-up files, so nothing here reaches the network.
 // Needs bash and jq, as the workflow's runner has; on a Windows machine without Git Bash and jq the step tests are skipped by name.
 // Run: node --test scripts/publish-gate.test.mjs
 import test from 'node:test';
@@ -76,7 +76,7 @@ function runStep(dir, name, title, values) {
   const { keys, script } = step(name, title);
   const file = join(dir, 'step.sh');
   writeFileSync(file, STUBS + script + '\n');
-  const env = { PATH: PATH_VALUE, SystemRoot: process.env.SystemRoot ?? '', HOME: dir, TMPDIR: dir, TEMP: dir, TMP: dir };
+  const env = { PATH: PATH_VALUE, SystemRoot: process.env.SystemRoot ?? '', HOME: dir, TMPDIR: dir, TEMP: dir, TMP: dir, NODE_OPTIONS: '--max-old-space-size=2048' };
   for (const k of ['GITHUB_REF', 'GITHUB_SHA', 'GITHUB_EVENT_NAME', 'RUNNER_TEMP', 'GITHUB_OUTPUT', 'KW_ROOT', 'KW_ANSWERS']) env[k] = values[k] ?? '';
   for (const k of keys) env[k] = values[k] ?? '';
   const r = spawnSync(BASH, ['--noprofile', '--norc', '-e', fwd(file)], { cwd: dir, env, encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL' });
