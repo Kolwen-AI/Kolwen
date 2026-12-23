@@ -63,7 +63,7 @@ An event becomes an incident when the maintainer, after the first check below, h
 
 **The clock.** The 72 hours are counted from the time Kolwen first knew ("นับแต่ทราบเหตุ", PDPA s 37(4); GDPR Art 33(1)). Grounds to believe that a breach really occurred decide a different question: whether a notice is owed at all (PDPC notice ข้อ 5(3)). The maintainer writes both times down in the register at once: when Kolwen first knew of the matter, and when there were grounds to believe. The plan counts from the first of the two, the safe reading; the short investigation allowed above does not move it. A provider's notice is treated as the moment Kolwen is told; whether the Thai notice treats Kolwen as aware at that moment, or only after Kolwen's own check, is [to be confirmed with counsel before this plan is final]. Until counsel answers, the plan runs the shorter reading: the clock starts when the provider's notice is read, or earlier if Kolwen already knew.
 
-**Encrypted or wiped data.** Data that is encrypted, or wiped, is an availability breach where it is not in a ready-to-use state as normal (PDPC notice B.E. 2565, ข้อ 4(3)), even when a backup restores it. Whether it must be notified is a separate question, decided on the risk (ข้อ 5(3); PDPA s 37(4)). Where Kolwen will claim that no notice to the Office is needed, the claim is that the breach is unlikely to risk people's rights and freedoms (ข้อ 5(3)), not that the data was unusable because of Kolwen's own encryption; the exemption file (A8(vi)) is written at once, with its proof: the exfiltration check and the restore log. Whether a working backup, a fast restore and no exfiltration support that claim through the effectiveness of the measures taken (ข้อ 12(5)) is a question for counsel [to be confirmed with counsel before this plan is final]. With no usable backup, the Office's own example treats the breach as notifiable on clock 1 (Playbook 4, step 4); with exfiltration it is a second breach (Playbook 8, step 5), and its notice is decided on the risk like any other. This reading is preliminary and for counsel [to be confirmed with counsel before this plan is final].
+**Encrypted or wiped data.** Data that is encrypted, or wiped, is an availability breach where it is not in a ready-to-use state as normal (PDPC notice B.E. 2565, ข้อ 4(3)), even when a backup restores it. Whether it must be notified is a separate question, decided on the risk (ข้อ 5(3); PDPA s 37(4)). Where Kolwen will claim that no notice to the Office is needed, the claim is that the breach carries no risk to people's rights and freedoms (ข้อ 5(3)), not that the data was unusable because of Kolwen's own encryption; the exemption file (A8(vi)) is written at once, with its proof: the exfiltration check and the restore log. Whether a working backup, a fast restore and no exfiltration support that claim through the effectiveness of the measures taken (ข้อ 12(5)) is a question for counsel [to be confirmed with counsel before this plan is final]. With no usable backup, the Office's own example treats the breach as notifiable on clock 1 (Playbook 4, step 4); with exfiltration it is a second breach (Playbook 8, step 5), and its notice is decided on the risk like any other. This reading is preliminary and for counsel [to be confirmed with counsel before this plan is final].
 
 *Sources: PDPC notice B.E. 2565 (Royal Gazette vol. 139, special part 292 ง, 15 December B.E. 2565) ข้อ 5; PDPA B.E. 2562 s 37(4); EDPB Guidelines 9/2022 v2.0 paras 31, 34, 44; NIST SP 800-61 Rev. 3 DE.AE-08; PDPC notice B.E. 2565 ข้อ 4(3).*
 
@@ -76,8 +76,8 @@ Not first come, first served: triage by risk (NIST SP 800-61 Rev. 3 RS.MA R1, R2
 | Level | Meaning | What it triggers |
 |---|---|---|
 | 1 | An event, no incident: a false alarm or a contained anomaly without effect on data or service | a register line only |
-| 2 | An incident without personal data, or with personal data and no likely risk to people's rights and freedoms | containment, recovery, a register entry with the reason no notice was sent; the exemption file where one is claimed (A8) |
-| 3 | A personal data breach likely to risk people's rights and freedoms | the notice to the Office within 72 hours (clock 1); customers told as clock 3 requires |
+| 2 | An incident without personal data, or with personal data and no risk to people's rights and freedoms | containment, recovery, a register entry with the reason no notice was sent; the exemption file where one is claimed (A8) |
+| 3 | A personal data breach that carries any risk to people's rights and freedoms | the notice to the Office within 72 hours (clock 1); customers told as clock 3 requires |
 | 4 | A breach likely to be a high risk to people | level 3, and the people told without delay, with what they can do (clock 4) |
 
 The incident lead sets the level, records the reason and revises it as facts arrive.
@@ -146,7 +146,7 @@ Never one clock. Each runs from its own start. The sheet is filled in at the sta
 
 | # | Who tells whom | Time | Starts when | Source |
 |---|---|---|---|---|
-| 1 | Kolwen, as controller of its own account data and logs, tells the **Thai data-protection Office** | without delay and within 72 hours "as far as can be done", unless the breach is unlikely to risk people's rights and freedoms | Kolwen first knew (A3); grounds to believe a breach occurred decide whether a notice is owed | PDPA s 37(4); PDPC notice ข้อ 5(3); the encrypted-data reading in A3 |
+| 1 | Kolwen, as controller of its own account data and logs, tells the **Thai data-protection Office** | without delay and within 72 hours "as far as can be done", unless the breach carries no risk to people's rights and freedoms | Kolwen first knew (A3); grounds to believe a breach occurred decide whether a notice is owed | PDPA s 37(4); PDPC notice ข้อ 5(3); the encrypted-data reading in A3 |
 | 2 | A **provider** tells Kolwen | the provider's own term (A5) | as that provider's own term says (A5) | the provider's agreement |
 | 3 | Kolwen, as **processor** of the content a customer sends through a service, tells that **customer** | without undue delay, and in any case within 48 hours of Kolwen knowing, with what the customer needs for its own notice; where not all of it is known by then, the first notice gives what is known and the rest follows in phases, all of it never later than 72 hours. The 48 hours are the term planned for Kolwen's own data-processing agreement, which does not exist yet; preliminary until counsel signs | Kolwen knows | PDPC notice ข้อ 8 puts on the customer, as controller, the duty to write into its agreement with its processor "within 72 hours of the processor knowing, as far as can be done"; whether it binds a provider is counsel's question; no such agreement of Kolwen's exists yet; GDPR Art 33(2); EDPB paras 44 to 47; the legal seat's reading (PRELIMINARY until counsel signs) |
 | 4 | Kolwen tells **the people affected** when the risk to them is high | without delay, with what they can do to protect themselves | the high-risk finding | PDPC notice ข้อ 5(4), 10; GDPR Art 34(1) |
@@ -156,7 +156,16 @@ The controller and processor roles named in this section and in the notice templ
 
 Clock 1 is run for every market Kolwen sells in. No market read so far gives less time to tell its data-protection authority; the remaining markets are being confirmed with counsel. A notice to the Office does not excuse duties under other laws (ข้อ 7).
 
-**The United States.** If anyone affected lives in the United States, counsel is called on day one. Each state has its own deadline for telling the people affected, and the duty follows where the person lives, not where the order was placed. Some states also want the attorney general or an agency told. The shortest time read so far for telling the people is 30 days, but some other steps are much shorter: Minnesota gives 48 hours, from discovering that more than 500 people must be told, to tell the consumer reporting agencies. Not every state's law has been read. Preliminary, for counsel [to be confirmed with counsel before this plan is final].
+**The United States.** If anyone affected lives in the United States, counsel is called on day one. Each state has its own deadline for telling the people affected, and the duty follows where the person lives, not where the order was placed. Some states also want the attorney general or an agency told, and some of the steps read so far, each with its own clock, are these:
+
+- Tell the people affected within 30 days of finding the breach. For New York, count from the day of the breach for now.
+- Vermont: tell the attorney general within 14 business days, or sooner if the people affected are told sooner.
+- Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
+- Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the consumer reporting agencies.
+- Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
+- Health, ID or card details typed into a chat can trigger a notice.
+
+Not every state's law has been read. Preliminary, for counsel [to be confirmed with counsel before this plan is final].
 
 No source adds a clock: a serious-incident duty to the EU AI Office applies to providers of general-purpose AI models with systemic risk (as the EU General-Purpose AI Code of Practice, 10 July 2025, describes it), and if counsel reads Kolwen into that class it becomes a sixth clock.
 
@@ -164,13 +173,13 @@ No source adds a clock: a serious-incident duty to the EU AI Office applies to p
 
 Each is a numbered checklist; in the register entry each step carries who did it and when. The step names follow ISO/IEC 27035-3:2020 (abstract: detection, reporting, triage, analysis, response, containment, eradication, recovery, conclusion) and the checklist form follows the CISA playbooks (November 2021).
 
-**When it was noticed.** Every playbook below is entered by one question: when did you notice? Its three answers set the order of the first steps.
+**When it was noticed.** Every playbook below is entered by one question: when did you notice? Its three answers set the order of the first steps. A step named whole, such as "Step 4 first", means every action of that step, even where the words after it name only some of them; where only a part is meant, the line names that part, as in "the check in step 3".
 
 - **(a) It is happening now.** Stop the harm first: cut the access, revoke the key, switch the part off. Do not destroy evidence.
 - **(b) It is just over, caught in time.** Save the logs before they roll away; then find who and what was touched.
 - **(c) It was found late.** Take the data or the key as used and replace the key; save the logs that are left and write down which are gone; then check that it is not still going on; work back to the start.
 - One exception to (b): a leaked key is revoked first in all three answers, because Playbook 3 does not wait to learn whether it was used.
-- Where a playbook below gives its own order for an answer, that order stands: Playbooks 8 and 9 save first when found late, because isolating a machine or pulling a build can lose the evidence.
+- Where a playbook below gives its own order for an answer, that order stands: Playbooks 4, 5, 7, 8 and 9 save first when found late, because stopping a job, isolating a machine, updating a component or pulling a build can lose the evidence.
 - In all three, clock 1 (A6) runs from the time Kolwen first knew (A3); for a provider's notice, the time the notice was read, or earlier if Kolwen already knew. Finding it late does not move that start and does not shorten what is owed; clock 5 is the late path.
 - "Do not destroy evidence" never means leaving exposed data online: cutting access, or taking a public copy down, stops the harm; keep one copy as evidence. It does not switch off every scheduled deletion either: keep what is evidence of this incident, write down why, and let the rest run on its published periods (PDPA s 37(3)).
 - After the steps for the answer, the numbered checklist of the playbook is still followed to its end.
@@ -195,7 +204,7 @@ Each is a numbered checklist; in the register entry each step carries who did it
 | read the audit log | Cloudflare: Manage Account > Audit Logs | kept 18 months |
 | put the last good version back | Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback` | behind the three-dot menu |
 | stop the repository from deploying | Cloudflare: the Worker > Settings > Builds > Disconnect | the version already deployed stays up |
-| take the Worker off its addresses | Cloudflare: the Worker > Settings > Domains & Routes | the site stops answering |
+| take the Worker off its addresses | Cloudflare: the Worker > Settings > Domains & Routes | the site stops answering; write down every address first, and add each one again once a good version is deployed (the same page > Add), because this repository does not list them |
 | read the Worker's logs | Cloudflare: the Worker > Observability | kept 7 days at most |
 | **Package registries** | | |
 | mark a bad Python version | PyPI: the project's Releases page > Options > Yank | an install that names that exact version still gets it |
@@ -225,7 +234,7 @@ A provider that is only planned (A5) has no row yet; its rows are added here whe
 10. Conclude: after-action report (A10); update A5 with what the provider's behaviour taught.
 
 By when it was noticed:
-- (a) Step 1, then the check in step 3 without waiting for the reply, and step 6 at once: replace the keys the provider holds or can see, and end the sessions, before the scope is known. Then steps 2, 4, 5 and 7 to 10.
+- (a) Step 1, then the check in step 3 without waiting for the reply, and step 6 at once: replace the keys the provider holds or can see, and end the sessions and pause the affected feature if needed, before the scope is known. Then steps 2, 4, 5 and 7 to 10.
 - (b) Step 1, then save Kolwen's own logs for the days the provider names. Then steps 2 to 10.
 - (c) Step 1, the check in step 3 and step 6; then save Kolwen's own logs that are left and write down which are gone; ask the provider (step 4) when it began and whether it has stopped; read those logs from today back to that day. Then steps 2, 5 and 7 to 10.
 
@@ -242,9 +251,9 @@ By when it was noticed:
 10. Conclude with the after-action report.
 
 By when it was noticed:
-- (a) Step 1, then step 3 in this order: end the sessions, replace the keys, switch off the affected part or account if it still does harm, write down the deployed commit, save the logs, and only then put the last good version back (where the bad deploy is not Kolwen's, Playbook 9 instead, which takes the deploy down). Then steps 2 and 4 to 10.
+- (a) Step 1, then step 3 in this order: end the sessions, replace the keys, switch off the affected part or account if it still does harm, write down the deployed commit, save the logs, and only then put the last good version back, with every address that was taken off (where the bad deploy is not Kolwen's, Playbook 9 instead, which takes the deploy down). Then steps 2 and 4 to 10.
 - (b) Step 1, then download the logs (the first part of step 3) before anything else. Then the rest of step 3 and steps 2 and 4 to 10.
-- (c) Steps 1 and 2, then take the data as read and the keys as used: replace the keys and save the logs that are left (step 3); look for sessions, tokens and deploys nobody in Kolwen made, end them and switch off any part still in use, and work back to the first sign. Then steps 4 to 10.
+- (c) Steps 1 and 2, then take the data as read and the keys as used: replace the keys and save the logs that are left (step 3); look for sessions, tokens and deploys nobody in Kolwen made, end them and switch off any part still in use (a deploy that is not Kolwen's: Playbook 9), and work back to the first sign. Then steps 4 to 10.
 
 **Playbook 3: a leaked key or secret.**
 1. Treat any key that appeared in a public place, a log, a ticket or a message as compromised from the time it was exposed.
@@ -269,7 +278,7 @@ By when it was noticed:
 By when it was noticed:
 - (a) Step 1, then stop what is deleting or overwriting (the workflow, the deploy or the job) before any restore; restore over nothing until it has stopped. Then steps 2 to 5.
 - (b) Step 1, then save the logs, and list what is missing and whose it is. Then steps 2 to 5.
-- (c) Step 1, then take the data as lost since the last day it was seen whole, check that nothing is still deleting, and choose the newest backup from before the loss, check that it is whole, then restore from it (step 3); write down which backups have already been overwritten. Then steps 2, 4 and 5.
+- (c) Step 1, then save the logs that are left and write down which are gone; take the data as lost since the last day it was seen whole, check that nothing is still deleting, and choose the newest backup from before the loss, check that it is whole, then restore from it (step 3); write down which backups have already been overwritten. Then steps 2, 4 and 5.
 
 *Sources: NIST SP 800-61 Rev. 3 RS.MA to RS.MI, RC.RP; CISA Cybersecurity Incident and Vulnerability Response Playbooks (November 2021); ISO/IEC 27035-3:2020 (abstract); the PDPC Office's guide v1.0 (15 December B.E. 2565), examples 2, 4, 7.*
 
@@ -287,7 +296,7 @@ By when it was noticed:
 By when it was noticed:
 - (a) Steps 1 and 2, then step 4 first: isolate or switch off the component. Then steps 3 and 5 to 9.
 - (b) Steps 1 and 2, then save the logs of the days between the advisory and the fix. Then steps 3 to 9.
-- (c) Steps 1 and 2, then take the component as used against Kolwen, check for signs that someone is still in, and read the logs back to the day the flaw became public. Then steps 3 to 9, isolating first and updating after.
+- (c) Steps 1 and 2, then save the logs that are left and write down which are gone; take the component as used against Kolwen, check for signs that someone is still in, and read the logs back to the day the flaw became public. Then steps 3 to 9, isolating first and updating after.
 
 *Sources: NCSC (UK), "Responding to active exploitation of vulnerabilities" v2.1 (1 May 2026); NCSC (UK) blogs "Preparing for a 'vulnerability patch wave'" (1 May 2026), "Why cyber defenders need to be ready for frontier AI" (30 March 2026) and "Retaining defensive advantage in the age of frontier AI cyber capabilities" (15 April 2026); FS-ISAC Sector Risk Advisory "Preparing the Enterprise for AI-Enabled Vulnerability Discovery" (19 April 2026); Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" (May 2026); Bank of England, FCA and HM Treasury joint statement (15 May 2026); European Central Bank, Banking Supervision letter SSM-2026-0301 (7 July 2026).*
 
@@ -319,7 +328,7 @@ By when it was noticed:
 By when it was noticed:
 - (a) Step 4 first, all of it: switch the tool or the agent off, replace the keys it used, narrow its permissions and tighten the rate limits. Then steps 1 to 3 and 5 to 8.
 - (b) Steps 1 and 3 first: save the logs, handled as sensitive. Then step 2, the inputs, the tools and the outputs, and steps 4 to 8.
-- (c) Steps 1 and 2, then take what the output showed as read by someone, check that the same input no longer works, and work back to the first such input. Then steps 3 to 8.
+- (c) Steps 1 and 3 first: save the logs that are left and write down which are gone. Then step 2; take what the output showed as read by someone, check that the same input no longer works (if it still works, step 4 at once), and work back to the first such input. Then steps 4 to 8.
 
 *Sources: NIST AI 100-2 E2025, "Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations" (March 2025); NIST AI 600-1, "Generative Artificial Intelligence Profile" (26 July 2024); OWASP Top 10 for LLM Applications 2025; OWASP Top 10 for Agentic Applications 2026 (Version 2026, December 2025); NCSC (UK) and partners, "Guidelines for secure AI system development" (27 November 2023); CISA and partners, "Careful Adoption of Agentic Artificial Intelligence (AI) Services" (1 May 2026).*
 
@@ -337,7 +346,7 @@ By when it was noticed:
 9. Record each decision and each restore time. Clock 1 is owed once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. Each other clock in A6 starts from its own trigger there. The availability reading of an encrypted-then-restored store is at the end of A3. A plain loss with no attacker is Playbook 4, and is not handled here.
 
 By when it was noticed:
-- (a) Step 2 first: take the affected systems off the network, and make sure no backup copy is connected to them; delete nothing and wipe nothing. Then steps 1, 3 and 4, and the rest in order.
+- (a) Step 2 first, the isolation before the check of the facts: take the affected systems off the network, and make sure no backup copy is connected to them; delete nothing and wipe nothing. Then steps 1, 3 and 4, and the rest in order.
 - (b) Steps 1 and 3 first: save the logs and the deployed state, and list what is changed or gone. Then steps 2 and 4 to 9.
 - (c) Steps 1 and 3 first, then take the data as copied out (Playbook 2) until the logs show otherwise, and choose a backup from before the first sign. Then steps 2 and 4 to 9.
 
@@ -345,7 +354,7 @@ By when it was noticed:
 
 **Playbook 9: a tampered build of Kolwen's own product reaches users (a package, an extension, a download or a deploy that carries code Kolwen did not write or release).**
 1. Write down the time it was found, how it was found, and which artifact, version and channel it is.
-2. Pull the build and stop the channel: remove the bad versions where the registry or store allows it, and take down the download or the deploy.
+2. Pull the build and stop the channel: remove the bad versions where the registry or store allows it, and take down the download or the deploy, after writing down every address it answered on. The addresses go back only when step 3 is done and the last good version is the one deployed.
 3. Freeze publishing on every path until the way in is found and closed; audit who and what could publish, and confirm that no other artifact was changed. Suspend or remove the registry's trusted-publisher record for the affected project (PyPI, and npm for `kolwen`) until the way in is found and closed; re-create it only after the publishing workflow has been reviewed. The PyPI and npm publish workflows use Trusted Publishing with no stored token (`SECURITY.md`; `governance/access-control.md`; `CONTRIBUTING.md`), so rotating credentials (step 4) does not end the trust the registry places in the workflow.
 4. Rotate every credential the build and publishing pipeline held, from a trusted computer, and treat anything the pipeline's environment could read as exposed.
 5. Publish the bad versions' hashes, a check script users can run, and the indicators of compromise.
@@ -366,7 +375,7 @@ Templates with blanks. The maintainer sends; each is read by counsel before the 
 
 **The Office's form.** A notice to the Office is written on the Office's own form, แบบฟอร์มการแจ้งเหตุการละเมิดข้อมูลส่วนบุคคล, and e-mailed to saraban@pdpc.or.th, the address the form itself gives (read 2026-12-23 at the form linked from <https://www.pdpc.or.th/17259/>). The form does not say whether English is accepted, so it is written in Thai. For ransomware it asks for a check of the computer traffic data to be attached where possible. Still open: who the coordinator is (the form wants a data protection officer, a coordinator or an authorised person, with a copy of the appointment), and how a person without a company fills the item on legal standing.
 
-**(i) To the Office (PDPC notice ข้อ 6, four content items "as far as can be stated").** Notice of a personal data breach by Kolwen, a data controller. Time we became aware: \_\_\_ (and how). 1. Nature and kind of the breach (confidentiality, integrity or availability); number of people or records affected: \_\_\_ (approximate figures are allowed). 2. Contact for more information: \_\_\_. 3. Likely effects on the people: \_\_\_. 4. Measures taken or planned to prevent, stop or fix the breach and to reduce harm: \_\_\_. Information not yet known and when it will follow: \_\_\_. If sent after 72 hours: the reasons: \_\_\_.
+**(i) To the Office (PDPC notice ข้อ 6, four content items "as far as can be stated").** Notice of a personal data breach by Kolwen, a data controller. Time we first knew: \_\_\_ (and how). Time there were grounds to believe: \_\_\_. 1. Nature and kind of the breach (confidentiality, integrity or availability); number of people or records affected: \_\_\_ (approximate figures are allowed). 2. Contact for more information: \_\_\_. 3. Likely effects on the people: \_\_\_. 4. Measures taken or planned to prevent, stop or fix the breach and to reduce harm: \_\_\_. Information not yet known and when it will follow: \_\_\_. If sent after 72 hours: the reasons: \_\_\_.
 
 **(ii) A request to be excused for lateness (ข้อ 7).** The facts and the reasons the notice could not be made within 72 hours: \_\_\_; the time we became aware: \_\_\_; what we have done since: \_\_\_. Sent promptly and not later than 15 days after awareness.
 
