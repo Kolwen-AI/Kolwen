@@ -21,10 +21,10 @@
 5. Read the logs that are left, from today back to that day.
 ## On every card
 - **Clock:** write down now when you first knew (for a provider's notice, when you read it, unless you already knew): ________________________ Count 72 hours from then, in A, B and C alike.
-- **Tell** (only the maintainer sends):
-1. The Thai data protection Office, within 72 hours, unless there is no risk to people (write why).
+- **Tell** (only the maintainer sends; send what is known, the rest can follow):
+1. The Thai data protection Office, without delay, within 72 hours, unless there is no risk to people (write why).
 2. The people affected, without delay, if the risk is high.
-3. The customer, within 48 hours, if the data is a customer's that we process.
+3. The customer, without delay, within 48 hours of first knowing (all of it within 72), if the data is a customer's that we process.
 4. The provider whose system or key is involved.
 - **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
 - Unsure? Ask counsel; the clock keeps running while you wait.
@@ -55,10 +55,10 @@
 5. อ่านบันทึกที่ยังเหลืออยู่ ตั้งแต่วันนี้ย้อนกลับไปถึงวันนั้น
 ## ทุกการ์ด
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร (กรณีผู้ให้บริการแจ้ง คือเวลาที่เราอ่านข้อความแจ้ง เว้นแต่เรารู้มาก่อนแล้ว) ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
-- **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว):
-1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ภายใน 72 ชั่วโมง เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
+- **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) โดยไม่ชักช้า ภายใน 72 ชั่วโมง เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
 2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
-3. ลูกค้า ภายใน 48 ชั่วโมง ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+3. ลูกค้า โดยไม่ชักช้า ภายใน 48 ชั่วโมงนับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
 4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ

@@ -123,7 +123,7 @@ One person keeps watch, with no stand-in (A2), and the alert mail is off today (
 
 ### A5. Providers: what each is bound to tell Kolwen, and whom to call
 
-Kolwen asks every provider that will hold customer data for a signed data-processing agreement that names its sub-processors and commits to tell Kolwen of a breach without undue delay after the provider becomes aware of it, with the information Kolwen needs for its own notice (the term of GDPR Article 33(2)); a shorter number in a provider's agreement meets it too. Kolwen's own 72 hours to the Office (clock 1, A6) start when Kolwen first knew (A3), earlier knowledge from another source included, and do not change with any provider's term. If counsel reads the Office's breach-notification notice as binding a provider to 72 hours, this ask returns to 72 hours and the table below is re-read. Where a provider's published term is weaker, it is recorded here and the plan's clock starts when the provider tells Kolwen. The table is what the provider's own pages said when read on 2026-10-29; it is re-read at every drill (B1).
+Kolwen asks every provider that will hold customer data for a signed data-processing agreement that names its sub-processors and commits to tell Kolwen of a breach without undue delay after the provider becomes aware of it, with the information Kolwen needs for its own notice (the term of GDPR Article 33(2)); a shorter number in a provider's agreement meets it too. Kolwen's own 72 hours to the Office (clock 1, A6) start when Kolwen first knew (A3), earlier knowledge from another source included, and do not change with any provider's term. If counsel reads the Office's breach-notification notice as binding a provider to 72 hours, this ask returns to 72 hours and the table below is re-read. Where a provider's published term is weaker, it is recorded here; Kolwen's own clock still starts when Kolwen first knew. The table is what the provider's own pages said when read on 2026-10-29; it is re-read at every drill (B1).
 
 | Provider and what it holds | Its published breach term, read at its own page | Status | Contact |
 |---|---|---|---|
@@ -147,7 +147,7 @@ Never one clock. Each runs from its own start. The sheet is filled in at the sta
 | # | Who tells whom | Time | Starts when | Source |
 |---|---|---|---|---|
 | 1 | Kolwen, as controller of its own account data and logs, tells the **Thai data-protection Office** | without delay and within 72 hours "as far as can be done", unless the breach is unlikely to risk people's rights and freedoms | Kolwen first knew (A3); grounds to believe a breach occurred decide whether a notice is owed | PDPA s 37(4); PDPC notice ข้อ 5(3); the encrypted-data reading in A3 |
-| 2 | A **provider** tells Kolwen | the provider's own term (A5) | the provider knows | the provider's agreement |
+| 2 | A **provider** tells Kolwen | the provider's own term (A5) | as that provider's own term says (A5) | the provider's agreement |
 | 3 | Kolwen, as **processor** of the content a customer sends through a service, tells that **customer** | without undue delay, and in any case within 48 hours of Kolwen knowing, with what the customer needs for its own notice; where not all of it is known by then, the first notice gives what is known and the rest follows in phases, all of it never later than 72 hours. The 48 hours are the term planned for Kolwen's own data-processing agreement, which does not exist yet; preliminary until counsel signs | Kolwen knows | PDPC notice ข้อ 8 puts on the customer, as controller, the duty to write into its agreement with its processor "within 72 hours of the processor knowing, as far as can be done"; whether it binds a provider is counsel's question; no such agreement of Kolwen's exists yet; GDPR Art 33(2); EDPB paras 44 to 47; the legal seat's reading (PRELIMINARY until counsel signs) |
 | 4 | Kolwen tells **the people affected** when the risk to them is high | without delay, with what they can do to protect themselves | the high-risk finding | PDPC notice ข้อ 5(4), 10; GDPR Art 34(1) |
 | 5 | **The late path** | a first notice in phases with what is known; the rest "without undue further delay" (GDPR Art 33(4)); a late notice gives its reasons; under the Thai notice a controller late for necessary reasons asks the Office to excuse it, promptly, at most 15 days after knowing (ข้อ 7) | the deadline of clock 1 passes | GDPR Art 33(1), (4); PDPC notice ข้อ 7; EDPB paras 56 to 65 |
@@ -242,9 +242,9 @@ By when it was noticed:
 10. Conclude with the after-action report.
 
 By when it was noticed:
-- (a) Step 1, then step 3 in this order: end the sessions, replace the keys, write down the deployed commit, save the logs, and only then put the last good version back (where the bad deploy is not Kolwen's, Playbook 9 instead, which takes the deploy down). Then steps 2 and 4 to 10.
+- (a) Step 1, then step 3 in this order: end the sessions, replace the keys, switch off the affected part or account if it still does harm, write down the deployed commit, save the logs, and only then put the last good version back (where the bad deploy is not Kolwen's, Playbook 9 instead, which takes the deploy down). Then steps 2 and 4 to 10.
 - (b) Step 1, then download the logs (the first part of step 3) before anything else. Then the rest of step 3 and steps 2 and 4 to 10.
-- (c) Steps 1 and 2, then take the data as read and the keys as used: replace the keys and save the logs that are left (step 3); look for sessions, tokens and deploys nobody in Kolwen made, and work back to the first sign. Then steps 4 to 10.
+- (c) Steps 1 and 2, then take the data as read and the keys as used: replace the keys and save the logs that are left (step 3); look for sessions, tokens and deploys nobody in Kolwen made, end them and switch off any part still in use, and work back to the first sign. Then steps 4 to 10.
 
 **Playbook 3: a leaked key or secret.**
 1. Treat any key that appeared in a public place, a log, a ticket or a message as compromised from the time it was exposed.
@@ -317,7 +317,7 @@ By when it was noticed:
 8. Recover, then review the response after the fact, as the MANAGE 4.3 line of NIST AI 600-1 asks: was each step followed, and was it effective?
 
 By when it was noticed:
-- (a) Step 4 first: switch the tool or the agent off. Then steps 1 to 3 and 5 to 8.
+- (a) Step 4 first, all of it: switch the tool or the agent off, replace the keys it used, narrow its permissions and tighten the rate limits. Then steps 1 to 3 and 5 to 8.
 - (b) Steps 1 and 3 first: save the logs, handled as sensitive. Then step 2, the inputs, the tools and the outputs, and steps 4 to 8.
 - (c) Steps 1 and 2, then take what the output showed as read by someone, check that the same input no longer works, and work back to the first such input. Then steps 3 to 8.
 
