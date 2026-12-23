@@ -232,11 +232,12 @@ the pointer to it.
 - The token helpers under `tools/` accept only `GITHUB_READ_TOKEN_KOLWEN_AI` and `GITHUB_TOKEN`; the bare old name `GITHUB_READ_TOKEN` is refused, with a refusal leg in the node and PowerShell tool tests.
 
 - A Dependabot pull request whose only change is a patch or minor bump of `wrangler` merges by itself once the checks the `main` ruleset requires have passed (`.github/workflows/dependabot-auto-merge.yml`). Every other bump waited for the maintainer until the rule above replaced it. A merge made this way starts no new workflow run, so `deploy-check` does not start from it by itself; for that reason `deploy-check` now also runs once a day.
-- The Terms and the pricing page now state that bought credit expires 12 months after purchase, as the owner decided on 2026-11-28; this replaces the earlier "does not expire". The Terms passages are held pending counsel; the pricing page shows its text, marked pending counsel. The order in which credit is used and the treatment of a remainder below one cent change with it, and the pricing page now names how a refund you ask for is rounded.
+- The draft Terms and the pricing page were reworded on how long bought credit lasts, as the owner decided on 2026-11-28; a later bullet in this version replaces that wording. The Terms passages are held pending counsel; the pricing page shows its text, marked pending counsel. The order in which credit is used and the treatment of a remainder below one cent changed with it, and the pricing page names how a refund you ask for is rounded.
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 - Every page now has a strip of layered rock above its footer in place of a 1 px line: one shared picture, `web/footer-strata.svg`, 32 px high on windows up to 2,400 px wide, set as a CSS background, so no page's markup changed and a screen reader has nothing to announce.
 - The draft Terms, the refund page and the pricing page now say how long bought and promotional credit lasts. The draft Terms also say in which order credit is used, and what the buyer of a yearly plan gets back where a law gives it. All of it is pending legal review.
+- The incident plan now asks first when an incident was noticed, and names the page or command for each first act; nine one-page cards put those first steps on paper, in English and Thai. All of it is a draft for counsel, and no drill has run.
 
 ### Fixed
 

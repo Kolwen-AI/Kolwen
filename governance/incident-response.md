@@ -98,7 +98,7 @@ A separate scale from A4. A4 grades what happened to people's personal data; thi
 | 4 | a check fails and no visitor's page is affected: a stale sitemap date, a missed scheduled check, a delayed alert | the same | the same, for the service's own tooling | no visitor sees it |
 | 5 | a wording or cosmetic error with no effect on use | the same | the same | no effect on use |
 
-**What the numbers are sized from: not yet measured.** Every threshold in this table is Kolwen's own and is a judgment, stated with its reason in the last column; none is a vendor's number, and none comes from a measured failure. The metric's own record keeps only its last run in `/status.json`. The Worker's log keeps each run's lines for the plan's retention window (on the Workers Free plan, 200,000 log events a day and 3 days, by Cloudflare's Workers Logs page read 2026-11-22; Cloudflare Observability pricing applies from 2026-12-01), about 288 runs: a rolling window that is gone after three days, not a kept record, so it is not enough to size from. The hourly availability log (`scripts/availability-log.mjs`) keeps each URL's status and latency in the repository's run history, for as long as GitHub keeps the runs; it probes from GitHub's runners, a different vantage point, at a quarter of the metric's rate, so it informs the thresholds but does not size them. Each threshold is re-sized once a kept record of the Worker's own checks exists, and the change names that record.
+**What the numbers are sized from: not yet measured.** Every threshold in this table is Kolwen's own and is a judgment, stated with its reason in the last column; none is a vendor's number, and none comes from a measured failure. The metric's own record keeps only its last run in `/status.json`. The Worker's log keeps each run's lines for the plan's retention window (on the Workers Free plan, seven days at most, by Cloudflare's Workers Logs page read 2026-12-23; Cloudflare Observability pricing applies from 2026-12-01), about 670 runs (four an hour): a rolling window that is gone after seven days at most, not a kept record, so it is not enough to size from. The hourly availability log (`scripts/availability-log.mjs`) keeps each URL's status and latency in the repository's run history, for as long as GitHub keeps the runs; it probes from GitHub's runners, a different vantage point, at a quarter of the metric's rate, so it informs the thresholds but does not size them. Each threshold is re-sized once a kept record of the Worker's own checks exists, and the change names that record.
 
 **Rules that bind every grade:**
 
@@ -165,9 +165,9 @@ Each is a numbered checklist; in the register entry each step carries who did it
 
 - **(a) It is happening now.** Stop the harm first: cut the access, revoke the key, switch the part off. Delete nothing.
 - **(b) It is just over, caught in time.** Save the logs before they roll away; then find who and what was touched.
-- **(c) It was found late.** Take the data or the key as used; check that it is not still going on; work back to the start; write down which logs are already gone.
+- **(c) It was found late.** Save the logs that are left and write down which are gone; then take the data or the key as used; check that it is not still going on; work back to the start.
 - One exception to (b): a leaked key is revoked first in all three answers, because Playbook 3 does not wait to learn whether it was used.
-- In all three, clock 1 (A6) starts at the moment there are grounds to believe that personal data was breached (A3). Finding it late does not move that start and does not shorten what is owed; clock 5 is the late path.
+- In all three, clock 1 (A6) starts at the moment there are grounds to believe that personal data was breached (A3); for a provider's notice, at the time the notice was read. Finding it late does not move that start and does not shorten what is owed; clock 5 is the late path.
 - After the steps for the answer, the numbered checklist of the playbook is still followed to its end.
 - The one-page cards in `incident-cards/` put these orders on paper. A card adds nothing to this plan; where a card and this plan differ, this plan holds.
 
@@ -177,28 +177,28 @@ Each is a numbered checklist; in the register entry each step carries who did it
 |---|---|---|
 | **GitHub** | | |
 | end other sessions | GitHub: Settings > Sessions > See more > Revoke session | GitHub Mobile sessions are listed apart and revoked apart |
-| delete an access token | GitHub: Settings > Developer settings > Personal access tokens > Delete | also deletes a deploy key made with it |
+| delete an access token | GitHub: Settings > Developer settings > Personal access tokens > Delete | also deletes a deploy key made with it; Fine-grained tokens or Tokens (classic) |
 | suspend a connected app | GitHub: organization Settings > GitHub Apps > Configure > Suspend | |
 | stop one running workflow | GitHub: Actions > the run > Cancel workflow | that run only |
 | stop every workflow of a repository | GitHub: repository Settings > Actions > General > Actions permissions | |
-| save a workflow run's log | GitHub: Actions > the run > the job > Download log archive | kept 90 days by default |
+| save a workflow run's log | GitHub: Actions > the run > the job > Download log archive | kept 90 days by default; behind the gear |
 | read the account's security log | GitHub: Settings > Security log | the last 90 days |
 | read the organization's audit log | GitHub: organization Settings > Logs > Audit log | the last 180 days |
 | **Cloudflare** | | |
 | end other sessions | Cloudflare: My Profile > Sessions > Revoke | not the session in use |
-| replace an API token | Cloudflare: My Profile > API Tokens > Roll | the old value stops working; the permissions stay the same |
+| replace an API token | Cloudflare: My Profile > API Tokens > Roll | the old value stops working; the permissions stay the same; behind the three-dot menu |
 | read the audit log | Cloudflare: Manage Account > Audit Logs | kept 18 months |
-| put the last good version back | Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback` | |
+| put the last good version back | Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback` | behind the three-dot menu |
 | stop the repository from deploying | Cloudflare: the Worker > Settings > Builds > Disconnect | the version already deployed stays up |
 | take the Worker off its addresses | Cloudflare: the Worker > Settings > Domains & Routes | the site stops answering |
 | read the Worker's logs | Cloudflare: the Worker > Observability | kept 7 days at most |
 | **Package registries** | | |
 | mark a bad Python version | PyPI: the project's Releases page > Options > Yank | an install that names that exact version still gets it |
-| remove a bad Python version | PyPI: the project's Releases page > Options > Delete | an install that names that exact version fails; undoing it needs a PyPI administrator |
+| remove a bad Python version | PyPI: the project's Releases page > Options > Delete | an install that names that exact version fails; it cannot be undone, and the same file cannot be uploaded again |
 | remove PyPI's trusted publisher | PyPI: Your projects > Manage > Publishing | |
 | warn users off a bad npm version | `npm deprecate kolwen@<version> "<message>"` | it stays installable |
-| remove a bad npm version | `npm unpublish kolwen@<version>` | open within 72 hours of publishing; after that only where npm's own conditions are met |
-| remove npm's trusted publisher | npmjs.com: the package > Settings > Trusted publishing | |
+| remove a bad npm version | `npm unpublish kolwen@<version>` | within 72 hours only if no other package depends on it; after that also under 300 downloads in the last week and one owner; the number can never be used again |
+| remove npm's trusted publisher | npmjs.com: the package > Settings > Trusted Publisher | |
 | **Repository** | | |
 | find a text in the whole history | `git log -S"<text>" --all` | search with the first characters of a key, never the whole key |
 | fingerprint a file | `sha256sum <file>`, or on Windows `certutil -hashfile <file> SHA256` | |
@@ -220,9 +220,9 @@ A provider that is only planned (A5) has no row yet; its rows are added here whe
 10. Conclude: after-action report (A10); update A5 with what the provider's behaviour taught.
 
 By when it was noticed:
-- (a) Step 1, then step 6 at once: replace the keys the provider holds or can see, and end the sessions, before the scope is known. Then steps 2 to 5 and 7 to 10.
+- (a) Step 1, then the check in step 3 without waiting for the reply, and step 6 at once: replace the keys the provider holds or can see, and end the sessions, before the scope is known. Then steps 2, 4, 5 and 7 to 10.
 - (b) Step 1, then save Kolwen's own logs for the days the provider names. Then steps 2 to 10.
-- (c) Step 1, then ask the provider (step 4) when it began and whether it has stopped; read Kolwen's own logs from today back to that day, and write down which are gone. Then steps 2, 3 and 5 to 10.
+- (c) Step 1, the check in step 3 and step 6, then ask the provider (step 4) when it began and whether it has stopped; read Kolwen's own logs from today back to that day, and write down which are gone. Then steps 2, 5 and 7 to 10.
 
 **Playbook 2: Kolwen's own breach (a service, an account, a deploy).**
 1. Record the time of the first report and how it came (A11).
@@ -237,9 +237,9 @@ By when it was noticed:
 10. Conclude with the after-action report.
 
 By when it was noticed:
-- (a) Step 1, then step 3 in this order: end the sessions, replace the keys, write down the deployed commit, and only then put the last good version back. Then steps 2 and 4 to 10.
+- (a) Step 1, then step 3 in this order: end the sessions, replace the keys, write down the deployed commit, save the logs, and only then put the last good version back (where the bad deploy is not Kolwen's, Playbook 9 instead, which takes the deploy down). Then steps 2 and 4 to 10.
 - (b) Step 1, then download the logs (the first part of step 3) before anything else. Then the rest of step 3 and steps 2 and 4 to 10.
-- (c) Steps 1 and 2, then take the data as read and the keys as used: replace the keys (step 3); look for sessions, tokens and deploys nobody in Kolwen made, and work back to the first sign. Then steps 4 to 10.
+- (c) Steps 1 and 2, then take the data as read and the keys as used: replace the keys and save the logs that are left (step 3); look for sessions, tokens and deploys nobody in Kolwen made, and work back to the first sign. Then steps 4 to 10.
 
 **Playbook 3: a leaked key or secret.**
 1. Treat any key that appeared in a public place, a log, a ticket or a message as compromised from the time it was exposed.
@@ -250,9 +250,9 @@ By when it was noticed:
 6. Record the key's name (never its value), the exposure and revocation times, and what the log showed.
 
 By when it was noticed:
-- (a) Step 2 first, then end the sessions the key could have opened. Then steps 3 to 6.
-- (b) Step 2 first, then save the issuer's log before it rolls away. Then steps 3 to 6.
-- (c) Step 2 first, then take the key as used from the day it was exposed: look for other keys, tokens or sessions made with it that still live, and find that day with `git log -S`. Then steps 3 to 6.
+- (a) Steps 1 and 2 first, then end the sessions the key could have opened. Then steps 3 to 6.
+- (b) Steps 1 and 2 first, then save the issuer's log before it rolls away. Then steps 3 to 6.
+- (c) Steps 1 and 2 first, then take the key as used from the day it was exposed: look for other keys, tokens or sessions made with it that still live, and find that day with `git log -S`. Then steps 3 to 6.
 
 **Playbook 4: data loss or unavailability.**
 1. Record the start time and what is unavailable.
@@ -264,7 +264,7 @@ By when it was noticed:
 By when it was noticed:
 - (a) Step 1, then stop what is deleting or overwriting (the workflow, the deploy or the job) before any restore; restore over nothing until it has stopped. Then steps 2 to 5.
 - (b) Step 1, then save the logs, and list what is missing and whose it is. Then steps 2 to 5.
-- (c) Step 1, then take the data as lost since the last day it was seen whole, check that nothing is still deleting, and choose a backup from before that day (step 3); write down which backups have already been overwritten. Then steps 2, 4 and 5.
+- (c) Step 1, then take the data as lost since the last day it was seen whole, check that nothing is still deleting, and choose a backup from before that day and check it, then restore from it (step 3); write down which backups have already been overwritten. Then steps 2, 4 and 5.
 
 *Sources: NIST SP 800-61 Rev. 3 RS.MA to RS.MI, RC.RP; CISA Cybersecurity Incident and Vulnerability Response Playbooks (November 2021); ISO/IEC 27035-3:2020 (abstract); the PDPC Office's guide v1.0 (15 December B.E. 2565), examples 2, 4, 7.*
 
@@ -278,10 +278,11 @@ By when it was noticed:
 7. If the component held a key or token, rotate it (Playbook 3, from step 2).
 8. Investigate for compromise while updating; harden, re-enable, then hunt through the logs for the component's exploit window.
 9. Record each step's time. Clock 1 starts at the moment there are grounds to believe that personal data was breached (A3), at whatever step that comes; record that time. Each other clock in A6 starts from its own trigger there.
+
 By when it was noticed:
-- (a) Steps 1 and 2, then step 4 first: isolate or switch off the component. Then steps 3 and 5 to 10.
-- (b) Steps 1 and 2, then save the logs of the days between the advisory and the fix. Then steps 3 to 10.
-- (c) Steps 1 and 2, then take the component as used against Kolwen, check for signs that someone is still in, and read the logs back to the day the flaw became public. Then steps 3 to 10, isolating first and updating after.
+- (a) Steps 1 and 2, then step 4 first: isolate or switch off the component. Then steps 3 and 5 to 9.
+- (b) Steps 1 and 2, then save the logs of the days between the advisory and the fix. Then steps 3 to 9.
+- (c) Steps 1 and 2, then take the component as used against Kolwen, check for signs that someone is still in, and read the logs back to the day the flaw became public. Then steps 3 to 9, isolating first and updating after.
 
 *Sources: NCSC (UK), "Responding to active exploitation of vulnerabilities" v2.1 (1 May 2026); NCSC (UK) blogs "Preparing for a 'vulnerability patch wave'" (1 May 2026), "Why cyber defenders need to be ready for frontier AI" (30 March 2026) and "Retaining defensive advantage in the age of frontier AI cyber capabilities" (15 April 2026); FS-ISAC Sector Risk Advisory "Preparing the Enterprise for AI-Enabled Vulnerability Discovery" (19 April 2026); Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" (May 2026); Bank of England, FCA and HM Treasury joint statement (15 May 2026); European Central Bank, Banking Supervision letter SSM-2026-0301 (7 July 2026).*
 
@@ -294,7 +295,7 @@ By when it was noticed:
 6. Record it in the register even when nothing was lost.
 
 By when it was noticed:
-- (a) Step 1, then end the call or chat; if anything was run or a remote-control session was opened, close it and take the computer off the network. Then steps 2 to 6.
+- (a) Step 1, then end the call or chat. Step 4 next, straight after the call ends: if a secret was shared, Playbook 3 at once. If anything was run or a remote-control session was opened, close it and take the computer off the network. Then steps 2, 3, 5 and 6.
 - (b) Step 1, then keep the message, the number and the time, and list everything said, opened, run or shared. Then steps 2 to 6.
 - (c) Step 1, then take what was shared as used and what was run as still there; look for sessions and keys made since that day. Then steps 2 to 6.
 
@@ -309,6 +310,7 @@ By when it was noticed:
 6. Set the data-breach level (A4). Clock 1 starts at the moment there are grounds to believe that personal data was breached (A3), at whatever step that comes; record that time. Each other clock in A6 starts from its own trigger there.
 7. Tell the downstream stakeholders who rely on the service, as the GOVERN 2.1 line of NIST AI 600-1 asks.
 8. Recover, then review the response after the fact, as the MANAGE 4.3 line of NIST AI 600-1 asks: was each step followed, and was it effective?
+
 By when it was noticed:
 - (a) Step 4 first: switch the tool or the agent off. Then steps 1 to 3 and 5 to 8.
 - (b) Steps 1 and 3 first: save the logs, handled as sensitive. Then step 2, the inputs, the tools and the outputs, and steps 4 to 8.
@@ -340,7 +342,7 @@ By when it was noticed:
 1. Write down the time it was found, how it was found, and which artifact, version and channel it is.
 2. Pull the build and stop the channel: remove the bad versions where the registry or store allows it, and take down the download or the deploy.
 3. Freeze publishing on every path until the way in is found and closed; audit who and what could publish, and confirm that no other artifact was changed. Suspend or remove the registry's trusted-publisher record for the affected project (PyPI, and npm for `kolwen`) until the way in is found and closed; re-create it only after the publishing workflow has been reviewed. The PyPI and npm publish workflows use Trusted Publishing with no stored token (`SECURITY.md`; `governance/access-control.md`; `CONTRIBUTING.md`), so rotating credentials (step 4) does not end the trust the registry places in the workflow.
-4. Rotate every credential the build and publishing pipeline held, from a trusted system, and treat anything the pipeline's environment could read as exposed.
+4. Rotate every credential the build and publishing pipeline held, from a trusted computer, and treat anything the pipeline's environment could read as exposed.
 5. Publish the bad versions' hashes, a check script users can run, and the indicators of compromise.
 6. Tell users plainly that uninstalling the bad version may not be enough where it left something running, and what to look for and remove.
 7. Set the data-breach level (A4). Clock 1 starts at the moment there are grounds to believe that personal data was breached (A3), at whatever step that comes; record that time. Each other clock in A6 starts from its own trigger there. Where the piece is a product with digital elements made available in the European Union, a build that "has led or is capable of leading to the introduction or execution of malicious code" is a severe incident under the Cyber Resilience Act (Regulation (EU) 2024/2847, Art. 14(5)(b)): an early warning "without undue delay and in any event within 24 hours", an incident notification within 72 hours and a final report "within one month", sent to the CSIRT designated as coordinator and to ENISA (Art. 14(3), (4)). Whether a Kolwen piece is such a product is [to be confirmed with counsel before this plan is final].
@@ -349,7 +351,7 @@ By when it was noticed:
 By when it was noticed:
 - (a) Step 2 first: keep one copy of the bad build and its fingerprint, then pull it. Then steps 1 and 3 to 8.
 - (b) Step 1 first, then save the publishing run's log and the bad build. Then steps 2 to 8.
-- (c) Step 4 first: take every credential the pipeline held as used, and replace it. Then check every version published since the first bad one, not only the last; then steps 1 to 3 and 5 to 8.
+- (c) Save the logs that are left and write down which are gone; then steps 2 and 3 at once, with step 4: pull the bad versions, freeze publishing, and take every credential the pipeline held as used and replace it. Then check every version published since the first bad one, not only the last; then steps 1 and 5 to 8.
 
 *Sources: Cursor, "Security notice — malicious version of Anthropic.claude-code (2.1.312 and 2.1.313) identified in the Cursor VS Code Extension Marketplace" (29 October 2026, updated 30 October 2026); Codecov's security update on its Bash Uploader (15 April 2021); CISA's alert on the supply chain compromise of the npm ecosystem (23 September 2025); Regulation (EU) 2024/2847 (Cyber Resilience Act), Art. 14.*
 

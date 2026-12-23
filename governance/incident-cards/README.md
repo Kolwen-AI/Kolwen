@@ -14,7 +14,7 @@ One page for the first steps of each kind of incident, read with `governance/inc
 6. A call, chat or message asks us to run something or share a key: card 6
 7. Someone is attacking or abusing our AI service: card 7
 8. Ransomware, or a machine is wiping data: card 8
-9. A bad or tampered version of our product reached users: card 9
+9. A tampered version of our product reached users: card 9
 
 ---
 
@@ -28,4 +28,4 @@ One page for the first steps of each kind of incident, read with `governance/inc
 6. สายโทรศัพท์ แชต หรือข้อความขอให้เรารันอะไรหรือแชร์กุญแจ: การ์ดที่ 6
 7. มีคนโจมตีหรือใช้บริการ AI ของเราในทางที่ผิด: การ์ดที่ 7
 8. แรนซัมแวร์ หรือเครื่องกำลังลบข้อมูล: การ์ดที่ 8
-9. ผลิตภัณฑ์ของเราที่ผิดพลาดหรือถูกแก้ไขไปถึงผู้ใช้: การ์ดที่ 9
+9. ซอฟต์แวร์ของเราที่ถูกดัดแปลงไปถึงผู้ใช้: การ์ดที่ 9
