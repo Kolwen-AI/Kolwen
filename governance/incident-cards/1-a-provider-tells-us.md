@@ -1,0 +1,65 @@
+# Card 1: A provider tells us
+**Draft, not yet signed off by counsel.**
+## When did you notice?
+### A. It is happening now
+1. Check the notice is real: reach the provider by a contact you already hold (plan A5). Do not wait for the reply: go on, through the provider's own site. Click nothing in the message.
+2. Replace every key the provider holds or could see (card 2, step A2).
+3. End the sessions it could use (card 2, step A1). Switch the affected feature off if needed.
+4. Cut access, but do not destroy evidence. Keep the notice as it came.
+5. Open the register entry (plan A9) and start the clock sheet (plan A6).
+### B. It is just over
+1. Check it is real, the same way (plan A5).
+2. Save our own logs for the days the provider names (card 2, step A4).
+3. Ask: what data, how many people, since when, and what was done.
+4. Find what of ours is in that system (`governance/inventory.md`). Set the level (plan A4).
+5. Replace the keys it held or could see (card 2, step A2).
+### C. We found it late
+1. Check it is real (plan A5).
+2. Take the data and the keys as used; replace them now (card 2, step A2).
+3. Save the logs that are left, and write down which are gone (card 2, step A4).
+4. Ask when it began and whether it has stopped.
+5. Read the logs that are left, from today back to that day.
+## On every card
+- **Clock:** write down now when you first knew (for a provider's notice, when you read it, unless you already knew): ________________________ Count 72 hours from then, in A, B and C alike.
+- **Tell** (only the maintainer sends; send what is known, the rest can follow):
+1. The Thai data protection Office, without delay, within 72 hours, unless there is no risk to people (write why).
+2. The people affected, without delay, if the risk is high.
+3. The customer, without delay, within 48 hours of first knowing (all of it within 72), if the data is a customer's that we process.
+4. The provider whose system or key is involved.
+- **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
+- Unsure? Ask counsel; the clock keeps running while you wait.
+- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 1; the register is plan A9.
+
+---
+
+# การ์ดที่ 1: ผู้ให้บริการแจ้งเรา
+**ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
+## รู้เมื่อไร?
+### ก. กำลังเกิดขึ้นตอนนี้
+1. ตรวจว่าการแจ้งนั้นจริง ติดต่อผู้ให้บริการด้วยช่องทางที่เรามีอยู่แล้ว (แผน A5) อย่ารอคำตอบ ให้ดำเนินการต่อผ่านเว็บไซต์ของผู้ให้บริการเอง อย่ากดอะไรในข้อความ
+2. เปลี่ยนกุญแจทุกดอกที่ผู้ให้บริการถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2)
+3. ยกเลิกเซสชันที่เขาใช้ได้ (การ์ดที่ 2 ข้อ ก.1) ปิดฟีเจอร์ที่เกี่ยวข้องถ้าจำเป็น
+4. ตัดการเข้าถึงได้ แต่ยังไม่ลบหลักฐาน เก็บการแจ้งไว้ตามที่ได้รับ
+5. เปิดรายการในทะเบียน (แผน A9) และเริ่มแผ่นนับเวลา (แผน A6)
+### ข. เพิ่งจบไป
+1. ตรวจว่าจริงด้วยวิธีเดิม (แผน A5)
+2. เก็บบันทึกของเราสำหรับวันที่ผู้ให้บริการระบุ (การ์ดที่ 2 ข้อ ก.4)
+3. ถามว่า ข้อมูลอะไร กี่คน เกิดเมื่อไร และทำอะไรไปแล้ว
+4. หาว่าในระบบนั้นมีข้อมูลอะไรของเราบ้าง (`governance/inventory.md`) แล้วตั้งระดับ (แผน A4)
+5. เปลี่ยนกุญแจที่เขาถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2)
+### ค. พบช้า
+1. ตรวจว่าจริง (แผน A5)
+2. ถือว่าข้อมูลและกุญแจถูกใช้ไปแล้ว เปลี่ยนตอนนี้ (การ์ดที่ 2 ข้อ ก.2)
+3. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว (การ์ดที่ 2 ข้อ ก.4)
+4. ถามว่าเริ่มเมื่อไร และหยุดหรือยัง
+5. อ่านบันทึกที่ยังเหลืออยู่ ตั้งแต่วันนี้ย้อนกลับไปถึงวันนั้น
+## ทุกการ์ด
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร (กรณีผู้ให้บริการแจ้ง คือเวลาที่เราอ่านข้อความแจ้ง เว้นแต่เรารู้มาก่อนแล้ว) ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
+- **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) โดยไม่ชักช้า ภายใน 72 ชั่วโมง เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
+2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
+3. ลูกค้า โดยไม่ชักช้า ภายใน 48 ชั่วโมงนับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
+- **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
+- ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
+- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 1 ทะเบียนคือแผน A9

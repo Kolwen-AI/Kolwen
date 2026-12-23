@@ -12,6 +12,7 @@ audit later gathers evidence instead of commissioning work.
 | `access-control.md` | who can change what |
 | `logging.md` | what is recorded, and where |
 | `incident-response.md` | what happens when something goes wrong |
+| `incident-cards/` | nine one-page cards for the first steps of each incident, printed in English and Thai beside the offline copy of the plan |
 | `retention-deletion.md` | what is kept, for how long, and how it goes away |
 | `change-management.md` | how a change reaches production |
 | `ISO-MAP.md` | those files mapped to ISO/IEC 27001:2022 and ISO/IEC 42001:2023 control numbers |

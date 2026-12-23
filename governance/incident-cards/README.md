@@ -1,0 +1,33 @@
+# Incident cards
+
+One page for the first steps of each kind of incident, read with `governance/incident-response.md`, whose Playbooks hold the full checklist.
+
+**Draft, not yet signed off by counsel. No drill has run yet.** Print the cards once, both sides: English on one side, Thai on the other, each language on one A4 page. Keep them with the offline copy of the plan. Print `governance/inventory.md` with it: card 1 asks for it.
+
+## Which card?
+
+1. A provider wrote to say it was breached: card 1
+2. We were breached, or we found it ourselves: card 2
+3. A key or password was exposed: card 3
+4. Data is missing, deleted or out of reach: card 4
+5. A serious flaw in software we run: card 5
+6. A call, chat or message asks us to run something or share a key: card 6
+7. Someone is attacking or abusing our AI service: card 7
+8. Ransomware, or a machine is wiping data: card 8
+9. A tampered version of our product reached users: card 9
+
+---
+
+## การ์ดไหน?
+
+1. ผู้ให้บริการแจ้งว่าข้อมูลถูกละเมิด: การ์ดที่ 1
+2. เราถูกละเมิด หรือเราพบเอง: การ์ดที่ 2
+3. กุญแจหรือรหัสผ่านรั่ว: การ์ดที่ 3
+4. ข้อมูลหาย ถูกลบ หรือเข้าไม่ได้: การ์ดที่ 4
+5. ช่องโหว่ร้ายแรงในซอฟต์แวร์ที่เรารัน: การ์ดที่ 5
+6. สายโทรศัพท์ แชต หรือข้อความขอให้เรารันอะไรหรือแชร์กุญแจ: การ์ดที่ 6
+7. มีคนโจมตีหรือใช้บริการ AI ของเราในทางที่ผิด: การ์ดที่ 7
+8. แรนซัมแวร์ หรือเครื่องกำลังลบข้อมูล: การ์ดที่ 8
+9. ซอฟต์แวร์ของเราที่ถูกดัดแปลงไปถึงผู้ใช้: การ์ดที่ 9
+
+พิมพ์ `governance/inventory.md` ไว้ด้วยกัน การ์ดที่ 1 ใช้ไฟล์นี้
