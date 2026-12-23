@@ -109,6 +109,11 @@ export const TEXT_TWINS = [
     en: "Payment for a subscription or credits is taken by Paddle as the merchant of record, under Paddle's own buyer terms. These Terms cover the licence to use Kolwen and Kolwen's own policies; the purchase contract itself sits with Paddle.",
     th: 'Paddle เป็นผู้รับชำระเงินสำหรับการสมัครสมาชิกหรือเครดิต ในฐานะผู้ขายตามกฎหมาย (merchant of record) ตามข้อกำหนดผู้ซื้อของ Paddle เอง ข้อกำหนดนี้ครอบคลุมสิทธิใช้ Kolwen และนโยบายของ Kolwen เอง ส่วนสัญญาซื้อขายอยู่กับ Paddle',
   },
+  {
+    anchor: "Mail sent to a kolwen.com address is received",
+    en: "Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service.",
+    th: "อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft",
+  },
 ];
 
 // A held passage that shows a specific pending line instead of the generic one. Each line states a status only.
