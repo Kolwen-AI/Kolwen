@@ -96,6 +96,10 @@ number.
 
 > [รอที่ปรึกษากฎหมาย] **คำตอบที่ถือรอไว้** หากการเชื่อมต่อของคุณหลุดระหว่างที่คำตอบกำลังถูกสร้าง เราจะเก็บตำแหน่งของคุณในคำตอบไว้ในหน่วยความจำเท่านั้น เพื่อให้คุณรับต่อได้จากจุดที่หลุด เราเก็บไว้ไม่เกิน 10 นาทีนับจากที่สายหลุด และจะลบเมื่อคุณรับคำตอบ เมื่อคุณยกเลิก เมื่อครบ 10 นาที และเมื่อคุณขอให้ลบข้อมูลของคุณ เฉพาะ API key ที่สร้างคำขอนั้นเท่านั้นที่รับต่อได้ เราไม่เขียนลงดิสก์ ไม่คัดลอกไปที่อื่น ไม่บันทึกใน log และไม่นำไปเทรนหรือทดสอบ คำขอที่จบตามปกติจะไม่มีการเก็บอะไรไว้
 
+[pending legal review] **Evidence and claims.** If there is a security incident, or a legal claim or request we must answer, we may keep the data that concerns it for longer than the periods this notice states. We keep it only for that matter, until the matter is closed and 30 days after, and then delete it.
+
+> [รอที่ปรึกษากฎหมาย] **หลักฐานและข้อเรียกร้อง** หากเกิดเหตุด้านความมั่นคงปลอดภัย หรือมีข้อเรียกร้องหรือคำขอตามกฎหมายที่เราต้องตอบ เราอาจเก็บข้อมูลที่เกี่ยวข้องนานกว่าระยะเวลาที่ระบุในประกาศนี้ โดยเก็บเพื่อเรื่องนั้นเท่านั้น จนกว่าเรื่องจะจบและต่ออีก 30 วัน แล้วจึงลบ
+
 **Worker logs.** Today the Worker logs the result of each of its own page checks (the path, status, timing and error class) and, on each run with a result the owner has not yet been told of, one line saying whether an alert was sent, not sent because no alert address is set, or failed (with the error's class only), and one line when the status record cannot be read or saved (again the error's class only); never a visitor's request, except that a request during which the Worker fails, or logs one of its own failures, can leave an occurrence in Workers Issues (below). Invocation logs are switched off in `wrangler.jsonc`. When the
 Worker first answers visitors' requests with code of ours (an API, a payment-provider webhook or a chat endpoint) with invocation logs switched on, Cloudflare Workers
 Logs will record each such request. Switching it on is Cloudflare's setting, and the page says "All newly created Workers
@@ -153,8 +157,13 @@ image.
 
 `privacy@kolwen.com` reaches the maintainer. Anything you send there is read by a person.
 
-⚠️ **Where that address forwards, and what the receiving mailbox retains, is account
-configuration outside this repository.** Not measurable here; returned rather than described.
+Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service.
+
+> อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft
+
+⚠️ **What the mailbox retains, and for how long, is account configuration outside this repository.** Not measurable here; returned rather than described.
+
+> ⚠️ **กล่องจดหมายเก็บอะไรไว้และเก็บนานเท่าไร เป็นการตั้งค่าบัญชีที่อยู่นอกที่เก็บนี้** วัดจากที่นี่ไม่ได้ จึงส่งเรื่องกลับแทนการบรรยาย
 
 ## What we do not do
 
@@ -163,7 +172,7 @@ configuration outside this repository.** Not measurable here; returned rather th
 - No account, no sign-up, and nothing to log in to.
 - Kolwen's own systems—the site and its Worker—collect and store nothing about a visitor, except what "Worker logs" above describes, so there is nothing
   there to sell or share. **Two parties outside those systems do handle data, as this notice
-  already says:** Cloudflare handles every request; and the mailbox behind the contact address holds what you send to it. What each
+  already says:** Cloudflare handles every request; and Microsoft 365 holds the mail you send to the contact address. What each
   retains cannot be measured from this repository.
 
 ## When the assistant ships
