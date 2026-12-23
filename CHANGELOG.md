@@ -478,8 +478,8 @@ the pointer to it.
   own, in Thai and English alike. The 3:1 rule for a mark used as a link or button (SC 1.4.11)
   stays. No shipped colour changes.
 - Every workflow job now declares `timeout-minutes`, sized from the durations of recent runs (the
-  evidence is a comment on each line; `publish-pypi.yml` has never run, so its figure is unmeasured
-  and says so), and `.coalboard/` is ignored.
+  evidence is a comment on each line; the figure in `publish-pypi.yml` is an upper bound, not a
+  measurement, and says so), and `.coalboard/` is ignored.
 - A ban on the retired contact address in every tracked text file, as rule 12 of
   `scripts/surface-check.mjs`, with no exceptions. It reads the plain address and six other
   spellings: full-width, percent-encoded, HTML numeric and named entities, a JS or JSON escape, and

@@ -112,6 +112,8 @@ jobs:
             echo "::error::refusing to publish: cannot read main at the API"; exit 1; }
           main_sha=$(printf '%s' "$main_json" | jq -r '.object.sha') || {
             echo "::error::refusing to publish: cannot read main at the API"; exit 1; }
+          [[ "$main_sha" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::refusing to publish: cannot read main at the API"; exit 1; }
           cmp_json=$(api "compare/$main_sha...$commit") || {
             echo "::error::refusing to publish: cannot compare the commit of $TAG with main"; exit 1; }
           cmp=$(printf '%s' "$cmp_json" | jq -r '.status') || cmp=unreadable

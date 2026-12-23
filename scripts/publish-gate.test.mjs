@@ -19,6 +19,7 @@ const MAIN = '89abcdef0123456789abcdef0123456789abcdef';
 const TAGS = { npm: 'npm-v9.8.7', pypi: 'py-v9.8.7' };
 const GATE = 'Require a signed annotated tag';
 const VERSION = 'Require the tag to match the built version';
+const VERSION_STEPS = { npm: 'Require the tag to match npm/package.json', pypi: VERSION };
 
 // On Windows a bare `bash` can be another system's shell, so Git's own is taken, from where git keeps it.
 function findBash() {
@@ -134,8 +135,32 @@ for (const name of ['npm', 'pypi']) {
     refused(gate(name, { compare: 'not json' }), /is not on main/, 'an answer that is not JSON');
     refused(gate(name, { compare: null }), /cannot compare/, 'the compare request fails');
     refused(gate(name, { main: null }), /cannot read main/, 'the request for main fails');
-    refused(gate(name, { main: {} }), /cannot/, 'no commit in the answer for main');
+    refused(gate(name, { main: {} }), /cannot read main/, 'no commit in the answer for main');
+    refused(gate(name, { main: { object: { sha: MAIN.slice(0, 39) } } }), /cannot read main/, 'the answer for main is not 40 hex characters');
     refused(gate(name, { main: 'not json' }), /cannot read main/, 'the answer for main is not JSON');
+  });
+
+  test(`${name}: an unsigned tag and a lightweight tag are refused`, { skip }, () => {
+    const tag = { tag: TAGS[name], object: { sha: COMMIT }, verification: { verified: false, reason: 'unsigned' } };
+    refused(gate(name, { tag }), /does not verify \(reason: unsigned\)/, 'unsigned');
+    refused(gate(name, { ref: { object: { type: 'commit', sha: COMMIT } } }), /LIGHTWEIGHT tag/, 'lightweight');
+  });
+
+  test(`${name}: the gate is the job's first step, neither it nor the version step can be skipped or ignored, and the checkout takes its commit`, () => {
+    const lines = workflow(name).split('\n');
+    const steps = lines.slice(lines.indexOf('    steps:') + 1);
+    assert.equal(steps.find(l => /^ {6}- /.test(l)), `      - name: ${GATE}`);
+    for (const title of [GATE, VERSION_STEPS[name]]) {
+      const at = lines.indexOf(`      - name: ${title}`);
+      assert.notEqual(at, -1, title);
+      const next = lines.findIndex((l, i) => i > at && /^ {6}- /.test(l));
+      assert.doesNotMatch(lines.slice(at + 1, next === -1 ? lines.length : next).join('\n'), /^ {8}(if|continue-on-error):/m, title);
+    }
+    const checkouts = steps.flatMap((l, i) => /actions\/checkout@/.test(l) ? [i] : []);
+    assert.equal(checkouts.length, 1, 'one checkout step');
+    const next = steps.findIndex((l, i) => i > checkouts[0] && /^ {6}- /.test(l));
+    const own = steps.slice(checkouts[0], next === -1 ? steps.length : next).join('\n');
+    assert.match(own, /^ {10}ref: \$\{\{ steps\.gate\.outputs\.commit \}\}$/m);
   });
 }
 
@@ -158,6 +183,21 @@ test('pypi: a tag that goes to TestPyPI is not held to main, and the log says so
   const r = gate('pypi', { tagName: 'py-v9.8.7rc1', main: null, compare: null });
   passes(r, 'a pre-release off main');
   assert.match(r.out, /py-v9\.8\.7rc1 .*TestPyPI.*main/);
+});
+
+test('pypi: a manual run goes to TestPyPI and the log gives that reason; a pushed release tag goes to real PyPI', { skip }, () => {
+  const target = event => inFolder(dir => {
+    writeFileSync(join(dir, 'output'), '');
+    const r = runStep(dir, 'pypi', 'Decide publish target', { EVENT: event, REF_TYPE: 'tag', REF_NAME: 'py-v9.8.7', GITHUB_OUTPUT: fwd(join(dir, 'output')) });
+    return { ...r, output: readFileSync(join(dir, 'output'), 'utf8') };
+  });
+  const manual = target('workflow_dispatch');
+  assert.equal(manual.status, 0, manual.out);
+  assert.equal(manual.output, 'url=https://test.pypi.org/legacy/\n');
+  assert.match(manual.out, /workflow_dispatch of py-v9\.8\.7 -> TestPyPI: only a pushed py-vX\.Y\.Z tag goes to real PyPI/);
+  const pushed = target('push');
+  assert.equal(pushed.output, 'url=\n');
+  assert.match(pushed.out, /py-v9\.8\.7 -> real PyPI/);
 });
 
 test('pypi: a release tag requires the package source to report the version pyproject.toml declares', { skip }, () => {

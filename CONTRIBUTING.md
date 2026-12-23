@@ -126,8 +126,8 @@ checks out the tree:
 - a run that is not bound to the tag: it is a tag push or a manual run, its ref is `refs/tags/<tag>`, and its
   commit is the verified tag commit. A manual run is started from the tag (in the Run workflow form, "Use
   workflow from" is set to the tag, and the `tag` input names it), and it goes to TestPyPI;
-- a clean `py-vX.Y.Z` tag whose commit is not on `main`, or when the API cannot answer that. A tag that goes to
-  TestPyPI is not held to this, and the log says so.
+- a clean `py-vX.Y.Z` tag whose commit is not on `main`, or when the API cannot answer that. A `py-v*` tag of any other shape goes to
+  TestPyPI and is not held to this, and the log says so.
 
 For a clean `py-vX.Y.Z` tag the version in the tag must also be the version `py/pyproject.toml` declares and the
 `__version__` line of `py/src/kolwen/__init__.py`.

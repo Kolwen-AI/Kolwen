@@ -31,7 +31,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # never run yet, so unmeasured: an upper guess
+    timeout-minutes: 15 # the publishing run of py-v0.0.1 (2026-11-02) took 44 s in its job: too few runs to size a timeout, so 15 stays as an upper bound, not a measurement
     environment: pypi
     # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it.
     # Without `contents: read` here, `contents` is `none` inside this job and the gate's
@@ -112,6 +112,8 @@ jobs:
             main_json=$(api "git/ref/heads/main") || {
               echo "::error::refusing to publish: cannot read main at the API"; exit 1; }
             main_sha=$(printf '%s' "$main_json" | jq -r '.object.sha') || {
+              echo "::error::refusing to publish: cannot read main at the API"; exit 1; }
+            [[ "$main_sha" =~ ^[0-9a-f]{40}$ ]] || {
               echo "::error::refusing to publish: cannot read main at the API"; exit 1; }
             cmp_json=$(api "compare/$main_sha...$commit") || {
               echo "::error::refusing to publish: cannot compare the commit of $TAG with main"; exit 1; }
@@ -218,7 +220,7 @@ jobs:
             echo "release tag $REF_NAME -> real PyPI"
           else
             echo 'url=https://test.pypi.org/legacy/' >> "$GITHUB_OUTPUT"
-            echo "$REF_TYPE $REF_NAME is not a clean release tag -> TestPyPI"
+            echo "$EVENT of $REF_NAME -> TestPyPI: only a pushed py-vX.Y.Z tag goes to real PyPI"
           fi
 
 
