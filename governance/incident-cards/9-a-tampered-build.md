@@ -3,8 +3,8 @@
 ## When did you notice?
 ### A. It is happening now
 1. Write down the time, the version and the channel. Keep one copy of the bad build and its fingerprint.
-2. Pull it. PyPI: the project's Releases page > Options > Delete (it cannot be undone; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"`. If it is the site: Cloudflare: the Worker > Settings > Builds > Disconnect, then Domains & Routes. Put nothing back yet.
-3. Freeze publishing: stop the workflows (GitHub: repository Settings > Actions > General > Actions permissions), and remove the trusted publisher (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher).
+2. Pull it. PyPI: the project's Releases page > Options > Delete (it cannot be undone; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"` (a warning only: it can still be installed). If it is the site: Cloudflare: the Worker > Settings > Builds > Disconnect, then Domains & Routes. Put nothing back yet.
+3. Freeze publishing on every path: stop the workflows (GitHub: repository Settings > Actions > General > Actions permissions), disconnect the site's builds (Cloudflare: the Worker > Settings > Builds > Disconnect), and remove the trusted publisher (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher).
 4. Replace every credential the pipeline held, from a trusted computer.
 5. Tell users which versions. Uninstalling may not be enough.
 ### B. It is just over
@@ -24,7 +24,7 @@
 - **Tell** (only the maintainer sends):
 1. The Thai data protection Office, within 72 hours, unless there is no risk to people (write why).
 2. The people affected, without delay, if the risk is high.
-3. The customer, if the data is a customer's that we process.
+3. The customer, within 48 hours, if the data is a customer's that we process.
 4. The provider whose system or key is involved.
 - **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
 - Unsure? Ask counsel; the clock keeps running while you wait.
@@ -37,8 +37,8 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลา เวอร์ชัน และช่องทาง เก็บสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลง และลายนิ้วมือของมัน
-2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (กู้คืนไม่ได้ คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes ยังไม่คืนอะไรกลับ
-3. หยุดการเผยแพร่: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
+2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (กู้คืนไม่ได้ คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes ยังไม่คืนอะไรกลับ
+3. หยุดการเผยแพร่ทุกทาง: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) ตัดการเชื่อมต่อบิลด์ของเว็บไซต์ (Cloudflare: the Worker > Settings > Builds > Disconnect) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
 4. เปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากคอมพิวเตอร์ที่ไว้ใจได้
 5. บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ
 ### ข. เพิ่งจบไป
@@ -58,7 +58,7 @@
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว):
 1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ภายใน 72 ชั่วโมง เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
 2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
-3. ลูกค้า ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+3. ลูกค้า ภายใน 48 ชั่วโมง ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
 4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ

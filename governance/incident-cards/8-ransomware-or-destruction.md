@@ -8,13 +8,13 @@
 4. Talk only on a channel the attacker cannot see, not our usual mail or chat.
 5. Write down the time, and what is changed or gone.
 ### B. It is just over
-1. Save the logs and the deployed state. Then take the machine off the network.
+1. Save the logs and the deployed state. Then take the machine off the network. Talk only on a channel the attacker cannot see.
 2. List what is changed or gone, backup tools included.
 3. Check whether data was copied out. If so, card 2 as well.
 4. Check the backups for hidden malware before restoring.
 5. Restore from the offline copy. Harden before reconnecting.
 ### C. We found it late
-1. Save the logs and the deployed state that are left. Write down which are gone.
+1. Save the logs and the deployed state that are left. Write down which are gone. Talk only on a channel the attacker cannot see.
 2. Check it is not still going on. Isolate the machine.
 3. Take the data as copied out until the logs show otherwise: card 2 as well.
 4. Work back to the first sign. Choose a backup from before it, and write down which backups are gone.
@@ -24,7 +24,7 @@
 - **Tell** (only the maintainer sends):
 1. The Thai data protection Office, within 72 hours, unless there is no risk to people (write why).
 2. The people affected, without delay, if the risk is high.
-3. The customer, if the data is a customer's that we process.
+3. The customer, within 48 hours, if the data is a customer's that we process.
 4. The provider whose system or key is involved.
 - **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
 - Unsure? Ask counsel; the clock keeps running while you wait.
@@ -42,13 +42,13 @@
 4. คุยผ่านช่องทางที่ผู้โจมตีมองไม่เห็นเท่านั้น ไม่ใช่อีเมลหรือแชตที่ใช้ประจำ
 5. จดเวลา และสิ่งที่ถูกเปลี่ยนหรือหายไป
 ### ข. เพิ่งจบไป
-1. เก็บบันทึกและสถานะที่นำขึ้นใช้งานอยู่ แล้วถอดเครื่องออกจากเครือข่าย
+1. เก็บบันทึกและสถานะที่นำขึ้นใช้งานอยู่ แล้วถอดเครื่องออกจากเครือข่าย คุยผ่านช่องทางที่ผู้โจมตีมองไม่เห็นเท่านั้น
 2. ลิสต์สิ่งที่ถูกเปลี่ยนหรือหายไป รวมถึงเครื่องมือสำรองข้อมูล
 3. ตรวจว่ามีข้อมูลถูกคัดลอกออกไปหรือไม่ ถ้ามี ทำการ์ดที่ 2 ด้วย
 4. ตรวจสำเนาสำรองหามัลแวร์ที่ซ่อนอยู่ ก่อนคืนค่า
 5. คืนค่าจากสำเนานอกเครือข่าย แล้วเสริมความปลอดภัยก่อนต่อกลับ
 ### ค. พบช้า
-1. เก็บบันทึกและสถานะที่นำขึ้นใช้งานที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
+1. เก็บบันทึกและสถานะที่นำขึ้นใช้งานที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว คุยผ่านช่องทางที่ผู้โจมตีมองไม่เห็นเท่านั้น
 2. ตรวจว่าเหตุหยุดแล้วหรือยัง แยกเครื่องนั้นออก
 3. ถือว่าข้อมูลถูกคัดลอกออกไปแล้ว จนกว่าบันทึกจะแสดงว่าไม่ใช่: ทำการ์ดที่ 2 ด้วย
 4. ย้อนกลับไปหาสัญญาณแรก เลือกสำเนาสำรองจากก่อนหน้านั้น แล้วจดไว้ว่าสำเนาสำรองใดหายไปแล้ว
@@ -58,7 +58,7 @@
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว):
 1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ภายใน 72 ชั่วโมง เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
 2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
-3. ลูกค้า ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+3. ลูกค้า ภายใน 48 ชั่วโมง ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
 4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ

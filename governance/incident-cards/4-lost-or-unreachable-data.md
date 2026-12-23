@@ -16,7 +16,7 @@
 ### C. We found it late
 1. Save the logs that are left. Write down which are gone.
 2. Take the data as lost since the last day it was seen whole. Check nothing is still deleting.
-3. Choose a backup from before that day, check it, then restore from it.
+3. Choose the newest backup from before the loss, check it is whole, then restore from it.
 4. Write down which backups are gone.
 5. If people's data is missing, do card 2 as well.
 ## On every card
@@ -24,7 +24,7 @@
 - **Tell** (only the maintainer sends):
 1. The Thai data protection Office, within 72 hours, unless there is no risk to people (write why).
 2. The people affected, without delay, if the risk is high.
-3. The customer, if the data is a customer's that we process.
+3. The customer, within 48 hours, if the data is a customer's that we process.
 4. The provider whose system or key is involved.
 - **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
 - Unsure? Ask counsel; the clock keeps running while you wait.
@@ -50,7 +50,7 @@
 ### ค. พบช้า
 1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
 2. ถือว่าข้อมูลหายตั้งแต่วันสุดท้ายที่เห็นว่าครบ ตรวจว่าไม่มีอะไรยังลบอยู่
-3. เลือกสำเนาสำรองจากก่อนวันนั้น ตรวจก่อน แล้วจึงคืนค่าจากสำเนานั้น
+3. เลือกสำเนาสำรองล่าสุดจากก่อนข้อมูลหาย ตรวจว่าครบ แล้วจึงคืนค่าจากสำเนานั้น
 4. จดไว้ว่าสำเนาสำรองใดหายไปแล้ว
 5. ถ้าข้อมูลคนหาย ทำการ์ดที่ 2 ด้วย
 ## ทุกการ์ด
@@ -58,7 +58,7 @@
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว):
 1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ภายใน 72 ชั่วโมง เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
 2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
-3. ลูกค้า ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+3. ลูกค้า ภายใน 48 ชั่วโมง ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
 4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
