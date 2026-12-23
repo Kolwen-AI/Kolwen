@@ -2,7 +2,7 @@
 
 One page for the first steps of each kind of incident, read with `governance/incident-response.md`, whose Playbooks hold the full checklist.
 
-**Draft, not yet signed off by counsel. No drill has run yet.** Print the cards once, both sides: English on one side, Thai on the other, each language on one A4 page. Keep them with the offline copy of the plan.
+**Draft, not yet signed off by counsel. No drill has run yet.** Print the cards once, both sides: English on one side, Thai on the other, each language on one A4 page. Keep them with the offline copy of the plan. Print `governance/inventory.md` with it: card 1 asks for it.
 
 ## Which card?
 
@@ -29,3 +29,5 @@ One page for the first steps of each kind of incident, read with `governance/inc
 7. มีคนโจมตีหรือใช้บริการ AI ของเราในทางที่ผิด: การ์ดที่ 7
 8. แรนซัมแวร์ หรือเครื่องกำลังลบข้อมูล: การ์ดที่ 8
 9. ซอฟต์แวร์ของเราที่ถูกดัดแปลงไปถึงผู้ใช้: การ์ดที่ 9
+
+พิมพ์ `governance/inventory.md` ไว้ด้วยกัน การ์ดที่ 1 ใช้ไฟล์นี้

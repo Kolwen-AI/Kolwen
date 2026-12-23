@@ -3,7 +3,7 @@
 ## When did you notice?
 ### A. It is happening now
 1. Isolate the component, or switch it off.
-2. Delete nothing. Save the logs.
+2. Cut access, but do not destroy evidence. Save the logs.
 3. Update what faces the internet first, then the rest.
 4. Replace any key it held (card 3).
 5. Look for signs that someone got in. If you find any, go to card 2.
@@ -15,19 +15,20 @@
 5. Read the logs for signs of use. If you find any, go to card 2.
 ### C. We found it late
 1. Save the logs that are left. Write down which are gone.
-2. Take it as used: isolate it, then update.
+2. Take it as used against us: isolate it, then update.
 3. Replace every key it held.
 4. Check nobody is still in: sessions, tokens, deploys. If you find any, go to card 2.
 5. Read the logs back to the day the flaw became public.
 ## On every card
-- **Write this time down now:** ______ (the moment there are grounds to believe data was breached). The 72 hours run from it, in A, B and C alike.
-- **Who is told** (only the maintainer sends):
-1. The Thai Personal Data Protection Committee's Office, within 72 hours, unless the breach is unlikely to risk people's rights and freedoms.
-2. The people affected, without delay, when the risk to them is high.
-3. A customer whose content was touched, within 48 hours (planned).
+- **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
+- **Tell** (only the maintainer sends):
+1. The Thai data protection Office, within 72 hours, unless there is no risk to people (write why).
+2. The people affected, without delay, if the risk is high.
+3. The customer, if the data is a customer's that we process.
 4. The provider whose system or key is involved.
+- **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
 - Unsure? Ask counsel; the clock keeps running while you wait.
-- **The long playbook:** `governance/incident-response.md`, section A7, Playbook 5; the register is A9.
+- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 5; the register is plan A9.
 
 ---
 
@@ -36,7 +37,7 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. แยกส่วนที่มีช่องโหว่ออก หรือปิดมัน
-2. อย่าลบอะไร เก็บบันทึก
+2. ตัดการเข้าถึงได้ แต่ยังไม่ลบหลักฐาน เก็บบันทึก
 3. อัปเดตส่วนที่หันหน้าสู่อินเทอร์เน็ตก่อน แล้วส่วนที่เหลือ
 4. เปลี่ยนกุญแจที่ส่วนนั้นถืออยู่ (การ์ดที่ 3)
 5. หาสัญญาณว่ามีคนเข้ามาแล้ว ถ้าพบ ไปการ์ดที่ 2
@@ -53,11 +54,12 @@
 4. ตรวจว่าไม่มีใครยังอยู่ข้างใน: เซสชัน โทเค็น การนำขึ้นใช้งาน ถ้าพบ ไปการ์ดที่ 2
 5. อ่านบันทึกย้อนกลับไปถึงวันที่ช่องโหว่เป็นที่รู้ทั่วไป
 ## ทุกการ์ด
-- **จดเวลานี้ไว้ตอนนี้:** ______ (เวลาที่เริ่มมีเหตุให้เชื่อว่าข้อมูลถูกละเมิด) นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
-- **ต้องแจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว):
-1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล ภายใน 72 ชั่วโมง เว้นแต่เหตุนี้ไม่น่าจะเสี่ยงต่อสิทธิและเสรีภาพของบุคคล
-2. ผู้ได้รับผลกระทบ โดยไม่ชักช้า เมื่อความเสี่ยงต่อเขาสูง
-3. ลูกค้าที่เนื้อหาถูกแตะต้อง ภายใน 48 ชั่วโมง (ตามแผน)
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
+- **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว):
+1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ภายใน 72 ชั่วโมง เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
+2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
+3. ลูกค้า ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
 4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
+- **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
-- **แผนฉบับเต็ม:** `governance/incident-response.md` ส่วน A7 Playbook 5 ทะเบียนคือ A9
+- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 5 ทะเบียนคือแผน A9

@@ -4,7 +4,7 @@
 ### A. It is happening now
 1. End the call or chat. Run nothing, open nothing.
 2. A secret was shared: card 3, now. If anything was run or a remote session was opened, close it and take the computer off the network.
-3. Delete nothing. Keep the message and the number.
+3. Cut access, but do not destroy evidence. Keep the message and the number.
 4. Call the real person on a number you already had.
 5. If an account or file was touched, go to card 2.
 ### B. It is just over
@@ -12,22 +12,23 @@
 2. List what you said, opened, ran or shared.
 3. Secret: card 3. Account or file: card 2.
 4. Call the real person on a number you already had.
-5. Record it in the register (A9), even if nothing was lost.
+5. Record it in the register (plan A9), even if nothing was lost.
 ### C. We found it late
-1. Save the logs that are left. Write down which are gone.
-2. Take what was shared as used: card 3, now. Find what was run, and whether it is still there.
+1. Take what was shared as used: card 3, now. Find what was run, and whether it is still there.
+2. Save the logs that are left. Write down which are gone.
 3. Look for sessions and keys made since that day.
 4. Work back to the first message. List what was done.
 5. If an account or file was touched, go to card 2.
 ## On every card
-- **Write this time down now:** ______ (the moment there are grounds to believe data was breached). The 72 hours run from it, in A, B and C alike.
-- **Who is told** (only the maintainer sends):
-1. The Thai Personal Data Protection Committee's Office, within 72 hours, unless the breach is unlikely to risk people's rights and freedoms.
-2. The people affected, without delay, when the risk to them is high.
-3. A customer whose content was touched, within 48 hours (planned).
+- **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
+- **Tell** (only the maintainer sends):
+1. The Thai data protection Office, within 72 hours, unless there is no risk to people (write why).
+2. The people affected, without delay, if the risk is high.
+3. The customer, if the data is a customer's that we process.
 4. The provider whose system or key is involved.
+- **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
 - Unsure? Ask counsel; the clock keeps running while you wait.
-- **The long playbook:** `governance/incident-response.md`, section A7, Playbook 6; the register is A9.
+- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 6; the register is plan A9.
 
 ---
 
@@ -36,8 +37,8 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. วางสายหรือปิดแชต อย่ารันอะไร อย่าเปิดอะไร
-2. ถูกแชร์ความลับไปแล้ว: การ์ดที่ 3 ตอนนี้ ถ้ารันอะไรไปแล้วหรือเปิดการควบคุมจากระยะไกล ปิดมัน และถอดคอมพิวเตอร์ออกจากเครือข่าย
-3. อย่าลบอะไร เก็บข้อความและเบอร์ไว้
+2. ถ้าแชร์ความลับไปแล้ว ทำการ์ดที่ 3 ตอนนี้ ถ้ารันอะไรไปแล้วหรือเปิดการควบคุมจากระยะไกล ปิดมัน และถอดคอมพิวเตอร์ออกจากเครือข่าย
+3. ตัดการเข้าถึงได้ แต่ยังไม่ลบหลักฐาน เก็บข้อความและเบอร์ไว้
 4. โทรหาคนจริงที่เบอร์ที่คุณมีอยู่แล้ว
 5. ถ้าบัญชีหรือไฟล์ถูกแตะต้อง ไปการ์ดที่ 2
 ### ข. เพิ่งจบไป
@@ -45,19 +46,20 @@
 2. ลิสต์ว่าคุณพูด เปิด รัน หรือแชร์อะไรไปบ้าง
 3. ความลับ: การ์ดที่ 3 บัญชีหรือไฟล์: การ์ดที่ 2
 4. โทรหาคนจริงที่เบอร์ที่คุณมีอยู่แล้ว
-5. จดไว้ในทะเบียน (A9) แม้ไม่มีอะไรหาย
+5. จดไว้ในทะเบียน (แผน A9) แม้ไม่มีอะไรหาย
 ### ค. พบช้า
-1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
-2. ถือว่าสิ่งที่แชร์ถูกใช้แล้ว ทำการ์ดที่ 3 ตอนนี้ แล้วหาว่าสิ่งที่ถูกรันยังอยู่หรือไม่
+1. ถือว่าสิ่งที่แชร์ถูกใช้แล้ว ทำการ์ดที่ 3 ตอนนี้ แล้วหาว่าสิ่งที่ถูกรันยังอยู่หรือไม่
+2. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
 3. หาเซสชันและกุญแจที่ถูกสร้างตั้งแต่วันนั้น
 4. ย้อนกลับไปหาข้อความแรก ลิสต์ว่ามีอะไรถูกทำ
 5. ถ้าบัญชีหรือไฟล์ถูกแตะต้อง ไปการ์ดที่ 2
 ## ทุกการ์ด
-- **จดเวลานี้ไว้ตอนนี้:** ______ (เวลาที่เริ่มมีเหตุให้เชื่อว่าข้อมูลถูกละเมิด) นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
-- **ต้องแจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว):
-1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล ภายใน 72 ชั่วโมง เว้นแต่เหตุนี้ไม่น่าจะเสี่ยงต่อสิทธิและเสรีภาพของบุคคล
-2. ผู้ได้รับผลกระทบ โดยไม่ชักช้า เมื่อความเสี่ยงต่อเขาสูง
-3. ลูกค้าที่เนื้อหาถูกแตะต้อง ภายใน 48 ชั่วโมง (ตามแผน)
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
+- **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว):
+1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) ภายใน 72 ชั่วโมง เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
+2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
+3. ลูกค้า ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
 4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
+- **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
-- **แผนฉบับเต็ม:** `governance/incident-response.md` ส่วน A7 Playbook 6 ทะเบียนคือ A9
+- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 6 ทะเบียนคือแผน A9
