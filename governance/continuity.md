@@ -48,7 +48,7 @@ What stops, or is not stated:
 - The alert mail is off today, so no one is mailed when a check fails (`incident-response.md`,
   line 120).
 - Every outward incident notice is sent by the maintainer (`incident-response.md`, line 48), and
-  only the maintainer speaks for Kolwen (line 316). The first notice is aimed at within one hour of
+  only the maintainer speaks for Kolwen (section A11). The first notice is aimed at within one hour of
   the maintainer's confirmation of the impact (line 114).
 - A security report is read, but there is no backup route when the maintainer is unavailable
   (`SECURITY.md`, lines 24 and 25).
