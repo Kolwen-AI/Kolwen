@@ -161,6 +161,52 @@ No source adds a clock: a serious-incident duty to the EU AI Office applies to p
 
 Each is a numbered checklist; in the register entry each step carries who did it and when. The step names follow ISO/IEC 27035-3:2020 (abstract: detection, reporting, triage, analysis, response, containment, eradication, recovery, conclusion) and the checklist form follows the CISA playbooks (November 2021).
 
+**When it was noticed.** Every playbook below is entered by one question: when did you notice? Its three answers set the order of the first steps.
+
+- **(a) It is happening now.** Stop the harm first: cut the access, revoke the key, switch the part off. Delete nothing.
+- **(b) It is just over, caught in time.** Save the logs before they roll away; then find who and what was touched.
+- **(c) It was found late.** Take the data or the key as used; check that it is not still going on; work back to the start; write down which logs are already gone.
+- One exception to (b): a leaked key is revoked first in all three answers, because Playbook 3 does not wait to learn whether it was used.
+- In all three, clock 1 (A6) starts at the moment there are grounds to believe that personal data was breached (A3). Finding it late does not move that start and does not shorten what is owed; clock 5 is the late path.
+- After the steps for the answer, the numbered checklist of the playbook is still followed to its end.
+- The one-page cards in `incident-cards/` put these orders on paper. A card adds nothing to this plan; where a card and this plan differ, this plan holds.
+
+**Where each act is done.** Read at the vendors' own documentation pages on 2026-12-23; menus change, so the table is read again at every drill (B1).
+
+| Act | Page or command | What to know |
+|---|---|---|
+| **GitHub** | | |
+| end other sessions | GitHub: Settings > Sessions > See more > Revoke session | GitHub Mobile sessions are listed apart and revoked apart |
+| delete an access token | GitHub: Settings > Developer settings > Personal access tokens > Delete | also deletes a deploy key made with it |
+| suspend a connected app | GitHub: organization Settings > GitHub Apps > Configure > Suspend | |
+| stop one running workflow | GitHub: Actions > the run > Cancel workflow | that run only |
+| stop every workflow of a repository | GitHub: repository Settings > Actions > General > Actions permissions | |
+| save a workflow run's log | GitHub: Actions > the run > the job > Download log archive | kept 90 days by default |
+| read the account's security log | GitHub: Settings > Security log | the last 90 days |
+| read the organization's audit log | GitHub: organization Settings > Logs > Audit log | the last 180 days |
+| **Cloudflare** | | |
+| end other sessions | Cloudflare: My Profile > Sessions > Revoke | not the session in use |
+| replace an API token | Cloudflare: My Profile > API Tokens > Roll | the old value stops working; the permissions stay the same |
+| read the audit log | Cloudflare: Manage Account > Audit Logs | kept 18 months |
+| put the last good version back | Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback` | |
+| stop the repository from deploying | Cloudflare: the Worker > Settings > Builds > Disconnect | the version already deployed stays up |
+| take the Worker off its addresses | Cloudflare: the Worker > Settings > Domains & Routes | the site stops answering |
+| read the Worker's logs | Cloudflare: the Worker > Observability | kept 7 days at most |
+| **Package registries** | | |
+| mark a bad Python version | PyPI: the project's Releases page > Options > Yank | an install that names that exact version still gets it |
+| remove a bad Python version | PyPI: the project's Releases page > Options > Delete | an install that names that exact version fails; undoing it needs a PyPI administrator |
+| remove PyPI's trusted publisher | PyPI: Your projects > Manage > Publishing | |
+| warn users off a bad npm version | `npm deprecate kolwen@<version> "<message>"` | it stays installable |
+| remove a bad npm version | `npm unpublish kolwen@<version>` | open within 72 hours of publishing; after that only where npm's own conditions are met |
+| remove npm's trusted publisher | npmjs.com: the package > Settings > Trusted publishing | |
+| **Repository** | | |
+| find a text in the whole history | `git log -S"<text>" --all` | search with the first characters of a key, never the whole key |
+| fingerprint a file | `sha256sum <file>`, or on Windows `certutil -hashfile <file> SHA256` | |
+
+A provider that is only planned (A5) has no row yet; its rows are added here when its account is opened.
+
+*Sources: docs.github.com, developers.cloudflare.com, docs.pypi.org, docs.npmjs.com, git-scm.com, all read 2026-12-23.*
+
 **Playbook 1: a provider tells Kolwen of a breach on its side.**
 1. Write down the time the notice was read and who sent it; keep the original.
 2. Open the register entry; start the clock sheet (A6); take the provider's own term from A5.
@@ -172,6 +218,11 @@ Each is a numbered checklist; in the register entry each step carries who did it
 8. Prepare the notices (A8); the maintainer sends.
 9. Recover; check restored data before use (A10).
 10. Conclude: after-action report (A10); update A5 with what the provider's behaviour taught.
+
+By when it was noticed:
+- (a) Step 1, then step 6 at once: replace the keys the provider holds or can see, and end the sessions, before the scope is known. Then steps 2 to 5 and 7 to 10.
+- (b) Step 1, then save Kolwen's own logs for the days the provider names. Then steps 2 to 10.
+- (c) Step 1, then ask the provider (step 4) when it began and whether it has stopped; read Kolwen's own logs from today back to that day, and write down which are gone. Then steps 2, 3 and 5 to 10.
 
 **Playbook 2: Kolwen's own breach (a service, an account, a deploy).**
 1. Record the time of the first report and how it came (A11).
@@ -185,6 +236,11 @@ Each is a numbered checklist; in the register entry each step carries who did it
 9. Recover: restore from a tested backup; check it for compromise; verify; declare the end of recovery on stated criteria.
 10. Conclude with the after-action report.
 
+By when it was noticed:
+- (a) Step 1, then step 3 in this order: end the sessions, replace the keys, write down the deployed commit, and only then put the last good version back. Then steps 2 and 4 to 10.
+- (b) Step 1, then download the logs (the first part of step 3) before anything else. Then the rest of step 3 and steps 2 and 4 to 10.
+- (c) Steps 1 and 2, then take the data as read and the keys as used: replace the keys (step 3); look for sessions, tokens and deploys nobody in Kolwen made, and work back to the first sign. Then steps 4 to 10.
+
 **Playbook 3: a leaked key or secret.**
 1. Treat any key that appeared in a public place, a log, a ticket or a message as compromised from the time it was exposed.
 2. Revoke it at its issuer at once, then replace it; do not wait to learn whether it was used.
@@ -193,12 +249,22 @@ Each is a numbered checklist; in the register entry each step carries who did it
 5. Find how it leaked and remove that route; search the repository history and the deployed artifacts for the same secret.
 6. Record the key's name (never its value), the exposure and revocation times, and what the log showed.
 
+By when it was noticed:
+- (a) Step 2 first, then end the sessions the key could have opened. Then steps 3 to 6.
+- (b) Step 2 first, then save the issuer's log before it rolls away. Then steps 3 to 6.
+- (c) Step 2 first, then take the key as used from the day it was exposed: look for other keys, tokens or sessions made with it that still live, and find that day with `git log -S`. Then steps 3 to 6.
+
 **Playbook 4: data loss or unavailability.**
 1. Record the start time and what is unavailable.
 2. Decide whether personal data is unavailable or destroyed (an availability breach, PDPC notice ข้อ 4(3)): if people cannot reach their data for longer than a normal outage, treat it as Playbook 2.
 3. Restore from the last tested backup; check the restored data for integrity and compromise before use.
 4. If no usable backup exists, say so in the register: that is a finding for the after-action report and a likely notifiable breach (the Office's example 4, ransomware with no backup, is notifiable).
 5. Test backups on a schedule so that step 3 is known to work (B3).
+
+By when it was noticed:
+- (a) Step 1, then stop what is deleting or overwriting (the workflow, the deploy or the job) before any restore; restore over nothing until it has stopped. Then steps 2 to 5.
+- (b) Step 1, then save the logs, and list what is missing and whose it is. Then steps 2 to 5.
+- (c) Step 1, then take the data as lost since the last day it was seen whole, check that nothing is still deleting, and choose a backup from before that day (step 3); write down which backups have already been overwritten. Then steps 2, 4 and 5.
 
 *Sources: NIST SP 800-61 Rev. 3 RS.MA to RS.MI, RC.RP; CISA Cybersecurity Incident and Vulnerability Response Playbooks (November 2021); ISO/IEC 27035-3:2020 (abstract); the PDPC Office's guide v1.0 (15 December B.E. 2565), examples 2, 4, 7.*
 
@@ -212,6 +278,11 @@ Each is a numbered checklist; in the register entry each step carries who did it
 7. If the component held a key or token, rotate it (Playbook 3, from step 2).
 8. Investigate for compromise while updating; harden, re-enable, then hunt through the logs for the component's exploit window.
 9. Record each step's time. Clock 1 starts at the moment there are grounds to believe that personal data was breached (A3), at whatever step that comes; record that time. Each other clock in A6 starts from its own trigger there.
+By when it was noticed:
+- (a) Steps 1 and 2, then step 4 first: isolate or switch off the component. Then steps 3 and 5 to 10.
+- (b) Steps 1 and 2, then save the logs of the days between the advisory and the fix. Then steps 3 to 10.
+- (c) Steps 1 and 2, then take the component as used against Kolwen, check for signs that someone is still in, and read the logs back to the day the flaw became public. Then steps 3 to 10, isolating first and updating after.
+
 *Sources: NCSC (UK), "Responding to active exploitation of vulnerabilities" v2.1 (1 May 2026); NCSC (UK) blogs "Preparing for a 'vulnerability patch wave'" (1 May 2026), "Why cyber defenders need to be ready for frontier AI" (30 March 2026) and "Retaining defensive advantage in the age of frontier AI cyber capabilities" (15 April 2026); FS-ISAC Sector Risk Advisory "Preparing the Enterprise for AI-Enabled Vulnerability Discovery" (19 April 2026); Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" (May 2026); Bank of England, FCA and HM Treasury joint statement (15 May 2026); European Central Bank, Banking Supervision letter SSM-2026-0301 (7 July 2026).*
 
 **Playbook 6: a fake call, message or file that asks the maintainer to run a command, share a key or change an account.**
@@ -221,6 +292,12 @@ Each is a numbered checklist; in the register entry each step carries who did it
 4. Share no key or credential on a call. If a secret was shared, it is Playbook 3 from step 1.
 5. Check whether anything was done; if an account or file was touched, treat it as Playbook 2 from step 2.
 6. Record it in the register even when nothing was lost.
+
+By when it was noticed:
+- (a) Step 1, then end the call or chat; if anything was run or a remote-control session was opened, close it and take the computer off the network. Then steps 2 to 6.
+- (b) Step 1, then keep the message, the number and the time, and list everything said, opened, run or shared. Then steps 2 to 6.
+- (c) Step 1, then take what was shared as used and what was run as still there; look for sessions and keys made since that day. Then steps 2 to 6.
+
 *Sources: Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" (May 2026).*
 
 **Playbook 7: an attack on Kolwen's AI service itself (prompt injection, tool or agent misuse, extraction, abuse of keys and quota)** (to check against ISO/IEC 27090 when bought)
@@ -232,6 +309,11 @@ Each is a numbered checklist; in the register entry each step carries who did it
 6. Set the data-breach level (A4). Clock 1 starts at the moment there are grounds to believe that personal data was breached (A3), at whatever step that comes; record that time. Each other clock in A6 starts from its own trigger there.
 7. Tell the downstream stakeholders who rely on the service, as the GOVERN 2.1 line of NIST AI 600-1 asks.
 8. Recover, then review the response after the fact, as the MANAGE 4.3 line of NIST AI 600-1 asks: was each step followed, and was it effective?
+By when it was noticed:
+- (a) Step 4 first: switch the tool or the agent off. Then steps 1 to 3 and 5 to 8.
+- (b) Steps 1 and 3 first: save the logs, handled as sensitive. Then step 2, the inputs, the tools and the outputs, and steps 4 to 8.
+- (c) Steps 1 and 2, then take what the output showed as read by someone, check that the same input no longer works, and work back to the first such input. Then steps 3 to 8.
+
 *Sources: NIST AI 100-2 E2025, "Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations" (March 2025); NIST AI 600-1, "Generative Artificial Intelligence Profile" (26 July 2024); OWASP Top 10 for LLM Applications 2025; OWASP Top 10 for Agentic Applications 2026 (Version 2026, December 2025); NCSC (UK) and partners, "Guidelines for secure AI system development" (27 November 2023); CISA and partners, "Careful Adoption of Agentic Artificial Intelligence (AI) Services" (1 May 2026).*
 
 **ISO/IEC 27090.** The rows marked "(to check against ISO/IEC 27090 when bought)" wait on ISO/IEC 27090:2026 (Edition 1, October 2026, 56 pages), which is not bought now. It is bought when a real-world AI attack, at Kolwen or elsewhere, needs to be traced against it, and then with ISO's separate licence for machine-learning use, because AI tools take part in a response (A2): ISO's Customer Licence Agreement bars using a publication for or related to machine learning without that licence (section 7(b)), and a single-user copy cannot be shared (section 4(i)). Until then the patterns of real attacks come from MITRE ATLAS (release v2026.10, 28 October 2026, 77 case studies) and the OWASP lists cited above.
@@ -247,6 +329,11 @@ Each is a numbered checklist; in the register entry each step carries who did it
 8. Harden before reconnecting.
 9. Record each decision and each restore time. Clock 1 starts at the moment there are grounds to believe that personal data was breached (A3), at whatever step that comes; record that time. Each other clock in A6 starts from its own trigger there. The availability reading of an encrypted-then-restored store is at the end of A3. A plain loss with no attacker is Playbook 4, and is not handled here.
 
+By when it was noticed:
+- (a) Step 2 first: take the affected systems off the network, and make sure no backup copy is connected to them; delete nothing and wipe nothing. Then steps 1, 3 and 4, and the rest in order.
+- (b) Steps 1 and 3 first: save the logs and the deployed state, and list what is changed or gone. Then steps 2 and 4 to 9.
+- (c) Steps 1 and 3 first, then take the data as copied out (Playbook 2) until the logs show otherwise, and choose a backup from before the first sign. Then steps 2 and 4 to 9.
+
 *Sources: NIST IR 8374 Rev. 1, "Ransomware Risk Management: A CSF 2.0 Community Profile" (June 2026); NIST SP 800-184, Guide for Cybersecurity Event Recovery (December 2016); NIST SP 800-61 Rev. 3 (April 2025); CISA #StopRansomware Guide (September 2023, the web page read).*
 
 **Playbook 9: a tampered build of Kolwen's own product reaches users (a package, an extension, a download or a deploy that carries code Kolwen did not write or release).**
@@ -258,6 +345,11 @@ Each is a numbered checklist; in the register entry each step carries who did it
 6. Tell users plainly that uninstalling the bad version may not be enough where it left something running, and what to look for and remove.
 7. Set the data-breach level (A4). Clock 1 starts at the moment there are grounds to believe that personal data was breached (A3), at whatever step that comes; record that time. Each other clock in A6 starts from its own trigger there. Where the piece is a product with digital elements made available in the European Union, a build that "has led or is capable of leading to the introduction or execution of malicious code" is a severe incident under the Cyber Resilience Act (Regulation (EU) 2024/2847, Art. 14(5)(b)): an early warning "without undue delay and in any event within 24 hours", an incident notification within 72 hours and a final report "within one month", sent to the CSIRT designated as coordinator and to ENISA (Art. 14(3), (4)). Whether a Kolwen piece is such a product is [to be confirmed with counsel before this plan is final].
 8. Record each decision and its time, and write the after-action report (A10).
+
+By when it was noticed:
+- (a) Step 2 first: keep one copy of the bad build and its fingerprint, then pull it. Then steps 1 and 3 to 8.
+- (b) Step 1 first, then save the publishing run's log and the bad build. Then steps 2 to 8.
+- (c) Step 4 first: take every credential the pipeline held as used, and replace it. Then check every version published since the first bad one, not only the last; then steps 1 to 3 and 5 to 8.
 
 *Sources: Cursor, "Security notice — malicious version of Anthropic.claude-code (2.1.312 and 2.1.313) identified in the Cursor VS Code Extension Marketplace" (29 October 2026, updated 30 October 2026); Codecov's security update on its Bash Uploader (15 April 2021); CISA's alert on the supply chain compromise of the npm ecosystem (23 September 2025); Regulation (EU) 2024/2847 (Cyber Resilience Act), Art. 14.*
 
@@ -315,7 +407,7 @@ Recovery starts when the incident lead says so, on stated criteria, and checks: 
 - **Information sharing.** Voluntary: Kolwen may share indicators with other providers or a sector body when it helps others; nothing is required today.
 - **Media.** Only the maintainer speaks; the holding line is A8(v).
 - **AI service output.** Harmful or leaking output from Kolwen's AI service is a reportable event, through the same channels as any report (OWASP Top 10 for LLM Applications 2025; NIST AI 600-1). (to check against ISO/IEC 27090 when bought)
-- **Out-of-band channel.** A channel plan for when the normal channels are down or watched: "a strategy for out of band communications should normal business communication channels be disrupted by the ransomware event" (NIST IR 8374 Rev. 1, June 2026). An offline copy of this plan is kept where the responder can reach it with the normal channels gone: "Ensure a hard copy of the plan and an offline version is available." (CISA #StopRansomware Guide, September 2023). Playbook 6 and queue scenario a3 already touch out-of-band channels.
+- **Out-of-band channel.** A channel plan for when the normal channels are down or watched: "a strategy for out of band communications should normal business communication channels be disrupted by the ransomware event" (NIST IR 8374 Rev. 1, June 2026). An offline copy of this plan is kept where the responder can reach it with the normal channels gone: "Ensure a hard copy of the plan and an offline version is available." (CISA #StopRansomware Guide, September 2023). Playbook 6 and queue scenario a3 already touch out-of-band channels. The nine incident cards are kept printed beside the offline copy of this plan.
 
 ### A12. The plan against NIST SP 800-53 IR-8
 
@@ -423,7 +515,7 @@ Backups: restore a backup to a test system on a schedule the maintainer sets, ch
 
 ### B5. The first drill
 
-**Scenario: a provider tells Kolwen of a breach at its side, from the login door (Supabase).** *Why this one:* the login and identity provider is the first provider that will hold customer data (account identity and password hashes; its account and addendum do not yet exist), and Kolwen is the controller of that account data; a provider's notice is the case the Thai authority itself uses as its example of a processor telling a controller (the Office's example 7); it exercises clocks 1, 2 and 4 and the late path, and playbook 1; the drill is also the first of B1's events (before the first customer data) and the second (a new provider). It sits before any real account exists, so no live data is at risk. A tabletop is the right first type: nothing in the plan has been run yet.
+**Scenario: a provider tells Kolwen of a breach at its side, from the login door (Supabase).** *Why this one:* the login and identity provider is the first provider that will hold customer data (account identity and password hashes; its account and addendum do not yet exist), and Kolwen is the controller of that account data; a provider's notice is the case the Thai authority itself uses as its example of a processor telling a controller (the Office's example 7); it exercises clocks 1, 2 and 4 and the late path, and playbook 1; the drill is also the first of B1's events (before the first customer data) and the second (a new provider). It sits before any real account exists, so no live data is at risk. A tabletop is the right first type: nothing in the plan has been run yet. The first drill is run from card 1, and what the reader could not follow on the card is changed after it.
 
 **Participants:** the maintainer (incident lead); counsel by invitation; a facilitator and a data collector (B2). **Objectives:** (1) every clock identified and the start time written down within the first 10 minutes of the exercise's own time; (2) the first check before awareness done as A3 says; (3) the Office's notice drafted from template A8(i) with what is known, in phases; (4) the high-risk decision reasoned and recorded; (5) the customer-facing notice avoids a channel the breach compromised; (6) the register entry complete.
 
@@ -451,6 +543,6 @@ Backups: restore a backup to a test system on a schedule the maintainer sets, ch
 
 ### B6. The drill checklist
 
-Before: [ ] the trigger recorded; [ ] objectives written; [ ] scenario and injects written; [ ] roles filled (or the single-person arrangement stated); [ ] evaluation criteria fixed; [ ] the notice templates (A8) present; [ ] the provider table (A5) re-read at the providers' pages; [ ] invented data only.
+Before: [ ] the trigger recorded; [ ] objectives written; [ ] scenario and injects written; [ ] roles filled (or the single-person arrangement stated); [ ] evaluation criteria fixed; [ ] the notice templates (A8) present; [ ] the provider table (A5) re-read at the providers' pages; [ ] the card printed and the table of pages (A7) read again; [ ] invented data only.
 During: [ ] the data collector records the time of each inject, each decision and each draft; [ ] the facilitator keeps to the objectives; [ ] no real notice is sent.
 After: [ ] hotwash held; [ ] after-action report written; [ ] each improvement item has an owner, a date and a check; [ ] the plan changed where needed; [ ] the record filed in the repository's governance folder with the date, scenario, participants, times and findings.
