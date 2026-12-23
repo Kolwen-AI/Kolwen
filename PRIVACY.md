@@ -159,8 +159,6 @@ image.
 
 Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service.
 
-> อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft
-
 ⚠️ **What the mailbox retains, and for how long, is account configuration outside this repository.** Not measurable here; returned rather than described.
 
 > ⚠️ **กล่องจดหมายเก็บอะไรไว้และเก็บนานเท่าไร เป็นการตั้งค่าบัญชีที่อยู่นอกที่เก็บนี้** วัดจากที่นี่ไม่ได้ จึงส่งเรื่องกลับแทนการบรรยาย
