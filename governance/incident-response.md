@@ -173,7 +173,7 @@ No source adds a clock: a serious-incident duty to the EU AI Office applies to p
 
 Each is a numbered checklist; in the register entry each step carries who did it and when. The step names follow ISO/IEC 27035-3:2020 (abstract: detection, reporting, triage, analysis, response, containment, eradication, recovery, conclusion) and the checklist form follows the CISA playbooks (November 2021).
 
-**When it was noticed.** Every playbook below is entered by one question: when did you notice? Its three answers set the order of the first steps. A step named whole, such as "Step 4 first", means every action of that step; where only a part is meant, the line says which part.
+**When it was noticed.** Every playbook below is entered by one question: when did you notice? Its three answers set the order of the first steps. A step named whole, such as "Step 4 first", means every action of that step, even where the words after it name only some of them; where only a part is meant, the line names that part, as in "the check in step 3".
 
 - **(a) It is happening now.** Stop the harm first: cut the access, revoke the key, switch the part off. Do not destroy evidence.
 - **(b) It is just over, caught in time.** Save the logs before they roll away; then find who and what was touched.
@@ -204,7 +204,7 @@ Each is a numbered checklist; in the register entry each step carries who did it
 | read the audit log | Cloudflare: Manage Account > Audit Logs | kept 18 months |
 | put the last good version back | Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback` | behind the three-dot menu |
 | stop the repository from deploying | Cloudflare: the Worker > Settings > Builds > Disconnect | the version already deployed stays up |
-| take the Worker off its addresses | Cloudflare: the Worker > Settings > Domains & Routes | the site stops answering; write down every address first and add each one again afterwards (the same page > Add), because this repository does not list them |
+| take the Worker off its addresses | Cloudflare: the Worker > Settings > Domains & Routes | the site stops answering; write down every address first, and add each one again once a good version is deployed (the same page > Add), because this repository does not list them |
 | read the Worker's logs | Cloudflare: the Worker > Observability | kept 7 days at most |
 | **Package registries** | | |
 | mark a bad Python version | PyPI: the project's Releases page > Options > Yank | an install that names that exact version still gets it |
@@ -346,7 +346,7 @@ By when it was noticed:
 9. Record each decision and each restore time. Clock 1 is owed once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. Each other clock in A6 starts from its own trigger there. The availability reading of an encrypted-then-restored store is at the end of A3. A plain loss with no attacker is Playbook 4, and is not handled here.
 
 By when it was noticed:
-- (a) Step 2 first: take the affected systems off the network, and make sure no backup copy is connected to them; delete nothing and wipe nothing. Then steps 1, 3 and 4, and the rest in order.
+- (a) Step 2 first, the isolation before the check of the facts: take the affected systems off the network, and make sure no backup copy is connected to them; delete nothing and wipe nothing. Then steps 1, 3 and 4, and the rest in order.
 - (b) Steps 1 and 3 first: save the logs and the deployed state, and list what is changed or gone. Then steps 2 and 4 to 9.
 - (c) Steps 1 and 3 first, then take the data as copied out (Playbook 2) until the logs show otherwise, and choose a backup from before the first sign. Then steps 2 and 4 to 9.
 
@@ -354,7 +354,7 @@ By when it was noticed:
 
 **Playbook 9: a tampered build of Kolwen's own product reaches users (a package, an extension, a download or a deploy that carries code Kolwen did not write or release).**
 1. Write down the time it was found, how it was found, and which artifact, version and channel it is.
-2. Pull the build and stop the channel: remove the bad versions where the registry or store allows it, and take down the download or the deploy, after writing down every address it answered on. The addresses go back only when step 3 is done.
+2. Pull the build and stop the channel: remove the bad versions where the registry or store allows it, and take down the download or the deploy, after writing down every address it answered on. The addresses go back only when step 3 is done and the last good version is the one deployed.
 3. Freeze publishing on every path until the way in is found and closed; audit who and what could publish, and confirm that no other artifact was changed. Suspend or remove the registry's trusted-publisher record for the affected project (PyPI, and npm for `kolwen`) until the way in is found and closed; re-create it only after the publishing workflow has been reviewed. The PyPI and npm publish workflows use Trusted Publishing with no stored token (`SECURITY.md`; `governance/access-control.md`; `CONTRIBUTING.md`), so rotating credentials (step 4) does not end the trust the registry places in the workflow.
 4. Rotate every credential the build and publishing pipeline held, from a trusted computer, and treat anything the pipeline's environment could read as exposed.
 5. Publish the bad versions' hashes, a check script users can run, and the indicators of compromise.
