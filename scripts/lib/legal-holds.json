@@ -58,7 +58,12 @@
     },
     {
       "file": "PRIVACY.md",
-      "anchor": "⚠️ **Where that address forwards, and what the",
+      "anchor": "⚠️ **What the mailbox retains, and for how",
+      "reason": "awaits counsel"
+    },
+    {
+      "file": "PRIVACY.md",
+      "anchor": "⚠️ **กล่องจดหมายเก็บอะไรไว้และเก็บนานเท่าไร เป็นการตั้งค่าบัญชีที่อยู่นอกที่เก็บนี้** วัดจากที่นี่ไม่ได้ จึงส่งเรื่องกลับแทนการบรรยาย",
       "reason": "awaits counsel"
     },
     {
