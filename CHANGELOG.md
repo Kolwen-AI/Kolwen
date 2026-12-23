@@ -238,7 +238,7 @@ the pointer to it.
 - Every page now has a strip of layered rock above its footer in place of a 1 px line: one shared picture, `web/footer-strata.svg`, 32 px high on windows up to 2,400 px wide, set as a CSS background, so no page's markup changed and a screen reader has nothing to announce.
 - The draft Terms, the refund page and the pricing page now say how long bought and promotional credit lasts. The draft Terms also say in which order credit is used, and what the buyer of a yearly plan gets back where a law gives it. All of it is pending legal review.
 - The incident plan now asks first when an incident was noticed, and names the page or command for each first act; nine one-page cards put those first steps on paper, in English and Thai. All of it is a draft for counsel, and no drill has run.
-- The draft Terms now say, for a yearly plan in British Columbia, that you can cancel the renewal at any time and what is refunded after it. The privacy notice names Microsoft 365 as the service that holds mail sent to Kolwen, and gains a passage, pending legal review, on evidence kept during an incident or a claim.
+- The draft Terms now say, pending legal review, for a yearly plan in British Columbia, that you can cancel the renewal at any time and what is refunded after it. The privacy notice names Microsoft 365 as the service that holds mail sent to Kolwen, and gains a passage, pending legal review, on evidence kept during an incident or a claim.
 
 ### Fixed
 
