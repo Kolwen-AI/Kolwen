@@ -72,9 +72,9 @@ be cashed out.
 
 A refund under Refunds is not a cash-out.
 
-[pending legal review] **Credit expires 12 months after purchase.** Credit you buy with money expires 12 months after the day you buy it, and Kolwen shows the expiry date of each purchase clearly in your account. Kolwen warns you by email 30 days and 7 days before credit expires, and the credit nearest its expiry date is used first. Kolwen charges no dormancy fee (a fee because credit or an account is unused).
+[pending legal review] **Credit expires 12 months after purchase.** Credit you buy with money expires 12 months after the day you buy it, and Kolwen shows the expiry date of each purchase clearly in your account. Kolwen warns you by email 30 days and 7 days before credit expires, and the credit nearest its expiry date is used first. Kolwen charges no dormancy fee (a fee because credit or an account is unused). Credit Kolwen gives you without payment (promotional credit) also expires 12 months after the day Kolwen gives it to you.
 
-> [รอที่ปรึกษากฎหมาย] **เครดิตหมดอายุเมื่อครบ 12 เดือนหลังวันซื้อ** เครดิตที่คุณซื้อด้วยเงินหมดอายุเมื่อครบ 12 เดือนนับจากวันที่ซื้อ และ Kolwen แสดงวันหมดอายุของการซื้อแต่ละครั้งไว้ชัดเจนในบัญชีของคุณ Kolwen แจ้งเตือนทางอีเมลก่อนเครดิตหมดอายุ 30 วันและ 7 วัน และเครดิตที่ใกล้หมดอายุที่สุดถูกใช้ก่อน Kolwen ไม่คิดค่าธรรมเนียมเพราะเครดิตหรือบัญชีไม่ถูกใช้งาน (dormancy fee)
+> [รอที่ปรึกษากฎหมาย] **เครดิตหมดอายุเมื่อครบ 12 เดือนหลังวันซื้อ** เครดิตที่คุณซื้อด้วยเงินหมดอายุเมื่อครบ 12 เดือนนับจากวันที่ซื้อ และ Kolwen แสดงวันหมดอายุของการซื้อแต่ละครั้งไว้ชัดเจนในบัญชีของคุณ Kolwen แจ้งเตือนทางอีเมลก่อนเครดิตหมดอายุ 30 วันและ 7 วัน และเครดิตที่ใกล้หมดอายุที่สุดถูกใช้ก่อน Kolwen ไม่คิดค่าธรรมเนียมเพราะเครดิตหรือบัญชีไม่ถูกใช้งาน (dormancy fee) เครดิตที่ Kolwen ให้คุณโดยไม่ต้องจ่ายเงิน (เครดิตโปรโมชัน) ก็หมดอายุเมื่อครบ 12 เดือนนับจากวันที่ Kolwen ให้คุณเช่นกัน
 
 [pending legal review] **Minimum top-up.** The smallest amount of credit you can buy in one purchase is **[minimum top-up]**.
 
