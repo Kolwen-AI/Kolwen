@@ -271,6 +271,7 @@ the pointer to it.
 - The shared secret scanner's overlap check no longer grows with the square of a line's matches.
 - The local test server resolves links before it checks that a path is inside its root.
 - Added `references/DEEP-SCAN-TRIAGE-2026-10-28.md`, the record of the 2026-10-28 security scan.
+- The publish workflows now require a release tag's commit to be on `main`, and the PyPI workflow also requires the tag object to carry the tag's name, a run started on that tag at its commit and a package `__version__` equal to the tag's version; a waiting PyPI publish is queued.
 
 ### Added
 

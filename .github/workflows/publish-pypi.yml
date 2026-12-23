@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "The py-v* tag to publish. Must be a signed annotated tag."
+        description: "The py-v* tag to publish. Must be a signed annotated tag. Start the run from that tag."
         required: true
         type: string
   push:
@@ -16,10 +16,14 @@ on:
 # PyPI refuses a re-upload of a version that already exists, so a publish killed midway is NOT
 # retryable at that version -- the only recovery is a version bump. Queue instead of cancel.
 # The group is deliberately CONSTANT, not per-ref: a tag push and a manual dispatch can target
-# the same version from different refs, and only one publish may be in flight repository-wide.
+# the same version, and only one publish may be in flight repository-wide.
+# queue: max, so a publish that waits behind one in flight is queued, not cancelled: without it
+# the default (single) cancels the pending run it replaces, which is the cancel this group forbids.
+# The same rule as publish-npm.yml.
 concurrency:
   group: publish-pypi
   cancel-in-progress: false
+  queue: max
 
 permissions:
   contents: read
@@ -31,8 +35,7 @@ jobs:
     environment: pypi
     # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it.
     # Without `contents: read` here, `contents` is `none` inside this job and the gate's
-    # two API calls (git/ref/tags, git/tags) cannot read the tag: the release path would fail on
-    # its first real run. Do not "tidy" this back to id-token alone.
+    # API calls cannot read the tag: the release path would fail on its first real run. Do not "tidy" this back to id-token alone.
     permissions:
       contents: read
       id-token: write # Trusted Publishing — no API token stored anywhere
@@ -55,6 +58,10 @@ jobs:
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           REPO: ${{ github.repository }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The run's own values, read by the binding check below before any checkout (the rules are scripts/npm-release-guard.mjs `run`).
+          EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           printf '%s' "$TAG" | grep -Eq '^py-v[A-Za-z0-9._-]+$' || {
@@ -79,13 +86,59 @@ jobs:
           reason=$(printf '%s' "$tag_json" | jq -r '.verification.reason')
           commit=$(printf '%s' "$tag_json" | jq -r '.object.sha')
 
+          # The run is bound to the tag before any fetched code runs: its event, its ref and its commit are
+          # compared with the commit the verified tag object names, as publish-npm.yml does.
+          case "$EVENT_NAME" in
+            workflow_dispatch|push) ;;
+            *) echo "::error::refusing to publish: this run's event is '$EVENT_NAME': only a workflow_dispatch or a tag push may publish"; exit 1 ;;
+          esac
+          if [ "$GITHUB_REF" != "refs/tags/$TAG" ]; then
+            echo "::error::refusing to publish: this run started on '$GITHUB_REF', not on the tag $TAG. Start the run from the tag $TAG (the Run workflow form's Use workflow from set to the tag), or push the tag."
+            exit 1
+          fi
+          if [ "$GITHUB_SHA" != "$commit" ]; then
+            echo "::error::refusing to publish: this run's commit $GITHUB_SHA is not the verified commit of $TAG ($commit)"
+            exit 1
+          fi
+
           echo "tag=$TAG object=$obj_sha commit=$commit verified=$verified reason=$reason"
           if [ "$verified" != "true" ]; then
             echo "::error::refusing to publish: $TAG is annotated but its signature does not verify (reason: $reason). If that reads unknown_key, register the signing key on the account as a SIGNING key, or re-sign the tag. The gate is not the thing to soften."
             exit 1
           fi
+          # A clean release tag, the only shape that reaches real PyPI, requires its commit on main: the head of main is
+          # read and the tag's commit is compared with that SHA. An API error, or an answer that cannot be read, refuses.
+          if printf '%s' "$TAG" | grep -Eq '^py-v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            main_json=$(api "git/ref/heads/main") || {
+              echo "::error::refusing to publish: cannot read main at the API"; exit 1; }
+            main_sha=$(printf '%s' "$main_json" | jq -r '.object.sha') || {
+              echo "::error::refusing to publish: cannot read main at the API"; exit 1; }
+            cmp_json=$(api "compare/$main_sha...$commit") || {
+              echo "::error::refusing to publish: cannot compare the commit of $TAG with main"; exit 1; }
+            cmp=$(printf '%s' "$cmp_json" | jq -r '.status') || cmp=unreadable
+            case "$cmp" in
+              behind|identical) ;;
+              *) echo "::error::refusing to publish: the commit of $TAG ($commit) is not on main (compare status: $cmp)"; exit 1 ;;
+            esac
+          else
+            echo "$TAG is not a clean release tag: it goes to TestPyPI, so its commit is not required to be on main."
+          fi
+          # The second layer: the `run` rules of scripts/npm-release-guard.mjs, the tag object's own name among them, are
+          # fetched at the RUN'S OWN commit, which the plain-shell checks above proved is the verified commit.
+          tagname=$(printf '%s' "$tag_json" | jq -r '.tag')
+          bind="$RUNNER_TEMP/bind"
+          mkdir -p "$bind/scripts/lib"
+          fetch_guard() { curl -sS --max-time 60 --fail-with-body -H "Authorization: Bearer $TOKEN" \
+                            -H "Accept: application/vnd.github.raw" \
+                            "https://api.github.com/repos/$REPO/contents/$1?ref=$GITHUB_SHA" -o "$bind/$1"; }
+          fetch_guard scripts/npm-release-guard.mjs || {
+            echo "::error::refusing to publish: cannot read the release guard at the verified commit $commit"; exit 1; }
+          fetch_guard scripts/lib/entry-guard.mjs || {
+            echo "::error::refusing to publish: cannot read the entry guard at the verified commit $commit"; exit 1; }
+          TAG="$TAG" COMMIT="$commit" TAG_OBJECT_NAME="$tagname" \
+            node "$bind/scripts/npm-release-guard.mjs" run || exit 1
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
-          echo "$TAG is a signed annotated tag, verified. Publishing the tree at $commit."
+          echo "$TAG is a signed annotated tag, verified, and this run is bound to it. Publishing the tree at $commit."
 
       # persist-credentials: false — nothing after this step runs a git operation that needs the
       # token (the build reads files; the publish goes through OIDC), so it is not left in
@@ -101,6 +154,7 @@ jobs:
       # some other version builds and uploads THAT version to real PyPI -- permanently, at a
       # version that then can never carry the right release. Fail-closed: a version this step
       # cannot read (dynamic, single-quoted, absent) is a refusal, never a pass.
+      # The version the package reports (__version__) must be that version too, on one line of exactly that shape.
       # Scoped to a clean py-vX.Y.Z tag, the only shape that reaches real PyPI (see the target
       # step below); every other tag goes to TestPyPI, where a mismatch burns nothing that matters.
       # The tag comes through the environment, never interpolated into the script.
@@ -116,7 +170,11 @@ jobs:
               echo "::error::refusing to publish: $TAG names version $want but py/pyproject.toml declares '${have:-<none readable>}'. Bump the version in a commit, then cut the tag from that commit."
               exit 1
             fi
-            echo "$TAG matches py/pyproject.toml version $have."
+            if [ "$(grep -E '^__version__' py/src/kolwen/__init__.py || true)" != "__version__ = \"$want\"" ]; then
+              echo "::error::refusing to publish: $TAG names version $want but py/src/kolwen/__init__.py does not have the single line __version__ = \"$want\"."
+              exit 1
+            fi
+            echo "$TAG matches py/pyproject.toml version $have and the package's __version__."
           else
             echo "$TAG is not a clean release tag; it goes to TestPyPI, version guard not applied."
           fi
@@ -139,8 +197,7 @@ jobs:
 
       # WHERE THIS PUBLISHES, decided fail-safe: ONLY a clean release tag (py-vX.Y.Z, digits
       # only), pushed as a tag, reaches real PyPI. Everything else — a PEP 440 pre-release or .devN,
-      # a tag with a word in it, and every workflow_dispatch, whatever ref it was started on, since
-      # the version guard reads the dispatch's input tag and not the ref — goes to TestPyPI.
+      # a tag with a word in it, and every workflow_dispatch — goes to TestPyPI.
       #
       # The direction matters more than the cleverness: a wrong TestPyPI upload is harmless,
       # a wrong PyPI upload is PERMANENT and can never be re-uploaded or reclaimed. The

@@ -33,9 +33,8 @@ jobs:
     timeout-minutes: 15 # one run as of 2026-12-20 (npm-v0.0.2, 2026-11-03), its job 37 s: one run cannot size a timeout, so 15 stays as an upper bound, not a measurement
     environment: npm
     # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it.
-    # Without `contents: read` here, `contents` is `none` inside this job and the gate's two API
-    # calls (git/ref/tags, git/tags) cannot read the tag: the release path would fail on its first
-    # real run. Do not "tidy" this back to id-token alone.
+    # Without `contents: read` here, `contents` is `none` inside this job and the gate's API
+    # calls cannot read the tag: the release path would fail on its first real run. Do not "tidy" this back to id-token alone.
     permissions:
       contents: read
       id-token: write # Trusted Publishing: npm exchanges this GitHub OIDC token for a publish credential. No API token is stored anywhere.
@@ -107,6 +106,19 @@ jobs:
             echo "::error::refusing to publish: $TAG is annotated but its signature does not verify (reason: $reason). If that reads unknown_key, register the signing key on the account as a SIGNING key, or re-sign the tag. The gate is not the thing to soften."
             exit 1
           fi
+          # A release requires its commit on main: the head of main is read and the tag's commit is compared with that
+          # SHA. An API error, or an answer that cannot be read, refuses.
+          main_json=$(api "git/ref/heads/main") || {
+            echo "::error::refusing to publish: cannot read main at the API"; exit 1; }
+          main_sha=$(printf '%s' "$main_json" | jq -r '.object.sha') || {
+            echo "::error::refusing to publish: cannot read main at the API"; exit 1; }
+          cmp_json=$(api "compare/$main_sha...$commit") || {
+            echo "::error::refusing to publish: cannot compare the commit of $TAG with main"; exit 1; }
+          cmp=$(printf '%s' "$cmp_json" | jq -r '.status') || cmp=unreadable
+          case "$cmp" in
+            behind|identical) ;;
+            *) echo "::error::refusing to publish: the commit of $TAG ($commit) is not on main (compare status: $cmp)"; exit 1 ;;
+          esac
           # The second layer: the rules of scripts/npm-release-guard.mjs, in its `run` mode, are fetched at the RUN'S OWN
           # commit ($GITHUB_SHA, which the plain-shell checks above just proved is the verified commit), into a temporary
           # folder, and run there. Code that performs a check is never taken from the commit the check is about to judge.

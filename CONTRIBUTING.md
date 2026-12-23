@@ -119,7 +119,18 @@ CHANGELOG entry, annotated tag, GitHub Release for stable tags only. A first pub
 **A `py-v*` tag publishes to PyPI, so a tag here is an outward act—and the workflow enforces
 that it was an intentional one.** Only a SIGNED, ANNOTATED tag passes: a lightweight tag has no
 tag object and nothing to attribute, an unsigned one proves nothing, and a signature that does not
-verify stops the run before anything is built. There is no override.
+verify stops the run before anything is built. There is no override. The gate also refuses, before it
+checks out the tree:
+
+- a tag object that does not carry the name of the tag being published;
+- a run that is not bound to the tag: it is a tag push or a manual run, its ref is `refs/tags/<tag>`, and its
+  commit is the verified tag commit. A manual run is started from the tag (in the Run workflow form, "Use
+  workflow from" is set to the tag, and the `tag` input names it), and it goes to TestPyPI;
+- a clean `py-vX.Y.Z` tag whose commit is not on `main`, or when the API cannot answer that. A tag that goes to
+  TestPyPI is not held to this, and the log says so.
+
+For a clean `py-vX.Y.Z` tag the version in the tag must also be the version `py/pyproject.toml` declares and the
+`__version__` line of `py/src/kolwen/__init__.py`.
 
 **A `npm-v*` tag publishes `kolwen` to npm, so a tag here is an outward act too.** The release route is the
 tag: a signed, annotated tag publishes through `.github/workflows/publish-npm.yml`, which uses Trusted
@@ -142,6 +153,7 @@ the tag before it builds anything, and refuses at the first failure:
 - GitHub reports the tag's signature as verified. Any other reason is refused, including `unsigned`, and
   `unknown_key`, which means the signing key is not registered on the account as a signing key;
 - any failed API call is refused, with no "could not check, proceeding" branch;
+- the tag's commit is on `main`;
 - the version in the tag is the version `npm/package.json` declares (`scripts/npm-release-guard.mjs`);
 - the name the tag object carries is the same tag: the gate reads it from the tag object, and an absent, empty
   or different name is refused (`checkTagName` in `scripts/npm-release-guard.mjs`);

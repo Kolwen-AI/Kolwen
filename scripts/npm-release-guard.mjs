@@ -3,6 +3,7 @@
 //   checkTagName  the annotated tag object the API returned must carry the TAG the gate read in its own `tag` name;
 //   checkRun      the run must be a workflow_dispatch or a tag push, its ref must be refs/tags/<TAG>, and its commit must be the verified tag commit.
 // npm takes the run's ref and commit for provenance, so a run that is not on the released tag and commit is refused before anything is published.
+// publish-pypi.yml runs the `run` mode too (checkTagName and checkRun read the tag's name only, so they serve both packages).
 // Zero dependencies, Node builtins only (Phoenix #2). Values reach this script through its arguments and the workflow's environment, never
 // interpolated into a shell string.
 //
