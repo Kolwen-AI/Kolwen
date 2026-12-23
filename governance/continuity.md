@@ -26,9 +26,9 @@
   repository (`access-control.md`, line 15). Release tags for those packages may be created by
   organisation admins and by one team; the organisation's one admin is the maintainer
   (`access-control.md`, line 20). The tree does not name the members of that team.
-- **Mail.** Mail to the published role addresses is routed by Cloudflare Email Routing
-  (`docs/DEPLOY.md`, line 248), and the published security role address reaches the maintainer
-  (`SECURITY.md`, line 19).
+- **Mail.** Mail to the published role addresses is received by Microsoft 365
+  (`governance/incident-response.md`, section A5), and the published security role address reaches
+  the maintainer (`SECURITY.md`, line 19).
 
 ## A week without the maintainer
 

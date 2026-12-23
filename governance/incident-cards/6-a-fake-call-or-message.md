@@ -1,0 +1,65 @@
+# Card 6: A fake call or message
+**Draft, not yet signed off by counsel.**
+## When did you notice?
+### A. It is happening now
+1. End the call or chat. Run nothing, open nothing.
+2. A secret was shared: card 3, now. If anything was run or a remote session was opened, close it and take the computer off the network.
+3. Cut access, but do not destroy evidence. Keep the message and the number.
+4. Call the real person on a number you already had.
+5. If an account or file was touched, go to card 2.
+### B. It is just over
+1. Write down the time, the channel and the number. Keep the original.
+2. List what you said, opened, ran or shared.
+3. Secret: card 3. Account or file: card 2.
+4. Call the real person on a number you already had.
+5. Record it in the register (plan A9), even if nothing was lost.
+### C. We found it late
+1. Take what was shared as used: card 3, now. Find what was run, and whether it is still there.
+2. Save the logs that are left. Write down which are gone.
+3. Look for sessions and keys made since that day.
+4. Work back to the first message. List what was done.
+5. If an account or file was touched, go to card 2.
+## On every card
+- **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
+- **Tell** (only the maintainer sends; send what is known, the rest can follow):
+1. The Thai data protection Office, without delay, within 72 hours, unless there is no risk to people (write why).
+2. The people affected, without delay, if the risk is high.
+3. The customer, without delay, within 48 hours of first knowing (all of it within 72), if the data is a customer's that we process.
+4. The provider whose system or key is involved.
+- **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
+- Unsure? Ask counsel; the clock keeps running while you wait.
+- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 6; the register is plan A9.
+
+---
+
+# การ์ดที่ 6: สายโทรศัพท์หรือข้อความปลอม
+**ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
+## รู้เมื่อไร?
+### ก. กำลังเกิดขึ้นตอนนี้
+1. วางสายหรือปิดแชต อย่ารันอะไร อย่าเปิดอะไร
+2. ถ้าแชร์ความลับไปแล้ว ทำการ์ดที่ 3 ตอนนี้ ถ้ารันอะไรไปแล้วหรือเปิดการควบคุมจากระยะไกล ปิดมัน และถอดคอมพิวเตอร์ออกจากเครือข่าย
+3. ตัดการเข้าถึงได้ แต่ยังไม่ลบหลักฐาน เก็บข้อความและเบอร์ไว้
+4. โทรหาคนจริงที่เบอร์ที่คุณมีอยู่แล้ว
+5. ถ้าบัญชีหรือไฟล์ถูกแตะต้อง ไปการ์ดที่ 2
+### ข. เพิ่งจบไป
+1. จดเวลา ช่องทาง และเบอร์ เก็บต้นฉบับไว้
+2. ลิสต์ว่าคุณพูด เปิด รัน หรือแชร์อะไรไปบ้าง
+3. ความลับ: การ์ดที่ 3 บัญชีหรือไฟล์: การ์ดที่ 2
+4. โทรหาคนจริงที่เบอร์ที่คุณมีอยู่แล้ว
+5. จดไว้ในทะเบียน (แผน A9) แม้ไม่มีอะไรหาย
+### ค. พบช้า
+1. ถือว่าสิ่งที่แชร์ถูกใช้แล้ว ทำการ์ดที่ 3 ตอนนี้ แล้วหาว่าสิ่งที่ถูกรันยังอยู่หรือไม่
+2. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
+3. หาเซสชันและกุญแจที่ถูกสร้างตั้งแต่วันนั้น
+4. ย้อนกลับไปหาข้อความแรก ลิสต์ว่ามีอะไรถูกทำ
+5. ถ้าบัญชีหรือไฟล์ถูกแตะต้อง ไปการ์ดที่ 2
+## ทุกการ์ด
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
+- **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) โดยไม่ชักช้า ภายใน 72 ชั่วโมง เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
+2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
+3. ลูกค้า โดยไม่ชักช้า ภายใน 48 ชั่วโมงนับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
+- **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
+- ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
+- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 6 ทะเบียนคือแผน A9
