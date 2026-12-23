@@ -102,7 +102,7 @@
       "usage-q": "How does usage work?",
       "usage-a": "Each plan has a token quota, shown against Standard. A usage view will show how much of each usage window you have used, in percent. No quota amount is shown yet.",
       "limit-q": "What happens at the limit?",
-      "limit-a": "[pending legal review] The owner has decided this order: Kolwen uses your plan's usage allowance first, then your prepaid credits, the credit nearest its expiry date first. Kolwen draws on your credits past a plan limit only if you have turned on that setting, which is off until you turn it on. This is preliminary until counsel reads the Terms.",
+      "limit-a": "[pending legal review] The owner has decided this order: Kolwen uses your plan's usage allowance first, then your prepaid credits, the credit nearest its expiry date first. Credit with no expiry date is used after that, the oldest purchase first. Kolwen draws on your credits past a plan limit only if you have turned on that setting, which is off until you turn it on. This is preliminary until counsel reads the Terms.",
       "refund-q": "Can I get a refund?",
       "refund-a": "See the {#refund}refund page{/refund}. Refund terms are a draft.",
       "tax-q": "What about taxes and regional prices?",
@@ -113,7 +113,7 @@
       "shapes": "Two product shapes. Neither can be bought yet.",
       "draft": "These purchase terms are a draft and are pending legal review.",
       "subscription": "{#strong}Subscription.{/strong} Monthly or yearly, renewing until you cancel. It starts at once on your consent. [pending legal review] The refund rule for a subscription is waiting for review.",
-      "credits": "{#strong}Usage credits.{/strong} Prepaid units of Kolwen’s own metered service. They are used only at Kolwen and cannot be moved to anyone else or cashed out. [pending legal review] The owner has decided that credit bought with money expires 12 months after purchase, with the expiry date shown in your account and email warnings 30 days and 7 days before. It carries no dormancy fee (a fee because credit or an account is unused). The owner has also decided that, within 14 days of buying credit, you can ask for a refund of the part you have not used, at the price you paid; credit you have used and promotional credit are not refunded. A refund you ask for is rounded down to the whole cent. With no 14-day limit, Kolwen also refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract without cause or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow. This is preliminary until counsel reads the Terms."
+      "credits": "{#strong}Usage credits.{/strong} Prepaid units of Kolwen’s own metered service. They are used only at Kolwen and cannot be moved to anyone else or cashed out. [pending legal review] Credit bought with money expires 12 months after purchase, except where a law that applies to your purchase does not allow it to expire, or does not allow it to expire that soon: there it does not expire. Kolwen may also give credit no expiry date in other places. Promotional credit, which Kolwen gives without payment, expires 12 months after the day it is given. Your account shows clearly the date each purchase expires or that it has none, and the expiry date of promotional credit, and Kolwen warns you by email 30 days and 7 days before credit of either kind expires. Credit carries no dormancy fee (a fee because credit or an account is unused). The owner has decided that, within 14 days of buying credit, you can ask for a refund of the part you have not used, at the price you paid; credit you have used and promotional credit are not refunded. A refund you ask for is rounded down to the whole cent. With no 14-day limit, Kolwen also refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract without cause or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow. This is preliminary until counsel reads the Terms."
     },
     "setting": {
       "title": "How prices are set",
@@ -355,7 +355,7 @@
       "heading": "Review your purchase",
       "pay": "Amount: [amount] (before any tax)",
       "credit": "Credit granted: [amount]",
-      "expiry": "Credit expires 12 months after purchase.",
+      "expiry": "Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which.",
       "confirm": "Confirm",
       "back": "Back"
     },
