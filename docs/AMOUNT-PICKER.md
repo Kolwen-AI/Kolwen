@@ -85,7 +85,7 @@ Before the page switch is turned on, each of these is done. The first is done be
 | Other valid, limit unknown | Other is selected and the amount is shown as a dollar amount. The page shows no upper bound and no number for the limit. | Continue, or change the amount or preset. The billing service checks the purchase limit and can refuse (see Server refusing). |
 | Other valid, limit known | Other is selected and the amount is shown as a dollar amount. The page has the limit and the amount is within it. | Continue, or change the amount or preset. |
 | Other above the limit, or longer than the bound | An inline error under the field: the above-limit message (`topup.error.limit`), shown whether or not the limit is known. The field is marked invalid and the error is tied to the field. | Lower the amount, or choose a preset within the limit, which removes the error and keeps the text. Changing the text removes the error. Continue stays blocked while Other is selected and the text fails the rules. |
-| Review shown | The review page: the amount before any tax, the credit granted, the expiry "Credit expires 12 months after purchase.", and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the amount or preset. |
+| Review shown | The review page: the amount before any tax, the credit granted, the expiry line (section 3.2 gives its words), and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the amount or preset. |
 | Confirm pressed | `startCheckout` is called with the integer minor units and "USD". Until the provider's checkout is wired, the call is a stub: it sends nothing and the page stays on the review page. | Wait, or go back to the picker. |
 | Submitting | Not on the served page until the checkout is wired: the served script has no such state. The design: Continue or confirm is disabled, and a status message says the request is being sent. | Wait. Nothing else changes. |
 | Server refusing | Not on the served page until the checkout is wired: the served script has no such state. The design: the server-refused message is shown in the same place as a field error, and the picker stays populated. | Choose again. The page does not submit the same refused amount again on its own. |
@@ -108,7 +108,7 @@ Review page lines:
 
 - Amount: the amount in dollars before any tax, as the review page's first line, for example **"Amount: $50 (before any tax)"**.
 - Credit granted: the same amount, as credit.
-- Expiry: **"Credit expires 12 months after purchase."**
+- Expiry: **"Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which."**
 - Confirm button: **"Confirm"**, then the hand-off.
 
 Tax: where tax applies, it is added and shown by the provider's checkout, which is where the total is final. A tax-inclusive quote before the review page is not designed here; it is an open item for the billing service.
@@ -232,7 +232,7 @@ For the states in section 3.1:
 5. `'accepts a whole-dollar Other amount and sends its minor-unit value'`
 6. `'accepts any whole-dollar Other amount of $20 or more while the purchase limit is unknown, and names no number'`
 7. `'blocks Continue and ties the above-limit error to the amount field once the limit is known'`
-8. `'shows the review page with "Amount: $50 (before any tax)", the credit granted and the 12-month expiry'`
+8. `'shows the review page with "Amount: $50 (before any tax)", the credit granted and the expiry line'`
 9. `'calls startCheckout with the integer minor units and "USD" when confirm is pressed'`
 10. `'disables Continue and announces the sending status while submitting'`
 11. `'keeps the picker populated and shows the refusal message when the server refuses'`
@@ -309,7 +309,7 @@ Decided: a page of its own that no page links to, behind a page switch. It can b
 
 ### (d) Confirmation before paying
 
-Decided: a review page comes before the provider's checkout. Signed words: "It shows the amount to pay, the credit granted and the 12-month expiry, then a confirm button." The design shows the amount before any tax; the provider's checkout shows the final total (section 3.2). This is the Confirmed form of WCAG 2.2 SC 3.3.4.
+Decided: a review page comes before the provider's checkout. Signed words: "It shows the amount to pay, the credit granted and the 12-month expiry, then a confirm button." (Since 2026-12-23 some purchases have no expiry date, so the line says both.) The design shows the amount before any tax; the provider's checkout shows the final total (section 3.2). This is the Confirmed form of WCAG 2.2 SC 3.3.4.
 
 The review page's legal reading is PRELIMINARY until a legal review.
 

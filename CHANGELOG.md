@@ -236,7 +236,7 @@ the pointer to it.
 
 - The rendered-page header and keyboard checks moved out of `scripts/rendered-check.mjs` into `scripts/lib/rendered-header.mjs`. Their behaviour is unchanged.
 - Every page now has a strip of layered rock above its footer in place of a 1 px line: one shared picture, `web/footer-strata.svg`, 32 px high on windows up to 2,400 px wide, set as a CSS background, so no page's markup changed and a screen reader has nothing to announce.
-- The draft Terms, the refund page and the pricing page now say how long promotional credit lasts, pending legal review.
+- The draft Terms, the refund page and the pricing page now say how long bought and promotional credit lasts. The draft Terms also say in which order credit is used, and what the buyer of a yearly plan gets back where a law gives it. All of it is pending legal review.
 
 ### Fixed
 

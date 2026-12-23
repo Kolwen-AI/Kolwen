@@ -494,7 +494,7 @@ test('the vm harness fails on a broken embedding: a picker script that lost its 
 const reviewLines = review => allUnder(review).filter(e => e.tag === 'li').map(e => e.textContent);
 const reviewEuLines = review => allUnder(review).filter(e => e.tag === 'p' && e.className === 'eu-line');
 
-test('the served review shows the 12-month expiry line in every build', () => {
+test('the served review shows the expiry line in every build', () => {
   const dom = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
   assert.ok(reviewLines(dom.doc.replaced[0].new).includes(EN['topup.review.expiry']), 'the expiry line is in the review');
 });
@@ -1136,14 +1136,14 @@ test('the Thai hint holds the value of topup.other, with the same no-break space
 // The review's three lines, the pages that link to the top-up page, and the review with the EU line switch off.
 const reviewOrder = copy => [copy['topup.review.pay'].replace('[amount]', '$50'), copy['topup.review.credit'].replace('[amount]', '$50'), copy['topup.review.expiry']];
 
-test('shows the review page with "Amount: $50 (before any tax)", the credit granted and the 12-month expiry', () => {
+test('shows the review page with "Amount: $50 (before any tax)", the credit granted and the expiry line', () => {
   for (const [html, copy] of [[builtTopup(), EN], [builtThai(), TH]]) {
     const dom = submit(runPicker(pickerScriptBody(html), pickerDom('5000', '')));
     assert.deepEqual(reviewLines(dom.doc.replaced[0].new), reviewOrder(copy), 'the amount, the credit and the expiry lines, in that order, from the catalogue');
   }
   // The English lines as literals, so a changed catalogue text cannot pass by matching itself.
   const english = submit(runPicker(pickerScriptBody(builtTopup()), pickerDom('5000', '')));
-  assert.deepEqual(reviewLines(english.doc.replaced[0].new), ['Amount: $50 (before any tax)', 'Credit granted: $50', 'Credit expires 12 months after purchase.'], 'the English lines, as literals');
+  assert.deepEqual(reviewLines(english.doc.replaced[0].new), ['Amount: $50 (before any tax)', 'Credit granted: $50', 'Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which.'], 'the English lines, as literals');
 });
 
 // Every file under a folder, relative to it, from the folder's own listing.
