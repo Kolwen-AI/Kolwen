@@ -3,10 +3,10 @@
 ## When did you notice?
 ### A. It is happening now
 1. End the other sessions. GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke.
-2. Replace or delete the keys. GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll. Switch off the part that still does harm.
+2. Replace or delete the keys. GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll. Switch off the part that still does harm. If it is the site, write down every address, then take them off (Cloudflare: the Worker > Settings > Domains & Routes).
 3. Write down the commit that is deployed. If the bad deploy is not ours, go to card 9.
 4. Cut access, but do not destroy evidence. Save the logs (GitHub: Actions > the run > the job > Download log archive). If mail we send is touched, tell the mail provider now.
-5. Only then put the last good version back: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback`.
+5. Only then put the last good version back: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback`. Put back every address you took off.
 ### B. It is just over
 1. Save the logs (GitHub: Actions > the run > the job > Download log archive).
 2. Write down the deployed commit and the times.
@@ -16,7 +16,7 @@
 ### C. We found it late
 1. Take the data as read and the keys as used. Replace the keys.
 2. Save the logs that are left. Write down which are gone.
-3. Look for sessions, tokens and deploys that are not ours. End them.
+3. Look for sessions, tokens and deploys that are not ours. End them; for a deploy, card 9 first.
 4. Work back to the first sign.
 5. List who was touched. Set the level (plan A4).
 ## On every card
@@ -26,7 +26,13 @@
 2. The people affected, without delay, if the risk is high.
 3. The customer, without delay, within 48 hours of first knowing (all of it within 72), if the data is a customer's that we process.
 4. The provider whose system or key is involved.
-- **US:** if anyone affected lives in the US, each state has its own deadline and some also want the attorney general or an agency told. Call counsel on day one.
+- **US (if anyone affected lives there):** call counsel on day one; every other state has its own rules.
+  - Tell the people affected within 30 days of finding the breach. For New York, count from the day of the breach for now.
+  - Vermont: tell the attorney general within 14 business days, or sooner if the people affected are told sooner.
+  - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
+  - Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the credit reporting agencies.
+  - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
+  - Health, ID or card details typed into a chat can trigger a notice.
 - Unsure? Ask counsel; the clock keeps running while you wait.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 2; the register is plan A9.
 
@@ -37,10 +43,10 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ยกเลิกเซสชันอื่นทั้งหมด GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke
-2. เปลี่ยนหรือลบกุญแจ GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll ปิดส่วนที่ยังก่อความเสียหายอยู่
+2. เปลี่ยนหรือลบกุญแจ GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll ปิดส่วนที่ยังก่อความเสียหายอยู่ ถ้าเป็นเว็บไซต์ ให้จดที่อยู่ทุกรายการก่อน แล้วจึงถอดออก (Cloudflare: the Worker > Settings > Domains & Routes)
 3. จดคอมมิตที่นำขึ้นใช้งานอยู่ ถ้าการนำขึ้นที่ผิดพลาดไม่ใช่ของเรา ไปการ์ดที่ 9
 4. ตัดการเข้าถึงได้ แต่ยังไม่ลบหลักฐาน เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive) ถ้าอีเมลที่เราส่งถูกแตะต้อง แจ้งผู้ให้บริการส่งอีเมลตอนนี้
-5. ค่อยคืนเวอร์ชันดีล่าสุด: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback หรือ `wrangler rollback`
+5. ค่อยคืนเวอร์ชันดีล่าสุด: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback หรือ `wrangler rollback` ใส่ที่อยู่ที่ถอดออกกลับคืนให้ครบ
 ### ข. เพิ่งจบไป
 1. เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive)
 2. จดคอมมิตที่นำขึ้นใช้งานและเวลา
@@ -50,7 +56,7 @@
 ### ค. พบช้า
 1. ถือว่าข้อมูลถูกอ่านและกุญแจถูกใช้ไปแล้ว เปลี่ยนกุญแจ
 2. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
-3. หาเซสชัน โทเค็น และการนำขึ้นใช้งานที่ไม่ใช่ของเรา แล้วยกเลิก
+3. หาเซสชัน โทเค็น และการนำขึ้นใช้งานที่ไม่ใช่ของเรา แล้วยกเลิก ถ้าเป็นการนำขึ้นใช้งาน ทำการ์ดที่ 9 ก่อน
 4. ย้อนกลับไปหาสัญญาณแรก
 5. ลิสต์ว่าใครถูกแตะต้อง แล้วตั้งระดับ (แผน A4)
 ## ทุกการ์ด
@@ -60,6 +66,12 @@
 2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
 3. ลูกค้า โดยไม่ชักช้า ภายใน 48 ชั่วโมงนับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
 4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
-- **สหรัฐฯ:** ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ แต่ละรัฐมีกำหนดของตัวเอง บางรัฐต้องแจ้งอัยการรัฐหรือหน่วยงานด้วย เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก
+- **สหรัฐฯ (ถ้ามีผู้ได้รับผลกระทบอาศัยอยู่ที่นั่น):** เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก รัฐอื่นทุกรัฐมีข้อกำหนดของตัวเอง
+  - แจ้งผู้ได้รับผลกระทบภายใน 30 วันนับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
+  - เวอร์มอนต์: แจ้งอัยการรัฐภายใน 14 วันทำการ หรือเร็วกว่านั้นถ้าแจ้งผู้ได้รับผลกระทบก่อน
+  - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงานก่อนแจ้งผู้ได้รับผลกระทบ
+  - มินนิโซตา: ภายใน 48 ชั่วโมงนับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
+  - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
+  - ข้อมูลสุขภาพ เลขประจำตัว หรือเลขบัตรที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
 - **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 2 ทะเบียนคือแผน A9
