@@ -217,7 +217,7 @@ test('/status.json gives its record to GET and HEAD only: any other method still
 });
 
 test('/subscribe is on only when SUBSCRIBE is exactly "on" and a store is bound: unset, another word, or no store answers 404 and stores nothing', async () => {
-  for (const SUBSCRIBE of [undefined, '', 'ON', 'true', '1', 'yes']) {
+  for (const SUBSCRIBE of [undefined, '', 'ON', ' on', 'on ', 'true', '1', 'yes']) {
     const subs = kv();
     const res = await handleSubscription(form('reader@example.com'), { SUBSCRIBE, SUBSCRIBERS: subs });
     assert.equal(res.status, 404, 'SUBSCRIBE is ' + JSON.stringify(SUBSCRIBE));
@@ -254,7 +254,7 @@ test('each subscriber gets a token of their own, and only DELETE with exactly th
   assert.equal(subs.m.size, 20, 'twenty people, twenty records');
   const token = [...subs.m.keys()][0], ask = (method, t) => handleSubscription(new Request('https://kolwen.com/subscribe?token=' + encodeURIComponent(t), { method }), env);
   assert.equal((await ask('GET', token)).status, 404, 'a link that is only opened removes nothing');
-  for (const near of [token + '0', '0' + token, token + ' ', token.slice(1), token.toUpperCase() + 'G']) assert.equal((await ask('DELETE', near)).status, 400, JSON.stringify(near));
+  for (const near of [token + '0', '0' + token, token + ' ', token.slice(1), token.toUpperCase() + 'G', 'A'.repeat(48)]) assert.equal((await ask('DELETE', near)).status, 400, JSON.stringify(near));
   assert.equal(subs.m.size, 20);
   assert.equal(subs.ops.filter(([op]) => op === 'delete').length, 0, 'the store was never asked to delete');
   assert.equal((await ask('DELETE', token)).status, 200);
@@ -268,4 +268,13 @@ test('/subscribe answers only after the store has done its work: "subscribed" af
   assert.deepEqual(done, ['put']);
   assert.equal((await handleSubscription(new Request('https://kolwen.com/subscribe?token=' + 'a'.repeat(48), { method: 'DELETE' }), env)).status, 200);
   assert.deepEqual(done, ['put', 'delete']);
+});
+
+test('the token is the 24 random bytes the platform gives, written in hex', async () => {
+  const kept = new Map(), asked = [];
+  crypto.getRandomValues = bytes => { asked.push(bytes.byteLength); return bytes.fill(0xab); };
+  try {
+    await handleSubscription(form('reader@example.com'), { SUBSCRIBE: 'on', SUBSCRIBERS: { put: async (key, value) => { kept.set(key, value); } } });
+  } finally { delete crypto.getRandomValues; }
+  assert.deepEqual([asked, [...kept.keys()]], [[24], ['ab'.repeat(24)]]);
 });
