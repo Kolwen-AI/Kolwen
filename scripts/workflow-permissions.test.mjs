@@ -577,3 +577,16 @@ test('each part of that pull request shape is seen when it breaks', () => {
     assert.ok(shapeProblems(texts.ci, texts.coverage).includes(what), 'not seen: ' + what);
   }
 });
+
+test('a part file that only imports its first file is judged with that file, and a part whose first file is not in its wave is a problem', async () => {
+  const { runWaves } = await entryModule();
+  const FIRST = "import test from 'node:test';\ntest('one', () => {});\ntest('two', () => {});\n";
+  const PART = "// Part 2 of 2.\nawait import('./pair.test.mjs?part=2');\n";
+  const root = fixtureRoot({ 'pair.test.mjs': FIRST, 'pair-2.test.mjs': PART });
+  try {
+    const together = runWaves(['pair.test.mjs', 'pair-2.test.mjs'], root, { output: 'ignore' });
+    assert.deepEqual(together.problems, [], JSON.stringify(together.problems));
+    const alone = runWaves(['pair-2.test.mjs'], root, { output: 'ignore' });
+    assert.ok(alone.problems.some(p => p.startsWith('pair-2.test.mjs: ') && /first file/.test(p)), JSON.stringify(alone.problems));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

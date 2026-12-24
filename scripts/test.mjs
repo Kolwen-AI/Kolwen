@@ -72,6 +72,13 @@ export function expectedFor(file, source) {
   return [...expectedNames(source), ...(INDENTED_LAST[file] || [])];
 }
 
+// The first file of a part file: a file whose whole code is one import of `./<name>.test.mjs?part=<n>`, which declares no test of its own. Null for any other file.
+export function firstFileOf(source) {
+  const code = source.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('//'));
+  const m = code.length === 1 ? /^await import\('\.\/([^'?]+\.test\.mjs)\?part=\d+'\);$/.exec(code[0]) : null;
+  return m ? m[1] : null;
+}
+
 // The file a reported event ran in, as a path relative to the root with forward slashes. Both sides are resolved through the real path, so a short name matches.
 const realOf = p => { try { return realpathSync.native(p); } catch { return resolve(p); } };
 const relOf = (root, file) => relative(realOf(root), realOf(file)).split(sep).join('/');
@@ -138,7 +145,13 @@ export function runWaves(listed, root = ROOT, { output = 'inherit' } = {}) {
       const waveProblems = [];
       if (r.error || r.status !== 0) waveProblems.push(`wave failed: ${wave.join(' ')}${r.error ? ' (' + r.error.message + ')' : ''}`);
       const expected = {};
-      for (const f of wave) expected[f] = expectedFor(f, readFileSync(join(root, f), 'utf8'));
+      for (const f of wave) {
+        const source = readFileSync(join(root, f), 'utf8');
+        const first = firstFileOf(source);
+        if (!first) { expected[f] = expectedFor(f, source); continue; }
+        // a part is judged with its first file, which must run in the same wave: its names are the first file's
+        if (!wave.some(w => w === first || w.endsWith('/' + first))) waveProblems.push(`${f}: its first file ${first} is not in the same wave`);
+      }
       const lines = existsSync(report) ? readFileSync(report, 'utf8').split(/\r?\n/) : [];
       waveProblems.push(...missingNames(expected, reportedByFile(lines, root)));
       const unread = unreadableCount(lines);
