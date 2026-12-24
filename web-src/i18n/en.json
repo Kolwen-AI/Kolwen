@@ -163,7 +163,7 @@
       "description": "The providers that process data for Kolwen, what each one does and where."
     },
     "title": "Subprocessors",
-    "intro": "These are the providers that process personal data of Kolwen's customers, and of people who write to Kolwen, on Kolwen's behalf: what each one does, where it processes the data, the transfer terms its own agreement offers, and the data processing agreement it is under. Paddle is listed for transparency: it acts as its own controller for purchase data. The transfer column states what each provider's own agreement offers, not the basis Kolwen relies on for a transfer. Each row takes effect on the day that row's provider first holds a customer's data. Until then the row says so. The Cloudflare and Paddle rows say where those providers also use data for their own purposes.",
+    "intro": "These are the providers that process personal data of Kolwen's customers, and of people who write to Kolwen, on Kolwen's behalf: what each one does, where it processes the data, the transfer terms its own agreement offers, and the data processing agreement it is under. Paddle is listed for transparency: it acts as its own controller for purchase data. The transfer column states what each provider's own agreement offers, not the basis Kolwen relies on for a transfer. Each row takes effect on the day that row's provider first holds a customer's data, and until then the row says so. The Microsoft row is in effect now, because it holds the mail people send to Kolwen. The Cloudflare, Paddle and Microsoft rows say where those providers also use data for their own purposes.",
     "columns": {
       "provider": "Provider",
       "purpose": "Purpose",
@@ -217,10 +217,10 @@
     "row6": {
       "provider": "Microsoft (Microsoft 365)",
       "purpose": "Receiving and holding the mail sent to Kolwen's published addresses, and sending the answers a person writes.",
-      "data": "The sender's name and e-mail address, and whatever the message and its attachments hold.",
-      "where": "In the geographic area that Microsoft's Product Terms set for the account. Which area that is for Kolwen is not stated here.",
-      "basis": "The 2021 EU Standard Contractual Clauses as Microsoft implements them for its own transfers; the UK international data transfer addendum; the EU-U.S. and Swiss-U.S. Data Privacy Frameworks and the UK Extension, to which Microsoft states it is certified.",
-      "retention": "As long as the message stays in the mailbox. After the subscription ends, the agreement keeps the data for 90 days so that it can be taken out, and has it deleted within a further 90 days.",
+      "data": "[pending legal review] The sender's name and e-mail address, and whatever the message and its attachments hold. Microsoft's agreement also lets it make statistics from the use of the service for its own business, such as billing, reporting and planning, without opening the content of the mail; for personal data under the GDPR it says it acts as an independent controller for that use.",
+      "where": "[pending legal review] Stored at rest in the geographic area that Microsoft's Product Terms set for the account; which area that is for Kolwen is not stated here. The agreement also lets Microsoft transfer the data to, and store and process it in, the United States or any other country where Microsoft or its sub-processors operate.",
+      "basis": "The 2021 EU Standard Contractual Clauses as Microsoft implements them for its own transfers; the UK international data transfer addendum; the EU-U.S. and Swiss-U.S. Data Privacy Frameworks and the UK Extension, to which Microsoft states it is certified. These terms apply to data that leaves the EEA, the United Kingdom or Switzerland.",
+      "retention": "As long as the message stays in the mailbox. After the subscription ends, the agreement keeps the data for 90 days so that it can be taken out, and has it deleted within a further 90 days, unless the agreement allows Microsoft to keep it.",
       "dpa": "Microsoft Products and Services Data Protection Addendum, last updated 1 November 2026. [pending legal review] That it meets Thai law for personal data that only Thai law covers is not shown.",
       "from": "in use now, for mail sent to a kolwen.com address."
     },
