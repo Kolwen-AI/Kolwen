@@ -1,0 +1,112 @@
+// The label script against a fetch of its own (no network), and the workflow that runs it, read from the file.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { run, LABEL } from './gate-files-label.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+// One run against a planted pull request: `pages` are the file pages, `after` the labels read back, `writeStatus` the write's answer.
+async function labelRun({ pages, after = [LABEL], writeStatus = 200, readStatus = 200, number = 7 }) {
+  const dir = mkdtempSync(join(tmpdir(), 'gate-files-label-'));
+  const requests = [], lines = [];
+  const reply = (status, data) => new Response(JSON.stringify(data), { status });
+  const fetch = async (url, init) => {
+    const { pathname, searchParams } = new URL(url);
+    requests.push({ method: init.method, path: pathname, page: searchParams.get('page'), body: init.body });
+    assert.ok(init.signal instanceof AbortSignal, 'every request carries a deadline');
+    assert.equal(new URL(url).origin, 'https://api.github.com');
+    assert.equal(init.headers.authorization, 'Bearer t');
+    if (init.method === 'POST') return reply(writeStatus, after.map(name => ({ name })));
+    if (pathname.endsWith('/files')) return reply(readStatus, pages[Number(searchParams.get('page')) - 1] ?? []);
+    return reply(200, after.map(name => ({ name })));
+  };
+  try {
+    const event = join(dir, 'event.json');
+    writeFileSync(event, JSON.stringify({ pull_request: { number } }));
+    const env = { GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', GITHUB_EVENT_PATH: event };
+    const code = await run({ env, fetch, log: l => lines.push(l) });
+    return { code, requests, writes: requests.filter(r => r.method === 'POST'), log: lines.join('\n') };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const file = (filename, previous_filename) => ({ filename, previous_filename });
+const docs = n => Array.from({ length: n }, (_, i) => file(`docs/${i}.md`));
+
+for (const path of ['.github/workflows/x.yml', '.githooks/pre-commit', 'scripts/x.mjs']) {
+  test(`a change to ${path} is labelled, and a label missing on the read back ends 1`, async () => {
+    const ok = await labelRun({ pages: [[file('docs/a.md'), file(path)]] });
+    assert.equal(ok.code, 0, ok.log);
+    assert.deepEqual(ok.writes.map(w => [w.path, JSON.parse(w.body)]), [['/repos/o/r/issues/7/labels', { labels: [LABEL] }]]);
+    assert.equal(ok.requests.at(-1).method, 'GET', 'the labels are read back after the write');
+    const lost = await labelRun({ pages: [[file(path)]], after: ['other'] });
+    assert.equal(lost.code, 1, 'the write answered 200 and the label is not there');
+  });
+}
+
+test('the second page of files is read', async () => {
+  const r = await labelRun({ pages: [docs(100), [file('scripts/x.mjs')]] });
+  assert.deepEqual([r.code, r.writes.length], [0, 1], r.log);
+});
+
+test('a rename out of a folder counts by its old name', async () => {
+  const r = await labelRun({ pages: [[file('docs/x.mjs', 'scripts/x.mjs')]] });
+  assert.deepEqual([r.code, r.writes.length], [0, 1], r.log);
+});
+
+test('scripts-old/x and docs/scripts/x do not count: exit 0, said, nothing written', async () => {
+  const r = await labelRun({ pages: [[file('scripts-old/x'), file('docs/scripts/x'), file('.github-old/x')]] });
+  assert.deepEqual([r.code, r.writes.length], [0, 0], r.log);
+  assert.match(r.log, /no label/);
+});
+
+test('a file list that reaches 3,000 files counts as touching, and no further page is asked', async () => {
+  const r = await labelRun({ pages: Array.from({ length: 30 }, () => docs(100)) });
+  assert.deepEqual([r.code, r.writes.length, r.requests.filter(q => q.path.endsWith('/files')).length], [0, 1, 30], r.log);
+});
+
+test('a 403 on the write ends 1, even where the label is already there', async () => {
+  const r = await labelRun({ pages: [[file('scripts/x')]], writeStatus: 403 });
+  assert.equal(r.code, 1, r.log);
+  assert.match(r.log, /answered 403/);
+});
+
+test('a failed read ends 1, and so does an event with no positive whole number, before any request', async () => {
+  const read = await labelRun({ pages: [[file('docs/a')]], readStatus: 500 });
+  assert.equal(read.code, 1, read.log);
+  for (const number of [0, -1, 1.5, '7', null]) {
+    const r = await labelRun({ pages: [[file('scripts/x')]], number });
+    assert.deepEqual([r.code, r.requests.length], [1, 0], `number ${JSON.stringify(number)}`);
+  }
+});
+
+test('run as a program with nothing to read, it ends 1 and never quietly', () => {
+  const env = { ...process.env, GITHUB_TOKEN: '', GITHUB_REPOSITORY: '', GITHUB_EVENT_PATH: '' };
+  const r = spawnSync(process.execPath, ['--max-old-space-size=256', join(ROOT, 'scripts/gate-files-label.mjs')], { env, encoding: 'utf8', timeout: 30000 });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /gate-files-label failed/);
+});
+
+test('the workflow: pull_request and no wider event, two permissions, pinned actions, no pull request text in a shell line', () => {
+  const read = name => readFileSync(join(ROOT, '.github/workflows', name), 'utf8').replace(/\r\n/g, '\n');
+  const code = read('gate-files-label.yml').split('\n').filter(l => !/^\s*#/.test(l)).join('\n');
+  assert.match(code, /^on:\n  pull_request:\n    branches: \[main\]\n    types: \[opened, synchronize, reopened\]\n\n/m, 'the one event');
+  assert.doesNotMatch(code, /\bref:|head\.|head_ref|\brepository:/, 'no other ref is checked out, and no branch name or head value is read into a line');
+  const blocks = [...code.matchAll(/^( *)permissions:\n((?:\1 {2}.*\n)+)/gm)].map(m => m[2].trim().split('\n').map(l => l.trim()));
+  assert.deepEqual(blocks, [['contents: read'], ['contents: read', 'pull-requests: write']]);
+  assert.equal(code.match(/permissions:/g).length, 2);
+  const uses = [...code.matchAll(/uses: (\S+)/g)].map(m => m[1]);
+  assert.equal(uses.length, 2);
+  for (const u of uses) {
+    assert.match(u, /@[0-9a-f]{40}$/);
+    assert.ok(read('ci.yml').includes(u), `${u} is the pin ci.yml uses`);
+  }
+  assert.match(code, /persist-credentials: false/);
+  assert.doesNotMatch(code, /continue-on-error|^\s*(?:- )?if:/m, 'the job is never skipped and its failure is never hidden');
+  assert.deepEqual([...code.matchAll(/\brun: (.*)$/gm)].map(m => m[1]), ['node scripts/gate-files-label.mjs']);
+});

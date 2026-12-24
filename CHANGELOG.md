@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The trust page names the three providers chosen but not yet in use: Supabase for sign-in and the database, Paddle as merchant of record, and Resend for the service's e-mail. None holds a customer's data yet. The subprocessor page names Microsoft 365 as the holder of the mail sent to Kolwen's addresses, with its agreement.
 - The cards and the incident plan now name health, ID, card and financial account details, and a login with its password, typed into a chat as something that can trigger a notice; a card or account number can trigger one even without its code. Card 8 leaves a blank for the channel, written by hand on the printed copy.
 
 - The cards now set in bold the few words that must not be missed: what must not be done, the time limits, and the order that matters, in the same places in English and Thai; no English instruction changed. In Thai, where the cards said "not yet" they now say plainly "do not": destroy evidence, restore over anything, put anything back. Card 2 says to put the last good version back only after the step before it, and the line on logins names an e-mail address beside a user name.
@@ -283,6 +284,7 @@ the pointer to it.
 
 ### Added
 
+- Tests hold what the status monitor checks, mails and logs, and the guards of the closed `/subscribe` route. No line of the Worker changes.
 - The status page links the written notices of SEV-1 and SEV-2 incidents.
 - CI checks that every built page is valid HTML: the `html-valid` job runs html-validate over `web/**/*.html` on Node 24, and `all-green` gates it.
 - The rendered check measures every image at 320 px and fails an image that is wider than the page's content box at that width, so an image stays within the page width.
@@ -524,8 +526,9 @@ the pointer to it.
 - The contributor spine: contributing guide, code of conduct, this changelog, issue templates.
 - `THREAT_MODEL.md` says what the repository is, what it protects, and what a scanner finding about it covers.
 - A markdownlint configuration (`.markdownlint.json`) from the published-code canon, so the Markdown lint reads the same rules as the sibling repositories.
-- A front-door link check (`scripts/front-door-links.mjs`) in its own workflow. It fetches every outside link in the five front doors and fails on a link that no longer answers at the page it names. A redirect passes when its final address contains the link's last path segment, so a redirect to an unrelated page can pass; a one-segment link may land on a site root. A timeout, a 5xx or a 429 on an image is a warning, not a failure.
+- A front-door link check (`scripts/front-door-links.mjs`) in its own workflow. It fetches every outside link in the five front doors, except one to `developers.cloudflare.com`, which is left to a person, and fails on a link that no longer answers at the page it names. A redirect passes when its final address contains the link's last path segment, so a redirect to an unrelated page can pass; a one-segment link may land on a site root. A timeout, a 5xx or a 429 on an image is a warning, not a failure.
 - A relative-link and anchor check (`scripts/link-check.mjs`) in its own workflow. It reads the inline links of the repository's Markdown files and fails on a link to a file or heading that is not there; reference-style links, raw HTML links and autolinks are not read. A fragment is checked only in a Markdown target: a fragment on any other file is not checked.
+- A pull request that changes a file under `.github/`, `.githooks/` or `scripts/` gets the label `touches checks` from a new workflow (`gate-files-label.yml`), so a reader sees that a file of the checks moved. The label blocks nothing. The workflow runs on `pull_request`; for a pull request from a fork GitHub gives a read-only token, so where a label is due there it is not set, and the job fails and says so.
 
 ## [npm 0.0.2] - 2026-11-03
 
