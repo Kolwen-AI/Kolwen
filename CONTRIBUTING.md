@@ -169,13 +169,14 @@ to the tag, and the `tag` input names it. The gate binds the run before checkout
 ref `refs/tags/<tag>`, whose commit is the verified tag commit, and whose tag object carries that tag's name. A run
 started from a branch is refused by that check. A branch whose copy of the workflow file was edited is a second
 case: the `npm` environment's deployment rule allows only tags matching `npm-v*`, so the job, which uses that
-environment, is not allowed to deploy from a branch (the rule is set up before the first tag, as above).
+environment, is not allowed to deploy from a branch (the rule is described below).
 
-Two settings are made before the first tag. On npmjs.com, the package's trusted publisher names this workflow
+Two settings stand behind the tag. On npmjs.com, the package's trusted publisher names this workflow
 file and the `npm` environment, and its "Allowed actions" allow direct publishing: npm's page says "npm stage
 publish is always allowed. Choose whether this trusted publisher can also publish directly with npm publish".
-Before the first tag, create the GitHub environment `npm` with the maintainer as required reviewer and a
-deployment rule allowing only tags matching `npm-v*` (no branches). npm's trusted-publishers page says: "The filename of your workflow (e.g., `publish.yml`)", and
+The GitHub environment `npm` is set: the maintainer is its required reviewer, its deployment rule allows only
+tags matching `npm-v*` (no branches), and administrators cannot bypass the rules (read on GitHub, 25 December 2026).
+npm's trusted-publishers page says: "The filename of your workflow (e.g., `publish.yml`)", and
 "The workflow file must exist in `.github/workflows/` in your repository"; for the environment, "If using
 GitHub environments for deployment protection". The package's `repository.url` field must match the repository:
 "your package's `repository.url` field in `package.json` must exactly match your GitHub repository." Runs are
