@@ -223,3 +223,52 @@ test('a failed recovery send, then writes failing: a new outage is not mailed th
   assert.ok(rec.probes.every(p => p.ok), 'the stored checks all pass');
   assert.equal(rec.notified, 'failing', 'the stored record says the owner was told of a failure');
 });
+
+// The next tests hold the lines a wrong edit could change unseen: where a page is asked, what counts as passing, what a mail and a log line may say.
+test('each page is asked at its own address on https://kolwen.com, a redirect is not followed, and the wait is ten seconds at most', async () => {
+  const asked = [], waits = [], real = AbortSignal.timeout;
+  AbortSignal.timeout = ms => { waits.push(ms); return real.call(AbortSignal, ms); };
+  try { await monitor({}, { fetchImpl: async (url, init) => { asked.push([url, init.redirect]); return new Response('x', { headers: HTML }); } }); }
+  finally { AbortSignal.timeout = real; }
+  assert.deepEqual(asked, PATHS.map(path => ['https://kolwen.com' + path, 'manual']));
+  assert.equal(waits.length, PATHS.length, 'one limit for each page');
+  assert.ok(waits.every(ms => ms > 0 && ms <= 10_000), 'the limits, in ms: ' + waits.join(' '));
+});
+
+test('only a 200 with text/html passes: a redirect, a refusal and a page of another type fail, and the one mail names each with its reason', async () => {
+  const box = mailbox();
+  const answers = {
+    '/pricing': new Response(null, { status: 302, headers: { ...HTML, location: 'https://example.com/' } }),
+    '/terms': new Response('x', { status: 403, headers: HTML }),
+    '/privacy': new Response('x', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } }),
+    '/refund': new Response('x', { status: 200, headers: { 'content-type': 'text/html-sandboxed' } }),
+  };
+  const out = await monitor({ ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: box.EMAIL }, { fetchImpl: stubFetch(answers) });
+  assert.deepEqual(out.results.filter(r => !r.ok).map(r => r.path).sort(), Object.keys(answers).sort());
+  assert.equal(box.sent.length, 1);
+  assert.equal(box.sent[0].from, 'info@kolwen.com', 'the sender is the address the binding allows');
+  assert.equal(box.sent[0].subject, `Kolwen: 4 of ${PATHS.length} page checks failed`);
+  const lines = box.sent[0].text.split('\n').filter(l => l.startsWith('/')).map(l => l.replace(/, \d+ ms/, ''));
+  assert.deepEqual(lines, ['/pricing: HTTP 302', '/terms: HTTP 403', '/privacy: HTTP 200, content type not text/html', '/refund: HTTP 200, content type not text/html']);
+});
+
+test('a page that gives no answer is named by the class of the failure, in the result, the log and the mail, and never by the error message', async () => {
+  const box = mailbox();
+  const late = Object.assign(new Error('late ' + SECRET), { name: 'TimeoutError' });
+  let out;
+  const { logs, errors } = await captureBoth(async () => {
+    out = await monitor({ ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: box.EMAIL }, { fetchImpl: stubFetch({ '/pricing': late, '/terms': new Error('refused ' + SECRET) }) });
+  });
+  assert.deepEqual(out.results.filter(r => !r.ok).map(r => [r.path, r.error]), [['/pricing', 'timeout'], ['/terms', 'network error']]);
+  assert.match(box.sent[0].text, /^\/pricing: timeout, \d+ ms/m);
+  assert.match(box.sent[0].text, /^\/terms: network error, \d+ ms/m);
+  assert.doesNotMatch(box.sent[0].text + logs.join('\n') + errors.join('\n'), new RegExp(SECRET));
+});
+
+test('a run lets go of every answer body without reading it, and with no store and no address bound it logs nothing at error level', async () => {
+  let let_go = 0, read = 0;
+  const body = () => new ReadableStream({ pull() { read++; }, cancel() { let_go++; } }, { highWaterMark: 0 });
+  const { errors } = await captureBoth(async () => { await monitor({}, { fetchImpl: async () => new Response(body(), { headers: HTML }) }); });
+  assert.deepEqual([let_go, read], [PATHS.length, 0], 'bodies let go, bodies read');
+  assert.deepEqual(errors, []);
+});

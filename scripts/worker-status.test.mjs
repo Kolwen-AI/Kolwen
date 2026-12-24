@@ -23,7 +23,7 @@ const kv = () => {
   };
 };
 const results = (failing = []) => ['/', '/pricing', '/terms', '/privacy', '/refund', '/changelog'].map(path => (
-  failing.includes(path) ? { path, status: 503, ms: 4, ok: false } : { path, status: 200, ms: 3, ok: true }));
+  failing.includes(path) ? { path, status: 503, ms: 4, typeOk: false, ok: false, error: 'timeout' } : { path, status: 200, ms: 3, typeOk: true, ok: true }));
 const form = email => new Request('https://kolwen.com/subscribe', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ email }) });
 
 test('the stored state holds the time and, per probe, only path, status, time and ok', () => {
@@ -194,4 +194,78 @@ test('an address over 254 characters is refused, and one of exactly 254 with the
   assert.equal(emailShape(fits), true);
   assert.equal(emailShape(fits + 'x'), false, '255 characters');
   assert.equal(emailShape('a@' + 'b'.repeat(300) + '.com'), false, 'far over the limit, and still refused without a scan');
+});
+
+// The next tests hold the guards a wrong edit could loosen unseen: the record, the switch, the cap, the token, and an answer that comes only after the store has done its work.
+test('a stored record that does not parse stops neither /status.json nor a run: the page says that no result is stored, and the run stores a new record', async () => {
+  const store = kv(); store.m.set('state', '{"checked":');
+  const res = await worker.fetch(new Request('https://kolwen.com/status.json'), { STATUS: store }).catch(e => e);
+  assert.equal(res.status, 200, 'answered, not thrown: ' + res);
+  assert.equal((await res.json()).checked, null);
+  await assert.doesNotReject(monitor({ STATUS: store }, { fetchImpl: fetchWith() }));
+  assert.equal(typeof JSON.parse(store.m.get('state')).checked, 'string');
+});
+
+test('/status.json gives its record to GET and HEAD only: any other method still gets an answer, and never the record', async () => {
+  const store = kv(), env = { STATUS: store, ASSETS: { fetch: async () => new Response('from assets', { status: 405 }) } };
+  await monitor({ STATUS: store }, { fetchImpl: fetchWith() });
+  for (const method of ['POST', 'PUT', 'DELETE']) {
+    const res = await worker.fetch(new Request('https://kolwen.com/status.json', { method }), env);
+    assert.ok(res instanceof Response, method + ' gets an answer');
+    assert.doesNotMatch(await res.text(), /probes/, method + ' does not get the record');
+  }
+});
+
+test('/subscribe is on only when SUBSCRIBE is exactly "on" and a store is bound: unset, another word, or no store answers 404 and stores nothing', async () => {
+  for (const SUBSCRIBE of [undefined, '', 'ON', 'true', '1', 'yes']) {
+    const subs = kv();
+    const res = await handleSubscription(form('reader@example.com'), { SUBSCRIBE, SUBSCRIBERS: subs });
+    assert.equal(res.status, 404, 'SUBSCRIBE is ' + JSON.stringify(SUBSCRIBE));
+    assert.equal(subs.ops.length, 0);
+  }
+  const bare = await handleSubscription(form('reader@example.com'), { SUBSCRIBE: 'on' }).catch(e => e);
+  assert.equal(bare.status, 404, 'no store bound: answered, not thrown: ' + bare);
+});
+
+test('/subscribe reads a body of exactly 4096 bytes, sent whole or in pieces, and refuses one of 4097', async () => {
+  const type = { 'content-type': 'application/x-www-form-urlencoded' };
+  const bodyOf = size => { const start = 'email=reader%40example.com&pad='; return start + 'x'.repeat(size - start.length); };
+  const pieces = (body, size) => new ReadableStream({ start(c) { const b = new TextEncoder().encode(body); for (let i = 0; i < b.length; i += size) c.enqueue(b.slice(i, i + size)); c.close(); } });
+  for (const [size, status] of [[4096, 200], [4097, 413]]) {
+    for (const [how, body] of [['whole', bodyOf(size)], ['in pieces of 10 bytes', pieces(bodyOf(size), 10)]]) {
+      const subs = kv();
+      const res = await handleSubscription(new Request('https://kolwen.com/subscribe', { method: 'POST', headers: type, body, duplex: 'half' }), { SUBSCRIBE: 'on', SUBSCRIBERS: subs });
+      assert.equal(res.status, status, `${size} bytes, ${how}`);
+      assert.deepEqual([...subs.m.values()].map(v => JSON.parse(v).email), status === 200 ? ['reader@example.com'] : [], `${size} bytes, ${how}: what is stored`);
+    }
+  }
+});
+
+test('/subscribe answers 400 to a body that is not a form, and does not throw', async () => {
+  const subs = kv();
+  const res = await handleSubscription(new Request('https://kolwen.com/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"email":"reader@example.com"}' }), { SUBSCRIBE: 'on', SUBSCRIBERS: subs }).catch(e => e);
+  assert.equal(res.status, 400, 'answered, not thrown: ' + res);
+  assert.equal(subs.ops.length, 0);
+});
+
+test('each subscriber gets a token of their own, and only DELETE with exactly that token removes a record', async () => {
+  const subs = kv(), env = { SUBSCRIBE: 'on', SUBSCRIBERS: subs };
+  for (let i = 0; i < 20; i++) await handleSubscription(form(`reader${i}@example.com`), env);
+  assert.equal(subs.m.size, 20, 'twenty people, twenty records');
+  const token = [...subs.m.keys()][0], ask = (method, t) => handleSubscription(new Request('https://kolwen.com/subscribe?token=' + encodeURIComponent(t), { method }), env);
+  assert.equal((await ask('GET', token)).status, 404, 'a link that is only opened removes nothing');
+  for (const near of [token + '0', '0' + token, token + ' ', token.slice(1), token.toUpperCase() + 'G']) assert.equal((await ask('DELETE', near)).status, 400, JSON.stringify(near));
+  assert.equal(subs.m.size, 20);
+  assert.equal(subs.ops.filter(([op]) => op === 'delete').length, 0, 'the store was never asked to delete');
+  assert.equal((await ask('DELETE', token)).status, 200);
+  assert.deepEqual([subs.m.size, subs.m.has(token)], [19, false]);
+});
+
+test('/subscribe answers only after the store has done its work: "subscribed" after the write, "removed" after the removal', async () => {
+  const done = [], slow = op => async () => { await new Promise(r => setTimeout(r, 20)); done.push(op); };
+  const env = { SUBSCRIBE: 'on', SUBSCRIBERS: { put: slow('put'), delete: slow('delete') } };
+  assert.equal((await handleSubscription(form('reader@example.com'), env)).status, 200);
+  assert.deepEqual(done, ['put']);
+  assert.equal((await handleSubscription(new Request('https://kolwen.com/subscribe?token=' + 'a'.repeat(48), { method: 'DELETE' }), env)).status, 200);
+  assert.deepEqual(done, ['put', 'delete']);
 });

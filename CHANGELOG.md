@@ -282,6 +282,7 @@ the pointer to it.
 
 ### Added
 
+- Tests hold what the status monitor checks, mails and logs, and the guards of the closed `/subscribe` route. No line of the Worker changes.
 - The status page links the written notices of SEV-1 and SEV-2 incidents.
 - CI checks that every built page is valid HTML: the `html-valid` job runs html-validate over `web/**/*.html` on Node 24, and `all-green` gates it.
 - The rendered check measures every image at 320 px and fails an image that is wider than the page's content box at that width, so an image stays within the page width.
