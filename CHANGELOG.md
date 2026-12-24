@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The trust page names the three providers chosen but not yet in use: Supabase for sign-in and the database, Paddle as merchant of record, and Resend for the service's e-mail. None holds a customer's data yet. The subprocessor page names Microsoft 365 as the holder of the mail sent to Kolwen's addresses, with its agreement.
 - The cards and the incident plan now name health, ID, card and financial account details, and a login with its password, typed into a chat as something that can trigger a notice; a card or account number can trigger one even without its code. Card 8 leaves a blank for the channel, written by hand on the printed copy.
 
 - The cards now set in bold the few words that must not be missed: what must not be done, the time limits, and the order that matters, in the same places in English and Thai; no English instruction changed. In Thai, where the cards said "not yet" they now say plainly "do not": destroy evidence, restore over anything, put anything back. Card 2 says to put the last good version back only after the step before it, and the line on logins names an e-mail address beside a user name.
