@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The subprocessors page says why GitHub is not in it, says that it covers the service, the website and the mailboxes, and puts the visit counter with what Cloudflare does for Kolwen, saying that how long its data is kept is not stated, and says that mail is also read with AI tools from Anthropic, for which it has no row yet.
 - The daily deploy check names a cookie set by any file, redirect or 404 page it reads, and the security.txt expiry is watched in the daily run: a date less than 30 days away is reported, and it does not stop a pull request.
 - The trust page names the three providers chosen but not yet in use: Supabase for sign-in and the database, Paddle as merchant of record, and Resend for the service's e-mail. None holds a customer's data yet. The subprocessor page names Microsoft 365 as the holder of the mail sent to Kolwen's addresses, with its agreement.
 - The cards and the incident plan now name health, ID, card and financial account details, and a login with its password, typed into a chat as something that can trigger a notice; a card or account number can trigger one even without its code. Card 8 leaves a blank for the channel, written by hand on the printed copy.
@@ -245,6 +246,7 @@ the pointer to it.
 - The draft Terms and the pricing page now say how long bought and promotional credit lasts, and the refund page says it for promotional credit. The draft Terms also say in which order credit is used, and what the buyer of a yearly plan gets back where a law gives it. All of it is pending legal review.
 - The incident plan now asks first when an incident was noticed, and names the page or command for each first act; nine one-page cards put those first steps on paper, in English and Thai. All of it is a draft for counsel, and no drill has run.
 - The draft Terms reword their passage on yearly plans in British Columbia; it is held pending legal review. The privacy notice names Microsoft 365 as the service that holds mail sent to Kolwen, and gains a passage, pending legal review, on evidence kept during an incident or a claim.
+- The subprocessors page and the trust page say what Cloudflare's terms of 15 January 2027 let it do with traffic and logs. The privacy notice gains the same passage, pending legal review.
 - The contributing guide says which tags reach the `pypi` environment: only a `py-v*` tag, approved by the maintainer, and that Kolwen now publishes no pre-release of a package.
 - The incident plan says no offline copy exists yet, names the revert on `main` after a rollback and the deletion of the Worker's schedule with its addresses, and says what the incident register holds.
 - The mail policy's `mx` line named Cloudflare's mail servers, but the domain's MX record names Microsoft 365, which receives kolwen.com's mail; the policy now names the Microsoft 365 server the record names, and the documents say so. The policy stays in `testing`, and reports made on the earlier policy say nothing for `enforce`. `scripts/address-check.mjs` still asks about Email Routing rules and now says that its answer does not show whether an address receives mail.

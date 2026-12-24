@@ -25,6 +25,8 @@ A change reaches the public site through a fixed path, every step of which is ma
 scanning and push protection stay the other wall. **Nothing enforces that a clone runs that command** —
 stated because it is the honest limit of the control.
 
+**Providers:** a provider that will touch a person's data on the service, the website or the mailboxes gets its row on the subprocessors page, in English and in Thai (`web-src/`), and in `docs/TRUST.md` section 4, in the same change that adds it.
+
 **Mail-policy settings:** moving kolwen.com's MTA-STS policy from `testing` to `enforce` is the owner's decision on the evidence named in `inventory.md`, never a seat's. It takes a new policy id and `max_age`, and the four tests run again. A change of the domain's MX record changes the policy's `mx` line in the same unit; a test holds the two against a stated host, and the owner gives the policy a new id. **Recorded change, 2026-12-25:** on the owner's decision, the policy id in the DNS record went from `20261120T000000` to `20261225T000000`, so that senders fetch the policy whose `mx` line was corrected on 2026-12-24; the policy's text did not change with the id, and it stays in `testing`.
 
 ## Planned
