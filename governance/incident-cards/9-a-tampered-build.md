@@ -3,7 +3,7 @@
 ## When did you notice?
 ### A. It is happening now
 1. Write down the time, the version and the channel. Keep one copy of the bad build and its fingerprint.
-2. Pull it. PyPI: the project's Releases page > Options > Delete (it **cannot be undone**; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"` (a warning only: it can still be installed). If it is the site: Cloudflare: the Worker > Settings > Builds > Disconnect, then Domains & Routes (write down every address first), and delete the Worker's Cron Trigger: it runs every 15 minutes without an address, and the next good deploy puts it back. Put **NOTHING** back until the way in is closed; then the last good version first, and only then every address you wrote down.
+2. Pull it. PyPI: the project's Releases page > Options > Delete (it **cannot be undone**; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"` (only a warning: it still installs). If it is the site: Cloudflare: the Worker > Settings > Builds > Disconnect, then Domains & Routes: delete each (write all down first), and the Cron Trigger. Put **NOTHING** back until the way in is closed; then the last good version first, then every address you wrote down.
 3. Freeze publishing on every path: stop the workflows (GitHub: repository Settings > Actions > General > Actions permissions), disconnect the site's builds (Cloudflare: the Worker > Settings > Builds > Disconnect), and remove the trusted publisher (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher).
 4. Replace every credential the pipeline held, from a trusted computer.
 5. Tell users which versions. Uninstalling may not be enough.
@@ -43,7 +43,7 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลา เวอร์ชัน และช่องทาง เก็บสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลง และลายนิ้วมือของมัน
-2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (**กู้คืนไม่ได้** คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes (จดที่อยู่ทุกรายการไว้ก่อน) และลบ Cron Trigger ของ Worker: มันทำงานทุก 15 นาทีโดยไม่มีที่อยู่ การ deploy ที่ดีครั้งถัดไปจะใส่กลับคืน **ห้าม**คืนอะไรกลับจนกว่าจะปิดทางเข้าแล้ว จากนั้นคืนเวอร์ชันดีล่าสุดก่อน แล้วจึงใส่ที่อยู่ที่จดไว้กลับคืนให้ครบ
+2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (**กู้คืนไม่ได้** คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes (จดที่อยู่ทุกรายการไว้ก่อน) และลบ Cron Trigger ของ Worker **ห้าม**คืนอะไรกลับจนกว่าจะปิดทางเข้าแล้ว จากนั้นคืนเวอร์ชันดีล่าสุดก่อน แล้วจึงใส่ที่อยู่ที่จดไว้กลับคืนให้ครบ
 3. หยุดการเผยแพร่ทุกทาง: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) ตัดการเชื่อมต่อบิลด์ของเว็บไซต์ (Cloudflare: the Worker > Settings > Builds > Disconnect) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
 4. เปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากคอมพิวเตอร์ที่ไว้ใจได้
 5. บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ

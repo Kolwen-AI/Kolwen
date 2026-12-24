@@ -46,7 +46,7 @@
 2. เปลี่ยนหรือลบกุญแจ GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll ปิดส่วนที่ยังก่อความเสียหายอยู่ ถ้าเป็นเว็บไซต์ ให้จดที่อยู่ทุกรายการก่อน แล้วจึงถอดออก (Cloudflare: the Worker > Settings > Domains & Routes)
 3. จดคอมมิตที่นำขึ้นใช้งานอยู่ ถ้าการนำขึ้นที่ผิดพลาดไม่ใช่ของเรา ไปการ์ดที่ 9
 4. ตัดการเข้าถึงได้ แต่**ห้าม**ลบหลักฐาน เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive) ถ้าอีเมลที่เราส่งถูกแตะต้อง แจ้งผู้ให้บริการส่งอีเมลตอนนี้
-5. **หลังจากนั้นเท่านั้น** จึงคืนเวอร์ชันดีล่าสุด: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback หรือ `wrangler rollback` แล้วย้อนคอมมิตที่ผิดบน `main` (`git revert <commit>` ผ่าน pull request) มิฉะนั้นการผสานครั้งต่อไปจะนำเวอร์ชันที่ผิดขึ้นอีก ใส่ที่อยู่ที่ถอดออกกลับคืนให้ครบ
+5. **หลังจากนั้นเท่านั้น** จึงคืนเวอร์ชันดีล่าสุด: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback หรือ `wrangler rollback` แล้วย้อน commit ที่ผิดบน `main` (`git revert <commit>` ผ่าน pull request) มิฉะนั้น merge ครั้งถัดไปจะนำเวอร์ชันที่ผิดขึ้นอีก ใส่ที่อยู่ที่ถอดออกกลับคืนให้ครบ
 ### ข. เพิ่งจบไป
 1. เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive)
 2. จดคอมมิตที่นำขึ้นใช้งานและเวลา

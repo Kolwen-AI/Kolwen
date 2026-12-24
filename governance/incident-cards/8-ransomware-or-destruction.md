@@ -21,7 +21,7 @@ Channel (write it on the printed copy, never in this file): ____________________
 2. Check it is not still going on. Isolate the machine.
 3. Take the data as copied out until the logs show otherwise: card 2 as well.
 4. Work back to the first sign. Choose a backup from before it, and write down which backups are gone.
-5. Check that backup, then restore from it. No offline copy exists yet: if the chosen backup is not offline, check it against a commit known to be good from before the first sign before use.
+5. Check that backup against a commit known to be good from before the first sign, then restore from it. No offline copy exists yet.
 
 ## On every card
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
@@ -65,7 +65,7 @@ Channel (write it on the printed copy, never in this file): ____________________
 2. ตรวจว่าเหตุหยุดแล้วหรือยัง แยกเครื่องนั้นออก
 3. ถือว่าข้อมูลถูกคัดลอกออกไปแล้ว จนกว่าบันทึกจะแสดงว่าไม่ใช่: ทำการ์ดที่ 2 ด้วย
 4. ย้อนกลับไปหาสัญญาณแรก เลือกสำเนาสำรองจากก่อนหน้านั้น แล้วจดไว้ว่าสำเนาสำรองใดหายไปแล้ว
-5. ตรวจสำเนาสำรองนั้น แล้วจึงคืนค่าจากสำเนานั้น ตอนนี้ยังไม่มีสำเนานอกเครือข่าย หากสำเนาที่เลือกไม่ได้อยู่นอกเครือข่าย ให้ตรวจกับ commit ที่รู้ว่าดีจากก่อนสัญญาณแรก ก่อนใช้
+5. ตรวจสำเนาสำรองนั้นเทียบกับ commit ที่รู้ว่าดีจากก่อนสัญญาณแรก แล้วจึงคืนค่าจากสำเนานั้น ตอนนี้ยังไม่มีสำเนานอกเครือข่าย
 
 ## ทุกการ์ด
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
