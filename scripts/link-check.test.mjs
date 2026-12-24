@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -152,6 +152,72 @@ test('RED: every child process this test file spawns carries its own heap cap', 
   const spawns = src.split('\n').filter(l => /spawnSync\(process\.execPath/.test(l));
   assert.ok(spawns.length >= 2, 'the file spawns the CLI twice at least');
   for (const line of spawns) assert.match(line, /--max-old-space-size=\d+/, line.trim());
+});
+
+// An incident card is English, a --- line, then Thai; the non-empty lines of the two sides pair in order, and each pair holds the same number of bold
+// marks, at most 10 a side. The draft line and a label that opens a list item ("**Clock:**", "**Tell** (") are not marks.
+// Not held here: which word on a line is marked, and the capitals. Both are a reader's job.
+function cardMarkProblems(card, text) {
+  const lines = text.split(/\r?\n/);
+  const rule = lines.indexOf('---');
+  if (rule < 0 || rule !== lines.lastIndexOf('---')) return [`${card}:1: needs exactly one --- line between English and Thai`];
+  const rows = (from, to) => lines.slice(from, to).flatMap((l, i) => {
+    if (!l.trim()) return [];
+    const m = /^(\s*)(\d+\.|-) +(.*)$/.exec(l);
+    const kind = m ? (m[1] ? 'indented ' : '') + (m[2] === '-' ? 'dash' : 'number') : (/^#+/.exec(l)?.[0] ?? 'plain');
+    const body = (m ? m[3].replace(/^\*\*[^*]+(?::\*\*|\*\*(?= \())/, '') : l.replace(/^\*\*(Draft, |ฉบับร่าง )[^*]+\*\*/, '')).replace(/`[^`]*`/g, '');
+    return [{ line: from + i + 1, kind, marks: body.match(/\*\*.+?\*\*/g)?.length ?? 0 }];
+  });
+  const en = rows(0, rule), th = rows(rule + 1);
+  if (!en.length && !th.length) return [`${card}:1: no line to pair`];
+  const problems = [];
+  for (let i = 0; i < Math.max(en.length, th.length); i++) {
+    const e = en[i], t = th[i];
+    if (!e || !t || e.kind !== t.kind) { problems.push(`${card}:${(e ?? t).line}: this line has no pair on the other side`); break; }
+    if (e.marks !== t.marks) problems.push(`${card}:${e.line}: ${e.marks} bold marks in English, ${t.marks} in Thai (line ${t.line})`);
+  }
+  for (const [name, side] of [['English', en], ['Thai', th]]) {
+    let sum = 0;
+    const over = side.find(x => (sum += x.marks) > 10);
+    if (over) problems.push(`${card}:${over.line}: more than 10 bold marks in ${name}`);
+  }
+  return problems;
+}
+
+test('the nine incident cards carry the same number of bold marks on each line in English and Thai', t => {
+  const dir = join(ROOT, 'governance', 'incident-cards');
+  const read = f => readFileSync(join(dir, f), 'utf8');
+  const cards = readdirSync(dir).filter(f => f.endsWith('.md') && f !== 'README.md').sort();
+  assert.equal(cards.length, 9, 'nine cards: ' + cards.join(', '));
+  assert.deepEqual(cards.flatMap(f => cardMarkProblems(f, read(f))), []);
+
+  // The check fires: faults planted in memory on a real card. `add` puts `count` marks at the end of the nth list line of one side.
+  const card = cards[2];
+  const add = (text, side, nth, count) => {
+    let past = 0, seen = 0;
+    return text.split(/\r?\n/).map(l => {
+      if (l === '---') { past = 1; seen = 0; return l; }
+      return /^\s*(\d+\.|-) /.test(l) && past === side && seen++ === nth ? l + ' **x**'.repeat(count) : l;
+    }).join('\n');
+  };
+  const fires = (fault, text, expected) => {
+    const found = cardMarkProblems(card, text);
+    t.diagnostic(`planted, ${fault}: ${found.join(' | ')}`);
+    assert.equal(found.length, expected.length, fault + ': ' + found.join(' | '));
+    expected.forEach((re, i) => assert.match(found[i], re, fault));
+  };
+  const real = read(card), uneven = /:\d+: \d+ bold marks in English, \d+ in Thai \(line \d+\)$/;
+  fires('a mark on one side only', add(real, 0, 0, 1), [uneven]);
+  fires('a mark on another line of the other side', add(add(real, 0, 0, 1), 1, 1, 1), [uneven, uneven]);
+  fires('eleven marks a side', add(add(real, 0, 0, 11), 1, 0, 11), [/more than 10 bold marks in English$/, /more than 10 bold marks in Thai$/]);
+  let thai = false, done = false;
+  const bare = real.split(/\r?\n/).map(l => {
+    if (l === '---') thai = true;
+    if (!thai || done || !l.includes('**') || /^(\s*(\d+\.|-) |#|\*\*ฉบับร่าง )/.test(l)) return l;
+    done = true;
+    return l.replaceAll('**', '');
+  }).join('\n');
+  fires('a plain line loses its Thai mark', bare, [uneven]);
 });
 
 test('the CLI exits 1 and prints one FAIL line per broken link, and 0 on a clean tree', () => {
