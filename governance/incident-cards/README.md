@@ -2,7 +2,7 @@
 
 One page for the first steps of each kind of incident, read with `governance/incident-response.md`, whose Playbooks hold the full checklist.
 
-**Draft, not yet signed off by counsel. No drill has run yet.** Print the cards once, both sides: English on one side, Thai on the other, each language on one A4 page. Keep them with the offline copy of the plan. Print `governance/inventory.md` with it: card 1 asks for it.
+**Draft, not yet signed off by counsel. No drill has run yet.** Print the cards once, both sides: English on one side, Thai on the other, each language on one A4 page. Print them in 9 point type with 10 mm margins: at a browser's usual 12 point, a side runs on to a second page. Keep them with the offline copy of the plan. Print `governance/inventory.md` with it: card 1 asks for it.
 
 ## Which card?
 

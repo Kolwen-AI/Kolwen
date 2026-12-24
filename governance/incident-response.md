@@ -163,7 +163,7 @@ Clock 1 is run for every market Kolwen sells in. No market read so far gives les
 - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
 - Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the consumer reporting agencies.
 - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
-- Health, ID or card details typed into a chat can trigger a notice.
+- Health, ID, card or financial account details typed into a chat can trigger a notice.
 
 Not every state's law has been read. Preliminary, for counsel [to be confirmed with counsel before this plan is final].
 
@@ -425,7 +425,7 @@ Recovery starts when the incident lead says so, on stated criteria, and checks: 
 - **Information sharing.** Voluntary: Kolwen may share indicators with other providers or a sector body when it helps others; nothing is required today.
 - **Media.** Only the maintainer speaks; the holding line is A8(v).
 - **AI service output.** Harmful or leaking output from Kolwen's AI service is a reportable event, through the same channels as any report (OWASP Top 10 for LLM Applications 2025; NIST AI 600-1). (to check against ISO/IEC 27090 when bought)
-- **Out-of-band channel.** A channel plan for when the normal channels are down or watched: "a strategy for out of band communications should normal business communication channels be disrupted by the ransomware event" (NIST IR 8374 Rev. 1, June 2026). An offline copy of this plan is kept where the responder can reach it with the normal channels gone: "Ensure a hard copy of the plan and an offline version is available." (CISA #StopRansomware Guide, September 2023). Playbook 6 and queue scenario a3 already touch out-of-band channels. The nine incident cards are kept printed beside the offline copy of this plan.
+- **Out-of-band channel.** A channel plan for when the normal channels are down or watched: "a strategy for out of band communications should normal business communication channels be disrupted by the ransomware event" (NIST IR 8374 Rev. 1, June 2026). An offline copy of this plan is kept where the responder can reach it with the normal channels gone: "Ensure a hard copy of the plan and an offline version is available." (CISA #StopRansomware Guide, September 2023). Playbook 6 and queue scenario a3 already touch out-of-band channels. The nine incident cards are kept printed beside the offline copy of this plan. Card 8 leaves a blank for the channel, written by hand on the printed copy, never in this repository.
 
 ### A12. The plan against NIST SP 800-53 IR-8
 
@@ -488,6 +488,7 @@ Recovery starts when the incident lead says so, on stated criteria, and checks: 
 | Codecov, security update on its Bash Uploader | 15 April 2021 | <https://about.codecov.io/security-update/> |
 | CISA, alert on the supply chain compromise of the npm ecosystem | 23 September 2025 | <https://www.cisa.gov/news-events/alerts/2025/09/23/widespread-supply-chain-compromise-impacting-npm-ecosystem> |
 | Regulation (EU) 2024/2847 (Cyber Resilience Act) | Official Journal L, 20 November 2024; reporting obligations apply from 11 September 2026 | the Official Journal text (URL not yet recorded); the dates of application as the Commission's page gives them, <https://digital-strategy.ec.europa.eu/en/policies/cyber-resilience-act> |
+| Tennessee, Public Chapter No. 91 (2017), Senate Bill 547, amending Tenn. Code Ann. 47-18-2107 | passed 20 March 2017; amendments after 2017 not checked. It names an account, credit card or debit card number held with the person's name and with the code or password that opens the account, so such a detail can trigger a notice but does not always | <https://publications.tnsosfiles.com/acts/110/pub/pc0091.pdf> |
 
 International standards and guides come first; Thai law is the local layer on top. The Thai notice is quoted in the section where it applies; its text was read in the Gazette's own pages.
 

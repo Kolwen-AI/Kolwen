@@ -1,5 +1,8 @@
 # Card 8: Ransomware or destruction
 **Draft, not yet signed off by counsel.**
+
+Channel (write it on the printed copy, never in this file): ________________________
+
 ## When did you notice?
 ### A. It is happening now
 1. Take the machine off the network.
@@ -19,6 +22,7 @@
 3. Take the data as copied out until the logs show otherwise: card 2 as well.
 4. Work back to the first sign. Choose a backup from before it, and write down which backups are gone.
 5. Check that backup, then restore from it.
+
 ## On every card
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
@@ -32,7 +36,7 @@
   - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
   - Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the credit reporting agencies.
   - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
-  - Health, ID or card details typed into a chat can trigger a notice.
+  - Health, ID, card or financial account details typed into a chat can trigger a notice.
 - Unsure? Ask counsel; the clock keeps running while you wait.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 8; the register is plan A9.
 
@@ -40,6 +44,9 @@
 
 # การ์ดที่ 8: แรนซัมแวร์หรือการทำลาย
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
+
+ช่องทาง (เขียนลงบนฉบับที่พิมพ์แล้วเท่านั้น ห้ามเขียนในไฟล์นี้): ________________________
+
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ถอดเครื่องออกจากเครือข่าย
@@ -59,6 +66,7 @@
 3. ถือว่าข้อมูลถูกคัดลอกออกไปแล้ว จนกว่าบันทึกจะแสดงว่าไม่ใช่: ทำการ์ดที่ 2 ด้วย
 4. ย้อนกลับไปหาสัญญาณแรก เลือกสำเนาสำรองจากก่อนหน้านั้น แล้วจดไว้ว่าสำเนาสำรองใดหายไปแล้ว
 5. ตรวจสำเนาสำรองนั้น แล้วจึงคืนค่าจากสำเนานั้น
+
 ## ทุกการ์ด
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
@@ -72,6 +80,6 @@
   - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงานก่อนแจ้งผู้ได้รับผลกระทบ
   - มินนิโซตา: ภายใน 48 ชั่วโมงนับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
   - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
-  - ข้อมูลสุขภาพ เลขประจำตัว หรือเลขบัตรที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง
+  - ข้อมูลสุขภาพ เลขประจำตัวหรือข้อมูลเอกสารประจำตัว หรือข้อมูลบัตรชำระเงินหรือบัญชีการเงินที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
 - **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 8 ทะเบียนคือแผน A9
