@@ -90,11 +90,11 @@ test('run as a program with nothing to read, it ends 1 and never quietly', () =>
   assert.match(r.stdout, /gate-files-label failed/);
 });
 
-test('the workflow: pull_request_target on the base branch only, two permissions, pinned actions, no pull request text in a shell line', () => {
+test('the workflow: pull_request and no wider event, two permissions, pinned actions, no pull request text in a shell line', () => {
   const read = name => readFileSync(join(ROOT, '.github/workflows', name), 'utf8').replace(/\r\n/g, '\n');
   const code = read('gate-files-label.yml').split('\n').filter(l => !/^\s*#/.test(l)).join('\n');
-  assert.match(code, /^on:\n  pull_request_target:\n    branches: \[main\]\n    types: \[opened, synchronize, reopened\]\n\n/m, 'the one event');
-  assert.doesNotMatch(code, /\bref:|head\.|head_ref|\brepository:/, 'nothing of the pull request is checked out or read into a line');
+  assert.match(code, /^on:\n  pull_request:\n    branches: \[main\]\n    types: \[opened, synchronize, reopened\]\n\n/m, 'the one event');
+  assert.doesNotMatch(code, /\bref:|head\.|head_ref|\brepository:/, 'no other ref is checked out, and no branch name or head value is read into a line');
   const blocks = [...code.matchAll(/^( *)permissions:\n((?:\1 {2}.*\n)+)/gm)].map(m => m[2].trim().split('\n').map(l => l.trim()));
   assert.deepEqual(blocks, [['contents: read'], ['contents: read', 'pull-requests: write']]);
   assert.equal(code.match(/permissions:/g).length, 2);

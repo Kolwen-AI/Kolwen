@@ -1,5 +1,6 @@
 // Puts the label `touches checks` on a pull request that changes a file under .github/, .githooks/ or scripts/. The label tells a reviewer; it stops no merge.
-// .github/workflows/gate-files-label.yml runs it from the BASE branch. It reads file names through GitHub's REST API and runs nothing of the pull request.
+// .github/workflows/gate-files-label.yml runs it on pull_request. It reads file names through GitHub's REST API. For a pull request from a fork the token is
+// read-only, so the write is refused and the run ends 1.
 // Reads GITHUB_TOKEN, GITHUB_REPOSITORY and GITHUB_EVENT_PATH. Exit 0: labelled and read back, or nothing to label. Exit 1: anything it could not do or confirm.
 // It never takes a label away.
 import { readFileSync, realpathSync } from 'node:fs';

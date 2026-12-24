@@ -2,12 +2,11 @@ name: gate-files-label
 
 # Puts the label `touches checks` on a pull request that changes a file under .github/, .githooks/ or scripts/, so a reviewer sees that a file of the
 # checks moved. The label TELLS: it stops no merge, and no ruleset requires this job.
-# The event is pull_request_target, because on pull_request a pull request from a fork gets a read-only token and could not be labelled. The price of
-# this event is a token that can write while a stranger's pull request is open. So the job checks out the BASE branch only (the checkout action's
-# default on this event; no ref is named), leaves no token in .git/config, and never runs, or puts into a script line, any code, title, branch name or
-# file content of the pull request. The script reads file names through the API.
+# The event is pull_request, so the job runs the pull request's own copy of the script. Its token can write only where the pull request comes from this
+# repository. For a pull request from a fork GitHub gives a read-only token: the write is refused, the job ends 1 and says so, and it is never skipped.
+# The checkout leaves no token in .git/config, and no title, branch name or file content of the pull request is put into a script line.
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
 
@@ -25,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     # A finite clock sized to the worst case: up to 30 pages of files, one write and one read back, each under a 30 s deadline, is 16 minutes.
     timeout-minutes: 20
-    # The narrowest pair for this work: read the base branch's script, and set a label on a pull request.
+    # The narrowest pair for this work: read the script, and set a label on a pull request.
     permissions:
       contents: read
       pull-requests: write
