@@ -114,6 +114,8 @@ the pointer to it.
 
 - The cards and the incident plan now name health, ID, card and financial account details, and a login with its password, typed into a chat as something that can trigger a notice; a card or account number can trigger one even without its code. Card 8 leaves a blank for the channel, written by hand on the printed copy.
 
+- The cards now set in bold the few words that must not be missed: what must not be done, the time limits, and the order that matters, in the same places in English and Thai; no instruction changed.
+
 - The Terms, Refunds and Privacy pages, in English and Thai, show the date their text last changed, beside the title, and a link to the earlier versions of each page's own built file in the public repository, one per language. The date is the page's `lastmod` in the sitemap record, written by the build; nothing types it by hand.
 - The subprocessors page says that under Cloudflare's terms and Privacy Policy effective 15 January 2027, Cloudflare treats the network data it derives from traffic as its own and is its independent controller.
 - The legal page names the repository that holds the site's source.

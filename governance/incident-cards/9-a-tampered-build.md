@@ -3,7 +3,7 @@
 ## When did you notice?
 ### A. It is happening now
 1. Write down the time, the version and the channel. Keep one copy of the bad build and its fingerprint.
-2. Pull it. PyPI: the project's Releases page > Options > Delete (it cannot be undone; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"` (a warning only: it can still be installed). If it is the site: Cloudflare: the Worker > Settings > Builds > Disconnect, then Domains & Routes (write down every address first). Put nothing back until the way in is closed; then the last good version first, and only then every address you wrote down.
+2. Pull it. PyPI: the project's Releases page > Options > Delete (it **cannot be undone**; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"` (a warning only: it can still be installed). If it is the site: Cloudflare: the Worker > Settings > Builds > Disconnect, then Domains & Routes (write down every address first). Put nothing back until the way in is closed; then the last good version first, and only then every address you wrote down.
 3. Freeze publishing on every path: stop the workflows (GitHub: repository Settings > Actions > General > Actions permissions), disconnect the site's builds (Cloudflare: the Worker > Settings > Builds > Disconnect), and remove the trusted publisher (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher).
 4. Replace every credential the pipeline held, from a trusted computer.
 5. Tell users which versions. Uninstalling may not be enough.
@@ -22,15 +22,15 @@
 ## On every card
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
-  1. The Thai data protection Office, without delay, within 72 hours, unless there is no risk to people (write why).
+  1. The Thai data protection Office, without delay, within **72 hours**, unless there is no risk to people (write why).
   2. The people affected, without delay, if the risk is high.
-  3. The customer, without delay, within 48 hours of first knowing (all of it within 72), if the data is a customer's that we process.
+  3. The customer, without delay, within **48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
   4. The provider whose system or key is involved.
 - **US (if anyone affected lives there):** call counsel on day one; every other state has its own rules.
-  - Tell the people affected within 30 days of finding the breach. For New York, count from the day of the breach for now.
-  - Vermont: tell the attorney general within 14 business days, or sooner if the people affected are told sooner.
-  - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
-  - Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the credit reporting agencies.
+  - Tell the people affected within **30 days** of finding the breach. For New York, count from the day of the breach for now.
+  - Vermont: tell the attorney general within **14 business days**, or sooner if the people affected are told sooner.
+  - Maryland (attorney general) and New Jersey (State Police): tell them **before** the people affected.
+  - Minnesota: within **48 hours** of discovering that more than 500 people must be told, tell the credit reporting agencies.
   - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
   - Health, ID, card or financial account details, or a login with its password, typed into a chat can trigger a notice. A card or account number can, even without its code.
 - Unsure? Ask counsel; the clock keeps running while you wait.
@@ -43,7 +43,7 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลา เวอร์ชัน และช่องทาง เก็บสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลง และลายนิ้วมือของมัน
-2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (กู้คืนไม่ได้ คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes (จดที่อยู่ทุกรายการไว้ก่อน) ยังไม่คืนอะไรกลับจนกว่าจะปิดทางเข้าแล้ว จากนั้นคืนเวอร์ชันดีล่าสุดก่อน แล้วจึงใส่ที่อยู่ที่จดไว้กลับคืนให้ครบ
+2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (**กู้คืนไม่ได้** คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes (จดที่อยู่ทุกรายการไว้ก่อน) ยังไม่คืนอะไรกลับจนกว่าจะปิดทางเข้าแล้ว จากนั้นคืนเวอร์ชันดีล่าสุดก่อน แล้วจึงใส่ที่อยู่ที่จดไว้กลับคืนให้ครบ
 3. หยุดการเผยแพร่ทุกทาง: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) ตัดการเชื่อมต่อบิลด์ของเว็บไซต์ (Cloudflare: the Worker > Settings > Builds > Disconnect) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
 4. เปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากคอมพิวเตอร์ที่ไว้ใจได้
 5. บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ
@@ -62,15 +62,15 @@
 ## ทุกการ์ด
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
-  1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) โดยไม่ชักช้า ภายใน 72 ชั่วโมง เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
+  1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) โดยไม่ชักช้า ภายใน **72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
   2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
-  3. ลูกค้า โดยไม่ชักช้า ภายใน 48 ชั่วโมงนับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+  3. ลูกค้า โดยไม่ชักช้า ภายใน **48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
   4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - **สหรัฐฯ (ถ้ามีผู้ได้รับผลกระทบอาศัยอยู่ที่นั่น):** เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก รัฐอื่นทุกรัฐมีข้อกำหนดของตัวเอง
-  - แจ้งผู้ได้รับผลกระทบภายใน 30 วันนับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
-  - เวอร์มอนต์: แจ้งอัยการรัฐภายใน 14 วันทำการ หรือเร็วกว่านั้นถ้าแจ้งผู้ได้รับผลกระทบก่อน
-  - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงานก่อนแจ้งผู้ได้รับผลกระทบ
-  - มินนิโซตา: ภายใน 48 ชั่วโมงนับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
+  - แจ้งผู้ได้รับผลกระทบภายใน **30 วัน**นับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
+  - เวอร์มอนต์: แจ้งอัยการรัฐภายใน **14 วันทำการ** หรือเร็วกว่านั้นถ้าแจ้งผู้ได้รับผลกระทบก่อน
+  - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงาน**ก่อน**แจ้งผู้ได้รับผลกระทบ
+  - มินนิโซตา: ภายใน **48 ชั่วโมง**นับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
   - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
   - ข้อมูลสุขภาพ เลขประจำตัวหรือข้อมูลเอกสารประจำตัว ข้อมูลบัตรชำระเงินหรือบัญชีการเงิน หรือชื่อผู้ใช้กับรหัสผ่านที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง เลขบัตรชำระเงินหรือเลขบัญชี แม้ไม่มีรหัสประกอบ ก็อาจทำให้ต้องแจ้ง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ

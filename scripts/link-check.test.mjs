@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -152,6 +152,61 @@ test('RED: every child process this test file spawns carries its own heap cap', 
   const spawns = src.split('\n').filter(l => /spawnSync\(process\.execPath/.test(l));
   assert.ok(spawns.length >= 2, 'the file spawns the CLI twice at least');
   for (const line of spawns) assert.match(line, /--max-old-space-size=\d+/, line.trim());
+});
+
+// An incident card is English, a --- line, then Thai; list lines pair in order. A bold label that opens an item ("**Clock:**", "**Tell** (") is not a mark.
+function cardMarkProblems(card, text) {
+  const lines = text.split(/\r?\n/);
+  const rule = lines.indexOf('---');
+  if (rule < 0 || rule !== lines.lastIndexOf('---')) return [`${card}:1: needs exactly one --- line between English and Thai`];
+  const items = (from, to) => lines.slice(from, to).flatMap((l, i) => {
+    const m = /^(\s*)(\d+\.|-) +(.*)$/.exec(l);
+    if (!m) return [];
+    const body = m[3].replace(/`[^`]*`/g, '').replace(/^\*\*[^*]+(?::\*\*|\*\*(?= \())/, '');
+    return [{ line: from + i + 1, marker: (m[1] ? 'indented ' : '') + (m[2] === '-' ? 'dash' : 'number'), marks: body.match(/\*\*.+?\*\*/g)?.length ?? 0 }];
+  });
+  const en = items(0, rule), th = items(rule + 1);
+  if (!en.length && !th.length) return [`${card}:1: no list line to pair`];
+  const problems = [];
+  for (let i = 0; i < Math.max(en.length, th.length); i++) {
+    const e = en[i], t = th[i];
+    if (!e || !t || e.marker !== t.marker) { problems.push(`${card}:${(e ?? t).line}: this list line has no pair on the other side`); break; }
+    if (e.marks !== t.marks) problems.push(`${card}:${e.line}: ${e.marks} bold marks in English, ${t.marks} in Thai (line ${t.line})`);
+  }
+  for (const [name, side] of [['English', en], ['Thai', th]]) {
+    let sum = 0;
+    const over = side.find(x => (sum += x.marks) > 12);
+    if (over) problems.push(`${card}:${over.line}: more than 12 bold marks in ${name}`);
+  }
+  return problems;
+}
+
+test('the nine incident cards carry their bold marks in the same places in English and Thai', t => {
+  const dir = join(ROOT, 'governance', 'incident-cards');
+  const read = f => readFileSync(join(dir, f), 'utf8');
+  const cards = readdirSync(dir).filter(f => f.endsWith('.md') && f !== 'README.md').sort();
+  assert.equal(cards.length, 9, 'nine cards: ' + cards.join(', '));
+  assert.deepEqual(cards.flatMap(f => cardMarkProblems(f, read(f))), []);
+
+  // The check fires: faults planted in memory on a real card. `add` puts `count` marks at the end of the nth list line of one side.
+  const card = cards[2];
+  const add = (text, side, nth, count) => {
+    let past = 0, seen = 0;
+    return text.split(/\r?\n/).map(l => {
+      if (l === '---') { past = 1; seen = 0; return l; }
+      return /^\s*(\d+\.|-) /.test(l) && past === side && seen++ === nth ? l + ' **x**'.repeat(count) : l;
+    }).join('\n');
+  };
+  const fires = (fault, text, expected) => {
+    const found = cardMarkProblems(card, text);
+    t.diagnostic(`planted, ${fault}: ${found.join(' | ')}`);
+    assert.equal(found.length, expected.length, fault + ': ' + found.join(' | '));
+    expected.forEach((re, i) => assert.match(found[i], re, fault));
+  };
+  const real = read(card), uneven = /:\d+: \d+ bold marks in English, \d+ in Thai \(line \d+\)$/;
+  fires('a mark on one side only', add(real, 0, 0, 1), [uneven]);
+  fires('a mark on another line of the other side', add(add(real, 0, 0, 1), 1, 1, 1), [uneven, uneven]);
+  fires('thirteen marks a side', add(add(real, 0, 0, 13), 1, 0, 13), [/more than 12 bold marks in English$/, /more than 12 bold marks in Thai$/]);
 });
 
 test('the CLI exits 1 and prints one FAIL line per broken link, and 0 on a clean tree', () => {
