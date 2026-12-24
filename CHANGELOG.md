@@ -524,7 +524,7 @@ the pointer to it.
 - The contributor spine: contributing guide, code of conduct, this changelog, issue templates.
 - `THREAT_MODEL.md` says what the repository is, what it protects, and what a scanner finding about it covers.
 - A markdownlint configuration (`.markdownlint.json`) from the published-code canon, so the Markdown lint reads the same rules as the sibling repositories.
-- A front-door link check (`scripts/front-door-links.mjs`) in its own workflow. It fetches every outside link in the five front doors and fails on a link that no longer answers at the page it names. A redirect passes when its final address contains the link's last path segment, so a redirect to an unrelated page can pass; a one-segment link may land on a site root. A timeout, a 5xx or a 429 on an image is a warning, not a failure.
+- A front-door link check (`scripts/front-door-links.mjs`) in its own workflow. It fetches every outside link in the five front doors, except one to `developers.cloudflare.com`, which is left to a person, and fails on a link that no longer answers at the page it names. A redirect passes when its final address contains the link's last path segment, so a redirect to an unrelated page can pass; a one-segment link may land on a site root. A timeout, a 5xx or a 429 on an image is a warning, not a failure.
 - A relative-link and anchor check (`scripts/link-check.mjs`) in its own workflow. It reads the inline links of the repository's Markdown files and fails on a link to a file or heading that is not there; reference-style links, raw HTML links and autolinks are not read. A fragment is checked only in a Markdown target: a fragment on any other file is not checked.
 
 ## [npm 0.0.2] - 2026-11-03
