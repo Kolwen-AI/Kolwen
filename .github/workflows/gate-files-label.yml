@@ -1,0 +1,42 @@
+name: gate-files-label
+
+# Puts the label `touches checks` on a pull request that changes a file under .github/, .githooks/ or scripts/, so a reviewer sees that a file of the
+# checks moved. The label TELLS: it stops no merge, and no ruleset requires this job.
+# The event is pull_request, so the job runs the pull request's own copy of the script. Its token can write only where the pull request comes from this
+# repository. For a pull request from a fork GitHub gives a read-only token: where there is a label to set, the write is refused, the job ends 1 and says so, and it is never skipped.
+# The checkout leaves no token in .git/config, and no title, branch name or file content of the pull request is put into a script line.
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+# cancel-in-progress: TRUE -- the only write adds one label, and the newer run adds it again, so a superseded run leaves nothing half-done.
+concurrency:
+  group: gate-files-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate-files-label:
+    name: gate-files-label
+    runs-on: ubuntu-latest
+    # A finite clock sized to the worst case: up to 30 pages of files, one write and one read back, each under a 30 s deadline, is 16 minutes.
+    timeout-minutes: 20
+    # The narrowest pair for this work: read the script, and set a label on a pull request.
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Label a pull request that touches the checks
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/gate-files-label.mjs
