@@ -16,8 +16,8 @@
 ### C. We found it late
 1. Save the logs that are left. Write down which are gone.
 2. Take it as used against us: isolate it, then update.
-3. Replace every key it held.
-4. Check nobody is still in: sessions, tokens, deploys. If you find any, go to card 2.
+3. Check nobody is still in: sessions, tokens, deploys. If you find any, go to card 2.
+4. Replace every key it held.
 5. Read the logs back to the day the flaw became public.
 ## On every card
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
@@ -56,8 +56,8 @@
 ### ค. พบช้า
 1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
 2. ถือว่าถูกใช้โจมตีเราแล้ว แยกส่วนนั้นออก แล้วอัปเดต
-3. เปลี่ยนกุญแจทุกดอกที่ส่วนนั้นถืออยู่
-4. ตรวจว่าไม่มีใครยังอยู่ข้างใน: เซสชัน โทเค็น การนำขึ้นใช้งาน ถ้าพบ ไปการ์ดที่ 2
+3. ตรวจว่าไม่มีใครยังอยู่ข้างใน: เซสชัน โทเค็น การนำขึ้นใช้งาน ถ้าพบ ไปการ์ดที่ 2
+4. เปลี่ยนกุญแจทุกดอกที่ส่วนนั้นถืออยู่
 5. อ่านบันทึกย้อนกลับไปถึงวันที่ช่องโหว่เป็นที่รู้ทั่วไป
 ## ทุกการ์ด
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.

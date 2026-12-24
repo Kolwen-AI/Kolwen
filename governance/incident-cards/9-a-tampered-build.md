@@ -5,17 +5,17 @@
 1. Write down the time, the version and the channel. Keep one copy of the bad build and its fingerprint.
 2. Pull it. PyPI: the project's Releases page > Options > Delete (it **cannot be undone**; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"` (only a warning: it still installs). If it is the site: Cloudflare: the Worker > Settings > Builds > Disconnect, then Domains & Routes: delete each (write all down first), and the Cron Trigger. Put **NOTHING** back until the way in is closed; then the last good version first, then every address you wrote down.
 3. Freeze publishing on every path: stop the workflows (GitHub: repository Settings > Actions > General > Actions permissions), disconnect the site's builds (Cloudflare: the Worker > Settings > Builds > Disconnect), and remove the trusted publisher (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher).
-4. Replace every credential the pipeline held, from a trusted computer.
+4. End other sessions (card 2, step A1), then replace every credential the pipeline held, from a trusted computer.
 5. Tell users which versions. Uninstalling may not be enough.
 ### B. It is just over
 1. Save the logs and the bad build.
 2. Pull it, as in step A2. List the versions, the channels and the times.
 3. Freeze publishing until the way in is found and closed.
-4. Replace every credential the pipeline held, from a trusted computer.
+4. End other sessions (card 2, step A1), then replace every credential the pipeline held, from a trusted computer.
 5. Publish the fingerprints and what to look for. Tell users.
 ### C. We found it late
 1. Save the logs that are left, and one copy of each bad build with its fingerprint. Write down which logs are gone.
-2. Pull any bad version still up (step A2). Freeze publishing (step A3). Replace every credential the pipeline held (step A4).
+2. Pull any bad version still up (step A2). Freeze publishing (step A3). End other sessions and replace every credential the pipeline held (step A4).
 3. Check every version published since the first bad one, not only the last.
 4. Write down the time. Publish the bad versions' hashes.
 5. Tell users which versions. Uninstalling may not be enough.
@@ -45,17 +45,17 @@
 1. จดเวลา เวอร์ชัน และช่องทาง เก็บสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลง และลายนิ้วมือของมัน
 2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (**กู้คืนไม่ได้** คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes: ลบทุกที่อยู่ (จดให้ครบก่อน) และลบ Cron Trigger ของ Worker **ห้าม**คืนอะไรกลับจนกว่าจะปิดทางเข้าแล้ว จากนั้นคืนเวอร์ชันดีล่าสุดก่อน แล้วจึงใส่ที่อยู่ที่จดไว้กลับคืนให้ครบ
 3. หยุดการเผยแพร่ทุกทาง: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) ตัดการเชื่อมต่อบิลด์ของเว็บไซต์ (Cloudflare: the Worker > Settings > Builds > Disconnect) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
-4. เปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากคอมพิวเตอร์ที่ไว้ใจได้
+4. ยกเลิกเซสชันอื่น (การ์ดที่ 2 ข้อ ก.1) แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากคอมพิวเตอร์ที่ไว้ใจได้
 5. บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ
 ### ข. เพิ่งจบไป
 1. เก็บบันทึกและบิลด์ที่ถูกดัดแปลง
 2. ถอนออกตามข้อ ก.2 ลิสต์เวอร์ชัน ช่องทาง และเวลา
 3. หยุดการเผยแพร่จนกว่าจะพบและปิดทางเข้า
-4. เปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากคอมพิวเตอร์ที่ไว้ใจได้
+4. ยกเลิกเซสชันอื่น (การ์ดที่ 2 ข้อ ก.1) แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากคอมพิวเตอร์ที่ไว้ใจได้
 5. เผยแพร่ค่าลายนิ้วมือ และบอกผู้ใช้ว่าให้มองหาอะไร
 ### ค. พบช้า
 1. เก็บบันทึกที่ยังเหลืออยู่ และสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลงทุกตัวพร้อมลายนิ้วมือ แล้วจดไว้ว่าบันทึกส่วนไหนหายไปแล้ว
-2. ถอนเวอร์ชันที่ถูกดัดแปลงที่ยังเผยแพร่อยู่ (ข้อ ก.2) หยุดการเผยแพร่ (ข้อ ก.3) และเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ (ข้อ ก.4)
+2. ถอนเวอร์ชันที่ถูกดัดแปลงที่ยังเผยแพร่อยู่ (ข้อ ก.2) หยุดการเผยแพร่ (ข้อ ก.3) และยกเลิกเซสชันอื่น แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ (ข้อ ก.4)
 3. ตรวจทุกเวอร์ชันที่เผยแพร่ตั้งแต่เวอร์ชันที่ถูกดัดแปลงแรก ไม่ใช่เฉพาะเวอร์ชันล่าสุด
 4. จดเวลา และเผยแพร่ค่าแฮชของเวอร์ชันที่ถูกดัดแปลง
 5. บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ

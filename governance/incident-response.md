@@ -178,7 +178,7 @@ Each is a numbered checklist; in the register entry each step carries who did it
 
 - **(a) It is happening now.** Stop the harm first: cut the access, revoke the key, switch the part off. Do not destroy evidence.
 - **(b) It is just over, caught in time.** Save the logs before they roll away; then find who and what was touched.
-- **(c) It was found late.** Take the data or the key as used and replace the key; save the logs that are left and write down which are gone; then check that it is not still going on; work back to the start.
+- **(c) It was found late.** Take the data or the key as used, end the sessions, then replace the key; save the logs that are left and write down which are gone; then check that it is not still going on; work back to the start.
 - One exception to (b): a leaked key is revoked first in all three answers, because Playbook 3 does not wait to learn whether it was used.
 - Where a playbook below gives its own order for an answer, that order stands: Playbooks 4, 5, 7, 8 and 9 save first when found late, because stopping a job, isolating a machine, updating a component or pulling a build can lose the evidence.
 - In all three, clock 1 (A6) runs from the time Kolwen first knew (A3); for a provider's notice, the time the notice was read, or earlier if Kolwen already knew. Finding it late does not move that start and does not shorten what is owed; clock 5 is the late path.
@@ -242,7 +242,7 @@ By when it was noticed:
 **Playbook 2: Kolwen's own breach (a service, an account, a deploy).**
 1. Record the time of the first report and how it came (A11).
 2. Verify the facts (A3); if the facts are not yet clear, keep investigating and write down why.
-3. Contain: disable the affected component or account; revoke and rotate credentials; preserve logs and the deployed commit before changing anything.
+3. Contain: disable the affected component or account; end the sessions, then revoke and rotate credentials; preserve logs and the deployed commit before changing anything.
 4. If the breach touches mail Kolwen sends through an e-mail-sending provider (the sending credentials, the list of addresses, or the content of mail sent or queued), tell that provider at once through its security contact and ask it, as the case needs, to stop misuse of Kolwen's sending account, stop affected sends still queued, preserve its logs for the incident, and help contain exposed addresses or content; record the time Kolwen told it in the register (A9). Kolwen owes this step from its own duty to contain a breach across every provider that holds customer data (A1, A5), whatever that provider's own terms say.
 5. Declare the incident and start the clock sheet at the time Kolwen first knew (A3).
 6. Scope: which people, which records, which kinds of data (confidentiality, integrity, availability); look beyond the first target for the same activity elsewhere.
@@ -258,16 +258,16 @@ By when it was noticed:
 
 **Playbook 3: a leaked key or secret.**
 1. Treat any key that appeared in a public place, a log, a ticket or a message as compromised from the time it was exposed.
-2. Revoke it at its issuer at once, then replace it; do not wait to learn whether it was used.
+2. Revoke it at its issuer at once, end the sessions it could have opened, and only then make the new key; do not wait to learn whether it was used.
 3. Find what it could reach and read the provider's access log for use of it since the exposure; preserve the log.
 4. If personal data could have been read with it, this is Playbook 2 from step 2.
 5. Find how it leaked and remove that route; search the repository history and the deployed artifacts for the same secret.
 6. Record the key's name (never its value), the exposure and revocation times, and what the log showed.
 
 By when it was noticed:
-- (a) Steps 1 and 2 first, then end the sessions the key could have opened. Then steps 3 to 6.
-- (b) Steps 1 and 2 first, then save the issuer's log before it rolls away. Then steps 3 to 6.
-- (c) Steps 1 and 2 first, then save the logs that are left and write down which are gone; take the key as used from the day it was exposed: look for other keys, tokens or sessions made with it that still live, and find that day with `git log -S`. Then steps 3 to 6.
+- (a) Steps 1 and 2 first; where revoking already made a new key (Cloudflare's Roll), make another once the sessions are ended. Then steps 3 to 6.
+- (b) Steps 1 and 2 first, the sessions ended before the new key, then save the issuer's log before it rolls away. Then steps 3 to 6.
+- (c) Steps 1 and 2 first, the sessions ended before the new key, then save the logs that are left and write down which are gone; take the key as used from the day it was exposed: look for other keys, tokens or sessions made with it that still live, and find that day with `git log -S`. Then steps 3 to 6.
 
 **Playbook 4: data loss or unavailability.**
 1. Record the start time and what is unavailable.
@@ -310,9 +310,9 @@ By when it was noticed:
 6. Record it in the register even when nothing was lost.
 
 By when it was noticed:
-- (a) Step 1, then end the call or chat. Before step 4: if anything was run or a remote-control session was opened, close it and take the computer off the network. Then step 4, straight after: if a secret was shared, Playbook 3 at once, from another computer. Then steps 2, 3, 5 and 6.
-- (b) Step 1, then keep the message, the number and the time, and list everything said, opened, run or shared. Then steps 2 to 6.
-- (c) Step 1, then close what was run or opened and take the computer off the network first; then take what was shared as used (Playbook 3 at once, from another computer) and what was run as still there; save the logs that are left and write down which are gone; look for sessions and keys made since that day. Then steps 2 to 6.
+- (a) Step 1, then end the call or chat. Before step 4: if anything was run or opened, close it and take the computer off the network. Then step 4, straight after: if a secret was shared, Playbook 3 at once (from another computer, if anything was run or opened). Then steps 2, 3, 5 and 6.
+- (b) Step 1, then keep the message, the number and the time, and list everything said, opened, run or shared. If anything was run or opened, close it, take the computer off the network and do Playbook 3 from another computer. Then steps 2 to 6.
+- (c) Step 1, then, if anything was run or opened, close it and take the computer off the network first; then take what was shared as used (Playbook 3 at once, from another computer if anything was run or opened) and what was run as still there; save the logs that are left and write down which are gone; look for sessions and keys made since that day. Then steps 2 to 6.
 
 *Sources: Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" (May 2026).*
 
@@ -357,7 +357,7 @@ By when it was noticed:
 1. Write down the time it was found, how it was found, and which artifact, version and channel it is.
 2. Pull the build and stop the channel: remove the bad versions where the registry or store allows it, and take down the download or the deploy, after writing down every address it answered on. If it is the site, delete the Worker's Cron Trigger too (`triggers.crons` in `wrangler.jsonc`): it runs every 15 minutes whether or not an address answers. The addresses go back only when step 3 is done and the last good version is the one deployed.
 3. Freeze publishing on every path until the way in is found and closed; audit who and what could publish, and confirm that no other artifact was changed. Suspend or remove the registry's trusted-publisher record for the affected project (PyPI, and npm for `kolwen`) until the way in is found and closed; re-create it only after the publishing workflow has been reviewed. The PyPI and npm publish workflows use Trusted Publishing with no stored token (`SECURITY.md`; `governance/access-control.md`; `CONTRIBUTING.md`), so rotating credentials (step 4) does not end the trust the registry places in the workflow.
-4. Rotate every credential the build and publishing pipeline held, from a trusted computer, and treat anything the pipeline's environment could read as exposed.
+4. End the other sessions, then rotate every credential the build and publishing pipeline held, from a trusted computer, and treat anything the pipeline's environment could read as exposed.
 5. Publish the bad versions' hashes, a check script users can run, and the indicators of compromise.
 6. Tell users plainly that uninstalling the bad version may not be enough where it left something running, and what to look for and remove.
 7. Set the data-breach level (A4). Clock 1 is owed once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. Each other clock in A6 starts from its own trigger there. Where the piece is a product with digital elements made available in the European Union, a build that "has led or is capable of leading to the introduction or execution of malicious code" is a severe incident under the Cyber Resilience Act (Regulation (EU) 2024/2847, Art. 14(5)(b)): an early warning "without undue delay and in any event within 24 hours", an incident notification within 72 hours and a final report "within one month", sent to the CSIRT designated as coordinator and to ENISA (Art. 14(3), (4)). Whether a Kolwen piece is such a product is [to be confirmed with counsel before this plan is final].
@@ -366,7 +366,7 @@ By when it was noticed:
 By when it was noticed:
 - (a) Step 2 first: keep one copy of the bad build and its fingerprint, then pull it. Then steps 1 and 3 to 8.
 - (b) Step 1 first, then save the publishing run's log and the bad build. Then steps 2 to 8.
-- (c) Save the logs that are left and one copy of each bad build with its fingerprint, and write down which are gone; then steps 2 and 3 at once, with step 4: pull the bad versions, freeze publishing, and take every credential the pipeline held as used and replace it. Then check every version published since the first bad one, not only the last; then steps 1 and 5 to 8.
+- (c) Save the logs that are left and one copy of each bad build with its fingerprint, and write down which are gone; then steps 2 and 3 at once, with step 4: pull the bad versions, freeze publishing, end the other sessions, then take every credential the pipeline held as used and replace it. Then check every version published since the first bad one, not only the last; then steps 1 and 5 to 8.
 
 *Sources: Cursor, "Security notice — malicious version of Anthropic.claude-code (2.1.312 and 2.1.313) identified in the Cursor VS Code Extension Marketplace" (29 October 2026, updated 30 October 2026); Codecov's security update on its Bash Uploader (15 April 2021); CISA's alert on the supply chain compromise of the npm ecosystem (23 September 2025); Regulation (EU) 2024/2847 (Cyber Resilience Act), Art. 14.*
 

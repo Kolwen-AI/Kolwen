@@ -12,7 +12,7 @@
 2. Save our own logs for the days the provider names (card 2, step A4).
 3. Ask: what data, how many people, since when, and what was done.
 4. Find what of ours is in that system (`governance/inventory.md`). Set the level (plan A4).
-5. End the sessions, then replace the keys it held or could see (card 2, step B3). Do not wait for the answer to step 3.
+5. End the sessions, then replace the keys it held or could see (card 2, steps A1 and A2). Do not wait for the answer to step 3.
 ### C. We found it late
 1. Check it is real (plan A5).
 2. Take the data and the keys as used; end the sessions and replace the keys now (card 2, steps A1 and A2).
@@ -52,7 +52,7 @@
 2. เก็บบันทึกของเราสำหรับวันที่ผู้ให้บริการระบุ (การ์ดที่ 2 ข้อ ก.4)
 3. ถามว่า ข้อมูลอะไร กี่คน เกิดเมื่อไร และทำอะไรไปแล้ว
 4. หาว่าในระบบนั้นมีข้อมูลอะไรของเราบ้าง (`governance/inventory.md`) แล้วตั้งระดับ (แผน A4)
-5. ยกเลิกเซสชันก่อน แล้วจึงเปลี่ยนกุญแจที่เขาถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ข.3) โดยไม่รอคำตอบของข้อ 3
+5. ยกเลิกเซสชันก่อน แล้วจึงเปลี่ยนกุญแจที่เขาถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2) โดยไม่รอคำตอบของข้อ 3
 ### ค. พบช้า
 1. ตรวจว่าจริง (แผน A5)
 2. ถือว่าข้อมูลและกุญแจถูกใช้ไปแล้ว ยกเลิกเซสชันและเปลี่ยนกุญแจตอนนี้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2)
