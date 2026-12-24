@@ -253,6 +253,21 @@ test('a single-quoted link to the twin address, inside the twin page\'s own swit
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('the Changes part carries its three dated lines in both languages', () => {
+  for (const [file, dates] of [['web/subprocessors.html', ['25 December 2026', '24 December 2026', '31 October 2026']], ['web/th/subprocessors.html', ['25 ธันวาคม 2569', '24 ธันวาคม 2569', '31 ตุลาคม 2569']]]) {
+    const part = read(file).split('id="changes-title"')[1];
+    for (const d of dates) assert.ok(part.includes(d), `${file} has no change line dated ${d}`);
+  }
+});
+
+test('neither language has a GitHub row, and each introduction says why', () => {
+  for (const [file, why] of [['web/subprocessors.html', 'GitHub is not in the list'], ['web/th/subprocessors.html', 'GitHub ไม่อยู่ในรายการนี้']]) {
+    const page = read(file);
+    assert.ok(page.includes(why), `${file} does not say why GitHub is not listed`);
+    assert.doesNotMatch(page, /<dd><p>GitHub<\/p><\/dd>/, `${file} carries a GitHub row`);
+  }
+});
+
 // The transfer column says what the provider's own agreement offers, in both languages; no column label calls it the basis.
 const plainApostrophes = s => s.replace(/&#(?:39|x27);|&apos;/gi, "'");
 const NEW_HEADING = { 'web/subprocessors.html': "Transfer terms in the provider's agreement", 'web/th/subprocessors.html': 'ข้อกำหนดการโอนข้อมูลในข้อตกลงของผู้ให้บริการ' };

@@ -130,6 +130,9 @@ Detections setting was switched off on 2026-10-07, and Bot Fight Mode is off.
 
 Cloudflare's network is worldwide, so your request may be processed on servers outside Thailand.
 
+From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. From that day Cloudflare may also inspect traffic and logs to make that data. Kolwen does not control what Cloudflare does with it. [pending legal review]
+> ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare สร้างขึ้นจากทราฟฟิกบนเครือข่ายของตน เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย และบันทึกคำขอ เป็นของ Cloudflare เอง (“Network Data”) และนโยบายความเป็นส่วนตัวของ Cloudflare ระบุว่าสำหรับข้อมูลนี้ Cloudflare เป็นผู้ควบคุมข้อมูลอิสระ ตั้งแต่วันดังกล่าว Cloudflare อาจตรวจสอบทราฟฟิกและบันทึกเพื่อจัดทำข้อมูลนี้ด้วย Kolwen ไม่ได้ควบคุมว่า Cloudflare ใช้ข้อมูลนี้อย่างไร [รอที่ปรึกษากฎหมาย]
+
 **Analytics.** The site uses Cloudflare Web Analytics, which counts visits
 without cookies and without browser storage. It gives us aggregate statistics only, such as which page was
 viewed, the referring site, the visitor's country and the browser. No one is identified by them. A visitor's ad-blocker can block the counter, so the counts run
@@ -159,6 +162,10 @@ image.
 
 Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service.
 
+[pending legal review] What reaches Kolwen through GitHub is what a person posts there from their own account: an issue, which anyone can read, or a private report (`SECURITY.md`). GitHub holds it under its own terms with that person, and Kolwen reads it to answer it. How long Kolwen keeps it, and on what basis, is not stated yet.
+
+> [รอที่ปรึกษากฎหมาย] สิ่งที่มาถึง Kolwen ผ่าน GitHub คือสิ่งที่บุคคลนั้นโพสต์ที่นั่นจากบัญชีของตนเอง ได้แก่ issue ซึ่งใครก็อ่านได้ หรือรายงานส่วนตัว (`SECURITY.md`) GitHub เก็บสิ่งนั้นไว้ตามข้อกำหนดของตนกับบุคคลนั้น และ Kolwen อ่านเพื่อตอบกลับ ยังไม่ได้ระบุว่า Kolwen เก็บไว้นานเท่าใดและอาศัยฐานใด
+
 ⚠️ **What the mailbox retains, and for how long, is account configuration outside this repository.** Not measurable here; returned rather than described.
 
 > ⚠️ **กล่องจดหมายเก็บอะไรไว้และเก็บนานเท่าไร เป็นการตั้งค่าบัญชีที่อยู่นอกที่เก็บนี้** วัดจากที่นี่ไม่ได้ จึงส่งเรื่องกลับแทนการบรรยาย
@@ -169,9 +176,9 @@ Mail sent to a kolwen.com address is received and held by Microsoft 365, Microso
   Web Analytics described above.
 - No account, no sign-up, and nothing to log in to.
 - Kolwen's own systems—the site and its Worker—collect and store nothing about a visitor, except what "Worker logs" above describes, so there is nothing
-  there to sell or share. **Two parties outside those systems do handle data, as this notice
-  already says:** Cloudflare handles every request; and Microsoft 365 holds the mail you send to the contact address. What each
+  there to sell or share. **Parties outside those systems do handle data:** Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address; and GitHub holds what you post there. What each
   retains cannot be measured from this repository.
+- [pending legal review] From 15 January 2027 Cloudflare also uses the network data it derives from requests for its own purposes (see "Who else sees your request").
 
 ## When the assistant ships
 
