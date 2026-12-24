@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks that every @kolwen.com address the built pages publish has an ENABLED Email Routing rule in the Cloudflare zone, and exits 1 naming any that
-// has none (the zone's catch-all drops what no rule matches, so an address without a rule is a published address that bounces).
+// has none. It reads Cloudflare's rules only: the domain's MX record names Microsoft 365, so neither a pass nor a fail says whether an address receives mail (MX_NOTE).
 //
 //   node scripts/address-check.mjs            read web/*.html and web/llms.txt, ask the zone, print one verdict line per address
 //   node scripts/address-check.mjs --help     this text
@@ -13,7 +13,6 @@
 // rule behind it would drop) · DROPS (the first enabled rule drops) · DISABLED (its rules exist and are all off) · NO RULE. Only ROUTES passes: the zone's catch-all NEVER counts, whatever it does, because the property checked is that each published address has a
 // rule of its own (a misspelled or never-created address must not pass because a catch-all happens to forward). The catch-all is printed as one information line.
 // Exit codes: 0 every address passes · 1 an address fails, or the zone could not be read · 2 a bad flag.
-// The domain's MX record points at Microsoft 365, which receives its mail, so ROUTES says what Email Routing does with an address, not that mail arrives: see MX_NOTE.
 // Report problems at https://github.com/Kolwen-AI/Kolwen/issues
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';

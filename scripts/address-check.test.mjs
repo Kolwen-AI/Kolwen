@@ -12,7 +12,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const at = (local, domain = 'kolwen.com') => local + String.fromCharCode(64) + domain;
 const { addressesIn, judge, catchAllNote, publishedAddresses, fetchAllRules, MAX_PAGES, MX_NOTE } = await import(new URL('./address-check.mjs', import.meta.url));
 
-test('the run says before any verdict that mail is received by Microsoft 365, so ROUTES is not a delivery claim', () => {
+test('the note names Microsoft 365 and does not claim delivery', () => {
   assert.match(MX_NOTE, /^NOTE .*Microsoft 365.*ROUTES/);
   assert.ok(!/\bdelivered\b/.test(MX_NOTE), 'the note does not claim delivery');
 });
