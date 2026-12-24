@@ -1,6 +1,5 @@
 # Card 6: A fake call or message
-**Draft, not yet signed off by counsel.**
-**Second device in doubt** (plan A2 says when). Number taken over: its operator blocks it first. Device lost: block any number in it first. Then end its sessions. Nothing run or opened on the computer: work there, ask for no code. Both in doubt: borrow a clean device (plan A2).
+**Draft, not yet signed off by counsel.** **Second device in doubt** (plan A2 says when). Number taken over: its operator blocks it first. Device lost: block any number in it first. Then, in both cases, end its sessions. Nothing run or opened on the computer: work there, ask for no code. Both in doubt: use neither. Ask each provider to block the account. Last, borrow a clean device (plan A2).
 ## When did you notice?
 ### A. It is happening now
 1. End the call or chat. Run **NOTHING**, open **NOTHING**.
@@ -34,14 +33,12 @@
   - Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the credit reporting agencies.
   - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
   - Health, ID, card or financial account details, or a login with its password, typed into a chat can trigger a notice. A card or account number can, even without its code.
-- Unsure? Ask counsel; the clock keeps running while you wait.
-- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 6; the register is plan A9.
+- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 6; the register is plan A9. Unsure? Ask counsel; the clock keeps running while you wait.
 
 ---
 
 # การ์ดที่ 6: สายโทรศัพท์หรือข้อความปลอม
-**ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ถ้าสงสัยเครื่องที่สอง** (เมื่อใด: แผน A2) เบอร์ถูกยึด: ให้ค่ายมือถือของเบอร์นั้นระงับก่อน เครื่องหาย: ถ้ามีเบอร์ในเครื่อง ระงับเบอร์ก่อน แล้วยกเลิกเซสชันของเครื่อง คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร: ทำจากเครื่องนั้น อย่าขอรหัส สงสัยทั้งสองเครื่อง: ยืมเครื่องสะอาด (แผน A2)
+**ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม** **ถ้าสงสัยเครื่องที่สอง** (เมื่อใด: แผน A2) เบอร์ถูกยึด: ให้ค่ายมือถือของเบอร์นั้นระงับก่อน เครื่องหาย: ถ้ามีเบอร์ในเครื่อง ระงับเบอร์ก่อน จากนั้นทั้งสองกรณี: ยกเลิกเซสชันของเครื่องนั้น คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร: ทำจากเครื่องนั้น อย่าขอรหัส สงสัยทั้งสองเครื่อง: อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการแต่ละรายระงับบัญชี ทางสุดท้าย: ยืมเครื่องสะอาด (แผน A2)
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. วางสายหรือปิดแชต **อย่า**รันอะไร **อย่า**เปิดอะไร
@@ -75,5 +72,4 @@
   - มินนิโซตา: ภายใน 48 ชั่วโมงนับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
   - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
   - ข้อมูลสุขภาพ เลขประจำตัวหรือข้อมูลเอกสารประจำตัว ข้อมูลบัตรชำระเงินหรือบัญชีการเงิน หรือชื่อผู้ใช้หรืออีเมลกับรหัสผ่านที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง เลขบัตรชำระเงินหรือเลขบัญชี แม้ไม่มีรหัสประกอบ ก็อาจทำให้ต้องแจ้ง
-- ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
-- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 6 ทะเบียนคือแผน A9
+- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 6 ทะเบียนคือแผน A9 ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
