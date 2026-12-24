@@ -245,6 +245,7 @@ the pointer to it.
 - The incident plan now asks first when an incident was noticed, and names the page or command for each first act; nine one-page cards put those first steps on paper, in English and Thai. All of it is a draft for counsel, and no drill has run.
 - The draft Terms reword their passage on yearly plans in British Columbia; it is held pending legal review. The privacy notice names Microsoft 365 as the service that holds mail sent to Kolwen, and gains a passage, pending legal review, on evidence kept during an incident or a claim.
 - The contributing guide says which tags reach the `pypi` environment: only a `py-v*` tag, approved by the maintainer, and that Kolwen now publishes no pre-release of a package.
+- The incident plan says no offline copy exists yet, names the revert on `main` after a rollback and the deletion of the Worker's schedule with its addresses, and says what the incident register holds.
 
 ### Fixed
 

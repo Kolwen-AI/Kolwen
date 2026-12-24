@@ -6,7 +6,7 @@
 2. Replace or delete the keys. GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll. Switch off the part that still does harm. If it is the site, write down every address, then take them off (Cloudflare: the Worker > Settings > Domains & Routes).
 3. Write down the commit that is deployed. If the bad deploy is not ours, go to card 9.
 4. Cut access, but do **NOT** destroy evidence. Save the logs (GitHub: Actions > the run > the job > Download log archive). If mail we send is touched, tell the mail provider now.
-5. **Only then** put the last good version back: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback`. Put back every address you took off.
+5. **Only then** put the last good version back: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback`. Then take the bad commit back on `main` (`git revert <commit>`, by pull request), or the next merge puts the bad version up again. Put back every address you took off.
 ### B. It is just over
 1. Save the logs (GitHub: Actions > the run > the job > Download log archive).
 2. Write down the deployed commit and the times.
@@ -46,7 +46,7 @@
 2. เปลี่ยนหรือลบกุญแจ GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll ปิดส่วนที่ยังก่อความเสียหายอยู่ ถ้าเป็นเว็บไซต์ ให้จดที่อยู่ทุกรายการก่อน แล้วจึงถอดออก (Cloudflare: the Worker > Settings > Domains & Routes)
 3. จดคอมมิตที่นำขึ้นใช้งานอยู่ ถ้าการนำขึ้นที่ผิดพลาดไม่ใช่ของเรา ไปการ์ดที่ 9
 4. ตัดการเข้าถึงได้ แต่**ห้าม**ลบหลักฐาน เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive) ถ้าอีเมลที่เราส่งถูกแตะต้อง แจ้งผู้ให้บริการส่งอีเมลตอนนี้
-5. **หลังจากนั้นเท่านั้น** จึงคืนเวอร์ชันดีล่าสุด: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback หรือ `wrangler rollback` ใส่ที่อยู่ที่ถอดออกกลับคืนให้ครบ
+5. **หลังจากนั้นเท่านั้น** จึงคืนเวอร์ชันดีล่าสุด: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback หรือ `wrangler rollback` แล้วย้อน commit ที่ผิดบน `main` (`git revert <commit>` ผ่าน pull request) ไม่อย่างนั้น merge ครั้งถัดไปจะนำเวอร์ชันที่ผิดขึ้นอีก ใส่ที่อยู่ที่ถอดออกกลับคืนให้ครบ
 ### ข. เพิ่งจบไป
 1. เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive)
 2. จดคอมมิตที่นำขึ้นใช้งานและเวลา

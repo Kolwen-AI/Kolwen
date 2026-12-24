@@ -6,7 +6,7 @@
 2. Stop what is deleting or overwriting: the workflow, the deploy or the job. GitHub: Actions > the run > Cancel workflow.
 3. Cut access, but do **NOT** destroy evidence. Restore over **NOTHING** until it has stopped.
 4. If people's data is lost or out of reach for long, do card 2 as well.
-5. Restore from the last tested backup, and check it **before** use.
+5. Restore from the last tested backup (none yet: use GitHub or a clean clone), and check it **before** use.
 ### B. It is just over
 1. Save the logs.
 2. List what is missing, and whose it is.
@@ -46,7 +46,7 @@
 2. หยุดสิ่งที่กำลังลบหรือเขียนทับ: เวิร์กโฟลว์ การนำขึ้นใช้งาน หรืองาน GitHub: Actions > the run > Cancel workflow
 3. ตัดการเข้าถึงได้ แต่**ห้าม**ลบหลักฐาน **ห้าม**คืนค่าทับอะไรจนกว่าจะหยุดแล้ว
 4. ถ้าข้อมูลคนหายหรือเข้าไม่ได้นาน ทำการ์ดที่ 2 ด้วย
-5. คืนค่าจากสำเนาสำรองล่าสุดที่เคยทดสอบ แล้วตรวจ**ก่อน**ใช้
+5. คืนค่าจากสำเนาสำรองล่าสุดที่เคยทดสอบ (ตอนนี้ยังไม่มี ให้ใช้ GitHub หรือ clone ที่สะอาด) แล้วตรวจ**ก่อน**ใช้
 ### ข. เพิ่งจบไป
 1. เก็บบันทึก
 2. ลิสต์ว่าอะไรหายไป และเป็นของใคร
