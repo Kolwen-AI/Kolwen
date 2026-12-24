@@ -16,6 +16,20 @@ One page for the first steps of each kind of incident, read with `governance/inc
 8. Ransomware, or a machine is wiping data: card 8
 9. A tampered version of our product reached users: card 9
 
+**Numbers to keep on paper.** The second device may be what is attacked, so keep a way to reach each provider that needs no sign-in beside the printed cards (write "none" where there is none), and a row for the operator of any phone number your accounts use. Keep a printed recovery code for each provider too, in a closed envelope apart from this sheet, never with a password. Print these lines and this table and fill them in by hand; nothing is ever filled in here, in this public file.
+
+- The second device: \_\_\_
+- What it cannot do: \_\_\_
+- The day this was written: \_\_\_
+
+| Who | Number, form or address | Account name |
+|---|---|---|
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+
 ---
 
 ## การ์ดไหน?
@@ -29,5 +43,19 @@ One page for the first steps of each kind of incident, read with `governance/inc
 7. มีคนโจมตีหรือใช้บริการ AI ของเราในทางที่ผิด: การ์ดที่ 7
 8. แรนซัมแวร์ หรือเครื่องกำลังลบข้อมูล: การ์ดที่ 8
 9. ซอฟต์แวร์ของเราที่ถูกดัดแปลงไปถึงผู้ใช้: การ์ดที่ 9
+
+**เบอร์ที่ต้องมีบนกระดาษ** อุปกรณ์เครื่องที่สองอาจเป็นสิ่งที่ถูกโจมตี จึงเก็บช่องทางติดต่อผู้ให้บริการแต่ละรายที่ไม่ต้องลงชื่อเข้าใช้ไว้ข้างการ์ดที่พิมพ์ (ถ้าไม่มี เขียนว่าไม่มี) และมีแถวสำหรับค่ายของเบอร์โทรศัพท์ที่บัญชีของคุณใช้ ถ้ามี เก็บรหัสกู้คืนที่พิมพ์ไว้ของแต่ละรายในซองปิด แยกจากแผ่นนี้ และไม่เก็บรวมกับรหัสผ่าน พิมพ์บรรทัดและตารางนี้แล้วเขียนด้วยมือ ห้ามกรอกอะไรลงในไฟล์สาธารณะนี้
+
+- อุปกรณ์เครื่องที่สอง: \_\_\_
+- สิ่งที่เครื่องนี้ทำไม่ได้: \_\_\_
+- วันที่เขียนข้อมูลนี้: \_\_\_
+
+| ใคร | เบอร์ แบบฟอร์ม หรือที่อยู่ | ชื่อบัญชี |
+|---|---|---|
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
+|  |  |  |
 
 พิมพ์ `governance/inventory.md` ไว้ด้วยกัน การ์ดที่ 1 ใช้ไฟล์นี้
