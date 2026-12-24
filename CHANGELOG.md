@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The daily deploy check names a cookie set by any file, redirect or 404 page it reads, and the security.txt expiry is watched in the daily run: a date less than 30 days away is reported, and it does not stop a pull request.
 - The trust page names the three providers chosen but not yet in use: Supabase for sign-in and the database, Paddle as merchant of record, and Resend for the service's e-mail. None holds a customer's data yet. The subprocessor page names Microsoft 365 as the holder of the mail sent to Kolwen's addresses, with its agreement.
 - The cards and the incident plan now name health, ID, card and financial account details, and a login with its password, typed into a chat as something that can trigger a notice; a card or account number can trigger one even without its code. Card 8 leaves a blank for the channel, written by hand on the printed copy.
 
