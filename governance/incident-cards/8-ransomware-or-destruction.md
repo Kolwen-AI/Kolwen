@@ -15,13 +15,13 @@ Channel (write it on the printed copy, never in this file): ____________________
 2. List what is changed or gone, backup tools included.
 3. Check whether data was copied out. If so, card 2 as well.
 4. Check the backups for hidden malware **before** restoring.
-5. Restore from a copy the attacker could not reach. **No offline copy exists yet:** use GitHub, or a clean clone, checked first. Harden **before** reconnecting.
+5. Restore from a copy the attacker could not reach. No offline copy exists yet: use GitHub, or a clean clone, checked first. Harden **before** reconnecting.
 ### C. We found it late
 1. Save the logs and the deployed state that are left. Write down which are gone. Talk only on a channel the attacker cannot see.
 2. Check it is not still going on. Isolate the machine.
 3. Take the data as copied out until the logs show otherwise: card 2 as well.
 4. Work back to the first sign. Choose a backup from before it, and write down which backups are gone.
-5. Check that backup, then restore from it. **No offline copy exists yet:** if the chosen backup is not offline, check it against a commit known to be good from before the first sign before use.
+5. Check that backup, then restore from it. No offline copy exists yet: if the chosen backup is not offline, check it against a commit known to be good from before the first sign before use.
 
 ## On every card
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
@@ -59,13 +59,13 @@ Channel (write it on the printed copy, never in this file): ____________________
 2. ลิสต์สิ่งที่ถูกเปลี่ยนหรือหายไป รวมถึงเครื่องมือสำรองข้อมูล
 3. ตรวจว่ามีข้อมูลถูกคัดลอกออกไปหรือไม่ ถ้ามี ทำการ์ดที่ 2 ด้วย
 4. ตรวจสำเนาสำรองหามัลแวร์ที่ซ่อนอยู่ **ก่อน**คืนค่า
-5. คืนค่าจากสำเนาที่ผู้โจมตีเข้าไม่ถึง **ตอนนี้ยังไม่มีสำเนานอกเครือข่าย** ให้ใช้สำเนาบน GitHub หรือ clone ที่สะอาด โดยตรวจก่อน แล้วเสริมความปลอดภัย**ก่อน**ต่อกลับ
+5. คืนค่าจากสำเนาที่ผู้โจมตีเข้าไม่ถึง ตอนนี้ยังไม่มีสำเนานอกเครือข่าย ให้ใช้สำเนาบน GitHub หรือ clone ที่สะอาด โดยตรวจก่อน แล้วเสริมความปลอดภัย**ก่อน**ต่อกลับ
 ### ค. พบช้า
 1. เก็บบันทึกและสถานะที่นำขึ้นใช้งานที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว คุยผ่านช่องทางที่ผู้โจมตีมองไม่เห็นเท่านั้น
 2. ตรวจว่าเหตุหยุดแล้วหรือยัง แยกเครื่องนั้นออก
 3. ถือว่าข้อมูลถูกคัดลอกออกไปแล้ว จนกว่าบันทึกจะแสดงว่าไม่ใช่: ทำการ์ดที่ 2 ด้วย
 4. ย้อนกลับไปหาสัญญาณแรก เลือกสำเนาสำรองจากก่อนหน้านั้น แล้วจดไว้ว่าสำเนาสำรองใดหายไปแล้ว
-5. ตรวจสำเนาสำรองนั้น แล้วจึงคืนค่าจากสำเนานั้น **ตอนนี้ยังไม่มีสำเนานอกเครือข่าย** หากสำเนาที่เลือกไม่ได้อยู่นอกเครือข่าย ให้ตรวจกับ commit ที่รู้ว่าดีจากก่อนสัญญาณแรก ก่อนใช้
+5. ตรวจสำเนาสำรองนั้น แล้วจึงคืนค่าจากสำเนานั้น ตอนนี้ยังไม่มีสำเนานอกเครือข่าย หากสำเนาที่เลือกไม่ได้อยู่นอกเครือข่าย ให้ตรวจกับ commit ที่รู้ว่าดีจากก่อนสัญญาณแรก ก่อนใช้
 
 ## ทุกการ์ด
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
