@@ -525,6 +525,7 @@ the pointer to it.
 - A markdownlint configuration (`.markdownlint.json`) from the published-code canon, so the Markdown lint reads the same rules as the sibling repositories.
 - A front-door link check (`scripts/front-door-links.mjs`) in its own workflow. It fetches every outside link in the five front doors and fails on a link that no longer answers at the page it names. A redirect passes when its final address contains the link's last path segment, so a redirect to an unrelated page can pass; a one-segment link may land on a site root. A timeout, a 5xx or a 429 on an image is a warning, not a failure.
 - A relative-link and anchor check (`scripts/link-check.mjs`) in its own workflow. It reads the inline links of the repository's Markdown files and fails on a link to a file or heading that is not there; reference-style links, raw HTML links and autolinks are not read. A fragment is checked only in a Markdown target: a fragment on any other file is not checked.
+- A pull request that changes a file under `.github/`, `.githooks/` or `scripts/` gets the label `touches checks` from a new workflow (`gate-files-label.yml`), so a reader sees that a file of the checks moved. The label blocks nothing. The workflow runs on `pull_request_target` with permission to write to pull requests, checks out the base branch only and runs nothing from the pull request; `SECURITY.md`, which said that no workflow used that event, now names this one.
 
 ## [npm 0.0.2] - 2026-11-03
 

@@ -91,7 +91,9 @@ checkable rather than asserted:
   workflow and was made by hand; `kolwen` 0.0.1 was published by the workflow. On npm, the first upload, `kolwen` 0.0.1, was made by hand; `kolwen` 0.0.2 was published by the workflow.
 - **Workflow permissions are least-privilege**: `contents: read` at the top of every workflow,
   with write scopes narrowed to the single job that needs them.
-- **No `pull_request_target`, no `workflow_run`**, and no attacker-controllable context
+- **One workflow runs on `pull_request_target`**, `gate-files-label.yml`, which puts a label on a pull
+  request: it holds `contents: read` and `pull-requests: write`, checks out the base branch only and
+  runs nothing from the pull request. **No other workflow uses that event, none uses `workflow_run`**, and no attacker-controllable context
   interpolated into a shell command.
 - **Secret scanning and push protection are enabled on this repository.** The house secret scan (`scripts/secret-gate.mjs`) also runs in CI and, in a clone that enabled `core.hooksPath`, before each commit and push; it catches a provider-shaped token, a private-key header and a high-entropy value that holds a letter and a digit and is not hex-only, assigned to a secret-like name such as `secret`, `token`, `password` or `api_key`, and it does not catch a credential in the user-info part of a URL or connection string (scheme://user:pass@host) unless the credential is provider-shaped, or an HTTP authentication header whose value is a scheme and a token unless that token is provider-shaped (the full rules and limits are in `scripts/lib/secret-scan.mjs` and `scripts/secret-gate.mjs`: their headers, the generic rule's name list and the binary-file rule, and the wide-text rule with its 8 MiB decode bound, past which a UTF-16 or UTF-32 file is refused by name, `wide-text-too-large-to-decode`, until its fingerprint is acknowledged). `git push --no-verify` bypasses the hooks.
 - CodeQL, OpenSSF Scorecard and Dependabot run here. The ruleset `dependabot-auto-merge-gate` on `main`

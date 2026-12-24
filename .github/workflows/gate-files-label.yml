@@ -1,0 +1,42 @@
+name: gate-files-label
+
+# Puts the label `touches checks` on a pull request that changes a file under .github/, .githooks/ or scripts/, so a reviewer sees that a file of the
+# checks moved. The label TELLS: it stops no merge, and no ruleset requires this job.
+# The event is pull_request_target, because on pull_request a pull request from a fork gets a read-only token and could not be labelled. The price of
+# this event is a token that can write while a stranger's pull request is open. So the job checks out the BASE branch only (the checkout action's
+# default on this event; no ref is named), leaves no token in .git/config, and never runs, or puts into a script line, any code, title, branch name or
+# file content of the pull request. The script reads file names through the API.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+# cancel-in-progress: TRUE -- the only write adds one label, and the newer run adds it again, so a superseded run leaves nothing half-done.
+concurrency:
+  group: gate-files-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate-files-label:
+    name: gate-files-label
+    runs-on: ubuntu-latest
+    # A finite clock sized to the worst case: up to 30 pages of files, one write and one read back, each under a 30 s deadline, is 16 minutes.
+    timeout-minutes: 20
+    # The narrowest pair for this work: read the base branch's script, and set a label on a pull request.
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Label a pull request that touches the checks
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/gate-files-label.mjs
