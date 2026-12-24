@@ -1,5 +1,8 @@
 # Card 8: Ransomware or destruction
 **Draft, not yet signed off by counsel.**
+
+Channel (write it on the printed copy, never in this file): ________________________
+
 ## When did you notice?
 ### A. It is happening now
 1. Take the machine off the network.
@@ -19,8 +22,6 @@
 3. Take the data as copied out until the logs show otherwise: card 2 as well.
 4. Work back to the first sign. Choose a backup from before it, and write down which backups are gone.
 5. Check that backup, then restore from it.
-
-Channel (write it on the printed copy, never in this file): ____
 
 ## On every card
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
@@ -43,6 +44,9 @@ Channel (write it on the printed copy, never in this file): ____
 
 # การ์ดที่ 8: แรนซัมแวร์หรือการทำลาย
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
+
+ช่องทาง (เขียนลงบนฉบับที่พิมพ์แล้วเท่านั้น ห้ามเขียนในไฟล์นี้): ________________________
+
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ถอดเครื่องออกจากเครือข่าย
@@ -62,8 +66,6 @@ Channel (write it on the printed copy, never in this file): ____
 3. ถือว่าข้อมูลถูกคัดลอกออกไปแล้ว จนกว่าบันทึกจะแสดงว่าไม่ใช่: ทำการ์ดที่ 2 ด้วย
 4. ย้อนกลับไปหาสัญญาณแรก เลือกสำเนาสำรองจากก่อนหน้านั้น แล้วจดไว้ว่าสำเนาสำรองใดหายไปแล้ว
 5. ตรวจสำเนาสำรองนั้น แล้วจึงคืนค่าจากสำเนานั้น
-
-ช่องทาง (เขียนลงบนฉบับที่พิมพ์แล้วเท่านั้น ห้ามเขียนในไฟล์นี้): ____
 
 ## ทุกการ์ด
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
