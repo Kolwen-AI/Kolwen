@@ -274,7 +274,7 @@ test('no column label of either subprocessor page calls the transfer column the 
   }
 });
 
-// Cloudflare's terms, effective 15 January 2027, treat the network data it derives from traffic as its own, and its Privacy Policy makes it an independent controller for that data; the Cloudflare row's other columns cover only its processing on Kolwen's behalf, and the introduction names the two rows that use data for their own purposes. The sentences are the page's text in each language, and each is checked as the page carries it.
+// Cloudflare's terms, effective 15 January 2027, treat the network data it derives from traffic as its own, and its Privacy Policy makes it an independent controller for that data; the Cloudflare row's other columns cover only its processing on Kolwen's behalf, and the introduction names the three rows that use data for their own purposes. The sentences are the page's text in each language, and each is checked as the page carries it.
 const NETWORK_DATA_SENTENCES = {
   en: [
     `From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. Cloudflare's use of this data is its own and is not on Kolwen's behalf.`,
