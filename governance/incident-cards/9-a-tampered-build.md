@@ -11,11 +11,11 @@
 1. Save the logs and the bad build.
 2. Pull it, as in step A2. List the versions, the channels and the times.
 3. Freeze publishing until the way in is found and closed.
-4. End other sessions (card 2, step A1), then replace every credential the pipeline held, from a trusted computer.
+4. End other sessions, then replace every credential the pipeline held (step A4).
 5. Publish the fingerprints and what to look for. Tell users.
 ### C. We found it late
 1. Save the logs that are left, and one copy of each bad build with its fingerprint. Write down which logs are gone.
-2. Pull any bad version still up (step A2). Freeze publishing (step A3). End other sessions and replace every credential the pipeline held (step A4).
+2. Pull any bad version still up (step A2). Freeze publishing (step A3). End sessions, then replace credentials (step A4).
 3. Check every version published since the first bad one, not only the last.
 4. Write down the time. Publish the bad versions' hashes.
 5. Tell users which versions. Uninstalling may not be enough.
