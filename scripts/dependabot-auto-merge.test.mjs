@@ -210,3 +210,9 @@ test('mutant: drop the author clause lets another author through', () => {
   assert.ok(jobExpr, 'job gate missing');
   assert.equal(arms('true', armExpr, CASE['another pull request author']), true);
 });
+
+// The front-door link check reads the links that leave the repository; one host is left to a person, and the step says so by its flag.
+test('the front-door link check does not ask developers.cloudflare.com', () => {
+  const step = readFileSync(join(ROOT, '.github/workflows/front-door-links.yml'), 'utf8');
+  assert.match(step, /^\s*node scripts\/front-door-links\.mjs --skip-host=developers\.cloudflare\.com /m);
+});
