@@ -116,6 +116,8 @@ here.
 Nothing has been released. When the first release lands, it follows the series release pattern:
 CHANGELOG entry, annotated tag, GitHub Release for stable tags only. A first public version that is a SemVer pre-release gets one Release marked pre-release, the launch form, as the series release pattern sets out: <https://github.com/TheColliery/.github/blob/main/RELEASE-PATTERN.md>
 
+Kolwen publishes no pre-release of a package, to PyPI or to npm: a package gets a version when it is ready to stand. The workflow would send such a tag to TestPyPI; Kolwen does not push one.
+
 **A `py-v*` tag publishes to PyPI, so a tag here is an outward act—and the workflow enforces
 that it was an intentional one.** Only a SIGNED, ANNOTATED tag passes: a lightweight tag has no
 tag object and nothing to attribute, an unsigned one proves nothing, and a signature that does not
@@ -131,6 +133,8 @@ checks out the tree:
 
 For a clean `py-vX.Y.Z` tag the version in the tag must also be the version `py/pyproject.toml` declares and the
 `__version__` line of `py/src/kolwen/__init__.py`.
+
+The publish job runs in the GitHub environment `pypi`. That environment's deployment rule allows only tags matching `py-v*`, with no branch, so a run started from `main` or from any other branch cannot reach it; the maintainer approves each run, and administrators cannot bypass the rules (read on GitHub, 24 December 2026).
 
 **A `npm-v*` tag publishes `kolwen` to npm, so a tag here is an outward act too.** The release route is the
 tag: a signed, annotated tag publishes through `.github/workflows/publish-npm.yml`, which uses Trusted
