@@ -163,7 +163,7 @@ Clock 1 is run for every market Kolwen sells in. No market read so far gives les
 - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
 - Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the consumer reporting agencies.
 - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
-- Health, ID, card or financial account details typed into a chat can trigger a notice.
+- Health, ID, card or financial account details, or a login with its password, typed into a chat can trigger a notice. A card or account number can, even without its code.
 
 Not every state's law has been read. Preliminary, for counsel [to be confirmed with counsel before this plan is final].
 

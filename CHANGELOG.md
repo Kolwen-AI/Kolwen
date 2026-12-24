@@ -112,7 +112,7 @@ the pointer to it.
 
 ### Changed
 
-- The cards and the incident plan now name health, ID, card and financial account details typed into a chat as something that can trigger a notice, and card 8 leaves a blank for the channel, written by hand on the printed copy.
+- The cards and the incident plan now name health, ID, card and financial account details, and a login with its password, typed into a chat as something that can trigger a notice; a card or account number can trigger one even without its code. Card 8 leaves a blank for the channel, written by hand on the printed copy.
 
 - The Terms, Refunds and Privacy pages, in English and Thai, show the date their text last changed, beside the title, and a link to the earlier versions of each page's own built file in the public repository, one per language. The date is the page's `lastmod` in the sitemap record, written by the build; nothing types it by hand.
 - The subprocessors page says that under Cloudflare's terms and Privacy Policy effective 15 January 2027, Cloudflare treats the network data it derives from traffic as its own and is its independent controller.
@@ -259,6 +259,7 @@ the pointer to it.
 - `scripts/post-deploy-check.mjs` sets its exit code and returns, instead of calling `process.exit()`, so output still waiting in a pipe is written before the process ends.
 - Four review findings are fixed: the override watch reads a name listed in both `dependencies` and `optionalDependencies` at the optional pin, which npm resolves; the page reader no longer repeats a failed search for each later unclosed comment opener, so a page full of them finishes; the stale style-hash check is skipped when a tracked SVG under `web/` cannot be read; and the rule 11 probe tests assert exit 0 on a clean run.
 - The sitemap's `lastmod` dates now say when each page's content last changed, as the sitemap protocol defines it, and a check (`scripts/sitemap-lastmod.mjs`) keeps them true: a reworded sentence in a page's title, description or main text moves its date, a footer or style change does not. `changefreq` is removed from the sitemap.
+- The catalogue check now compares the review marker of each language, the words that mark a text as waiting for legal review, across the languages. Each language's own marker must stand the same number of times in every language. A misspelt marker, or the other language's marker, does not count. Before, a Thai text could lose its marker and no check named it. Every marker is in place now, and no page's text changed because of this check. A marker taken out of every language at once is not reported.
 - Switching language after scrolling up from the end of a page keeps the section you scrolled to.
 
 ### Security
