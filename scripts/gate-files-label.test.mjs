@@ -19,6 +19,8 @@ async function labelRun({ pages, after = [LABEL], writeStatus = 200, readStatus 
     const { pathname, searchParams } = new URL(url);
     requests.push({ method: init.method, path: pathname, page: searchParams.get('page'), body: init.body });
     assert.ok(init.signal instanceof AbortSignal, 'every request carries a deadline');
+    assert.equal(new URL(url).origin, 'https://api.github.com');
+    assert.equal(init.headers.authorization, 'Bearer t');
     if (init.method === 'POST') return reply(writeStatus, after.map(name => ({ name })));
     if (pathname.endsWith('/files')) return reply(readStatus, pages[Number(searchParams.get('page')) - 1] ?? []);
     return reply(200, after.map(name => ({ name })));
@@ -105,5 +107,6 @@ test('the workflow: pull_request and no wider event, two permissions, pinned act
     assert.ok(read('ci.yml').includes(u), `${u} is the pin ci.yml uses`);
   }
   assert.match(code, /persist-credentials: false/);
+  assert.doesNotMatch(code, /continue-on-error|^\s*(?:- )?if:/m, 'the job is never skipped and its failure is never hidden');
   assert.deepEqual([...code.matchAll(/\brun: (.*)$/gm)].map(m => m[1]), ['node scripts/gate-files-label.mjs']);
 });

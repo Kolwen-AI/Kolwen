@@ -1,10 +1,10 @@
 // Puts the label `touches checks` on a pull request that changes a file under .github/, .githooks/ or scripts/. The label tells a reviewer; it stops no merge.
 // .github/workflows/gate-files-label.yml runs it on pull_request. It reads file names through GitHub's REST API. For a pull request from a fork the token is
-// read-only, so the write is refused and the run ends 1.
+// read-only, so where there is a label to set, the write is refused and the run ends 1.
 // Reads GITHUB_TOKEN, GITHUB_REPOSITORY and GITHUB_EVENT_PATH. Exit 0: labelled and read back, or nothing to label. Exit 1: anything it could not do or confirm.
 // It never takes a label away.
-import { readFileSync, realpathSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { isMainModule } from './lib/entry-guard.mjs';
 
 export const LABEL = 'touches checks';
 const FOLDERS = ['.github/', '.githooks/', 'scripts/'];
@@ -58,4 +58,4 @@ export async function run({ env = process.env, fetch = globalThis.fetch, log = c
   }
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await run();
+if (isMainModule(import.meta.url)) process.exitCode = await run();

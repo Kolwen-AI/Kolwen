@@ -3,7 +3,7 @@ name: gate-files-label
 # Puts the label `touches checks` on a pull request that changes a file under .github/, .githooks/ or scripts/, so a reviewer sees that a file of the
 # checks moved. The label TELLS: it stops no merge, and no ruleset requires this job.
 # The event is pull_request, so the job runs the pull request's own copy of the script. Its token can write only where the pull request comes from this
-# repository. For a pull request from a fork GitHub gives a read-only token: the write is refused, the job ends 1 and says so, and it is never skipped.
+# repository. For a pull request from a fork GitHub gives a read-only token: where there is a label to set, the write is refused, the job ends 1 and says so, and it is never skipped.
 # The checkout leaves no token in .git/config, and no title, branch name or file content of the pull request is put into a script line.
 on:
   pull_request:
