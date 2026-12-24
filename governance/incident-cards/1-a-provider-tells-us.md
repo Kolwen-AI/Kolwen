@@ -30,7 +30,7 @@
   - Tell the people affected within **30 days** of finding the breach. For New York, count from the day of the breach for now.
   - Vermont: tell the attorney general within **14 business days**, or sooner if the people affected are told sooner.
   - Maryland (attorney general) and New Jersey (State Police): tell them **before** the people affected.
-  - Minnesota: within **48 hours** of discovering that more than 500 people must be told, tell the credit reporting agencies.
+  - Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the credit reporting agencies.
   - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
   - Health, ID, card or financial account details, or a login with its password, typed into a chat can trigger a notice. A card or account number can, even without its code.
 - Unsure? Ask counsel; the clock keeps running while you wait.
@@ -45,7 +45,7 @@
 1. ตรวจว่าการแจ้งนั้นจริง ติดต่อผู้ให้บริการด้วยช่องทางที่เรามีอยู่แล้ว (แผน A5) อย่ารอคำตอบ ให้ดำเนินการต่อผ่านเว็บไซต์ของผู้ให้บริการเอง **อย่า**กดอะไรในข้อความ
 2. เปลี่ยนกุญแจทุกดอกที่ผู้ให้บริการถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2)
 3. ยกเลิกเซสชันที่เขาใช้ได้ (การ์ดที่ 2 ข้อ ก.1) ปิดฟีเจอร์ที่เกี่ยวข้องถ้าจำเป็น
-4. ตัดการเข้าถึงได้ แต่**ยังไม่**ลบหลักฐาน เก็บการแจ้งไว้ตามที่ได้รับ
+4. ตัดการเข้าถึงได้ แต่**ห้าม**ลบหลักฐาน เก็บการแจ้งไว้ตามที่ได้รับ
 5. เปิดรายการในทะเบียน (แผน A9) และเริ่มแผ่นนับเวลา (แผน A6)
 ### ข. เพิ่งจบไป
 1. ตรวจว่าจริงด้วยวิธีเดิม (แผน A5)
@@ -70,7 +70,7 @@
   - แจ้งผู้ได้รับผลกระทบภายใน **30 วัน**นับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
   - เวอร์มอนต์: แจ้งอัยการรัฐภายใน **14 วันทำการ** หรือเร็วกว่านั้นถ้าแจ้งผู้ได้รับผลกระทบก่อน
   - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงาน**ก่อน**แจ้งผู้ได้รับผลกระทบ
-  - มินนิโซตา: ภายใน **48 ชั่วโมง**นับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
+  - มินนิโซตา: ภายใน 48 ชั่วโมงนับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
   - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
   - ข้อมูลสุขภาพ เลขประจำตัวหรือข้อมูลเอกสารประจำตัว ข้อมูลบัตรชำระเงินหรือบัญชีการเงิน หรือชื่อผู้ใช้กับรหัสผ่านที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง เลขบัตรชำระเงินหรือเลขบัญชี แม้ไม่มีรหัสประกอบ ก็อาจทำให้ต้องแจ้ง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ

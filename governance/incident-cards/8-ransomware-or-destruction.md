@@ -8,7 +8,7 @@ Channel (write it on the printed copy, never in this file): ____________________
 1. Take the machine off the network.
 2. Make sure no backup copy is connected to it.
 3. Do **NOT** destroy evidence: delete nothing and wipe nothing on the machine.
-4. Talk only on a channel the attacker cannot see, not our usual mail or chat.
+4. Talk only on a channel the attacker cannot see, **NOT** our usual mail or chat.
 5. Write down the time, and what is changed or gone.
 ### B. It is just over
 1. Save the logs and the deployed state. Then take the machine off the network. Talk only on a channel the attacker cannot see.
@@ -34,7 +34,7 @@ Channel (write it on the printed copy, never in this file): ____________________
   - Tell the people affected within **30 days** of finding the breach. For New York, count from the day of the breach for now.
   - Vermont: tell the attorney general within **14 business days**, or sooner if the people affected are told sooner.
   - Maryland (attorney general) and New Jersey (State Police): tell them **before** the people affected.
-  - Minnesota: within **48 hours** of discovering that more than 500 people must be told, tell the credit reporting agencies.
+  - Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the credit reporting agencies.
   - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
   - Health, ID, card or financial account details, or a login with its password, typed into a chat can trigger a notice. A card or account number can, even without its code.
 - Unsure? Ask counsel; the clock keeps running while you wait.
@@ -51,8 +51,8 @@ Channel (write it on the printed copy, never in this file): ____________________
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ถอดเครื่องออกจากเครือข่าย
 2. ตรวจว่าไม่มีสำเนาสำรองต่ออยู่กับเครื่องนี้
-3. **ยังไม่**ทำลายหลักฐาน อย่าลบและอย่าล้างอะไรบนเครื่องนั้น
-4. คุยผ่านช่องทางที่ผู้โจมตีมองไม่เห็นเท่านั้น ไม่ใช่อีเมลหรือแชตที่ใช้ประจำ
+3. **ห้าม**ทำลายหลักฐาน อย่าลบและอย่าล้างอะไรบนเครื่องนั้น
+4. คุยผ่านช่องทางที่ผู้โจมตีมองไม่เห็นเท่านั้น **ไม่ใช่**อีเมลหรือแชตที่ใช้ประจำ
 5. จดเวลา และสิ่งที่ถูกเปลี่ยนหรือหายไป
 ### ข. เพิ่งจบไป
 1. เก็บบันทึกและสถานะที่นำขึ้นใช้งานอยู่ แล้วถอดเครื่องออกจากเครือข่าย คุยผ่านช่องทางที่ผู้โจมตีมองไม่เห็นเท่านั้น
@@ -78,7 +78,7 @@ Channel (write it on the printed copy, never in this file): ____________________
   - แจ้งผู้ได้รับผลกระทบภายใน **30 วัน**นับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
   - เวอร์มอนต์: แจ้งอัยการรัฐภายใน **14 วันทำการ** หรือเร็วกว่านั้นถ้าแจ้งผู้ได้รับผลกระทบก่อน
   - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงาน**ก่อน**แจ้งผู้ได้รับผลกระทบ
-  - มินนิโซตา: ภายใน **48 ชั่วโมง**นับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
+  - มินนิโซตา: ภายใน 48 ชั่วโมงนับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
   - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
   - ข้อมูลสุขภาพ เลขประจำตัวหรือข้อมูลเอกสารประจำตัว ข้อมูลบัตรชำระเงินหรือบัญชีการเงิน หรือชื่อผู้ใช้กับรหัสผ่านที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง เลขบัตรชำระเงินหรือเลขบัญชี แม้ไม่มีรหัสประกอบ ก็อาจทำให้ต้องแจ้ง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
