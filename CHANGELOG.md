@@ -112,6 +112,9 @@ the pointer to it.
 
 ### Changed
 
+- The secret gate now reads the whole repository when it is started from a subfolder, not only the folder it was started in. A long list of pushed refs is read to its end, not cut short. A commit or push that finds the index emptied is named as such, with what to do about it (`git reset` refills the index from the last commit).
+- The secret gate's own tests now run as the house's canon runs them, across all five test files and the three scanner test files, so a missing part fails its own step in CI.
+
 - The trust page names the three providers chosen but not yet in use: Supabase for sign-in and the database, Paddle as merchant of record, and Resend for the service's e-mail. None holds a customer's data yet. The subprocessor page names Microsoft 365 as the holder of the mail sent to Kolwen's addresses, with its agreement.
 - The cards and the incident plan now name health, ID, card and financial account details, and a login with its password, typed into a chat as something that can trigger a notice; a card or account number can trigger one even without its code. Card 8 leaves a blank for the channel, written by hand on the printed copy.
 

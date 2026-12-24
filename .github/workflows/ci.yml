@@ -226,18 +226,18 @@ jobs:
       # added lines, commit messages and tags runs in .githooks/pre-push on the pusher's box.
       # Two bounds, and what each one does. `timeout-minutes` on a step bounds that whole file: it is the outer bound, and nothing else
       # bounds a file, because Node 24's --test-timeout applies to each test inside the file and the file's own wrapper has none (measured
-      # by CodeRabbit on #207). --test-timeout (360000 ms) bounds each single test inside its file. Each file has its own step, so a
-      # missing file fails its own step: Node 24 runs the other file and passes when one of two listed paths is missing.
+      # by CodeRabbit on #207). --test-timeout (360000 ms) bounds each single test inside its file. Each step lists its file and the
+      # parts beside it: a missing part fails the first file's test, which reads that each other part is there; a missing first file is not caught.
       # The 360 s figure is sized from a measurement: secret-gate.test.mjs runs 88 tests in about 168 s on a Windows runner,
       # its slowest single test about 8 s (recorded 2026-11-21). This job runs on
       # ubuntu, a different machine, so the margin (about 2.1 times the Windows figure) is the stated allowance, not a measurement here.
       # The heap cap is the one the rendered job uses for the same kind of test run.
       - name: scanner tests (secret-scan.test.mjs)
         timeout-minutes: 6
-        run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-scan.test.mjs
+        run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-scan.test.mjs scripts/secret-scan-2.test.mjs scripts/secret-scan-3.test.mjs
       - name: gate tests (secret-gate.test.mjs)
         timeout-minutes: 6
-        run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-gate.test.mjs
+        run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-gate.test.mjs scripts/secret-gate-2.test.mjs scripts/secret-gate-3.test.mjs scripts/secret-gate-4.test.mjs scripts/secret-gate-5.test.mjs
       - run: node scripts/secret-gate.mjs
   windows-tools:
     name: windows tools (PowerShell 5.1)
