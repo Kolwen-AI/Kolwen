@@ -8,10 +8,10 @@ the sentence says so.
 ## 1. What this repository is
 
 Kolwen is a product that has not shipped. This repository is its public face:
-the landing pages, the legal texts, the brand files, a name reservation for a
-Python package, and the tools that check what the pages claim. No model,
-weights, inference service or API is in this repository, and none has been
-released.
+the landing pages, the legal texts, the brand files, name reservations for a
+Python package and an npm package, and the tools that check what the pages
+claim. No model, weights, inference service or API is in this repository, and
+none has been released.
 
 What is deployed today is a static-assets Cloudflare Worker, configured by
 `wrangler.jsonc`, that serves the pages under `web/` at `kolwen.com`. It runs one
@@ -95,7 +95,7 @@ The name reservations are `py/` (the `kolwen` package on PyPI, whose only source
   `TERMS.md`, `PRIVACY.md` and `legal/`, `README.md`, `SECURITY.md`,
   `CHANGELOG.md`, and `docs/TRUST.md`.
 - The brand files and `brand/make-brand.mjs`.
-- The Python package name and its publish workflow.
+- The Python and npm package names and their publish workflows.
 - The dependency pins and the lockfiles.
 - The preview hosts a pull request's branch is served at, as described in section 2.
 - Headers set outside this tree (HSTS and `X-Content-Type-Options` are set by

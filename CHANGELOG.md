@@ -112,6 +112,8 @@ the pointer to it.
 
 ### Changed
 
+- The cards and the incident plan now name health, ID, card and financial account details typed into a chat as something that can trigger a notice, and card 8 leaves a blank for the channel, written by hand on the printed copy.
+
 - The Terms, Refunds and Privacy pages, in English and Thai, show the date their text last changed, beside the title, and a link to the earlier versions of each page's own built file in the public repository, one per language. The date is the page's `lastmod` in the sitemap record, written by the build; nothing types it by hand.
 - The subprocessors page says that under Cloudflare's terms and Privacy Policy effective 15 January 2027, Cloudflare treats the network data it derives from traffic as its own and is its independent controller.
 - The legal page names the repository that holds the site's source.

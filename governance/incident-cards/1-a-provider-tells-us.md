@@ -32,7 +32,7 @@
   - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
   - Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the credit reporting agencies.
   - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
-  - Health, ID or card details typed into a chat can trigger a notice.
+  - Health, ID, card or financial account details typed into a chat can trigger a notice.
 - Unsure? Ask counsel; the clock keeps running while you wait.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 1; the register is plan A9.
 
@@ -72,6 +72,6 @@
   - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงานก่อนแจ้งผู้ได้รับผลกระทบ
   - มินนิโซตา: ภายใน 48 ชั่วโมงนับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
   - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
-  - ข้อมูลสุขภาพ เลขประจำตัว หรือเลขบัตรที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง
+  - ข้อมูลสุขภาพ ข้อมูลเอกสารประจำตัว หรือข้อมูลบัตรชำระเงินหรือบัญชีการเงินที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
 - **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 1 ทะเบียนคือแผน A9
