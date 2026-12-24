@@ -582,11 +582,20 @@ test('a part file that only imports its first file is judged with that file, and
   const { runWaves } = await entryModule();
   const FIRST = "import test from 'node:test';\ntest('one', () => {});\ntest('two', () => {});\n";
   const PART = "// Part 2 of 2.\nawait import('./pair.test.mjs?part=2');\n";
-  const root = fixtureRoot({ 'pair.test.mjs': FIRST, 'pair-2.test.mjs': PART });
+  const EXITS = "import test from 'node:test';\ntest('one', () => {});\ntest('two', () => { process.exit(0); });\ntest('three', () => {});\n";
+  const EXITS_PART = "// Part 2 of 2.\nawait import('./exits.test.mjs?part=2');\n";
+  const NEAR = "// A part with one more statement than its import.\nawait import('./pair.test.mjs?part=2');\nconst extra = 1;\n";
+  const root = fixtureRoot({ 'pair.test.mjs': FIRST, 'pair-2.test.mjs': PART, 'exits.test.mjs': EXITS, 'exits-2.test.mjs': EXITS_PART, 'near.test.mjs': NEAR });
   try {
     const together = runWaves(['pair.test.mjs', 'pair-2.test.mjs'], root, { output: 'ignore' });
     assert.deepEqual(together.problems, [], JSON.stringify(together.problems));
     const alone = runWaves(['pair-2.test.mjs'], root, { output: 'ignore' });
     assert.ok(alone.problems.some(p => p.startsWith('pair-2.test.mjs: ') && /first file/.test(p)), JSON.stringify(alone.problems));
+    // the first file ends before its second test: the name it never reached is a problem of the first file
+    const exits = runWaves(['exits.test.mjs', 'exits-2.test.mjs'], root, { output: 'ignore' });
+    assert.ok(exits.problems.some(p => p.startsWith('exits.test.mjs: ')), JSON.stringify(exits.problems));
+    // a part with one more statement than its import is still a file that declares no test of its own
+    const near = runWaves(['near.test.mjs'], root, { output: 'ignore' });
+    assert.ok(near.problems.includes('near.test.mjs: reported no test of its own'), JSON.stringify(near.problems));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
