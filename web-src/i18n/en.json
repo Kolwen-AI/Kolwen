@@ -163,7 +163,7 @@
       "description": "The providers that process data for Kolwen, what each one does and where."
     },
     "title": "Subprocessors",
-    "intro": "These are the providers that process personal data of Kolwen's customers on Kolwen's behalf: what each one does, where it processes the data, the transfer terms its own agreement offers, and the data processing agreement it is under. Paddle is listed for transparency: it acts as its own controller for purchase data. The transfer column states what each provider's own agreement offers, not the basis Kolwen relies on for a transfer. Each row takes effect on the day that row's provider first holds a customer's data. Until then the row says so. The Cloudflare and Paddle rows say where those providers also use data for their own purposes.",
+    "intro": "These are the providers that process personal data of Kolwen's customers, and of people who write to Kolwen, on Kolwen's behalf: what each one does, where it processes the data, the transfer terms its own agreement offers, and the data processing agreement it is under. Paddle is listed for transparency: it acts as its own controller for purchase data. The transfer column states what each provider's own agreement offers, not the basis Kolwen relies on for a transfer. Each row takes effect on the day that row's provider first holds a customer's data, and until then the row says so. The Microsoft row is in effect now, because it holds the mail people send to Kolwen. The Cloudflare, Paddle and Microsoft rows say where those providers also use data for their own purposes.",
     "columns": {
       "provider": "Provider",
       "purpose": "Purpose",
@@ -214,6 +214,16 @@
       "dpa": "Data Processing Addendum, updated 31 December 2025.",
       "from": "from the day it first holds customer data."
     },
+    "row6": {
+      "provider": "Microsoft (Microsoft 365)",
+      "purpose": "Receiving and holding the mail sent to Kolwen's published addresses, and sending the answers a person writes.",
+      "data": "[pending legal review] The sender's name and e-mail address, and whatever the message and its attachments hold. Microsoft's agreement also lets it make aggregated statistics from the use of the service and about the data it holds, as incident to providing the service, for its own business, such as billing, internal reporting and planning, without accessing or analysing the content of the mail. For personal data that the GDPR covers, it says it takes on the duties of an independent controller for that use; it does not say what it is for this use of data that only Thai law covers.",
+      "where": "[pending legal review] For the services Microsoft calls Core Online Services, it stores data at rest in the geographic area that its Product Terms set for the account; which services those are, and which area applies to Kolwen, is not stated here. The agreement also lets Microsoft transfer the data to the United States or any other country where it or its sub-processors operate, and store and process it there, to provide the service, except where the agreement says otherwise.",
+      "basis": "The 2021 EU Standard Contractual Clauses as Microsoft implements them for its own transfers; the UK international data transfer addendum; the EU-U.S. and Swiss-U.S. Data Privacy Frameworks and the UK Extension, to which Microsoft states it is certified. These terms apply to data that leaves the EEA, the United Kingdom or Switzerland.",
+      "retention": "As long as the message stays in the mailbox. After the subscription ends, the agreement keeps the data for 90 days so that it can be taken out, and has it deleted within a further 90 days, unless the agreement allows Microsoft to keep it.",
+      "dpa": "Microsoft Products and Services Data Protection Addendum, last updated 1 November 2026. [pending legal review] That it meets Thai law for personal data that only Thai law covers is not shown.",
+      "from": "in use now, for mail sent to a kolwen.com address."
+    },
     "row5": {
       "provider": "An off-provider backup store (named before the first customer data is stored there).",
       "purpose": "Encrypted backup copies of account and billing records.",
@@ -226,6 +236,7 @@
     },
     "changes": {
       "title": "Changes",
+      "added": "24 December 2026: Microsoft was added, for the mail sent to Kolwen's addresses.",
       "line": "31 October 2026: this list was created."
     }
   },
