@@ -36,6 +36,7 @@ Kolwen keeps a written way to find out that something has gone wrong with its sy
 - **Updates and access:** update by default; hold a new open-source component or model for a controlled delay before it is adopted, so that detection can run first.
 - **Backup plane:** the backup systems are administered apart from production; no production server, client or agent may change its own backup configuration; standard accounts use multi-factor authentication; every backup-plane administrator signs in with at least two factors, as NIST SP 800-209 asks for access to storage that holds mission-critical data, a requirement it says should be made mandatory for the Security Administrator and Storage Administrator roles; admin accounts are used only for admin, and external access is by VPN only.
 - **Copies:** at least three copies, on two media or two providers, one offsite, and at least one copy that is offline or immutable and that the production administrator cannot delete. Cloud backup clients hold no live credentials while idle. A snapshot that depends on its source data is not a separate copy for this rule: "if the source data is unavailable, the snapshots will not be usable as well."
+- **Copies today (24 December 2026):** this repository has two, the one on GitHub and the maintainer's own clone. **No offline copy exists yet**, so the rule above is not met, and no step below may count on one.
 
 *Sources: NIST SP 800-61 Rev. 3 (April 2025) section 2.3 and GV.PO R1; NIST SP 800-53 Rev. 5.2.0 IR-1 and IR-8; NCSC (UK) blogs "Preparing for a 'vulnerability patch wave'" (1 May 2026), "Why cyber defenders need to be ready for frontier AI" (30 March 2026) and "Retaining defensive advantage in the age of frontier AI cyber capabilities" (15 April 2026); FS-ISAC Sector Risk Advisory "Preparing the Enterprise for AI-Enabled Vulnerability Discovery" (19 April 2026); NIST SP 800-209 (October 2020), DP-SS-R4, AC-SS-R5 and its passage on snapshots; NIST IR 8374 Rev. 1 (June 2026); NCSC (UK) "Offline backups in an online world" (13 August 2019) and "Mitigating malware and ransomware attacks" (v3.0, 13 February 2020); ENISA Threat Landscape for Ransomware Attacks (July 2022); US-CERT "Data Backup Options" (2012).*
 
@@ -341,7 +342,7 @@ By when it was noticed:
 4. Look for tools that impair backups (for example vssadmin, wbadmin and bcdedit), and record what was found.
 5. Scope the event and check for exfiltration: data copied out is a second breach, handled as Playbook 2.
 6. Check the backups for integrity and for dropper malware before restoring. "Care must be taken to identify such dropper malware before rebuilding from backups to prevent continuing compromises."
-7. Restore in priority order from the offline or immutable copy (A1).
+7. Restore in priority order from the offline or immutable copy (A1). **None exists yet:** until one does, restore this repository from GitHub or from a clone that the event did not reach, check it against a commit known to be good from before the first sign, and write in the register that there was no offline copy.
 8. Harden before reconnecting.
 9. Record each decision and each restore time. Clock 1 is owed once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. Each other clock in A6 starts from its own trigger there. The availability reading of an encrypted-then-restored store is at the end of A3. A plain loss with no attacker is Playbook 4, and is not handled here.
 
@@ -523,7 +524,7 @@ Each drill leaves a record (B6) and changes to the plan (B4).
 
 Backups: restore a backup to a test system on a schedule the maintainer sets, check the restored data, and record the time it took and what failed (NIST SP 800-84, section 6; NIST SP 800-61 Rev. 3 PR.DS-11).
 
-**Restore drill.** The drill restores from the offline or immutable copy to a test system, checks the integrity of what it restores, times it against a target the maintainer sets, and records failures. It runs at least once a year (CISA Cross-Sector Cybersecurity Performance Goals 2.0, goal 3.O, December 2025) and at least monthly for critical data (NIST SP 800-209, DP-SS-R3(b)). NIST SP 800-184 asks that recovery capabilities be validated by tests and exercises.
+**Restore drill.** The drill restores from the offline or immutable copy to a test system, checks the integrity of what it restores, times it against a target the maintainer sets, and records failures. It runs at least once a year (CISA Cross-Sector Cybersecurity Performance Goals 2.0, goal 3.O, December 2025) and at least monthly for critical data (NIST SP 800-209, DP-SS-R3(b)). NIST SP 800-184 asks that recovery capabilities be validated by tests and exercises. There is no such copy yet, so this drill cannot be run as written today.
 
 ### B4. After the drill: hotwash, report, improvement items
 
