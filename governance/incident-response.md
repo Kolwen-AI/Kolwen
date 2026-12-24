@@ -228,14 +228,14 @@ A provider that is only planned (A5) has no row yet; its rows are added here whe
 3. Verify: is the notice genuine (a known contact, a known channel, not a link in a message)? Do not act on a message that asks for a credential or a click.
 4. Ask the provider for what it knows: what data, how many people, when, what it has done, what it needs from Kolwen. Record the answers as they arrive, in phases.
 5. Work out what Kolwen data is in the affected system (the inventory) and set the data-breach level (A4).
-6. Contain on Kolwen's side: rotate the credentials and keys the provider held or could see; revoke sessions; pause the affected feature if needed.
+6. Contain on Kolwen's side: revoke sessions, then rotate the credentials and keys the provider held or could see; pause the affected feature if needed.
 7. Decide clocks 1, 3, 4 from the facts and write the decision and its reason in the register.
 8. Prepare the notices (A8); the maintainer sends.
 9. Recover; check restored data before use (A10).
 10. Conclude: after-action report (A10); update A5 with what the provider's behaviour taught.
 
 By when it was noticed:
-- (a) Step 1, then the check in step 3 without waiting for the reply, and step 6 at once: replace the keys the provider holds or can see, and end the sessions and pause the affected feature if needed, before the scope is known. Then steps 2, 4, 5 and 7 to 10.
+- (a) Step 1, then the check in step 3 without waiting for the reply, and step 6 at once: end the sessions, then replace the keys the provider holds or can see, and pause the affected feature if needed, before the scope is known. Then steps 2, 4, 5 and 7 to 10.
 - (b) Step 1, then save Kolwen's own logs for the days the provider names. Then steps 2 to 10.
 - (c) Step 1, the check in step 3 and step 6; then save Kolwen's own logs that are left and write down which are gone; ask the provider (step 4) when it began and whether it has stopped; read those logs from today back to that day. Then steps 2, 5 and 7 to 10.
 
@@ -253,8 +253,8 @@ By when it was noticed:
 
 By when it was noticed:
 - (a) Step 1, then step 3 in this order: end the sessions, replace the keys, switch off the affected part or account if it still does harm, write down the deployed commit, save the logs, and only then put the last good version back, with every address that was taken off (where the bad deploy is not Kolwen's, Playbook 9 instead, which takes the deploy down). Then steps 2 and 4 to 10.
-- (b) Step 1, then download the logs (the first part of step 3) before anything else. Then the rest of step 3 and steps 2 and 4 to 10.
-- (c) Steps 1 and 2, then take the data as read and the keys as used: replace the keys and save the logs that are left (step 3); look for sessions, tokens and deploys nobody in Kolwen made, end them and switch off any part still in use (a deploy that is not Kolwen's: Playbook 9), and work back to the first sign. Then steps 4 to 10.
+- (b) Step 1, then download the logs (the first part of step 3) before anything else. Then the rest of step 3, ending the other sessions before the keys are replaced, and steps 2 and 4 to 10.
+- (c) Steps 1 and 2, then take the data as read and the keys as used: end the other sessions, then replace the keys, and save the logs that are left (step 3); look for sessions, tokens and deploys nobody in Kolwen made, end them and switch off any part still in use (a deploy that is not Kolwen's: Playbook 9), and work back to the first sign. Then steps 4 to 10.
 
 **Playbook 3: a leaked key or secret.**
 1. Treat any key that appeared in a public place, a log, a ticket or a message as compromised from the time it was exposed.
@@ -310,9 +310,9 @@ By when it was noticed:
 6. Record it in the register even when nothing was lost.
 
 By when it was noticed:
-- (a) Step 1, then end the call or chat. Step 4 next, straight after the call ends: if a secret was shared, Playbook 3 at once. If anything was run or a remote-control session was opened, close it and take the computer off the network. Then steps 2, 3, 5 and 6.
+- (a) Step 1, then end the call or chat. Before step 4: if anything was run or a remote-control session was opened, close it and take the computer off the network. Then step 4, straight after: if a secret was shared, Playbook 3 at once, from another computer. Then steps 2, 3, 5 and 6.
 - (b) Step 1, then keep the message, the number and the time, and list everything said, opened, run or shared. Then steps 2 to 6.
-- (c) Step 1, then take what was shared as used (Playbook 3 at once) and what was run as still there; save the logs that are left and write down which are gone; look for sessions and keys made since that day. Then steps 2 to 6.
+- (c) Step 1, then close what was run or opened and take the computer off the network first; then take what was shared as used (Playbook 3 at once, from another computer) and what was run as still there; save the logs that are left and write down which are gone; look for sessions and keys made since that day. Then steps 2 to 6.
 
 *Sources: Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" (May 2026).*
 

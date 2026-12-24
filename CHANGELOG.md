@@ -248,6 +248,8 @@ the pointer to it.
 - The incident plan says no offline copy exists yet, names the revert on `main` after a rollback and the deletion of the Worker's schedule with its addresses, and says what the incident register holds.
 - The mail policy's `mx` line named Cloudflare's mail servers, but the domain's MX record names Microsoft 365, which receives kolwen.com's mail; the policy now names the Microsoft 365 server the record names, and the documents say so. The policy stays in `testing`, and reports made on the earlier policy say nothing for `enforce`. `scripts/address-check.mjs` still asks about Email Routing rules and now says that its answer does not show whether an address receives mail.
 
+- The incident cards and the incident plan now end the sessions before they replace the keys. They said to replace the keys first, but a session still open can make itself a new key, so a key replaced while that session lived left the way in open. Card 6 also says to close anything that was run or opened, and to take the computer off the network, before a shared secret is replaced from another computer. All of it is a draft for counsel, and no drill has run.
+
 ### Fixed
 
 - The privacy notice says what alert mail does while the status record cannot be written: each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure. It also says that no recovery note is sent while the record is not yet bound or cannot be read.

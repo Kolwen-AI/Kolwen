@@ -10,11 +10,11 @@
 ### B. It is just over
 1. Save the logs (GitHub: Actions > the run > the job > Download log archive).
 2. Write down the deployed commit and the times.
-3. Replace the keys. Close the way in.
+3. End the other sessions, then replace the keys. Close the way in.
 4. List who and what was touched. Look beyond the first place.
 5. Set the level (plan A4). Start the clock sheet (plan A6).
 ### C. We found it late
-1. Take the data as read and the keys as used. Replace the keys.
+1. Take the data as read and the keys as used. End the other sessions, then replace the keys.
 2. Save the logs that are left. Write down which are gone.
 3. Look for sessions, tokens and deploys that are not ours. End them; for a deploy, card 9 first.
 4. Work back to the first sign.
@@ -50,11 +50,11 @@
 ### ข. เพิ่งจบไป
 1. เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive)
 2. จดคอมมิตที่นำขึ้นใช้งานและเวลา
-3. เปลี่ยนกุญแจ ปิดทางเข้า
+3. ยกเลิกเซสชันอื่นก่อน แล้วเปลี่ยนกุญแจ ปิดทางเข้า
 4. ลิสต์ว่าใครและอะไรถูกแตะต้อง ดูให้เกินจุดแรกที่พบ
 5. ตั้งระดับ (แผน A4) และเริ่มแผ่นนับเวลา (แผน A6)
 ### ค. พบช้า
-1. ถือว่าข้อมูลถูกอ่านและกุญแจถูกใช้ไปแล้ว เปลี่ยนกุญแจ
+1. ถือว่าข้อมูลถูกอ่านและกุญแจถูกใช้ไปแล้ว ยกเลิกเซสชันอื่นก่อน แล้วเปลี่ยนกุญแจ
 2. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
 3. หาเซสชัน โทเค็น และการนำขึ้นใช้งานที่ไม่ใช่ของเรา แล้วยกเลิก ถ้าเป็นการนำขึ้นใช้งาน ทำการ์ดที่ 9 ก่อน
 4. ย้อนกลับไปหาสัญญาณแรก

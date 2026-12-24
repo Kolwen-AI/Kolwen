@@ -3,18 +3,18 @@
 ## When did you notice?
 ### A. It is happening now
 1. End the call or chat. Run **NOTHING**, open **NOTHING**.
-2. A secret was shared: card 3, now. If anything was run or a remote session was opened, close it and take the computer off the network.
+2. If anything was run or a remote session was opened, close it and take the computer off the network FIRST; then, if a secret was shared, card 3 from another computer.
 3. Cut access, but do **NOT** destroy evidence. Keep the message and the number.
 4. Call the real person on a number you already had.
 5. If an account or file was touched, go to card 2.
 ### B. It is just over
 1. Write down the time, the channel and the number. Keep the original.
 2. List what you said, opened, ran or shared.
-3. Secret: card 3. Account or file: card 2.
+3. If anything was run or opened, close it and take the computer off the network first. Secret: card 3, from another computer. Account or file: card 2.
 4. Call the real person on a number you already had.
 5. Record it in the register (plan A9), even if nothing was lost.
 ### C. We found it late
-1. Take what was shared as used: card 3, now. Find what was run, and whether it is still there.
+1. Close anything run or opened and take the computer off the network first. Take what was shared as used: card 3, now, from another computer. Find what was run, and whether it is still there.
 2. Save the logs that are left. Write down which are gone.
 3. Look for sessions and keys made since that day.
 4. Work back to the first message. List what was done.
@@ -43,18 +43,18 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. วางสายหรือปิดแชต **อย่า**รันอะไร **อย่า**เปิดอะไร
-2. ถ้าแชร์ความลับไปแล้ว ทำการ์ดที่ 3 ตอนนี้ ถ้ารันอะไรไปแล้วหรือเปิดการควบคุมจากระยะไกล ปิดมัน และถอดคอมพิวเตอร์ออกจากเครือข่าย
+2. ถ้ารันอะไรไปแล้วหรือเปิดการควบคุมจากระยะไกล ปิดมันและถอดคอมพิวเตอร์ออกจากเครือข่ายก่อน แล้วถ้าแชร์ความลับไปแล้ว ทำการ์ดที่ 3 จากคอมพิวเตอร์เครื่องอื่น
 3. ตัดการเข้าถึงได้ แต่**ห้าม**ลบหลักฐาน เก็บข้อความและเบอร์ไว้
 4. โทรหาคนจริงที่เบอร์ที่คุณมีอยู่แล้ว
 5. ถ้าบัญชีหรือไฟล์ถูกแตะต้อง ไปการ์ดที่ 2
 ### ข. เพิ่งจบไป
 1. จดเวลา ช่องทาง และเบอร์ เก็บต้นฉบับไว้
 2. ลิสต์ว่าคุณพูด เปิด รัน หรือแชร์อะไรไปบ้าง
-3. ความลับ: การ์ดที่ 3 บัญชีหรือไฟล์: การ์ดที่ 2
+3. ถ้ารันอะไรหรือเปิดการควบคุมจากระยะไกลไปแล้ว ปิดมันและถอดคอมพิวเตอร์ออกจากเครือข่ายก่อน ความลับ: การ์ดที่ 3 จากคอมพิวเตอร์เครื่องอื่น บัญชีหรือไฟล์: การ์ดที่ 2
 4. โทรหาคนจริงที่เบอร์ที่คุณมีอยู่แล้ว
 5. จดไว้ในทะเบียน (แผน A9) แม้ไม่มีอะไรหาย
 ### ค. พบช้า
-1. ถือว่าสิ่งที่แชร์ถูกใช้แล้ว ทำการ์ดที่ 3 ตอนนี้ แล้วหาว่าสิ่งที่ถูกรันยังอยู่หรือไม่
+1. ปิดสิ่งที่รันหรือเปิดไว้และถอดคอมพิวเตอร์ออกจากเครือข่ายก่อน ถือว่าสิ่งที่แชร์ถูกใช้แล้ว ทำการ์ดที่ 3 จากคอมพิวเตอร์เครื่องอื่นตอนนี้ แล้วหาว่าสิ่งที่ถูกรันยังอยู่หรือไม่
 2. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
 3. หาเซสชันและกุญแจที่ถูกสร้างตั้งแต่วันนั้น
 4. ย้อนกลับไปหาข้อความแรก ลิสต์ว่ามีอะไรถูกทำ
