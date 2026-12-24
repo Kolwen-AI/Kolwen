@@ -311,8 +311,8 @@ By when it was noticed:
 
 By when it was noticed:
 - (a) Step 1, then end the call or chat. Before step 4: if anything was run or opened, close it and take the computer off the network. Then step 4, straight after: if a secret was shared, Playbook 3 at once (from another computer, if anything was run or opened). Then steps 2, 3, 5 and 6.
-- (b) Step 1, then keep the message, the number and the time, and list everything said, opened, run or shared. If anything was run or opened, close it and take the computer off the network; if a secret was shared, do Playbook 3 then, from another computer. Then steps 2 to 6.
-- (c) Step 1, then, if anything was run or opened, close it and take the computer off the network first; then take what was shared as used (Playbook 3 at once, from another computer if anything was run or opened) and what was run as still there; save the logs that are left and write down which are gone; look for sessions and keys made since that day. Then steps 2 to 6.
+- (b) Step 1, then keep the message, the number and the time, and list everything said, opened, run or shared. If anything was run or opened, close it and take the computer off the network. Then step 4 (from another computer, if anything was run or opened), then steps 2, 3, 5 and 6.
+- (c) Step 1, then, if anything was run or opened, close it and take the computer off the network first; then take what was shared as used (Playbook 3 at once, from another computer if anything was run or opened) and what was run as still there; save the logs that are left and write down which are gone; look for sessions and keys made since that day. Then steps 2, 3, 5 and 6.
 
 *Sources: Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" (May 2026).*
 
