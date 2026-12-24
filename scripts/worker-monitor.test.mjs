@@ -242,14 +242,15 @@ test('only a 200 with text/html passes: a redirect, a refusal and a page of anot
     '/terms': new Response('x', { status: 403, headers: HTML }),
     '/privacy': new Response('x', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } }),
     '/refund': new Response('x', { status: 200, headers: { 'content-type': 'text/html-sandboxed' } }),
+    '/accessibility': new Response('x', { status: 206, headers: HTML }),
   };
   const out = await monitor({ ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: box.EMAIL }, { fetchImpl: stubFetch(answers) });
   assert.deepEqual(out.results.filter(r => !r.ok).map(r => r.path).sort(), Object.keys(answers).sort());
   assert.equal(box.sent.length, 1);
   assert.equal(box.sent[0].from, 'info@kolwen.com', 'the sender is the address the binding allows');
-  assert.equal(box.sent[0].subject, `Kolwen: 4 of ${PATHS.length} page checks failed`);
+  assert.equal(box.sent[0].subject, `Kolwen: 5 of ${PATHS.length} page checks failed`);
   const lines = box.sent[0].text.split('\n').filter(l => l.startsWith('/')).map(l => l.replace(/, \d+ ms/, ''));
-  assert.deepEqual(lines, ['/pricing: HTTP 302', '/terms: HTTP 403', '/privacy: HTTP 200, content type not text/html', '/refund: HTTP 200, content type not text/html']);
+  assert.deepEqual(lines, ['/pricing: HTTP 302', '/terms: HTTP 403', '/privacy: HTTP 200, content type not text/html', '/refund: HTTP 200, content type not text/html', '/accessibility: HTTP 206']);
 });
 
 test('a page that gives no answer is named by the class of the failure, in the result, the log and the mail, and never by the error message', async () => {
@@ -260,6 +261,7 @@ test('a page that gives no answer is named by the class of the failure, in the r
     out = await monitor({ ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: box.EMAIL }, { fetchImpl: stubFetch({ '/pricing': late, '/terms': new Error('refused ' + SECRET) }) });
   });
   assert.deepEqual(out.results.filter(r => !r.ok).map(r => [r.path, r.error]), [['/pricing', 'timeout'], ['/terms', 'network error']]);
+  assert.deepEqual(logs.filter(l => l.startsWith('{')).map(l => JSON.parse(l)).filter(l => !l.ok).map(l => [l.probe, l.error]), [['/pricing', 'timeout'], ['/terms', 'network error']], 'the log lines');
   assert.match(box.sent[0].text, /^\/pricing: timeout, \d+ ms/m);
   assert.match(box.sent[0].text, /^\/terms: network error, \d+ ms/m);
   assert.doesNotMatch(box.sent[0].text + logs.join('\n') + errors.join('\n'), new RegExp(SECRET));

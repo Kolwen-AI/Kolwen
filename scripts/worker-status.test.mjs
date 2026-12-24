@@ -231,8 +231,8 @@ test('/subscribe reads a body of exactly 4096 bytes, sent whole or in pieces, an
   const type = { 'content-type': 'application/x-www-form-urlencoded' };
   const bodyOf = size => { const start = 'email=reader%40example.com&pad='; return start + 'x'.repeat(size - start.length); };
   const pieces = (body, size) => new ReadableStream({ start(c) { const b = new TextEncoder().encode(body); for (let i = 0; i < b.length; i += size) c.enqueue(b.slice(i, i + size)); c.close(); } });
-  for (const [size, status] of [[4096, 200], [4097, 413]]) {
-    for (const [how, body] of [['whole', bodyOf(size)], ['in pieces of 10 bytes', pieces(bodyOf(size), 10)]]) {
+  for (const [size, status, text] of [[4096, 200, bodyOf(4096)], [4097, 413, bodyOf(4097)], [4097, 413, bodyOf(4095) + 'é']]) {
+    for (const [how, body] of [['whole', text], ['in pieces of 10 bytes', pieces(text, 10)]]) {
       const subs = kv();
       const res = await handleSubscription(new Request('https://kolwen.com/subscribe', { method: 'POST', headers: type, body, duplex: 'half' }), { SUBSCRIBE: 'on', SUBSCRIBERS: subs });
       assert.equal(res.status, status, `${size} bytes, ${how}`);
