@@ -13,6 +13,7 @@
 // rule behind it would drop) · DROPS (the first enabled rule drops) · DISABLED (its rules exist and are all off) · NO RULE. Only ROUTES passes: the zone's catch-all NEVER counts, whatever it does, because the property checked is that each published address has a
 // rule of its own (a misspelled or never-created address must not pass because a catch-all happens to forward). The catch-all is printed as one information line.
 // Exit codes: 0 every address passes · 1 an address fails, or the zone could not be read · 2 a bad flag.
+// The domain's MX record points at Microsoft 365, which receives its mail, so ROUTES says what Email Routing does with an address, not that mail arrives: see MX_NOTE.
 // Report problems at https://github.com/Kolwen-AI/Kolwen/issues
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -113,6 +114,9 @@ async function get(path, token, what) {
   return r.json();
 }
 
+// Printed before any verdict. The MX record names Microsoft 365, so a ROUTES line is about Cloudflare's rules only.
+export const MX_NOTE = 'NOTE mail for this domain is received by Microsoft 365 (its MX record); ROUTES below says what Email Routing does with an address, not that mail arrives';
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.includes('-h') || args.includes('--help')) { console.log(USAGE); return; }
@@ -130,6 +134,7 @@ async function main() {
     catchAll = (await get(`/zones/${zone.id}/email/routing/rules/catch_all`, token, 'the catch-all rule')).result || null;
   } catch (e) { console.error('FAIL ' + (e && e.message ? e.message : 'the zone could not be read')); process.exitCode = 1; return; }
   const verdicts = judge(addresses, rules);
+  console.log(MX_NOTE);
   for (const v of verdicts) console.log(`${v.ok ? 'PASS' : 'FAIL'} ${v.address} ${v.verdict}`);
   const bad = verdicts.filter(v => !v.ok);
   console.log(`${verdicts.length} address(es) checked, ${bad.length} without a route of their own (the zone's catch-all ${catchAllNote(catchAll)}; it never counts)`);
