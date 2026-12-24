@@ -244,8 +244,8 @@ switch is a plain link to the other language's address, so no button is allowed 
 Every page declares its job on `<html>` (`data-job="prose"` takes the reading theme, `data-job="default"` keeps the default theme), its sizes come from the tokens in `scripts/lib/layout-tokens.mjs`, and the `rendered` job of CI opens each page in a headless browser to check the 320 px reflow, 200% text, the Content-Security-Policy (only a violation fails it; a Permissions-Policy message is a `NOTE` line), the reading theme, the Thai glyphs, the skip link, the header at 320 px, the keyboard order, each page's own address and alternate links (`lang-url`) and the section kept in view after the switch on the terms pages (`m5`), the section an address names (`fragment`), the billing choice on the pricing page (`billing`) and the footer and page width at large text (`large-text`): sixteen checks in all, named in the script's `ALL_CHECKS` list. `CONTRIBUTING.md` says how to run it locally.
 
 The pages are mapped in `web-src/seams.json`: each page belongs to one group, and today there is one, the company site, served by this one Worker (this `web/` and its `web/_headers` are its zone); surface-check rule 20 holds the map against the files (`CONTRIBUTING.md` says how to add a page).
-`node scripts/address-check.mjs` is run by hand, never in CI (CI holds no Cloudflare token): it asks the zone whether every
-`@kolwen.com` address the pages publish has an enabled Email Routing rule.
+`node scripts/address-check.mjs` is run by hand, never in CI (CI holds no Cloudflare token): it still asks the zone whether every
+`@kolwen.com` address the pages publish has an enabled Email Routing rule. Microsoft 365 receives the domain's mail directly (the MX record, read 2026-12-24), so the answer does not say whether an address gets mail.
 
 ### Redirects: `web/_redirects`
 

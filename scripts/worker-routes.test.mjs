@@ -41,7 +41,28 @@ test('a path outside WORKER_ROUTES still goes to the assets, so the 404 page and
 
 // MTA-STS (RFC 8461): the policy is served on its own host only. The body is the one in the design (testing mode, CRLF line endings, each line ended).
 const MTA_STS = 'https://mta-sts.kolwen.com/.well-known/mta-sts.txt';
-const POLICY = 'version: STSv1\r\nmode: testing\r\nmx: *.mx.cloudflare.net\r\nmax_age: 86400\r\n';
+const POLICY = 'version: STSv1\r\nmode: testing\r\nmx: kolwen-com.mail.protection.outlook.com\r\nmax_age: 86400\r\n';
+
+// The hosts of the domain's MX record (a DNS query, 2026-12-24). A change of the record changes this line and the policy together; the test asks no network.
+const MX_HOSTS = ['kolwen-com.mail.protection.outlook.com'];
+// RFC 8461 section 4.1: an mx value matches a host exactly (case-insensitive), or a `*.` value stands for exactly ONE left-most label.
+const mxMatches = (pattern, host) => {
+  const p = pattern.toLowerCase(), h = host.toLowerCase();
+  if (!p.startsWith('*.')) return p === h;
+  const rest = p.slice(2);
+  const label = h.slice(0, h.length - rest.length - 1);
+  return h.endsWith('.' + rest) && label.length > 0 && !label.includes('.');
+};
+assert.ok(mxMatches('*.mail.protection.outlook.com', 'kolwen-com.mail.protection.outlook.com'), 'a wildcard matches one label');
+assert.ok(!mxMatches('*.outlook.com', 'kolwen-com.mail.protection.outlook.com'), 'a wildcard does not match two labels');
+assert.ok(!mxMatches('*.mx.cloudflare.net', 'kolwen-com.mail.protection.outlook.com'), 'a host of another provider is not matched');
+test('MTA-STS: every mx line of the served policy names an MX host of the domain, and every MX host has a line', async () => {
+  const res = await worker.default.fetch(new Request(MTA_STS), { ASSETS, STATUS: kv() });
+  const mx = (await res.text()).split(/\r?\n/).filter(l => l.startsWith('mx:')).map(l => l.slice(3).trim());
+  assert.ok(mx.length > 0, 'the policy has mx lines');
+  for (const host of MX_HOSTS) assert.ok(mx.some(p => mxMatches(p, host)), host + ' is not matched by any mx line');
+  for (const p of mx) assert.ok(MX_HOSTS.some(h => mxMatches(p, h)), 'mx: ' + p + ' matches no MX host of the domain');
+});
 test('MTA-STS: the policy host answers the policy, byte for byte, as text/plain through secured(), and HEAD answers as GET without a body', async () => {
   const get = await worker.default.fetch(new Request(MTA_STS), { ASSETS, STATUS: kv() });
   assert.equal(get.headers.get('x-answered-by'), null, 'answered by the Worker, not the assets');

@@ -25,7 +25,7 @@ A change reaches the public site through a fixed path, every step of which is ma
 scanning and push protection stay the other wall. **Nothing enforces that a clone runs that command** —
 stated because it is the honest limit of the control.
 
-**Mail-policy settings:** moving kolwen.com's MTA-STS policy from `testing` to `enforce` is the owner's decision on the evidence named in `inventory.md`, never a seat's. It takes a new policy id and `max_age`, and the four tests run again.
+**Mail-policy settings:** moving kolwen.com's MTA-STS policy from `testing` to `enforce` is the owner's decision on the evidence named in `inventory.md`, never a seat's. It takes a new policy id and `max_age`, and the four tests run again. A change of the domain's MX record changes the policy's `mx` line in the same unit; a test holds the two against a stated host, and the owner gives the policy a new id.
 
 ## Planned
 
