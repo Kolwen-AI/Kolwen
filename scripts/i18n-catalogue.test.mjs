@@ -13,6 +13,7 @@ import { catalogueProblems, bcp47Problem, loadCatalogue, parseValue, valueJson, 
 import { templateProblems, usageProblems, renderTemplate, slotsOf } from './lib/page-template.mjs';
 import { renderSitePages, SITE_PAGES, syncBlocksAt, pageNoteHtml, siteFooterHtml, siteHeaderHtml, topupCopy } from './lib/legal-render.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
+import { MARK_EN, MARK_TH } from './lib/legal-page-text.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => readFileSync(join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
@@ -185,6 +186,33 @@ test('(c) the markup of a value must be the same in every language, and balanced
   assert.ok(catalogueProblems(stray).some(p => /home\.hero\.title/.test(p) && /brace/.test(p)));
   assert.deepEqual(parseValue('a {#b}b{/b} c').map(t => t.kind), ['text', 'open', 'text', 'close', 'text']);
   assert.ok(Object.keys(MARKUP).includes('hl'));
+});
+
+// The keys whose Thai text carries the review marker, read from the catalogue so the list cannot go stale.
+const MARKED = Object.keys(CAT.messages.th).filter(k => CAT.messages.th[k].includes(MARK_TH));
+const rewrite = (lang, key, fn) => edited(lang, o => { const path = key.split('.'); const last = path.pop(); const holder = path.reduce((x, k) => x[k], o); holder[last] = fn(holder[last]); });
+const markerProblem = (set, key, file) => catalogueProblems(set).some(p => p.startsWith(key + ': ') && /review marker/.test(p) && p.includes(file));
+
+test('(c) a text that loses its review marker in Thai or in English fails, and so does a marker of the wrong language or a misspelt one', () => {
+  assert.ok(MARKED.length > 0, 'the catalogue holds marked texts');
+  assert.deepEqual(catalogueProblems(files()), []);
+  const misspelt = MARK_TH.replace('ฎ', 'ฏ');
+  assert.notEqual(misspelt, MARK_TH);
+  for (const key of MARKED) {
+    assert.ok(markerProblem(rewrite('th', key, v => v.replace(MARK_TH, '').trim()), key, 'th.json has it 0'), key + ': lost in Thai');
+    assert.ok(markerProblem(rewrite('en', key, v => v.replace(MARK_EN, '').trim()), key, 'en.json has it 0'), key + ': lost in English');
+    assert.ok(markerProblem(rewrite('th', key, v => v.replace(MARK_TH, MARK_EN)), key, 'th.json has it 0'), key + ': the English words in the Thai text');
+    assert.ok(markerProblem(rewrite('th', key, v => v.replace(MARK_TH, misspelt)), key, 'th.json has it 0'), key + ': misspelt');
+    assert.ok(markerProblem(rewrite('th', key, v => v + ' ' + MARK_TH), key, 'th.json has it 2'), key + ': twice in Thai');
+  }
+});
+
+test('(c) a third language is held to the number of bracketed passages of the English text, and an emptied value raises no marker problem', () => {
+  const key = MARKED[0];
+  const third = fn => ({ ...files(), 'fr.json': fn ? rewrite('en', key, fn)['en.json'] : files()['en.json'] });
+  assert.deepEqual(catalogueProblems(third()), []);
+  assert.ok(markerProblem(third(v => v.replace(MARK_EN, '').trim()), key, 'fr.json has 0'), 'the third language lost its bracketed words');
+  assert.ok(!catalogueProblems(rewrite('th', key, () => '')).some(p => /review marker/.test(p)), 'an empty value is left out');
 });
 
 test('the keys are lowercase ASCII dot-paths, the values are strings, no key repeats in a file, and an empty value is only where no slot shows it', () => {

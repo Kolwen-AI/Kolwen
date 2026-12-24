@@ -9,12 +9,17 @@
 //
 // WHAT THIS FILE CHECKS (catalogueProblems), on the bytes of the files so a planted BOM or bad UTF-8 is seen: the file name is a valid BCP 47 tag; UTF-8 with no BOM;
 // valid JSON with no repeated key; keys and values of the shape above; no U+0E4D U+0E32 pair, no U+FFFD, no U+FEFF, no control character; no plain space before the Thai repetition
-// mark; markup balanced, known and the same in every language; the same key set in every language, both directions; and the names that do not translate (the brand, the
+// mark; markup balanced, known and the same in every language; the review marker as often in every language; the same key set in every language, both directions; and the names that do not translate (the brand, the
 // two language names, the product names) equal in every language. Limits, stated: Suppress-Script is checked against the small table below, not the whole IANA registry (a language that is not
 // in it is not checked); the Thai text is judged for the two rules above and no other typography.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MARK_EN, MARK_TH } from './legal-page-text.mjs';
+
+// The words that mark a text as waiting for review, per language, and any passage in square brackets.
+const MARKS = { en: MARK_EN, th: MARK_TH };
+const BRACKETED = /\[[^\[\]]+\]/g;
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const CATALOGUE_DIR = 'web-src/i18n';
@@ -244,6 +249,14 @@ export function catalogueProblems(files) {
     if (have.length < tags.length) continue;
     const marks = have.map(t => [t, markupOf(parsed[t][key])]).filter(([t]) => parsed[t][key] !== '');
     if (marks.some(([, mk]) => mk !== marks[0][1])) problems.push(`${key}: the markup differs between languages (${marks.map(([t, mk]) => `${t}.json has [${mk}]`).join(', ')})`);
+    const held = have.filter(t => parsed[t][key] !== '');
+    const marked = held.filter(t => Object.hasOwn(MARKS, t)).map(t => [t, parsed[t][key].split(MARKS[t]).length - 1]);
+    if (new Set(marked.map(([, n]) => n)).size > 1) problems.push(`${key}: the review marker is not in every language the same number of times (${marked.map(([t, n]) => `${t}.json has it ${n}`).join(', ')})`);
+    // A language with no marker here is judged only by how many [...] passages it holds against English, not by their words.
+    if (held.includes(DEFAULT_LANG) && parsed[DEFAULT_LANG][key].includes(MARK_EN)) {
+      const passages = held.filter(t => t === DEFAULT_LANG || !Object.hasOwn(MARKS, t)).map(t => [t, (parsed[t][key].match(BRACKETED) ?? []).length]);
+      if (new Set(passages.map(([, n]) => n)).size > 1) problems.push(`${key}: the review marker may be lost: the number of [...] passages differs (${passages.map(([t, n]) => `${t}.json has ${n}`).join(', ')})`);
+    }
     if (INVARIANT.some(re => re.test(key)) && new Set(have.map(t => parsed[t][key])).size > 1) problems.push(`${key}: a name that is not translated must be the same in every language (${have.map(t => `${t}.json has ${JSON.stringify(parsed[t][key])}`).join(', ')})`);
   }
   return problems;
