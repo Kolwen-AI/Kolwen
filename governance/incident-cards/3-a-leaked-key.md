@@ -1,5 +1,6 @@
 # Card 3: A leaked key
 **Draft, not yet signed off by counsel.**
+**Sign-in code goes to a second device in doubt?** Ask for none. Computer with nothing run or opened on it: revoke there, by recovery code if signed out. Both in doubt: use neither; ask providers to block; borrow a trusted clean device (plan A2).
 Write the key's name, **NEVER** its value.
 ## When did you notice?
 ### A. It is happening now
@@ -41,6 +42,7 @@ Write the key's name, **NEVER** its value.
 
 # การ์ดที่ 3: กุญแจรั่ว
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
+**รหัสลงชื่อเข้าใช้ส่งไปอุปกรณ์เครื่องที่สองที่น่าสงสัย:** อย่าขอรหัส คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร ยกเลิกกุญแจจากเครื่องนั้น (ถ้าไม่ได้ลงชื่อค้างไว้ ใช้รหัสกู้คืน) สงสัยทั้งสองเครื่อง อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการระงับบัญชี ยืมเครื่องสะอาดจากคนที่ไว้ใจ (แผน A2)
 จดชื่อกุญแจไว้ **อย่า**จดค่าของกุญแจ
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้

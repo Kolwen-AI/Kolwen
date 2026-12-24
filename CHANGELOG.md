@@ -114,6 +114,7 @@ the pointer to it.
 
 - The subprocessors page says why GitHub is not in it, says that it covers the service, the website and the mailboxes, and puts the visit counter with what Cloudflare does for Kolwen, saying that how long its data is kept is not stated.
 
+- The daily deploy check names a cookie set by any file, redirect or 404 page it reads, and the security.txt expiry is watched in the daily run: a date less than 30 days away is reported, and it does not stop a pull request.
 - The trust page names the three providers chosen but not yet in use: Supabase for sign-in and the database, Paddle as merchant of record, and Resend for the service's e-mail. None holds a customer's data yet. The subprocessor page names Microsoft 365 as the holder of the mail sent to Kolwen's addresses, with its agreement.
 - The cards and the incident plan now name health, ID, card and financial account details, and a login with its password, typed into a chat as something that can trigger a notice; a card or account number can trigger one even without its code. Card 8 leaves a blank for the channel, written by hand on the printed copy.
 
@@ -252,6 +253,7 @@ the pointer to it.
 - The mail policy's `mx` line named Cloudflare's mail servers, but the domain's MX record names Microsoft 365, which receives kolwen.com's mail; the policy now names the Microsoft 365 server the record names, and the documents say so. The policy stays in `testing`, and reports made on the earlier policy say nothing for `enforce`. `scripts/address-check.mjs` still asks about Email Routing rules and now says that its answer does not show whether an address receives mail.
 - Cards 1, 2, 3, 5 and 9 and the matching playbooks of the incident plan now put the end of the sessions, or the check for someone still inside, before the new key; some of their steps had it the other way round, and a session still open can make itself a new key. Card 6 and its playbook now also take a computer on which something was run or opened off the network first, and only then deal with a shared secret, from another computer. All of it is a draft for counsel, and no drill has run.
 - The contributing guide still said that the `npm` environment was to be made. It stands: the maintainer is its required reviewer, only tags matching `npm-v*` reach it, and since 24 December 2026 administrators cannot bypass its rules, as in `pypi`. On 25 December 2026 the DNS record that carries the mail policy's id went from `20261120T000000` to `20261225T000000`, on the owner's decision, so that senders fetch the policy whose `mx` line was corrected the day before; the policy stays in `testing`.
+- The incident cards and the plan name the second device on the printed sheet as the trusted machine. They say when the second device is in doubt and that it then gets no sign-in code, keep the ways to reach providers on paper, and check sign-ins from the second device at every drill.
 
 ### Fixed
 
