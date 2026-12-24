@@ -203,6 +203,7 @@ test('(c) a text that loses its review marker in Thai or in English fails, and s
     assert.ok(markerProblem(rewrite('en', key, v => v.replace(MARK_EN, '').trim()), key, 'en.json has it 0'), key + ': lost in English');
     assert.ok(markerProblem(rewrite('th', key, v => v.replace(MARK_TH, MARK_EN)), key, 'th.json has it 0'), key + ': the English words in the Thai text');
     assert.ok(markerProblem(rewrite('th', key, v => v.replace(MARK_TH, misspelt)), key, 'th.json has it 0'), key + ': misspelt');
+    assert.ok(markerProblem(rewrite('th', key, v => v + ' ' + MARK_TH), key, 'th.json has it 2'), key + ': twice in Thai');
   }
 });
 
