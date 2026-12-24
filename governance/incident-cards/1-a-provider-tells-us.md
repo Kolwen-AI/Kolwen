@@ -3,8 +3,8 @@
 ## When did you notice?
 ### A. It is happening now
 1. Check the notice is real: reach the provider by a contact you already hold (plan A5). Do not wait for the reply: go on, through the provider's own site. Click **NOTHING** in the message.
-2. Replace every key the provider holds or could see (card 2, step A2).
-3. End the sessions it could use (card 2, step A1). Switch the affected feature off if needed.
+2. End the sessions it could use (card 2, step A1).
+3. Replace every key the provider holds or could see (card 2, step A2). Switch the affected feature off if needed.
 4. Cut access, but do **NOT** destroy evidence. Keep the notice as it came.
 5. Open the register entry (plan A9) and start the clock sheet (plan A6).
 ### B. It is just over
@@ -12,10 +12,10 @@
 2. Save our own logs for the days the provider names (card 2, step A4).
 3. Ask: what data, how many people, since when, and what was done.
 4. Find what of ours is in that system (`governance/inventory.md`). Set the level (plan A4).
-5. Replace the keys it held or could see (card 2, step A2).
+5. End the sessions, then replace the keys it held or could see (card 2, steps A1 and A2). Do not wait for the answer to step 3.
 ### C. We found it late
 1. Check it is real (plan A5).
-2. Take the data and the keys as used; replace the keys and end the sessions now (card 2, steps A1 and A2).
+2. Take the data and the keys as used; end the sessions and replace the keys now (card 2, steps A1 and A2).
 3. Save the logs that are left, and write down which are gone (card 2, step A4).
 4. Ask when it began and whether it has stopped.
 5. Read the logs that are left, from today back to that day.
@@ -43,8 +43,8 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ตรวจว่าการแจ้งนั้นจริง ติดต่อผู้ให้บริการด้วยช่องทางที่เรามีอยู่แล้ว (แผน A5) อย่ารอคำตอบ ให้ดำเนินการต่อผ่านเว็บไซต์ของผู้ให้บริการเอง **อย่า**กดอะไรในข้อความ
-2. เปลี่ยนกุญแจทุกดอกที่ผู้ให้บริการถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2)
-3. ยกเลิกเซสชันที่เขาใช้ได้ (การ์ดที่ 2 ข้อ ก.1) ปิดฟีเจอร์ที่เกี่ยวข้องถ้าจำเป็น
+2. ยกเลิกเซสชันที่เขาใช้ได้ (การ์ดที่ 2 ข้อ ก.1)
+3. เปลี่ยนกุญแจทุกดอกที่ผู้ให้บริการถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2) ปิดฟีเจอร์ที่เกี่ยวข้องถ้าจำเป็น
 4. ตัดการเข้าถึงได้ แต่**ห้าม**ลบหลักฐาน เก็บการแจ้งไว้ตามที่ได้รับ
 5. เปิดรายการในทะเบียน (แผน A9) และเริ่มแผ่นนับเวลา (แผน A6)
 ### ข. เพิ่งจบไป
@@ -52,10 +52,10 @@
 2. เก็บบันทึกของเราสำหรับวันที่ผู้ให้บริการระบุ (การ์ดที่ 2 ข้อ ก.4)
 3. ถามว่า ข้อมูลอะไร กี่คน เกิดเมื่อไร และทำอะไรไปแล้ว
 4. หาว่าในระบบนั้นมีข้อมูลอะไรของเราบ้าง (`governance/inventory.md`) แล้วตั้งระดับ (แผน A4)
-5. เปลี่ยนกุญแจที่เขาถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2)
+5. ยกเลิกเซสชันก่อน แล้วจึงเปลี่ยนกุญแจที่เขาถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2) โดยไม่รอคำตอบของข้อ 3
 ### ค. พบช้า
 1. ตรวจว่าจริง (แผน A5)
-2. ถือว่าข้อมูลและกุญแจถูกใช้ไปแล้ว เปลี่ยนกุญแจและยกเลิกเซสชันตอนนี้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2)
+2. ถือว่าข้อมูลและกุญแจถูกใช้ไปแล้ว ยกเลิกเซสชันและเปลี่ยนกุญแจตอนนี้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2)
 3. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว (การ์ดที่ 2 ข้อ ก.4)
 4. ถามว่าเริ่มเมื่อไร และหยุดหรือยัง
 5. อ่านบันทึกที่ยังเหลืออยู่ ตั้งแต่วันนี้ย้อนกลับไปถึงวันนั้น

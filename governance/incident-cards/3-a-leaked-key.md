@@ -5,17 +5,17 @@ Write the key's name, **NEVER** its value.
 ### A. It is happening now
 1. Revoke the key at its issuer, at once (for another issuer: plan A5). GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (this also makes the new key).
 2. End the sessions it could have opened.
-3. Make a new key and put it in place.
+3. Make a new key and put it in place. At Cloudflare, Roll again: the key from A1 was made before the sessions ended.
 4. Cut access, but do **NOT** destroy evidence. Save the issuer's log: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs.
 5. If the key could read people's data, go to card 2.
 ### B. It is just over
-1. Revoke it now, then replace it, even with no sign of use.
+1. Revoke it now, end the sessions it could have opened, then make a new key (steps A1 to A3), even with no sign of use.
 2. Save the issuer's log (step A4).
 3. List what the key could reach.
 4. Find how it leaked, and close that way.
 5. If people's data was in reach, go to card 2.
 ### C. We found it late
-1. Take it as used since the day it was exposed: revoke it, then replace it.
+1. Take it as used since the day it was exposed: revoke it, end the sessions it could have opened, then make a new key (steps A1 to A3).
 2. Save the logs that are left. Write down which are gone.
 3. Look for other keys and sessions made with it (step A4).
 4. Find the day it was exposed (`git log -S"<text>" --all`, with the first characters of a key only).
@@ -46,17 +46,17 @@ Write the key's name, **NEVER** its value.
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ยกเลิกกุญแจที่ผู้ออกกุญแจนั้นตอนนี้เลย (ผู้ออกรายอื่น: แผน A5) GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (ข้อนี้ได้กุญแจใหม่ด้วย)
 2. ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้
-3. สร้างกุญแจใหม่และนำไปใช้แทน
+3. สร้างกุญแจใหม่และนำไปใช้แทน ที่ Cloudflare ให้ Roll อีกครั้ง เพราะกุญแจจากข้อ ก.1 สร้างก่อนยกเลิกเซสชัน
 4. ตัดการเข้าถึงได้ แต่**ห้าม**ลบหลักฐาน เก็บบันทึกของผู้ออกกุญแจ: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs
 5. ถ้ากุญแจนั้นอ่านข้อมูลคนได้ ไปการ์ดที่ 2
 ### ข. เพิ่งจบไป
-1. ยกเลิกทันที แล้วเปลี่ยนใหม่ แม้ยังไม่พบการใช้
+1. ยกเลิกกุญแจทันที ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ แล้วจึงสร้างกุญแจใหม่ (ข้อ ก.1 ถึง ก.3) แม้ยังไม่พบการใช้
 2. เก็บบันทึกของผู้ออกกุญแจ (ข้อ ก.4)
 3. ลิสต์ว่ากุญแจนั้นเข้าถึงอะไรได้บ้าง
 4. หาว่ารั่วไปได้อย่างไร แล้วปิดทางนั้น
 5. ถ้าข้อมูลคนอยู่ในวงเข้าถึง ไปการ์ดที่ 2
 ### ค. พบช้า
-1. ถือว่ากุญแจถูกใช้ตั้งแต่วันที่รั่ว ยกเลิกแล้วเปลี่ยนใหม่
+1. ถือว่ากุญแจถูกใช้ตั้งแต่วันที่รั่ว ยกเลิกกุญแจ ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ แล้วจึงสร้างกุญแจใหม่ (ข้อ ก.1 ถึง ก.3)
 2. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
 3. หากุญแจอื่นและเซสชันที่ถูกสร้างด้วยกุญแจนี้ (ข้อ ก.4)
 4. หาวันที่รั่ว (`git log -S"<text>" --all` ใช้เฉพาะตัวอักษรไม่กี่ตัวแรกของกุญแจ)
