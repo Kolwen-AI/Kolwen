@@ -43,7 +43,7 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลา เวอร์ชัน และช่องทาง เก็บสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลง และลายนิ้วมือของมัน
-2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (**กู้คืนไม่ได้** คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes (จดที่อยู่ทุกรายการไว้ก่อน) และลบ Cron Trigger ของ Worker **ห้าม**คืนอะไรกลับจนกว่าจะปิดทางเข้าแล้ว จากนั้นคืนเวอร์ชันดีล่าสุดก่อน แล้วจึงใส่ที่อยู่ที่จดไว้กลับคืนให้ครบ
+2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (**กู้คืนไม่ได้** คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes: ลบทุกที่อยู่ (จดให้ครบก่อน) และลบ Cron Trigger ของ Worker **ห้าม**คืนอะไรกลับจนกว่าจะปิดทางเข้าแล้ว จากนั้นคืนเวอร์ชันดีล่าสุดก่อน แล้วจึงใส่ที่อยู่ที่จดไว้กลับคืนให้ครบ
 3. หยุดการเผยแพร่ทุกทาง: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) ตัดการเชื่อมต่อบิลด์ของเว็บไซต์ (Cloudflare: the Worker > Settings > Builds > Disconnect) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
 4. เปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากคอมพิวเตอร์ที่ไว้ใจได้
 5. บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ
