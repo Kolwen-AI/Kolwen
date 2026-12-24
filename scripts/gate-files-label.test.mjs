@@ -2,8 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { run, LABEL } from './gate-files-label.mjs';
@@ -11,8 +10,7 @@ import { run, LABEL } from './gate-files-label.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // One run against a planted pull request: `pages` are the file pages, `after` the labels read back, `writeStatus` the write's answer.
-async function labelRun({ pages, after = [LABEL], writeStatus = 200, readStatus = 200, number = 7 }) {
-  const dir = mkdtempSync(join(tmpdir(), 'gate-files-label-'));
+async function labelRun({ pages, after = [LABEL], writeStatus = 200, readStatus = 200, number = '7' }) {
   const requests = [], lines = [];
   const reply = (status, data) => new Response(JSON.stringify(data), { status });
   const fetch = async (url, init) => {
@@ -25,15 +23,9 @@ async function labelRun({ pages, after = [LABEL], writeStatus = 200, readStatus 
     if (pathname.endsWith('/files')) return reply(readStatus, pages[Number(searchParams.get('page')) - 1] ?? []);
     return reply(200, after.map(name => ({ name })));
   };
-  try {
-    const event = join(dir, 'event.json');
-    writeFileSync(event, JSON.stringify({ pull_request: { number } }));
-    const env = { GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', GITHUB_EVENT_PATH: event };
-    const code = await run({ env, fetch, log: l => lines.push(l) });
-    return { code, requests, writes: requests.filter(r => r.method === 'POST'), log: lines.join('\n') };
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  const env = { GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', ...(number === null ? {} : { PR_NUMBER: number }) };
+  const code = await run({ env, fetch, log: l => lines.push(l) });
+  return { code, requests, writes: requests.filter(r => r.method === 'POST'), log: lines.join('\n') };
 }
 const file = (filename, previous_filename) => ({ filename, previous_filename });
 const docs = n => Array.from({ length: n }, (_, i) => file(`docs/${i}.md`));
@@ -76,17 +68,17 @@ test('a 403 on the write ends 1, even where the label is already there', async (
   assert.match(r.log, /answered 403/);
 });
 
-test('a failed read ends 1, and so does an event with no positive whole number, before any request', async () => {
+test('a failed read ends 1, and so does a missing or malformed PR_NUMBER, before any request', async () => {
   const read = await labelRun({ pages: [[file('docs/a')]], readStatus: 500 });
   assert.equal(read.code, 1, read.log);
-  for (const number of [0, -1, 1.5, '7', null]) {
+  for (const number of [null, '', '0', '-1', '1.5', '7/files', 'seven']) { // null: the variable is absent
     const r = await labelRun({ pages: [[file('scripts/x')]], number });
     assert.deepEqual([r.code, r.requests.length], [1, 0], `number ${JSON.stringify(number)}`);
   }
 });
 
 test('run as a program with nothing to read, it ends 1 and never quietly', () => {
-  const env = { ...process.env, GITHUB_TOKEN: '', GITHUB_REPOSITORY: '', GITHUB_EVENT_PATH: '' };
+  const env = { ...process.env, GITHUB_TOKEN: '', GITHUB_REPOSITORY: '', PR_NUMBER: '' };
   const r = spawnSync(process.execPath, ['--max-old-space-size=256', join(ROOT, 'scripts/gate-files-label.mjs')], { env, encoding: 'utf8', timeout: 30000 });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /gate-files-label failed/);
@@ -109,4 +101,5 @@ test('the workflow: pull_request and no wider event, two permissions, pinned act
   assert.match(code, /persist-credentials: false/);
   assert.doesNotMatch(code, /continue-on-error|^\s*(?:- )?if:/m, 'the job is never skipped and its failure is never hidden');
   assert.deepEqual([...code.matchAll(/\brun: (.*)$/gm)].map(m => m[1]), ['node scripts/gate-files-label.mjs']);
+  assert.match(code, /^        env:\n          GITHUB_TOKEN: \$\{\{ github\.token \}\}\n          PR_NUMBER: \$\{\{ github\.event\.pull_request\.number \}\}\n        run: /m, 'the number comes from the workflow');
 });

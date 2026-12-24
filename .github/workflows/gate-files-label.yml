@@ -38,4 +38,5 @@ jobs:
       - name: Label a pull request that touches the checks
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: node scripts/gate-files-label.mjs
