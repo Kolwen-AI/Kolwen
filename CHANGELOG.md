@@ -273,6 +273,7 @@ the pointer to it.
 - The shared secret scanner's overlap check no longer grows with the square of a line's matches.
 - The local test server resolves links before it checks that a path is inside its root.
 - Added `references/DEEP-SCAN-TRIAGE-2026-10-28.md`, the record of the 2026-10-28 security scan.
+- The publish workflows now require a release tag's commit to be on `main`, and the PyPI workflow also requires the tag object to carry the tag's name, a run started on that tag at its commit and a package `__version__` equal to the tag's version; a waiting PyPI publish is queued.
 
 ### Added
 
@@ -479,8 +480,8 @@ the pointer to it.
   own, in Thai and English alike. The 3:1 rule for a mark used as a link or button (SC 1.4.11)
   stays. No shipped colour changes.
 - Every workflow job now declares `timeout-minutes`, sized from the durations of recent runs (the
-  evidence is a comment on each line; `publish-pypi.yml` has never run, so its figure is unmeasured
-  and says so), and `.coalboard/` is ignored.
+  evidence is a comment on each line; the figure in `publish-pypi.yml` is an upper bound, not a
+  measurement, and says so), and `.coalboard/` is ignored.
 - A ban on the retired contact address in every tracked text file, as rule 12 of
   `scripts/surface-check.mjs`, with no exceptions. It reads the plain address and six other
   spellings: full-width, percent-encoded, HTML numeric and named entities, a JS or JSON escape, and
