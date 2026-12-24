@@ -116,7 +116,7 @@ here.
 Nothing has been released. When the first release lands, it follows the series release pattern:
 CHANGELOG entry, annotated tag, GitHub Release for stable tags only. A first public version that is a SemVer pre-release gets one Release marked pre-release, the launch form, as the series release pattern sets out: <https://github.com/TheColliery/.github/blob/main/RELEASE-PATTERN.md>
 
-Kolwen publishes no pre-release of a package, to PyPI or to npm: a package gets a version when it is ready to stand. The workflow would send such a tag to TestPyPI; Kolwen does not push one.
+The series pattern allows a pre-release as a first version; Kolwen's packages do not use it. Kolwen now publishes no pre-release of a package, to PyPI or to npm: a package gets a version when it is ready to stand. One tag of that shape stands from before, `py-v0.0.1.dev1` of 5 September 2026. The npm workflow refuses a tag with a suffix; the PyPI workflow would send one to TestPyPI, and Kolwen no longer pushes one.
 
 **A `py-v*` tag publishes to PyPI, so a tag here is an outward act—and the workflow enforces
 that it was an intentional one.** Only a SIGNED, ANNOTATED tag passes: a lightweight tag has no
