@@ -1,10 +1,11 @@
 // The package lock is read, not only installed. Every entry comes from the public registry at its own version, carries one sha512 integrity value, and is
 // neither a link, a bundle nor an alias. An install script is allowed only on a stated list, and every listed name must still be needed by an entry.
 // The reader is pure: it takes the parsed lock. Each check is one line that ends with its tag, so a witness run can take exactly one out of a copy.
+// The planted rows put their faults on made-up entries of their own, so a change to the real dependencies cannot turn them red.
 // No test reaches the network. Run: node --test scripts/lockfile.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -21,6 +22,7 @@ export function lockProblems(lock, allowedScripts = SCRIPT_ALLOWED) {
   if (lock.lockfileVersion !== 3) problems.push(`lockfileVersion is ${lock.lockfileVersion}, not 3`); // check: lv
   if (entries.length <= 100) problems.push(`the lock has ${entries.length} entries; a read that finds this few is not a pass`); // check: count
   for (const [key, e] of entries) {
+    if (!key.includes(MODULES)) { problems.push(`${key} is not under node_modules`); continue; } // check: folder
     const name = key.slice(key.lastIndexOf(MODULES) + MODULES.length);
     const tarball = `https://registry.npmjs.org/${name}/-/${name.split('/').pop()}-${e.version}.tgz`;
     if (e.link) problems.push(`${key} is a link`); // check: link
@@ -53,9 +55,23 @@ test('package.json names each development dependency at one exact version, with 
   assert.equal(realLock.packages[''].dependencies, undefined, 'the lock root record names no runtime dependency');
 });
 
-// One planted fault on a deep copy of the real lock. Each row expects exactly one problem, and that problem names the fault.
+// Made-up entries the test puts into each copy: one plain, one scoped, one nested under the plain one. They are sound, so the reader must still answer [].
+const SOUND = { integrity: 'sha512-' + 'A'.repeat(86) + '==' };
+const PLAIN = 'node_modules/zz-sound-plain';
+const SCOPED = 'node_modules/@zz-sound/scoped';
+const NESTED = 'node_modules/zz-sound-plain/node_modules/zz-sound-nested';
+const soundEntry = name => ({ version: '1.0.0', resolved: `https://registry.npmjs.org/${name}/-/${name.split('/').pop()}-1.0.0.tgz`, ...SOUND });
+const withSoundEntries = lock => {
+  lock.packages[PLAIN] = soundEntry('zz-sound-plain');
+  lock.packages[SCOPED] = soundEntry('@zz-sound/scoped');
+  lock.packages[NESTED] = soundEntry('zz-sound-nested');
+  return lock;
+};
+
+// One planted fault on a copy of the real lock, put on a made-up entry. Each row expects exactly one problem, and that problem names the fault.
 const plant = (tag, mutate, expect) => test(`planted: ${tag}`, () => {
-  const lock = structuredClone(realLock);
+  const lock = withSoundEntries(structuredClone(realLock));
+  assert.deepEqual(lockProblems(lock), [], 'the sound made-up entries alone read clean');
   mutate(lock);
   const found = lockProblems(lock);
   assert.equal(found.length, 1, `exactly one problem, got: ${JSON.stringify(found)}`);
@@ -69,12 +85,14 @@ test('planted: count (a lock of no entries reads as a problem, not as a pass)', 
 });
 
 plant('lv', lock => { lock.lockfileVersion = 2; }, /lockfileVersion is 2, not 3/);
-plant('link', lock => { lock.packages['node_modules/prompts'].link = true; }, /node_modules\/prompts is a link/);
-plant('bundle', lock => { lock.packages['node_modules/prompts'].inBundle = true; }, /node_modules\/prompts is bundled/);
-plant('alias', lock => { lock.packages['node_modules/@cloudflare/unenv-preset'].name = 'other'; }, /is an alias: its name is other/);
-plant('resolved', lock => { lock.packages['node_modules/@cloudflare/unenv-preset'].resolved = 'https://evil.example/@cloudflare/unenv-preset/-/unenv-preset-2.16.2.tgz'; }, /resolves to https:\/\/evil\.example/);
-plant('resolved-other-package', lock => { lock.packages['node_modules/prompts/node_modules/kleur'].resolved = 'https://registry.npmjs.org/esbuild/-/esbuild-0.25.0.tgz'; }, /node_modules\/prompts\/node_modules\/kleur resolves to/);
-plant('integrity', lock => { delete lock.packages['node_modules/@cloudflare/kv-asset-handler'].integrity; }, /kv-asset-handler integrity is not one sha512 value/);
-plant('integrity-sha1', lock => { lock.packages['node_modules/@cloudflare/kv-asset-handler'].integrity = 'sha1-' + 'A'.repeat(27) + '='; }, /integrity is not one sha512 value/);
-plant('script', lock => { lock.packages['node_modules/prompts'].hasInstallScript = true; }, /node_modules\/prompts has an install script/);
+plant('folder', lock => { lock.packages['packages/zz-sound-plain-copy'] = soundEntry('zz-sound-plain'); }, /packages\/zz-sound-plain-copy is not under node_modules/);
+plant('link', lock => { lock.packages[PLAIN].link = true; }, /zz-sound-plain is a link/);
+plant('bundle', lock => { lock.packages[PLAIN].inBundle = true; }, /zz-sound-plain is bundled/);
+plant('alias', lock => { lock.packages[SCOPED].name = 'other'; }, /@zz-sound\/scoped is an alias: its name is other/);
+plant('resolved', lock => { lock.packages[SCOPED].resolved = 'https://evil.example/@zz-sound/scoped/-/scoped-1.0.0.tgz'; }, /resolves to https:\/\/evil\.example/);
+plant('resolved-other-package', lock => { lock.packages[NESTED].resolved = 'https://registry.npmjs.org/esbuild/-/esbuild-0.25.0.tgz'; }, /zz-sound-nested resolves to/);
+plant('integrity', lock => { delete lock.packages[SCOPED].integrity; }, /@zz-sound\/scoped integrity is not one sha512 value/);
+plant('integrity-sha1', lock => { lock.packages[SCOPED].integrity = 'sha1-' + 'A'.repeat(27) + '='; }, /integrity is not one sha512 value/);
+plant('script', lock => { lock.packages[PLAIN].hasInstallScript = true; }, /zz-sound-plain has an install script/);
+// esbuild stays: it is on the stated list, and the first test says in plain words if no entry needs it any more.
 plant('scriptNeeded', lock => { delete lock.packages['node_modules/esbuild'].hasInstallScript; }, /esbuild is on the install-script list but no entry needs it/);
