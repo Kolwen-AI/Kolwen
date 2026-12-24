@@ -165,7 +165,7 @@ function cardMarkProblems(card, text) {
     if (!l.trim()) return [];
     const m = /^(\s*)(\d+\.|-) +(.*)$/.exec(l);
     const kind = m ? (m[1] ? 'indented ' : '') + (m[2] === '-' ? 'dash' : 'number') : (/^#+/.exec(l)?.[0] ?? 'plain');
-    const body = (m ? m[3].replace(/^\*\*[^*]+(?::\*\*|\*\*(?= \())/, '') : l.replace(/^\*\*(Draft, |ฉบับร่าง )[^*]+\*\*/, '')).replace(/`[^`]*`/g, '');
+    const body = (m ? m[3].replace(/^\*\*(?:(?:Clock|นาฬิกา|Full plan|แผนฉบับเต็ม|(?:US|สหรัฐฯ) \([^)*]+\)):|Tell|แจ้งใคร)\*\*/, '') : l.replace(/^\*\*(Draft, |ฉบับร่าง )[^*]+\*\*/, '')).replace(/`[^`]*`/g, '');
     return [{ line: from + i + 1, kind, marks: body.match(/\*\*.+?\*\*/g)?.length ?? 0 }];
   });
   const en = rows(0, rule), th = rows(rule + 1);
@@ -218,6 +218,7 @@ test('the nine incident cards carry the same number of bold marks on each line i
     return l.replaceAll('**', '');
   }).join('\n');
   fires('a plain line loses its Thai mark', bare, [uneven]);
+  fires('a mark before a bracket on one side only', real.replace(/^1\. (\S+)/m, '1. **$1** (now)'), [uneven]);
 });
 
 test('the CLI exits 1 and prints one FAIL line per broken link, and 0 on a clean tree', () => {
