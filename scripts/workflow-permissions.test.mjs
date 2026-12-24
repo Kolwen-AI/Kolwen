@@ -585,7 +585,10 @@ test('a part file that only imports its first file is judged with that file, and
   const EXITS = "import test from 'node:test';\ntest('one', () => {});\ntest('two', () => { process.exit(0); });\ntest('three', () => {});\n";
   const EXITS_PART = "// Part 2 of 2.\nawait import('./exits.test.mjs?part=2');\n";
   const NEAR = "// A part with one more statement than its import.\nawait import('./pair.test.mjs?part=2');\nconst extra = 1;\n";
-  const root = fixtureRoot({ 'pair.test.mjs': FIRST, 'pair-2.test.mjs': PART, 'exits.test.mjs': EXITS, 'exits-2.test.mjs': EXITS_PART, 'near.test.mjs': NEAR });
+  // the first file registers its odd tests when it runs as itself, and none when a part imports it as part 2
+  const HALF = "import { test as register } from 'node:test';\nconst PART = Number(new URL(import.meta.url).searchParams.get('part') ?? 1);\nlet nth = 0;\nconst test = (...args) => { if (PART === 1 && nth++ % 2 === 0) register(...args); };\ntest('one', () => {});\ntest('two', () => {});\ntest('three', () => {});\ntest('four', () => {});\n";
+  const HALF_PART = "// Part 2 of 2.\nawait import('./half.test.mjs?part=2');\n";
+  const root = fixtureRoot({ 'pair.test.mjs': FIRST, 'pair-2.test.mjs': PART, 'exits.test.mjs': EXITS, 'exits-2.test.mjs': EXITS_PART, 'near.test.mjs': NEAR, 'half.test.mjs': HALF, 'half-2.test.mjs': HALF_PART });
   try {
     const together = runWaves(['pair.test.mjs', 'pair-2.test.mjs'], root, { output: 'ignore' });
     assert.deepEqual(together.problems, [], JSON.stringify(together.problems));
@@ -597,5 +600,18 @@ test('a part file that only imports its first file is judged with that file, and
     // a part with one more statement than its import is still a file that declares no test of its own
     const near = runWaves(['near.test.mjs'], root, { output: 'ignore' });
     assert.ok(near.problems.includes('near.test.mjs: reported no test of its own'), JSON.stringify(near.problems));
+    // a part that hides the names its first file does not register is caught by the whole line that names each missing test
+    const half = runWaves(['half.test.mjs', 'half-2.test.mjs'], root, { output: 'ignore' });
+    assert.ok(half.problems.includes('half.test.mjs: missing test: two'), JSON.stringify(half.problems));
+    assert.ok(half.problems.includes('half.test.mjs: missing test: four'), JSON.stringify(half.problems));
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('a part first file is the one beside it in its own folder, never a file of that name elsewhere', async () => {
+  const { runWaves } = await entryModule();
+  const root = fixtureRoot({ 'scripts/a.test.mjs': "import test from 'node:test';\ntest('a', () => {});\n", 'scripts/a-2.test.mjs': "await import('./a.test.mjs?part=2');\n", 'tools/a.test.mjs': "import test from 'node:test';\ntest('other', () => {});\n" });
+  try {
+    const r = runWaves(['scripts/a-2.test.mjs', 'tools/a.test.mjs'], root, { output: 'ignore' });
+    assert.ok(r.problems.includes('scripts/a-2.test.mjs: its first file a.test.mjs is not in the same wave'), JSON.stringify(r.problems));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });

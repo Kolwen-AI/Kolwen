@@ -150,7 +150,8 @@ export function runWaves(listed, root = ROOT, { output = 'inherit' } = {}) {
         const first = firstFileOf(source);
         if (!first) { expected[f] = expectedFor(f, source); continue; }
         // a part is judged with its first file, which must run in the same wave: its names are the first file's
-        if (!wave.some(w => w === first || w.endsWith('/' + first))) waveProblems.push(`${f}: its first file ${first} is not in the same wave`);
+        const sibling = f.slice(0, f.lastIndexOf('/') + 1) + first; // the file beside the part, by its whole path
+        if (!wave.includes(sibling)) waveProblems.push(`${f}: its first file ${first} is not in the same wave`);
       }
       const lines = existsSync(report) ? readFileSync(report, 'utf8').split(/\r?\n/) : [];
       waveProblems.push(...missingNames(expected, reportedByFile(lines, root)));
