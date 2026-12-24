@@ -1,6 +1,6 @@
 # Card 6: A fake call or message
 **Draft, not yet signed off by counsel.**
-**Second device in doubt** (plan A2 says when). Number taken over: its operator blocks it **first**. Device lost: block any number in it **first**. Then end its sessions. Nothing run or opened on the computer: work there, ask for no code. Both in doubt: borrow a clean device (plan A2).
+**Second device in doubt** (plan A2 says when). Number taken over: its operator blocks it first. Device lost: block any number in it first. Then end its sessions. Nothing run or opened on the computer: work there, ask for no code. Both in doubt: borrow a clean device (plan A2).
 ## When did you notice?
 ### A. It is happening now
 1. End the call or chat. Run **NOTHING**, open **NOTHING**.
@@ -30,8 +30,8 @@
 - **US (if anyone affected lives there):** call counsel on day one; every other state has its own rules.
   - Tell the people affected within **30 days** of finding the breach. For New York, count from the day of the breach for now.
   - Vermont: tell the attorney general within **14 business days, or sooner** if the people affected are told sooner.
-  - Maryland (attorney general) and New Jersey (State Police): tell them **before** the people affected.
-  - Minnesota: **within 48 hours** of discovering that more than 500 people must be told, tell the credit reporting agencies.
+  - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
+  - Minnesota: within 48 hours of discovering that more than 500 people must be told, tell the credit reporting agencies.
   - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
   - Health, ID, card or financial account details, or a login with its password, typed into a chat can trigger a notice. A card or account number can, even without its code.
 - Unsure? Ask counsel; the clock keeps running while you wait.
@@ -41,7 +41,7 @@
 
 # การ์ดที่ 6: สายโทรศัพท์หรือข้อความปลอม
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ถ้าสงสัยเครื่องที่สอง** (เมื่อใด: แผน A2) เบอร์ถูกยึด: ให้ค่ายมือถือของเบอร์นั้นระงับ**ก่อน** เครื่องหาย: ถ้ามีเบอร์ในเครื่อง ระงับเบอร์**ก่อน** แล้วยกเลิกเซสชันของเครื่อง คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร: ทำจากเครื่องนั้น อย่าขอรหัส สงสัยทั้งสองเครื่อง: ยืมเครื่องสะอาด (แผน A2)
+**ถ้าสงสัยเครื่องที่สอง** (เมื่อใด: แผน A2) เบอร์ถูกยึด: ให้ค่ายมือถือของเบอร์นั้นระงับก่อน เครื่องหาย: ถ้ามีเบอร์ในเครื่อง ระงับเบอร์ก่อน แล้วยกเลิกเซสชันของเครื่อง คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร: ทำจากเครื่องนั้น อย่าขอรหัส สงสัยทั้งสองเครื่อง: ยืมเครื่องสะอาด (แผน A2)
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. วางสายหรือปิดแชต **อย่า**รันอะไร **อย่า**เปิดอะไร
@@ -71,8 +71,8 @@
 - **สหรัฐฯ (ถ้ามีผู้ได้รับผลกระทบอาศัยอยู่ที่นั่น):** เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก รัฐอื่นทุกรัฐมีข้อกำหนดของตัวเอง
   - แจ้งผู้ได้รับผลกระทบภายใน **30 วัน**นับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
   - เวอร์มอนต์: แจ้งอัยการรัฐภายใน **14 วันทำการ หรือเร็วกว่านั้น**ถ้าแจ้งผู้ได้รับผลกระทบก่อน
-  - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงาน**ก่อน**แจ้งผู้ได้รับผลกระทบ
-  - มินนิโซตา: **ภายใน 48 ชั่วโมง**นับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
+  - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงานก่อนแจ้งผู้ได้รับผลกระทบ
+  - มินนิโซตา: ภายใน 48 ชั่วโมงนับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
   - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
   - ข้อมูลสุขภาพ เลขประจำตัวหรือข้อมูลเอกสารประจำตัว ข้อมูลบัตรชำระเงินหรือบัญชีการเงิน หรือชื่อผู้ใช้หรืออีเมลกับรหัสผ่านที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง เลขบัตรชำระเงินหรือเลขบัญชี แม้ไม่มีรหัสประกอบ ก็อาจทำให้ต้องแจ้ง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
