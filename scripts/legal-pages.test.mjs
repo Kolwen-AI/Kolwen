@@ -295,6 +295,12 @@ test('the Thai twin of a statement is checked against the source, so an edit to 
   assert.match(out.problems.join('\n'), /Thai twin .* out of step/);
 });
 
+test('the built privacy pages link the subprocessors page at its own address in each language', () => {
+  const pages = Object.fromEntries(Object.entries(renderPages(inputs()).pages).map(([f, html]) => [f.replace(/\\/g, '/'), html]));
+  assert.ok(pages['web/privacy.html'].includes('<a href="https://kolwen.com/subprocessors">'), 'the English sentence links the English page');
+  assert.ok(pages['web/th/privacy.html'].includes('<a href="https://kolwen.com/th/subprocessors">'), 'the Thai sentence links the Thai page');
+});
+
 test('a Thai twin carries an https link through the inline reader, and escapes everything else', () => {
   const twin = TEXT_TWINS.find(t => t.anchor.startsWith('Mail sent to a kolwen.com address'));
   const keep = twin.th;

@@ -68,7 +68,7 @@ export const THAI_OWED = {
 };
 
 // A TEXT passage whose Thai twin is supplied here. The English must equal the source passage (checked at render, so a source edit cannot drift from it).
-// The Thai twin is read by the same inline reader as the source, so it may carry a Markdown link to an https address; all else in it is escaped.
+// The Thai twin is read by the same inline reader as the source, so it may carry a Markdown link to an https address, bold, italic and code; all else in it is escaped.
 export const TEXT_TWINS = [
   {
     anchor: "This does not apply to a change of",

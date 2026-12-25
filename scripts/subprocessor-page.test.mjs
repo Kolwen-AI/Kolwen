@@ -1,5 +1,5 @@
-// Tests for the subprocessor page (web/subprocessors.html, generated from web-src/pages/subprocessors.html), shipped dark: no link to it, no sitemap entry,
-// and a noindex meta that surface-check rule 16 exempts by name. Read-only: nothing here writes web/ or reaches the network. Run: node --test scripts/subprocessor-page.test.mjs
+// Tests for the subprocessor page (web/subprocessors.html, generated from web-src/pages/subprocessors.html), public: linked from the footer of every page
+// and listed in the site map, with no noindex. Read-only: nothing here writes web/ or reaches the network. Run: node --test scripts/subprocessor-page.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -204,7 +204,7 @@ test('a refresh meta inside a noscript is read: the no-link check scans with scr
   assert.equal(linksTo('<noscript><meta http-equiv="refresh" content="0; url=/subprocessors"></noscript>', '/subprocessors').length, 1);
 });
 
-// The legal hub is dark: noindex, out of the sitemap, and linked from no page, template or shared block (the same rule as the subprocessor page,
+// The legal hub is dark: noindex, out of the sitemap, and linked from no page, template or shared block (
 // named for /legal). KOLWEN_SITE_ROOT, when set, is the tree the witness reads instead of this repository: a test-only way to hold a temporary copy
 // with a planted link or sitemap entry to the same assertion.
 test('the legal hub is dark: noindex, no sitemap entry, and no page, template or shared block links to /legal', () => {
