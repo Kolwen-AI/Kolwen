@@ -13,6 +13,7 @@ import { READING } from './lib/layout-tokens.mjs';
 import { sectionIds, sectionIdsFor, headingText } from './lib/legal-render.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 import { parseHeadersFile, resolveHeaders } from './lib/headers-file.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 // CodeRabbit 4638814826: a slug collision fails the render. A positional suffix would give a later heading a new fragment, and a heading inserted above would move an existing one.
 test('CodeRabbit 4638814826: two headings that slug alike fail the render, and a heading inserted above them is refused, so no fragment moves', () => {
@@ -354,7 +355,7 @@ test('the same inputs give the same pages', () => {
 
 // ── the CLI, against a throwaway copy of the tree ──────────────────────────────────────────────
 const FILES = ['web/band-404.svg', 'scripts/lib/sitemap-content.json', 'web/band-home.svg', 'web/accessibility.html', 'web/legal.html', 'scripts/legal-pages.mjs','scripts/lib/legal-render.mjs', 'scripts/lib/amount-picker.mjs', 'scripts/lib/picker-script.mjs', 'scripts/lib/legal-section-legacy.mjs', 'scripts/lib/layout-tokens.mjs', 'scripts/lib/legal-page-text.mjs', 'scripts/lib/legal-state.mjs', 'scripts/lib/legal-holds.json', 'TERMS.md', 'PRIVACY.md', 'legal/thai-7day-clause.md', 'legal/legal-state.json', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/pricing.html', 'CHANGELOG.md', 'web/changelog.html', 'web/index.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/_headers', 'scripts/lib/headers-file.mjs', 'scripts/lib/page-sync.mjs', 'scripts/lib/csp-hashes.mjs', 'scripts/lib/page-claims.mjs',
-  'scripts/lib/i18n-catalogue.mjs', 'scripts/lib/page-template.mjs', 'scripts/lib/html-tokens.mjs', 'scripts/lib/rendered-text.mjs', 'scripts/lib/contained-read.mjs', 'scripts/lib/web-files.mjs', 'scripts/lib/html-entities.json', 'web-src/i18n/en.json', 'web-src/i18n/th.json', 'web-src/pages/home.html', 'web-src/pages/accessibility.html', 'web-src/pages/legal.html', 'web-src/pages/pricing.html', 'web-src/pages/notfound.html', 'web-src/pages/status.html', 'web-src/pages/subprocessors.html', 'scripts/lib/controller-slot.mjs', 'legal/controller.json',
+  'scripts/lib/i18n-catalogue.mjs', 'scripts/lib/page-template.mjs', 'scripts/lib/html-tokens.mjs', 'scripts/lib/rendered-text.mjs', 'scripts/lib/contained-read.mjs', 'scripts/lib/web-files.mjs', 'scripts/lib/language-words.mjs', 'scripts/lib/report-field.mjs', 'scripts/lib/html-entities.json', 'web-src/i18n/en.json', 'web-src/i18n/th.json', 'web-src/pages/home.html', 'web-src/pages/accessibility.html', 'web-src/pages/legal.html', 'web-src/pages/pricing.html', 'web-src/pages/notfound.html', 'web-src/pages/status.html', 'web-src/pages/subprocessors.html', 'scripts/lib/controller-slot.mjs', 'legal/controller.json',
   // the Thai pages: each in its own file, the same sources and the same shared blocks
   'web/th/index.html', 'web/th/pricing.html', 'web/th/404.html', 'web/th/status.html', 'web/th/subprocessors.html', 'web/th/legal.html', 'web/th/accessibility.html', 'web/th/terms.html', 'web/th/privacy.html', 'web/th/refund.html', 'web/th/changelog.html'];
 function copyTree() {
@@ -1613,4 +1614,28 @@ test('no built page other than the six legal pages carries data-page-versions', 
   const walk = dir => readdirSync(join(VERSIONS_ROOT, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(dir + '/' + e.name) : [dir + '/' + e.name]);
   const carriers = walk('web').filter(f => /\.(html|xml|txt|json|svg)$/.test(f) && readFileSync(join(VERSIONS_ROOT, f), 'utf8').includes('data-page-versions'));
   assert.deepEqual(carriers.sort(), [...legal].sort());
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the section ids of a page': ['en', 'th'],
+    'no passage of a legal source is dropped': ['en', 'th'],
+    'the link to the subprocessors page': ['en', 'th'],
+    'the footer links, in order': { en: LINKS, th: THAI_LINKS },
+    'the accessibility link in the footer': ['en', 'th'],
+    'every passage of the changelog': ['en', 'th'],
+    'a passage in another script on the changelog': ['en', 'th'],
+    'the line on the language of the changelog': ['en', 'th'],
+    'the template pages: header, footer, script and document language': ['en', 'th'],
+    'no Dashboard and no Sign in': ['en', 'th'],
+    'the registration slot': ['en', 'th'],
+    'the title of a page': ['en', 'th'],
+    'llms.txt under Code': ['en', 'th'],
+    'the trademark status': ['en', 'th'],
+    'the contact addresses': ['en', 'th'],
+    'the structured data of the home page': ['en', 'th'],
+    'the alert mail sentence': ['en', 'th'],
+    'the last-changed line of a legal page': { en: VERSIONS_EN, th: VERSIONS_TH },
+  });
 });

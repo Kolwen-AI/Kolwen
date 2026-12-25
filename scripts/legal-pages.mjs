@@ -65,8 +65,8 @@ async function main() {
   try { lib = await import(pathToFileURL(resolve(ROOT, 'scripts/lib/legal-render.mjs')).href); }
   catch (e) { console.error('FAIL scripts/lib/legal-render.mjs could not be loaded (' + (e.code || 'import failed') + '); restore it from the repository'); process.exitCode = 1; return; }
 
-  let sync, cat, tpl, slot;
-  for (const [name, set] of [['page-sync', m => { sync = m; }], ['i18n-catalogue', m => { cat = m; }], ['page-template', m => { tpl = m; }], ['controller-slot', m => { slot = m; }]]) {
+  let sync, cat, tpl, slot, words;
+  for (const [name, set] of [['page-sync', m => { sync = m; }], ['i18n-catalogue', m => { cat = m; }], ['page-template', m => { tpl = m; }], ['controller-slot', m => { slot = m; }], ['language-words', m => { words = m; }]]) {
     try { set(await import(pathToFileURL(resolve(ROOT, `scripts/lib/${name}.mjs`)).href)); }
     catch (e) { console.error(`FAIL scripts/lib/${name}.mjs could not be loaded (` + (e.code || 'import failed') + '); restore it from the repository'); process.exitCode = 1; return; }
   }
@@ -173,7 +173,10 @@ async function main() {
     if (d) fails.push(`FAIL ${file} differs from the render of its sources, ${d} (run node scripts/legal-pages.mjs --write)`);
   }
   // The pricing page (both languages) shares the legal pages' style block, so the pages carry one CSP hash.
-  for (const f of ['web/pricing.html', 'web/th/pricing.html']) {
+  const PRICING = { en: 'web/pricing.html', th: 'web/th/pricing.html' };
+  // A language folder that these rules have nothing for would pass them unread, so it is refused. A --write is not held back: the pages of a new language are made before the rules learn it.
+  fails.push(...words.wordProblems({ 'the words that mark a text as waiting for review': cat.MARKS, 'the style block of the pricing page': PRICING }).map(p => 'FAIL ' + p));
+  for (const f of Object.values(PRICING)) {
     if (!existsSync(resolve(ROOT, f))) { fails.push(`FAIL ${f} is missing, so its style block could not be compared`); continue; }
     if (styleOf(read(f)) !== lib.STYLE) fails.push(`FAIL ${f} does not carry the same <style> block as the legal pages (the block lives in scripts/lib/legal-render.mjs as STYLE)`);
   }
