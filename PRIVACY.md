@@ -130,8 +130,8 @@ Detections setting was switched off on 2026-10-07, and Bot Fight Mode is off.
 
 Cloudflare's network is worldwide, so your request may be processed on servers outside Thailand.
 
-From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. From that day Cloudflare may also inspect traffic and logs to make that data. Kolwen does not control what Cloudflare does with it. [pending legal review]
-> ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare สร้างขึ้นจากทราฟฟิกบนเครือข่ายของตน เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย และบันทึกคำขอ เป็นของ Cloudflare เอง (“Network Data”) และนโยบายความเป็นส่วนตัวของ Cloudflare ระบุว่าสำหรับข้อมูลนี้ Cloudflare เป็นผู้ควบคุมข้อมูลอิสระ ตั้งแต่วันดังกล่าว Cloudflare อาจตรวจสอบทราฟฟิกและบันทึกเพื่อจัดทำข้อมูลนี้ด้วย Kolwen ไม่ได้ควบคุมว่า Cloudflare ใช้ข้อมูลนี้อย่างไร [รอที่ปรึกษากฎหมาย]
+From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. From that day Cloudflare may also inspect traffic and logs to make that data. Kolwen does not control what Cloudflare does with it.
+> ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare สร้างขึ้นจากทราฟฟิกบนเครือข่ายของตน เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย และบันทึกคำขอ เป็นของ Cloudflare เอง (“Network Data”) และนโยบายความเป็นส่วนตัวของ Cloudflare ระบุว่าสำหรับข้อมูลนี้ Cloudflare เป็นผู้ควบคุมข้อมูลอิสระ ตั้งแต่วันดังกล่าว Cloudflare อาจตรวจสอบทราฟฟิกและบันทึกเพื่อจัดทำข้อมูลนี้ด้วย Kolwen ไม่ได้ควบคุมว่า Cloudflare ใช้ข้อมูลนี้อย่างไร
 
 **Analytics.** The site uses Cloudflare Web Analytics, which counts visits
 without cookies and without browser storage. It gives us aggregate statistics only, such as which page was
@@ -158,21 +158,33 @@ image.
 
 ## Contact
 
-`privacy@kolwen.com` reaches the maintainer. Anything you send there is read by a person.
+`privacy@kolwen.com` reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person.
 
 Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic. Some of that reading runs on its own schedule, without a request for each message. [Kolwen's subprocessors page](https://kolwen.com/subprocessors) has a row for Anthropic.
 
-[pending legal review] What reaches Kolwen through GitHub is what a person posts there from their own account: an issue, which anyone can read, or a private report (`SECURITY.md`). GitHub holds it under its own terms with that person, and Kolwen reads it to answer it. What is posted there is also read with AI tools from Anthropic. How long Kolwen keeps it, and on what basis, is not stated yet.
+> [pending legal review] What reaches Kolwen through GitHub is what a person posts there from their own account: an issue, which anyone can read, or a private report (`SECURITY.md`). GitHub holds it under its own terms with that person, and Kolwen reads it to answer it. What is posted there is also read with AI tools from Anthropic. No fixed number of days can be set; a public post or a private report is expected to stay for as long as the repository on GitHub exists. You may ask for earlier deletion. The basis is Kolwen's legitimate interest in answering the person, in repairing what was reported, and in being able to show why a change was made.
+>
+> If you ask, we delete the public issue or comment you posted. Copies others have already made are not removed by this. We cannot delete a private vulnerability report ourselves. If you ask, we edit your personal data out of its text as far as GitHub's screen allows, and we close the report. We also ask GitHub to remove it; whether and when it does is GitHub's decision. We tell you what we did, and what GitHub answered if it has answered. Earlier versions of the text may still be kept.
+>
+> The person who posted, and anyone a post is about, may object at any time to Kolwen keeping or using it on this basis, by writing to `privacy@kolwen.com`.
+>
+> Please do not put sensitive personal data in a post, such as health, religious belief, political opinion or a criminal record. Where a post holds such data, Kolwen hides or removes it, as far as GitHub allows.
 
-> [รอที่ปรึกษากฎหมาย] สิ่งที่มาถึง Kolwen ผ่าน GitHub คือสิ่งที่บุคคลนั้นโพสต์ที่นั่นจากบัญชีของตนเอง ได้แก่ issue ซึ่งใครก็อ่านได้ หรือรายงานส่วนตัว (`SECURITY.md`) GitHub เก็บสิ่งนั้นไว้ตามข้อกำหนดของตนกับบุคคลนั้น และ Kolwen อ่านเพื่อตอบกลับ สิ่งที่โพสต์ที่นั่นยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย ยังไม่ได้ระบุว่า Kolwen เก็บไว้นานเท่าใดและอาศัยฐานใด
+> [รอที่ปรึกษากฎหมาย] สิ่งที่มาถึง Kolwen ผ่าน GitHub คือสิ่งที่บุคคลนั้นโพสต์ที่นั่นจากบัญชีของตนเอง ได้แก่ issue ซึ่งใครก็อ่านได้ หรือรายงานส่วนตัว (`SECURITY.md`) GitHub เก็บสิ่งนั้นไว้ตามข้อกำหนดของตนกับบุคคลนั้น และ Kolwen อ่านเพื่อตอบกลับ สิ่งที่โพสต์ที่นั่นยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย ระยะเวลาเป็นจำนวนวันกำหนดไม่ได้ คาดว่าโพสต์สาธารณะหรือรายงานแบบส่วนตัวจะคงอยู่ตราบเท่าที่คลังบน GitHub ยังมีอยู่ คุณขอให้ลบก่อนหน้านั้นได้ ฐานทางกฎหมายคือประโยชน์โดยชอบด้วยกฎหมายของ Kolwen ในการตอบผู้ที่ติดต่อมา ในการซ่อมสิ่งที่ได้รับแจ้ง และในการแสดงได้ว่าเปลี่ยนแปลงสิ่งใดเพราะเหตุใด
+>
+> หากคุณขอ เราจะลบ issue หรือความคิดเห็นสาธารณะที่คุณโพสต์ การลบนี้ไม่ลบสำเนาที่ผู้อื่นทำไว้แล้ว เราลบรายงานช่องโหว่แบบส่วนตัวเองไม่ได้ หากคุณขอ เราจะแก้ข้อความในรายงานเพื่อนำข้อมูลส่วนบุคคลของคุณออกเท่าที่หน้าจอของ GitHub เปิดให้ทำได้ แล้วปิดรายงาน และเราจะขอให้ GitHub นำรายงานออก การนำออกหรือไม่และเมื่อใดเป็นการตัดสินใจของ GitHub เราจะแจ้งคุณว่าเราได้ทำอะไร และ GitHub ตอบว่าอย่างไรหากมีคำตอบ ข้อความเดิมก่อนแก้อาจยังถูกเก็บไว้
+>
+> ผู้โพสต์ และบุคคลที่ถูกกล่าวถึงในโพสต์ มีสิทธิคัดค้านการที่ Kolwen เก็บหรือใช้สิ่งนั้นโดยอาศัยฐานนี้ได้ทุกเมื่อ โดยเขียนถึง `privacy@kolwen.com`
+>
+> กรุณาอย่าใส่ข้อมูลส่วนบุคคลที่อ่อนไหวในโพสต์ เช่น ข้อมูลสุขภาพ ความเชื่อทางศาสนา ความคิดเห็นทางการเมือง หรือประวัติอาชญากรรม หากโพสต์ใดมีข้อมูลเช่นนั้น Kolwen จะซ่อนหรือลบเท่าที่ GitHub เปิดให้ทำได้
 
 ⚠️ **What the mailbox retains, and for how long, is account configuration outside this repository.** Not measurable here; returned rather than described.
 
 > ⚠️ **กล่องจดหมายเก็บอะไรไว้และเก็บนานเท่าไร เป็นการตั้งค่าบัญชีที่อยู่นอกที่เก็บนี้** วัดจากที่นี่ไม่ได้ จึงส่งเรื่องกลับแทนการบรรยาย
 
-Controller: [not yet named] [pending legal review]
+The data controller is [legal name: to be filled in], operating under the name Kolwen. Place of contact: [address: to be filled in]. To write to it: `privacy@kolwen.com`. [pending legal review]
 
-> ผู้ควบคุมข้อมูลส่วนบุคคล: [ยังไม่ได้ระบุ] [รอที่ปรึกษากฎหมาย]
+> ผู้ควบคุมข้อมูลส่วนบุคคลคือ [ชื่อตามกฎหมาย: รอกรอก] ดำเนินงานภายใต้ชื่อ Kolwen สถานที่ติดต่อ: [ที่อยู่: รอกรอก] เขียนถึงได้ที่ `privacy@kolwen.com` [รอที่ปรึกษากฎหมาย]
 
 ## Your rights
 
@@ -218,7 +230,7 @@ Controller: [not yet named] [pending legal review]
 - Kolwen's own systems—the site and its Worker—collect and store nothing about a visitor, except what "Worker logs" above describes, so there is nothing
   there to sell or share. **Parties outside those systems do handle data:** Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address, and that mail is also read with AI tools from Anthropic; and GitHub holds what you post there, which is also read with AI tools from Anthropic. What each
   retains cannot be measured from this repository.
-- [pending legal review] From 15 January 2027 Cloudflare also uses the network data it derives from requests for its own purposes (see "Who else sees your request").
+- From 15 January 2027 Cloudflare also uses the network data it derives from requests for its own purposes (see "Who else sees your request").
 
 ## When the assistant ships
 

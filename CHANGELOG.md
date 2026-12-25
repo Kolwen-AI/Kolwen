@@ -112,7 +112,8 @@ the pointer to it.
 
 ### Changed
 
-- The subprocessors page and the trust page's table now have a row for Anthropic, whose AI tools read the mail sent to Kolwen's addresses, and the security notes say what happens to a report. The privacy notice now says that some of that reading runs on the tools' own schedule. A passage on your rights and a line naming the controller are drafted in the privacy notice; both wait for legal review, and the site does not show their text yet.
+- The privacy notice now shows its passage on your rights as a marked draft, in English on the English page and in Thai on the Thai page, and its passage on Cloudflare's network data from 15 January 2027 in each page's own language. Under Contact it says that automated tools read the mail and that not every message is read in full by a person. The subprocessors page's introduction says on what terms Anthropic handles what its tools read, and Anthropic's row now reports what Anthropic's help article says on how long chats are kept. The passages on GitHub and the controller line still wait for legal review.
+- The subprocessors page and the trust page's table now have a row for Anthropic, whose AI tools read the mail sent to Kolwen's addresses, and the security notes say what happens to a report. The privacy notice now says that some of that reading runs on the tools' own schedule. The privacy notice drafts a passage on your rights and a line naming the controller; both wait for legal review. The site shows the rights passage as a marked draft, and does not show the controller line yet.
 - The privacy notice and the trust page say that what people post on Kolwen's GitHub repository is also read with AI tools from Anthropic. The passage of the privacy notice under Contact, on what reaches Kolwen through GitHub, waits for legal review on the public privacy pages.
 - The health check that runs every 15 minutes now also requests the subprocessors page in English and in Thai, sixteen addresses in place of fourteen. The privacy notice, the status page and the other files that give that number say sixteen.
 - The subprocessors page is now linked from every page and from the privacy notice, and stands in the site map. Some of its rows take effect only when that provider first holds a customer's data, as each row says.
@@ -471,7 +472,7 @@ the pointer to it.
   exceptions, pinned by origin or path, because neither can carry a fixed hash: Google Fonts (its
   stylesheet varies by browser) and the Cloudflare Web Analytics beacon, admitted in `script-src`
   by the path prefix `https://static.cloudflareinsights.com/beacon.min.js/` (Cloudflare does not
-  support version-pinning it, so it carries no integrity hash). `Cross-Origin-Embedder-Policy` is
+  support version-pinning it. This policy pins no hash for the beacon). `Cross-Origin-Embedder-Policy` is
   not set, and `_headers` says why. On kolwen.com the edge appends an inline bot-detection script to the page; it has
   per-request contents, so this policy blocks it. Strict-Transport-Security and
   `X-Content-Type-Options` stay at the Cloudflare zone, and `_headers` says so.

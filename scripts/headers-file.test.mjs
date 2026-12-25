@@ -132,3 +132,38 @@ test('no noindex rule matches kolwen.com, www.kolwen.com, or sets noindex on a p
 test('the workers.dev preview rule is gone with the workers.dev previews, so no noindex rule names a workers.dev host', () => {
   assert.deepEqual(noindexRules().map(r => r.pattern).filter(p => /workers\.dev/.test(p)), []);
 });
+
+// THE WALL: a page on which a person pays, signs in or talks with the assistant carries no third party's script. Every page under web/ stands on one of two
+// lists. OWN_POLICY is for such a page: its served script-src names no host. A page on neither list fails, so a new page is placed by a person.
+const READ_ONLY = ['404.html', 'accessibility.html', 'changelog.html', 'index.html', 'legal.html', 'pricing.html', 'privacy.html', 'refund.html', 'status.html', 'subprocessors.html', 'terms.html',
+  'th/404.html', 'th/accessibility.html', 'th/changelog.html', 'th/index.html', 'th/legal.html', 'th/pricing.html', 'th/privacy.html', 'th/refund.html', 'th/status.html', 'th/subprocessors.html', 'th/terms.html'];
+const OWN_POLICY = [];
+function wallProblems(pages, ownPolicy, rules) {
+  const out = [];
+  for (const p of pages) {
+    if (!ownPolicy.includes(p)) {
+      if (!READ_ONLY.includes(p)) out.push(`${p} is on neither list: THE WALL, a page where a person pays, signs in or talks goes on OWN_POLICY`);
+      continue;
+    }
+    const address = '/' + p.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
+    const csp = resolveHeaders(rules, address).get('content-security-policy') || '';
+    // script-src-elem, where a policy has one, is what rules the script elements
+    const scripts = csp.split(';').map(d => d.trim().toLowerCase().split(/\s+/)).filter(d => d[0] === 'script-src' || d[0] === 'script-src-elem');
+    const bad = v => !/^'.*'$/.test(v) || v === "'unsafe-inline'" || v === "'strict-dynamic'";
+    if (!scripts.some(d => d[0] === 'script-src') || scripts.some(d => d.slice(1).some(bad))) out.push(`${p}: THE WALL, its served script-src must exist and name no host`);
+  }
+  return out;
+}
+test('the wall: every page under web/ is read-only or has a policy that names no script host', () => {
+  const pages = readdirSync(new URL('../web/', import.meta.url), { recursive: true }).map(f => String(f).replaceAll('\\', '/')).filter(f => f.endsWith('.html'));
+  const rules = parseHeadersFile(readFileSync(new URL('../web/_headers', import.meta.url), 'utf8'));
+  assert.deepEqual(wallProblems(pages, OWN_POLICY, rules), []);
+  assert.match(wallProblems([...pages, 'pay.html'], OWN_POLICY, rules).join(), /pay\.html is on neither list: THE WALL/);
+  const planted = parseHeadersFile("/pay\n  Content-Security-Policy: script-src 'self' https://static.cloudflareinsights.com\n");
+  assert.match(wallProblems(['pay.html'], ['pay.html'], planted).join(), /name no host/);
+  assert.deepEqual(wallProblems(['pay.html'], ['pay.html'], parseHeadersFile("/pay\n  Content-Security-Policy: script-src 'self'\n")), []);
+  for (const policy of ["script-src 'self'; script-src-elem 'self' https://evil.example", "script-src 'self' 'unsafe-inline'", "script-src 'self' 'strict-dynamic'",
+    "script-src 'self'; script-src-elem 'unsafe-inline'", "script-src 'self'; script-src-elem 'strict-dynamic'"]) {
+    assert.match(wallProblems(['pay.html'], ['pay.html'], parseHeadersFile("/pay\n  Content-Security-Policy: " + policy + "\n")).join(), /THE WALL/, policy);
+  }
+});

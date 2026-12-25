@@ -2,7 +2,12 @@
 // scripts/legal-pages.mjs and its test; the pure functions take texts and return texts, nothing here reads or writes a file).
 //
 // WHAT IT RENDERS, in one sentence: every PASSAGE of a source is either shown as written (TEXT) or replaced by one pending line (HELD),
-// and none is dropped, so for every source: passages = TEXT + HELD.
+// and none is dropped, so for every source: passages = TEXT + HELD + DRAFT.
+//
+// LANGUAGE PAIRS (LANGUAGE_PAIRS in legal-page-text.mjs): a member is shown on its own language page only and its partner on the other one. A DRAFT pair
+// is a whole block quote per language, shown in full in one <div class="draft"> although its head carries the marker; an unset placeholder or a hold-list
+// entry still holds a passage of it. An entry that matches no passage, a draft head without the marker, and a marker on a member of a plain pair are
+// render problems that fail the build.
 //
 // A PASSAGE is a paragraph, a list item, or one paragraph of a block quote. Headings and HTML comments are structure, not passages.
 // A passage is HELD when ANY of these holds:
@@ -17,7 +22,7 @@
 // the first such passage a source gains. A nested list is shown flat. Headings are shown as written, held or not. The Thai view of a page
 // shows the English TEXT passages in English (lang="en") because the sources have no full Thai text; the pending lines and the page
 // frame are Thai. The hold list is matched by anchor, so two passages that open with the same eight words are held together.
-import { MARK_EN, MARK_TH, PAGES, VERSIONS, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDING_LINES, REFUND_ROWS } from './legal-page-text.mjs';
+import { MARK_EN, MARK_TH, PAGES, VERSIONS, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDING_LINES, REFUND_ROWS, LANGUAGE_PAIRS } from './legal-page-text.mjs';
 import { activeSince } from './legal-state.mjs';
 import { CONTROLLER_FILE, validateController, fillController } from './controller-slot.mjs';
 import { t, html as tHtml, escText, escAttr, withCatalogue } from './i18n-catalogue.mjs';
@@ -71,7 +76,7 @@ export function splitSource(md) {
 // opts.holds: [{ file, anchor, reason }]; opts.active: true when the legal-state record says the Thai 7-day clause is in force, which
 // lifts the LIST hold from the clause file's own passages (their markers and placeholders still hold).
 export function classify(file, md, opts) {
-  const { holds = [], active = false, noHold = false } = opts || {};
+  const { holds = [], active = false, noHold = false, pairs = LANGUAGE_PAIRS } = opts || {};
   const listed = new Set(holds.filter(h => h.file === file).map(h => h.anchor));
   const useList = !(file === SOURCES.clause && active);
   const items = splitSource(md);
@@ -87,8 +92,22 @@ export function classify(file, md, opts) {
     it.held = !noHold && (auto || byList);
   }
   const passages = items.filter(i => i.kind === 'passage');
+  const problems = [];
+  for (const pair of pairs.filter(p => p.file === file)) {
+    for (const lang of ['en', 'th']) {
+      const head = passages.find(p => p.anchor === pair[lang]);
+      if (!head) { problems.push(`${file}: the ${lang} anchor of a language pair matches no passage: ${pair[lang]}`); continue; }
+      if (pair.draft && !(head.block > 0 && hasMarker(head.text))) { problems.push(`${file}: the head of a draft quote carries no pending mark: ${pair[lang]}`); continue; }
+      if (!pair.draft && head.byMarker) { problems.push(`${file}: a member of a language pair that is no draft carries a pending mark: ${pair[lang]}`); continue; }
+      for (const p of pair.draft ? passages.filter(x => x.block === head.block) : [head]) {
+        p.only = lang;
+        if (pair.draft && !RE_PLACEHOLDER.test(p.text) && !(useList && listed.has(p.anchor))) { p.held = false; p.draft = true; }
+      }
+    }
+  }
   const held = passages.filter(p => p.held).length;
-  return { items, stats: { passages: passages.length, text: passages.length - held, held }, used, redundant, listed };
+  const draft = passages.filter(p => p.draft).length;
+  return { items, stats: { passages: passages.length, text: passages.length - held - draft, held, draft }, used, redundant, listed, problems };
 }
 
 // Every reason the hold list is not a sound list over these sources; an empty list means sound.
@@ -149,7 +168,18 @@ export function renderSource(file, md, lang, opts) {
   const flush = () => { if (list) { out.push(`<${list.kind}>${list.rows.join('')}</${list.kind}>`); list = null; } };
   const enAttr = lang === 'th' ? ' lang="en"' : '';
   const errors = [];
+  let draftBlock = null;
+  const enterDraft = block => {
+    if (block === draftBlock) return;
+    flush();
+    if (draftBlock !== null) out.push('</div>');
+    // the box is named, so that a reader who cannot see its look is told where the draft starts and ends
+    if (block !== null) out.push(`<div class="draft" role="group" aria-label="${lang === 'th' ? 'ฉบับร่าง รอที่ปรึกษากฎหมายตรวจสอบ' : 'Draft, waiting for legal review'}">`);
+    draftBlock = block;
+  };
   for (const it of c.items) {
+    if (it.only && it.only !== lang) continue;
+    enterDraft(it.draft ? it.block : null);
     if (it.kind === 'heading') {
       if (it.level === 1) continue; // the page carries its own title
       flush();
@@ -159,17 +189,19 @@ export function renderSource(file, md, lang, opts) {
     }
     let cls, body, attr = '';
     if (it.held) { cls = 'pending'; body = escText(pendingFor(file, it.anchor, lang)); }
+    else if (it.draft) { cls = ''; body = inline(it.text); }
     else {
       cls = 't';
       const twin = TEXT_TWINS.find(t => t.anchor === it.anchor);
       if (twin && plain(it.text) !== twin.en) errors.push(`the Thai twin for "${twin.anchor}" is out of step with the source passage`);
-      if (twin && lang === 'th') { body = inline(twin.th); } else { body = inline(it.text); attr = enAttr; }
+      if (twin && lang === 'th') { body = inline(twin.th); } else { body = inline(it.text); attr = it.only ? '' : enAttr; }
     }
     if (it.list) {
       if (!list || list.kind !== it.list) { flush(); list = { kind: it.list, rows: [] }; }
-      list.rows.push(`<li class="${cls}"${attr}>${body}</li>`);
-    } else { flush(); out.push(`<p class="${cls}"${attr}>${body}</p>`); }
+      list.rows.push(`<li${cls && ` class="${cls}"`}${attr}>${body}</li>`);
+    } else { flush(); out.push(`<p${cls && ` class="${cls}"`}${attr}>${body}</p>`); }
   }
+  enterDraft(null);
   flush();
   const html = out.join('\n      ');
   return { html: file === SOURCES.changelog ? markThai(html) : html, stats: c.stats, errors };
@@ -419,7 +451,8 @@ ${fenced('site-tokens-css')}
   .legal strong{color:var(--txt);font-weight:600}
   .legal ul,.legal ol{padding-left:22px;display:flex;flex-direction:column;gap:8px}
   .legal code{font-family:'KW Mono','KW Sans Thai',monospace;font-size:var(--kw-font-size-3);color:var(--txt);overflow-wrap:anywhere}
-  .pending{color:var(--quiet) !important;font-style:italic}
+  .pending,.draft,.draft *{color:var(--quiet) !important;font-style:italic}
+  .draft{display:flex;flex-direction:column;gap:14px}
   .bill{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .bperiod{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .bperiod > input{position:absolute;opacity:0;width:1px;height:1px;margin:0;top:0;scroll-margin-block:.5rem 3rem}
@@ -731,6 +764,10 @@ export function renderPages(inputs) {
     [SOURCES.clause]: classify(SOURCES.clause, clauseText, opts),
   };
   problems.push(...holdProblems(holds.holds, perFile));
+  // A Thai twin that no passage of any source starts with would never be shown, and nothing else would say so.
+  const anchors = new Set([terms, privacy, clauseText, changelog].flatMap(md => splitSource(md || '').filter(i => i.kind === 'passage').map(i => anchorOf(i.text))));
+  for (const t of TEXT_TWINS) if (!anchors.has(t.anchor)) problems.push(`a Thai twin matches no passage of any source: ${t.anchor}`);
+  for (const c of Object.values(perFile)) problems.push(...c.problems);
   for (const p of PENDING_LINES) if (!(perFile[p.file] && perFile[p.file].items.some(i => i.kind === 'passage' && i.held && i.anchor === p.anchor))) problems.push(`the specific pending line for "${p.anchor}" matches no held passage of ${p.file}`);
 
   // Each legal page is two files: the English one and the Thai one. Each carries only its language's document, its header, its footer and its address.
@@ -752,7 +789,7 @@ export function renderPages(inputs) {
     return lines.en.stats;
   };
 
-  const say = (page, src, s, extra) => report.push(`${page}: ${src} ${s.passages} passages = ${s.text} shown as written + ${s.held} pending lines${extra || ''}`);
+  const say = (page, src, s, extra) => report.push(`${page}: ${src} ${s.passages} passages = ${s.text} shown as written + ${s.held} pending lines${s.draft ? ` + ${s.draft} shown as a marked draft` : ''}${extra || ''}`);
   for (const [key, srcKey, mdText] of [['terms', 'terms', terms], ['privacy', 'privacy', privacy]]) {
     const file = SOURCES[srcKey];
     const en = renderSource(file, mdText, 'en', opts), th = renderSource(file, mdText, 'th', opts);
