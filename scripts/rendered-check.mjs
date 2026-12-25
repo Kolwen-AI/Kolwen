@@ -758,13 +758,13 @@ function legFocusProbe() {
   el.blur();
   const unfocused = read();
   el.focus();
-  return { tag: el.tagName.toLowerCase(), type: el.type || '', value: el.value !== undefined ? String(el.value) : '', text: (el.textContent || '').trim().slice(0, 40), action: el.getAttribute('data-action') || '', near: !!document.querySelector('[data-action="back"]') && el.parentElement === document.querySelector('[data-action="back"]').parentElement, box: { x: r.x, y: r.y, w: r.width, h: r.height }, focused, unfocused };
+  return { id: el.id || '', tag: el.tagName.toLowerCase(), type: el.type || '', value: el.value !== undefined ? String(el.value) : '', text: (el.textContent || '').trim().slice(0, 40), action: el.getAttribute('data-action') || '', near: !!document.querySelector('[data-action="back"]') && el.parentElement === document.querySelector('[data-action="back"]').parentElement, box: { x: r.x, y: r.y, w: r.width, h: r.height }, focused, unfocused };
 }
 
 // Runs in the page: every visible control on the page's main column, and the index of the focused one, so the spacing exception drops only that control.
 function legTargetsProbe() {
   const scope = document.querySelector('main') || document.body;
-  const els = [...scope.querySelectorAll('input:not([type=hidden]), button, a[href]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+  const els = [...scope.querySelectorAll('input:not([type=hidden]), select, button, a[href]')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
   const boxes = els.map(el => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
   return { boxes, active: els.indexOf(document.activeElement) };
 }
@@ -774,8 +774,8 @@ export const othersOf = (targets, active) => targets.filter((_, i) => i !== acti
 
 
 // The stops the design requires by Tab, by key, with the label a FAIL line names.
-const TAB_LABEL = { other: 'other amount', continue: 'Continue', confirm: 'Confirm', back: 'Back' };
-const keyOf = p => (p.type === 'text' ? 'other' : p.type === 'submit' ? 'continue' : p.action === 'back' ? 'back' : (p.tag === 'button' && p.near) ? 'confirm' : '');
+const TAB_LABEL = { country: 'country', postal: 'postal code', continue: 'Continue', confirm: 'Confirm', back: 'Back' };
+const keyOf = p => (p.id === 'topup-country' ? 'country' : p.id === 'topup-postal' ? 'postal' : p.type === 'submit' ? 'continue' : p.action === 'back' ? 'back' : (p.tag === 'button' && p.near) ? 'confirm' : '');
 // One page, one language: Tab to the picker's radio group, walk every radio with real ArrowDown presses, Tab through the rest of the picker and submit, then Tab through the review to Confirm and Back.
 // Returns how many controls were judged. A control the arrows did not reach is a FAIL line, never a silent skip.
 async function legPage(page, lang, lines, failures, path) {
@@ -784,7 +784,7 @@ async function legPage(page, lang, lines, failures, path) {
   const fail = line => { if (line.startsWith('FAIL')) failures.push({ page: path, lang, check: 'focus', detail: line }); };
   const record = (stage, p, boxes) => {
     const others = othersOf(boxes.boxes, boxes.active);
-    const control = p.type === 'radio' ? (p.value === 'other' ? 'other radio' : 'preset ' + p.value) : p.type === 'text' ? 'other amount' : (p.text || p.tag);
+    const control = keyOf(p) === 'country' || keyOf(p) === 'postal' ? TAB_LABEL[keyOf(p)] : p.type === 'radio' ? 'pack ' + p.value : (p.text || p.tag);
     const r = { lang, stage, control, focusVisible: focusVisible(p.focused, p.unfocused), targetOk: targetOk(p.box, others) };
     const line = focusLine(r);
     lines.push(line);
@@ -797,6 +797,8 @@ async function legPage(page, lang, lines, failures, path) {
   const radioValues = await page.evaluate(`(${legRadioValues.toString()})()`);
   const reached = new Set();
   let grouped = false;
+  // Continue opens the review only with a quote, and the static server has no quote route: the page gets a stub answer and a country that uses a postal code, so both fields are walked.
+  await page.evaluate(`(${legSetPlace.toString()})()`);
   for (let i = 0; i < 30; i++) {
     await pressKey(page, 'Tab');
     const p = await probe();
@@ -821,7 +823,7 @@ async function legPage(page, lang, lines, failures, path) {
     if (p.type === 'submit' || (p.tag === 'button' && /continue/i.test(p.text))) { await pressKey(page, 'Enter'); break; }
   }
   for (const v of missingReach(radioValues, reached)) {
-    const line = `FAIL focus ${lang} picker ${v === 'other' ? 'other radio' : 'preset ' + v}: not reached by the arrow keys`;
+    const line = `FAIL focus ${lang} picker pack ${v}: not reached by the arrow keys`;
     lines.push(line);
     fail(line);
     judged++;
@@ -837,13 +839,30 @@ async function legPage(page, lang, lines, failures, path) {
     else continue;
     record('review', p, await targets());
   }
-  for (const k of missingTab(['other', 'continue', 'confirm', 'back'], keys)) {
-    const line = `FAIL focus ${lang} ${k === 'other' || k === 'continue' ? 'picker' : 'review'} ${TAB_LABEL[k]}: not reached by Tab`;
+  if (postalBeforeCountry(keys)) {
+    const line = `FAIL focus ${lang} picker ${TAB_LABEL.postal}: reached by Tab before ${TAB_LABEL.country}`;
+    lines.push(line);
+    fail(line);
+    judged++;
+  }
+  for (const k of missingTab(['country', 'postal', 'continue', 'confirm', 'back'], keys)) {
+    const line = `FAIL focus ${lang} ${k === 'confirm' || k === 'back' ? 'review' : 'picker'} ${TAB_LABEL[k]}: not reached by Tab`;
     lines.push(line);
     fail(line);
     judged++;
   }
   return judged;
+}
+
+// Runs in the page: a stub quote in place of the billing service, then a country and a postal code chosen as a visitor would.
+function legSetPlace() {
+  window.fetch = async (url, init) => { const a = JSON.parse(init.body); return { status: 200, json: async () => ({ quote_id: 'leg', amount_minor: a.amount_minor, currency: a.currency, country: a.country, credits: a.amount_minor * 10, tax_minor: 0, total_minor: a.amount_minor, place_known: true }) }; };
+  for (const [id, value] of [['topup-country', 'DE'], ['topup-postal', '10115']]) {
+    const e = document.getElementById(id);
+    if (!e) return;
+    e.value = value;
+    e.dispatchEvent(new Event('change', { bubbles: true }));
+  }
 }
 
 // Pure: the expected values the arrow walk did not reach.
@@ -859,6 +878,12 @@ export function arrowWalk(values, landed) {
 }
 // Pure: the required Tab stops (by key) the walk did not reach.
 export const missingTab = (expected, reached) => expected.filter(k => !reached.has(k));
+// reached holds the controls in the order Tab first visited them: the country comes before the postal code (section 6).
+export const postalBeforeCountry = reached => {
+  const order = [...reached];
+  const country = order.indexOf('country'), postal = order.indexOf('postal');
+  return country >= 0 && postal >= 0 && postal < country;
+};
 
 // Runs in the page: the value of every radio in the amount group, in document order.
 function legRadioValues() {

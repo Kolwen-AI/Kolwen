@@ -348,32 +348,62 @@
     "title": "Buy credit",
     "description": "Choose how much prepaid usage credit to buy.",
     "heading": "Buy credit",
-    "legend": "Amount",
-    "other": "Other",
-    "other-label": "Other amount in whole dollars",
-    "other-hint": "Type a whole-dollar amount to choose Other.",
-    "minimum": "The minimum is $20.",
+    "legend": "Credit to buy",
+    "country": "Country",
+    "country-choose": "Choose a country",
+    "postal": "ZIP or postal code",
+    "no-script": "This page needs JavaScript to work out the total and open the payment.",
     "continue": "Continue",
     "error": {
-      "minimum": "The minimum is $20.",
-      "limit": "This amount is above the purchase limit. Choose a lower amount.",
       "refused": "We could not use this amount. Choose again.",
-      "format": "Enter whole dollars, for example 50.",
-      "choose": "Choose an amount to continue."
+      "choose": "Choose an amount to continue.",
+      "country": "Choose your country.",
+      "country-refused": "We do not sell credit in this country. Choose another country.",
+      "postal": "Enter your ZIP or postal code.",
+      "postal-refused": "We do not recognise this code. Check it.",
+      "checkout": "We could not open the payment. Nothing has been charged. Try again."
     },
     "status": {
-      "sending": "Sending your choice."
+      "sending": "Opening the payment."
+    },
+    "total": {
+      "choose": "Choose your country to see the total to pay.",
+      "choose-amount": "Choose an amount to see the total to pay.",
+      "enter-postal": "Enter your ZIP or postal code to see the total to pay.",
+      "working": "Working out the total.",
+      "failed": "We could not work out the total. Nothing has been charged. Try again.",
+      "changed": "The total has changed. Check it, then confirm again.",
+      "pay": "Total to pay: [amount]",
+      "tax-included": "Tax included: [amount]",
+      "credit": "Credits you get: [amount]",
+      "before-tax": "Price before tax: [amount]",
+      "tax": "Tax: [amount]",
+      "tax-later": "Tax is added and shown before you pay."
     },
     "review": {
       "heading": "Review your purchase",
-      "pay": "Amount: [amount] (before any tax)",
-      "credit": "Credit granted: [amount]",
       "expiry": "Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which.",
+      "estimate": "The payment window shows the final total before you pay.",
       "confirm": "Confirm",
       "back": "Back"
     },
     "eu": {
       "line": "If you are in the European Union, you can have a full refund within 14 days."
+    },
+    "pack": "[credits] Kolwen credits for [price]",
+    "terms": {
+      "mark": "[pending legal review] Draft, waiting for legal review",
+      "label": "Draft, waiting for legal review",
+      "s1": "Kolwen credits are prepaid units for using Kolwen's models. A credit is not money, has no cash value and is not a deposit.",
+      "s2": "You buy credits in a pack: [N] Kolwen credits for USD [price], a one-time purchase. USD [price] is the price of the pack, not a cash value of a credit. Paddle sells the pack to you as Kolwen's reseller and merchant of record.",
+      "s3": "Credits expire 12 months after the day you buy them, except where a law that applies to your purchase does not allow them to expire, or not that soon: there they do not expire. Your account shows the expiry date of each purchase, or that it has none. We email you 30 days and 7 days before credits expire. The credits closest to expiry are used first. Expired credits do not carry over.",
+      "s4": "Credits can be used only with Kolwen. You cannot transfer them to another person or account, sell them or exchange them for cash. We pay money back only as a refund through Paddle.",
+      "s5": "To go on after your credits run out, you buy another pack. Money for credits is taken only when you buy a pack, or through automatic reload that you turned on yourself after accepting its price and terms.",
+      "s6": "You can buy another pack at any time at [top-up page]. Each pack is a separate one-time purchase with its own expiry date.",
+      "s7": "Within 14 days of buying a pack you can ask for a refund of the credits from that pack that you have not used, at the price you paid for them. Credits you have used are not refunded. After 14 days unused credits are not refunded, including when you close your account yourself, except where the law requires it, or where Kolwen closes your account, ends the contract without cause or shuts the service down, or you end it because you reject a change to the Terms. If Kolwen closes your account for breaking the rules, the set-off rule in the Terms applies. Paddle pays refunds to the original payment method. Refunded credits are removed from your balance. Promotional credits are never refunded.",
+      "estimate": "Estimate only: about USD [x] per million input tokens and USD [y] per million output tokens for [model], worked out from the price of the [pack name] pack (USD [price] for [N] credits). You are charged in credits at the rates above, not in dollars. A credit has no cash value.",
+      "held": "[pending legal review] This part is waiting for legal review and is not shown yet.",
+      "chargeback": "If this payment is charged back, we remove the unused credits of this pack and record the used ones as owed. Your other credits stay."
     }
   }
 }
