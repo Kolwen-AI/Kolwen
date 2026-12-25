@@ -268,6 +268,7 @@ the pointer to it.
 
 ### Fixed
 
+- Changing the language with the keyboard keeps the section you were reading, in Firefox too, and links in the main part of every page show the site's own focus ring.
 - The privacy notice says what alert mail does while the status record cannot be written: each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure. It also says that no recovery note is sent while the record is not yet bound or cannot be read.
 - The chosen billing period on the pricing page has a thick ring beside its name, so colour is no longer the only difference; the group a screen reader announces holds the two periods and nothing else.
 - With large text on a narrow screen, the footer goes to one column, so no word in it is cut in two. Its link to the other language has space around its word again.

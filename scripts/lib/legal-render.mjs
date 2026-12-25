@@ -160,6 +160,9 @@ function pendingFor(file, anchor, lang) {
 }
 
 // Thai inside the English changelog names its language (WCAG 2.2 SC 3.1.2).
+// The English section names a Thai sentence quotes name their language (WCAG 2.2 SC 3.1.2): this exact list, no pattern.
+const EN_SECTIONS = ['Who else sees your request', 'Worker logs'];
+const markEnglishNames = html => EN_SECTIONS.reduce((h, n) => h.replaceAll('“' + n + '”', '“<span lang="en">' + n + '</span>”'), html);
 const markThai = html => html.replace(/[\u0E00-\u0E7F]+(?: [\u0E00-\u0E7F]+)*/g, '<span lang="th">$&</span>');
 export function renderSource(file, md, lang, opts) {
   const c = classify(file, md, opts);
@@ -204,7 +207,7 @@ export function renderSource(file, md, lang, opts) {
   enterDraft(null);
   flush();
   const html = out.join('\n      ');
-  return { html: file === SOURCES.changelog ? markThai(html) : html, stats: c.stats, errors };
+  return { html: file === SOURCES.changelog ? markThai(html) : lang === 'th' ? markEnglishNames(html) : html, stats: c.stats, errors };
 }
 
 function refundBody(clauseMd, termsClass, lang, opts) {

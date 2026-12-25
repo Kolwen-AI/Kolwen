@@ -370,3 +370,12 @@ test('the summary bullet on Kolwen\'s own systems stands in Thai on the Thai pri
   assert.ok(page.includes("<li class=\"t\">ระบบของ Kolwen เอง คือเว็บไซต์และ Work"), 'the bullet is in Thai');
   assert.ok(page.includes("<strong>แต่มีบุคคลภายนอกระบบดังกล่าวที่จัดการข้อมูล</strong>"), 'the bold part is bold');
 });
+
+// WCAG 2.2 SC 3.1.2: the name of an English section quoted inside a Thai sentence is marked as English.
+test('the Thai privacy page marks each quoted English section name as English', () => {
+  const page = read('web/th/privacy.html');
+  for (const name of ['Who else sees your request', 'Worker logs']) {
+    assert.ok(page.includes('“<span lang="en">' + name + '</span>”'), name + ' is not marked');
+    assert.ok(!page.includes('“' + name + '”'), name + ' stands unmarked');
+  }
+});
