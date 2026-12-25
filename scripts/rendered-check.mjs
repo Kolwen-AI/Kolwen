@@ -62,6 +62,7 @@ import { READING } from './lib/layout-tokens.mjs';
 import { parseColor } from './lib/contrast.mjs';
 import { reportField } from './lib/report-field.mjs';
 import { billingCheck, largeTextCheck } from './lib/rendered-layout.mjs';
+import { languagesOf, wordProblems } from './lib/language-words.mjs';
 import { headerChecks, pressKey, pause, charCodesOf, langPath, englishOf } from './lib/rendered-header.mjs';
 import { spawnSync as spawnChildSync } from 'node:child_process';
 import { cpSync as copyFileTreeSync, mkdirSync as makeDir, existsSync as pathExists, writeFileSync as writeTextFile } from 'node:fs';
@@ -78,6 +79,16 @@ export const MAX_LATIN_CHARS = 80; // SC 1.4.8 (AAA), the target the reading the
 export const urlPathOf = file => (file === 'index.html' ? '/' : '/' + file.replace(/\.html$/, '').replace(/\/index$/, '/'));
 // One language per file: web/th/* is Thai, every other page English (one language per URL).
 const langOf = file => (file.startsWith('th/') ? 'th' : 'en');
+// The line height each language asks of a reading page, as [least, most], and how many lines a page must give before its measure counts as read.
+const LINE_HEIGHT = { en: [1.5, Infinity], th: [1.65, 1.65] };
+const LEAST_LINES = { en: 5, th: 2 };
+// The checks that hold a limit, a face, an address or a list of pages for each language, and the languages they hold it for. The rest measure a page the same way in every language. A folder of web/ in
+// another language is refused before a browser starts: these checks would pass its pages, or measure them as English (scripts/lib/language-words.mjs).
+const CHECK_LANGUAGES = {
+  measure: LEAST_LINES, lineheight: LINE_HEIGHT,
+  ...Object.fromEntries(['glyphs', 'keys', 'lang-url', 'm5', 'fragment', 'billing', 'large-text', 'focus'].map(check => [check, ['en', 'th']])),
+};
+export const languageProblems = (webDir, checks) => wordProblems(Object.fromEntries(Object.entries(CHECK_LANGUAGES).filter(([check]) => checks.includes(check))), languagesOf(htmlPages(webDir)));
 
 // ── page-side measurements, as functions whose source is sent to the page ────────────────────────────────────────
 function measureReflow() {
@@ -637,12 +648,12 @@ export async function renderedChecks({ webDir, browser, checks = ALL_CHECKS, hea
               if (checks.includes('measure') && scheme === 'light') {
                 const m = await page.evaluate(`(${measureLines})(String.fromCharCode(${charCodesOf('main')}), String.fromCharCode(${charCodesOf(lang)}))`);
                 measured.push({ ...tag, check: 'measure', ...m });
-                if (m.lines < (lang === 'th' ? 2 : 5)) failures.push({ ...tag, check: 'measure', detail: `only ${m.lines} lines were read` });
+                if (m.lines < LEAST_LINES[lang]) failures.push({ ...tag, check: 'measure', detail: `only ${m.lines} lines were read` });
                 if (lang === 'en' && m.max > MAX_LATIN_CHARS) failures.push({ ...tag, check: 'measure', detail: `a rendered line holds ${m.max} characters; the reading measure is at most ${MAX_LATIN_CHARS} (SC 1.4.8, as a target)` });
               }
               if (checks.includes('lineheight') && scheme === 'light') {
                 const rows = await page.evaluate(`(${measureLineHeights})(String.fromCharCode(${charCodesOf('main')}))`);
-                const want = lang === 'th' ? [1.65, 1.65] : [1.5, Infinity];
+                const want = LINE_HEIGHT[lang];
                 const off = rows.filter(r => r.ratio === null || r.ratio < want[0] - 0.005 || r.ratio > want[1] + 0.005);
                 const ratios = rows.map(r => r.ratio).filter(x => x !== null);
                 measured.push({ ...tag, check: 'lineheight', read: rows.length, min: Math.min(...ratios), max: Math.max(...ratios) });
@@ -1028,6 +1039,8 @@ async function main() {
   const only = take('--only');
   const checks = only ? only.split(',') : ALL_CHECKS;
   if (checks.some(c => !ALL_CHECKS.includes(c) && !LEG_CHECKS.includes(c))) { console.error('--only takes ' + [...ALL_CHECKS, ...LEG_CHECKS].join(', ')); process.exitCode = 2; return; }
+  const refused = languageProblems(webDir, checks);
+  if (refused.length) { for (const p of refused) console.error('FAIL rendered-check: ' + p); process.exitCode = 1; return; }
   const route = findRoute();
   if (route.kind !== 'native' && route.kind !== 'wsl') {
     const msg = `${route.why}, so the rendered checks (${checks.join(', ')}) did not run here`;
