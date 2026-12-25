@@ -225,3 +225,10 @@ test('no Thai heading is letter-spaced by the site: WebKit then drops the shapin
     if (spaced.length) assert.equal(spaced.filter(m => /:lang\(th\)/.test(m[1])).at(-1)?.[2], '0', `${page}: ".card h2" is letter-spaced in Thai`);
   }
 });
+
+test('a long word of the catalogue breaks instead of widening the page', () => {
+  for (const [page, , css] of SETTINGS_PAGES) {
+    const may = new Set([...css.matchAll(/([^{}]+)\{[^{}]*overflow-wrap:anywhere[^{}]*\}/g)].flatMap(m => m[1].split(',').map(x => x.trim())));
+    for (const s of ['.skip', '.lswitch', '.fbrand', '.fh', '.fine', '.name', '.thai', '.disclosure', '.ch', '.bperiod', '.probes']) assert.ok(may.has(s), `${page}: a long word in "${s}" cannot break`);
+  }
+});
