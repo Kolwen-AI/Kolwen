@@ -112,7 +112,7 @@ the pointer to it.
 
 ### Changed
 
-- The subprocessors page and the trust page's table now have a row for Anthropic, whose AI tools read the mail sent to Kolwen's addresses, and the security notes say what happens to a report. A passage on your rights and a line naming the controller are drafted in the privacy notice; both wait for legal review, and the site does not show their text yet.
+- The subprocessors page and the trust page's table now have a row for Anthropic, whose AI tools read the mail sent to Kolwen's addresses, and the security notes say what happens to a report. The privacy notice now says that some of that reading runs on the tools' own schedule. A passage on your rights and a line naming the controller are drafted in the privacy notice; both wait for legal review, and the site does not show their text yet.
 - The privacy notice and the trust page say that what people post on Kolwen's GitHub repository is also read with AI tools from Anthropic. The passage of the privacy notice under Contact, on what reaches Kolwen through GitHub, waits for legal review on the public privacy pages.
 - The health check that runs every 15 minutes now also requests the subprocessors page in English and in Thai, sixteen addresses in place of fourteen. The privacy notice, the status page and the other files that give that number say sixteen.
 - The subprocessors page is now linked from every page and from the privacy notice, and stands in the site map. Some of its rows take effect only when that provider first holds a customer's data, as each row says.
