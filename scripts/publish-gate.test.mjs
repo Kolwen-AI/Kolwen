@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -238,4 +238,20 @@ test('each publish group that never cancels also queues every waiting run (queue
     assert.match(block[1], /^ {2}cancel-in-progress: false$/m, name);
     assert.match(block[1], /^ {2}queue: max$/m, name);
   }
+});
+
+// Every command line of every publish workflow, comments left out, so a line added later is held too.
+const publishLines = () => readdirSync(join(ROOT, '.github/workflows')).filter(f => /^publish-.*\.ya?ml$/.test(f))
+  .flatMap(f => readFileSync(join(ROOT, '.github/workflows', f), 'utf8').split(/\r?\n/).filter(l => !/^\s*#/.test(l)).map(l => f + ': ' + l.trim()));
+
+test('every npm publish line runs no package script', () => {
+  const lines = publishLines().filter(l => /\bnpm\s+publish\b/.test(l));
+  assert.ok(lines.length >= 1, 'a publish line is there');
+  assert.deepEqual(lines.filter(l => !/ --ignore-scripts(\s|$)/.test(l)), []);
+});
+
+test('every python module line keeps the working folder off the import path', () => {
+  const lines = publishLines().filter(l => /\bpip[0-9]*\s+install\b|\s-m\s+(pip|build)\b/.test(l));
+  assert.ok(lines.length >= 2, 'the install and the build lines are there');
+  assert.deepEqual(lines.filter(l => !/\bpython[0-9.]* -P -m /.test(l)), []);
 });
