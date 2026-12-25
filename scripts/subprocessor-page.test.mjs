@@ -332,18 +332,24 @@ test('the Anthropic row stands in both languages with its eight cells, as the ca
   }
 });
 
-test('the drafts of the controller line and the rights passage are held on both built privacy pages', () => {
+test('the built privacy pages: the rights draft and the Network Data paragraph each in its own language, the controller line and the GitHub passages held', () => {
   const source = read('PRIVACY.md');
-  const drafted = [
-    'show you the personal data it holds about you', 'correct data that is wrong, out of date',
-    'ขอให้แก้ไขข้อมูลให้ถูกต้อง', 'คุณไม่จำเป็นต้องส่งสิ่งใดให้ Kolwen',
-    // the passage's last paragraph: a hold that stops short of the end shows it
-    'You may also complain to a data protection authority', 'คุณมีสิทธิร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลส่วนบุคคล',
-    "Controller: [not yet named] ", "ผู้ควบคุมข้อมูลส่วนบุคคล: [ยังไม่ได้ระบุ",
-  ];
-  for (const d of drafted) {
-    assert.ok(source.includes(d), 'PRIVACY.md does not carry the draft: ' + d);
-    for (const file of ['web/privacy.html', 'web/th/privacy.html']) assert.ok(!read(file).includes(d), file + ' shows the draft: ' + d);
+  const pages = { en: read('web/privacy.html'), th: read('web/th/privacy.html') };
+  const once = (needle, lang) => {
+    assert.ok(source.includes(needle), 'PRIVACY.md does not carry: ' + needle);
+    assert.equal(pages[lang].split(needle).length - 1, 1, lang + ' page shows once: ' + needle);
+    assert.ok(!pages[lang === 'en' ? 'th' : 'en'].includes(needle), 'the other page shows: ' + needle);
+  };
+  for (const d of ['show you the personal data it holds about you', 'You may also complain to a data protection authority', 'From 15 January 2027 Cloudflare&#39;s own terms']) {
+    if (d.includes('&#39;')) assert.equal(pages.en.split(d).length - 1, 1, d); else once(d, 'en');
+  }
+  for (const d of ['ขอให้แก้ไขข้อมูลให้ถูกต้อง', 'คุณมีสิทธิร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลส่วนบุคคล', 'ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare']) once(d, 'th');
+  assert.match(pages.en, /<div class="draft">\s*<p>\[pending legal review\] You may ask Kolwen/);
+  assert.match(pages.th, /<div class="draft">\s*<p>\[รอที่ปรึกษากฎหมาย\]/);
+  const held = ['The data controller is', 'ผู้ควบคุมข้อมูลส่วนบุคคลคือ', 'What reaches Kolwen through GitHub', 'สิ่งที่มาถึง Kolwen ผ่าน GitHub', 'Please do not put sensitive personal data', 'กรุณาอย่าใส่ข้อมูลส่วนบุคคลที่อ่อนไหว'];
+  for (const d of held) {
+    assert.ok(source.includes(d), 'PRIVACY.md does not carry: ' + d);
+    for (const [lang, page] of Object.entries(pages)) assert.ok(!page.includes(d), lang + ' page shows a held passage: ' + d);
   }
 });
 

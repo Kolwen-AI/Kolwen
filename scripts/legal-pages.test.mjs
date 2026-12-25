@@ -167,11 +167,12 @@ test('no passage is dropped: for each source, passages = shown as written + held
   const { pages } = renderPages(inputs());
   for (const [file, src] of [['web/terms.html', SOURCES.terms], ['web/privacy.html', SOURCES.privacy]]) {
     const c = classify(src, src === SOURCES.terms ? inputs().terms : inputs().privacy, { holds: holds.holds });
-    assert.equal(c.stats.passages, c.stats.text + c.stats.held);
+    assert.equal(c.stats.passages, c.stats.text + c.stats.held + c.stats.draft);
     // each language has its own file, and each file shows the same passages
     for (const f of [file, thFile(file)]) {
       const doc = mainOf(pages[f]);
-      assert.equal(count(doc, 'class="t"'), c.stats.text, f + ' shown as written');
+      const other = f === file ? 'th' : 'en';
+      assert.equal(count(doc, 'class="t"'), c.items.filter(p => p.kind === 'passage' && !p.held && !p.draft && p.only !== other).length, f + ' shown as written');
       assert.equal(count(doc, 'class="pending"'), c.stats.held + 1, f + ' pending lines (the held passages and the one Thai-versions line)');
     }
   }
@@ -180,9 +181,9 @@ test('no passage is dropped: for each source, passages = shown as written + held
 test('the counts of the three sources today', () => {
   const i = inputs();
   const s = file => classify(file, i[{ 'TERMS.md': 'terms', 'PRIVACY.md': 'privacy', 'legal/thai-7day-clause.md': 'clause' }[file]], { holds: holds.holds }).stats;
-  assert.deepEqual(s('TERMS.md'), { passages: 106, text: 24, held: 82 });
-  assert.deepEqual(s('PRIVACY.md'), { passages: 91, text: 17, held: 74 });
-  assert.deepEqual(s('legal/thai-7day-clause.md'), { passages: 4, text: 0, held: 4 });
+  assert.deepEqual(s('TERMS.md'), { passages: 106, text: 24, held: 82, draft: 0 });
+  assert.deepEqual(s('PRIVACY.md'), { passages: 97, text: 20, held: 54, draft: 23 });
+  assert.deepEqual(s('legal/thai-7day-clause.md'), { passages: 4, text: 0, held: 4, draft: 0 });
 });
 
 test('every passage shown as written is verbatim: its text on the page equals the source text with its marks removed', () => {
@@ -190,9 +191,24 @@ test('every passage shown as written is verbatim: its text on the page equals th
     const c = classify(file, inputs()[key], { holds: holds.holds });
     const html = renderSource(file, inputs()[key], 'en', { holds: holds.holds }).html;
     const shown = [...html.matchAll(/<(?:p|li) class="t"[^>]*>([\s\S]*?)<\/(?:p|li)>/g)].map(m => textOf(m[1]));
-    const want = c.items.filter(i => i.kind === 'passage' && !i.held).map(i => escText(plain(i.text)));
+    const want = c.items.filter(i => i.kind === 'passage' && !i.held && !i.draft && i.only !== 'th').map(i => escText(plain(i.text)));
     assert.deepEqual(shown, want, file);
   }
+});
+
+test('a language pair stands each on its own page, a draft pair in full under its mark, and three wrong entries are refused', () => {
+  const md = ['A net paragraph one two three four five.', '> Thai net one two three four five six.', '', '## Rights', '', '> [pending legal review] You may ask one two three four.', '>', '> - first right', '', '> [รอที่ปรึกษากฎหมาย] **สิทธิ**', '>', '> ข้อแรก'].join('\n');
+  const pairs = [{ file: 'PRIVACY.md', en: 'A net paragraph one two three four five.', th: 'Thai net one two three four five six.' },
+    { file: 'PRIVACY.md', draft: true, en: '[pending legal review] You may ask one two', th: '[รอที่ปรึกษากฎหมาย] **สิทธิ**' }];
+  assert.deepEqual(classify('PRIVACY.md', md, { pairs }).problems, []);
+  assert.deepEqual(classify('PRIVACY.md', md, { pairs }).stats, { passages: 6, text: 2, held: 0, draft: 4 });
+  const en = renderSource('PRIVACY.md', md, 'en', { pairs }).html, th = renderSource('PRIVACY.md', md, 'th', { pairs }).html;
+  assert.ok(en.includes('<div class="draft">') && en.includes('[pending legal review] You may ask') && en.includes('first right') && !en.includes('ข้อแรก') && !en.includes('Thai net'), en);
+  assert.ok(th.includes('<div class="draft">') && th.includes('[รอที่ปรึกษากฎหมาย]') && th.includes('ข้อแรก') && th.includes('Thai net') && !th.includes('first right') && !th.includes('A net paragraph'), th);
+  const refused = p => classify('PRIVACY.md', md, { pairs: [p] }).problems.join(' ');
+  assert.match(refused({ file: 'PRIVACY.md', en: 'no such passage', th: 'Thai net one two three four five six.' }), /matches no passage/);
+  assert.match(refused({ file: 'PRIVACY.md', draft: true, en: 'A net paragraph one two three four five.', th: '[รอที่ปรึกษากฎหมาย] **สิทธิ**' }), /carries no pending mark/);
+  assert.match(refused({ file: 'PRIVACY.md', en: '[pending legal review] You may ask one two', th: 'Thai net one two three four five six.' }), /no draft carries a pending mark/);
 });
 
 test('a held passage never shows its own text', () => {
