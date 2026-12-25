@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { sizeProblem, fontSizeProblems, pageTypeProblems, declarationsOf } from './lib/type-lint.mjs';
 import { TOKENS, tokenName, tokensCss, VIEWPORT_META, FLUID_FROM, FLUID_TO, PX_PER_REM } from './lib/layout-tokens.mjs';
 import { htmlPages } from './lib/web-files.mjs';
+import { parseColor, ratio } from './lib/contrast.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'web');
@@ -184,5 +185,68 @@ test('each inline side that holds a left or right safe-area inset has a right-to
     const inline = [...css.replace(RTL, '').matchAll(/([\w-]*inline[\w-]*):([^;{}]*safe-area-inset-(?:left|right)[^;{}]*)/g)];
     assert.ok(inline.length >= 3, `${f}: the two gutters and the skip link are read: ${inline.length}`);
     for (const [, prop, value] of inline) assert.ok(rtl.includes(`${prop}:${swap(value)}`), `${f}: ${prop} has no right-to-left rule that changes the two insets`);
+  }
+});
+
+// ── the built pages under a reader's own settings (paper, letter spacing, a long word): the rules that keep the text readable stand in every page's style block ──
+const SETTINGS_PAGES = htmlPages(WEB).map(p => [p, readFileSync(join(WEB, p), 'utf8')]).map(([p, html]) => [p, html, html.match(/<style>([\s\S]*?)<\/style>/)[1]]);
+// The rules inside every @media print block of a style sheet, as [selector, declarations].
+function printRules(css) {
+  const out = [];
+  for (const m of css.matchAll(/@media print\s*\{/g)) {
+    let depth = 1, i = m.index + m[0].length; const from = i;
+    for (; depth && i < css.length; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
+    for (const r of css.slice(from, i - 1).matchAll(/([^{}]+)\{([^{}]*)\}/g)) out.push([r[1].trim(), r[2]]);
+  }
+  return out;
+}
+
+test('a page that is always dark prints its text dark: a browser leaves the ground out, so each text colour is measured on white paper', () => {
+  const own = css => [...css.matchAll(/(?:^|\n)\s*:root\{(--bg:[^}]*--txt:[^}]*)\}/g)].at(-1)?.[1];
+  const dark = SETTINGS_PAGES.filter(([, html, css]) => /<html[^>]*data-job="default"/.test(html) && own(css));
+  assert.ok(dark.length >= 4, 'home and pricing, in two languages');
+  for (const [page, , css] of dark) {
+    const vars = Object.fromEntries([own(css), ...printRules(css).filter(([s]) => /^html\[data-job(="default")?\]$/.test(s)).map(r => r[1])]
+      .flatMap(d => d.split(';')).map(d => d.split(':').map(x => x.trim())).filter(d => d.length === 2));
+    for (const name of ['--txt', '--txt2', '--quiet', '--accent2']) { const r = ratio(parseColor(vars[name]), parseColor('#ffffff')); assert.ok(r >= 4.5, `${page}: ${name} ${vars[name]} on white paper is ${r.toFixed(2)}:1, under 4.5:1`); }
+  }
+});
+
+test('on paper every colour name that a page writes text in has a light value: a plain page names its own', () => {
+  for (const [page, html, css] of SETTINGS_PAGES) {
+    const paper = Object.fromEntries(printRules(css).filter(([s]) => s === 'html[data-job]').flatMap(r => r[1].split(';')).map(d => d.split(':')));
+    for (const name of new Set([...html.matchAll(/[;{" ]color:var\((--[a-z0-9-]+)\)/g)].map(m => m[1]))) {
+      assert.ok(paper[name], `${page}: text is written in ${name}, which print does not set`);
+      const r = ratio(parseColor(paper[name]), parseColor('#ffffff'));
+      assert.ok(r >= 4.5, `${page}: ${name} ${paper[name]} on white paper is ${r.toFixed(2)}:1, under 4.5:1`);
+    }
+  }
+});
+
+test('no column of text is a flex box on paper: a flex item is cut or covered where a sheet ends', () => {
+  for (const [page, , css] of SETTINGS_PAGES) {
+    const block = printRules(css).filter(([, d]) => /display:block/.test(d)).map(([s]) => s).join(' ');
+    const named = block.split(/[(),]/);
+    for (const s of ['body', 'main', '.legal', '.legal ul', '.legal ol', '.draft', '.card', '.card ul', '.pcard', '.pcard ul', '.row', '.site-footer .fwrap']) assert.ok(named.includes(s), `${page}: "${s}" stays a flex box in print`);
+    // Two boxes stay: .bill lays the billing controls side by side and .pcards is the grid of plan cards; each card in it is a block.
+    for (const s of ['.bill', '.pcards']) assert.ok(!named.includes(s), `${page}: "${s}" is in the rule now: move it to the list above`);
+  }
+});
+
+// Card headings only: the other spaced rules (names, the footer's group titles) hold no word with a tone mark over a vowel today and are not read here.
+test('no Thai card heading is letter-spaced by the site: WebKit then drops the shaping that lifts a tone mark over a vowel', () => {
+  for (const [page, , css] of SETTINGS_PAGES) {
+    const spaced = [...css.matchAll(/([^{}]+)\{[^{}]*letter-spacing:([^;}]+)/g)];
+    for (const heading of ['.card h2', '.card h3']) {
+      const own = spaced.filter(m => m[1].includes(heading));
+      if (own.length) assert.equal(own.filter(m => /:lang\(th\)/.test(m[1])).at(-1)?.[2], '0', `${page}: "${heading}" is letter-spaced in Thai`);
+    }
+  }
+});
+
+test('a long word of the catalogue breaks instead of widening the page', () => {
+  for (const [page, , css] of SETTINGS_PAGES) {
+    const may = new Set([...css.matchAll(/([^{}]+)\{[^{}]*overflow-wrap:anywhere[^{}]*\}/g)].flatMap(m => m[1].split(',').map(x => x.trim())));
+    for (const s of ['.skip', '.lswitch', '.fbrand', '.fh', '.fine', '.name', '.thai', '.disclosure', '.ch', '.bperiod', '.probes']) assert.ok(may.has(s), `${page}: a long word in "${s}" cannot break`);
   }
 });

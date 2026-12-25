@@ -90,6 +90,8 @@
   [dir="rtl"] .skip{inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-right, 0px))}
   html[data-job="prose"]{color-scheme:light dark;--bg:#fbfaf8;--bg2:#f1eee9;--card:#f5f2ed;--line:rgba(0, 0, 0, 0.12);--txt:#1a1a1a;--txt2:#464646;--quiet:#585858;--accent:#a65a19;--accent2:#8a4510;--kw-color-switch-border:#767676}
   @media (prefers-color-scheme:dark){html[data-job="prose"]{--bg:#0f0d0b;--bg2:#15130f;--card:#1a1714;--line:rgba(255, 255, 255, 0.08);--txt:#ece4d9;--txt2:#a89a8c;--quiet:#a2968a;--accent:#e8833a;--accent2:#ffbb7a;--kw-color-switch-border:#8c8c8c}}
+  @media print{html[data-job]{--bg:#fbfaf8;--bg2:#f1eee9;--card:#f5f2ed;--line:rgba(0, 0, 0, 0.12);--txt:#1a1a1a;--txt2:#464646;--quiet:#585858;--accent:#a65a19;--accent2:#8a4510;--kw-color-switch-border:#767676;--ink:#1a1a1a;--dim:#585858;--amber:#a65a19}}
+  @media print{html :is(body,main,.legal,.legal ul,.legal ol,.draft,.card,.card ul,.pcard,.pcard ul,.row,.site-footer .fwrap){display:block}main > :where(* + *),html :is(.legal,.draft,.card,.pcard,.fwrap) > :where(* + *),html li + li{margin-top:12px}}
   html[data-job="prose"] body{background:var(--bg)}
   html[data-job="prose"] main{font-size:var(--kw-font-size-body);max-width:calc(var(--kw-size-measure-reading) + 2 * var(--kw-space-inset-inline))}
   html[data-job="prose"] h1{font-size:var(--kw-font-size-reading-title)}
@@ -112,6 +114,7 @@
   .sub{color:var(--txt2);font-size:var(--kw-font-size-6);margin-top:8px}
   .card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
   .card h2,.card h3{font-size:var(--kw-font-size-3);font-weight:600;color:var(--quiet);letter-spacing:.04em;text-transform:uppercase;font-family:'KW Mono','KW Sans Thai',monospace}
+  :is(.card h2,.card h3):lang(th){letter-spacing:0}
   .card p,.card li{font-size:var(--kw-font-size-6);color:var(--txt2)}
   .card strong{color:var(--txt);font-weight:600}
   .card ul{padding-left:20px;display:flex;flex-direction:column;gap:6px}
@@ -176,6 +179,7 @@
   .site-header .hmark{gap:10px;font-weight:700;font-size:var(--kw-font-size-header-name);letter-spacing:.01em;margin-right:auto}
   .site-header .hglyph,.site-footer .fglyph{flex:none;display:block;fill:var(--accent,var(--amber,#e8833a))}
   main{overflow-wrap:break-word}
+  .skip,.lswitch,.fbrand,.fh,.fine,.name,.thai,.disclosure,.ch,.bperiod,.probes{overflow-wrap:anywhere}
   .lswitch{display:inline-flex;align-items:center;gap:6px}
   .lswitch a,.lswitch [aria-current="page"]{font-size:var(--kw-font-size-header-switch);color:inherit;border:1px solid var(--kw-color-switch-border);border-radius:8px;padding:var(--kw-space-switch);min-height:var(--kw-size-header-switch);display:inline-flex;align-items:center;text-decoration:none}
   .lswitch a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
@@ -227,6 +231,8 @@
       <p class="t" lang="en">All notable changes to Kolwen are documented here. Format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>; versions follow SemVer.</p>
       <p class="t" lang="en"><strong>No product has shipped.</strong> Two packages were published as name reservations; the versions released from this repository, <code>kolwen</code> 0.0.1 on PyPI and <code>kolwen</code> 0.0.2 on npm, have entries below. Neither contains a product. The first entry below is the Unreleased section, and it stays that way until something ships.</p>
       <h2 id="unreleased" lang="en"><span id="s-1"></span>[Unreleased]</h2>
+      <h3 lang="en">Fixed</h3>
+      <ul><li class="t" lang="en">A printed page has dark text on white, and no line lies over another or is cut at the sheet’s edge. Two headings of the Thai pricing page keep their tone marks in WebKitGTK, and a very long word wraps. One row of footer links is still cut at a sheet’s edge in WebKitGTK.</li></ul>
       <h3 lang="en">Corrections</h3>
       <p class="t" lang="en">Not one of Keep a Changelog&#39;s bump-mapped section types, deliberately: this corrects the project&#39;s own RECORD, not its software, so mapping it to a SemVer bump would be wrong. It applies this file&#39;s stated rule—add a forward-pointing note, never edit the old text—to a claim made in a commit body rather than to a released entry.</p>
       <ul><li class="t" lang="en"><strong><code>PRIVACY.md</code> printed a measurement that was not true.</strong> It said <code>grep -n &#39;main&#39; wrangler.jsonc</code> &quot;returns nothing&quot;. The command matches a comment line that says the site deploys on a push to main, so it returned a line, and did so before this sitting. The page now names the check that does return nothing, <code>grep -nE &#39;^[[:space:]]*&quot;main&quot;&#39; wrangler.jsonc</code>, and states what the config declares, which now includes an empty <code>previews</code> block. The claim itself, that the Worker has no <code>main</code> entry point and so runs no code of ours, was true then. Since #96 the Worker has an entry point, <code>worker/index.mjs</code>, and the same check returns one line; the privacy page says so.</li><li class="t" lang="en"><strong>Two commit messages state that this repository stores its text files with CRLF line endings. They are wrong.</strong> The commits are <code>220cc55</code> and <code>f632501</code>. The claim was already retracted in <code>b54cf0f</code>&#39;s message, but no file in this repository carried the correction, and nobody browsing a repository reads commit bodies.</li><li class="t" lang="en"><strong>The measured truth:</strong> reading bytes straight out of the index—<code>git cat-file blob</code> on every tracked path, counting <code>0x0D</code>—finds <strong>41 text blobs, 13 binary, and zero CRLF pairs</strong>. Not one tracked text file contains a carriage return. <code>c8bf1c5</code>, the commit the other two set out to correct, was right the first time.</li><li class="t" lang="en"><strong>The <code>.gitattributes</code> added in <code>c8bf1c5</code> stands, on its own reason.</strong> It pins a convention that had never been declared, and its <code>/.githooks/** eol=lf</code> rule is what keeps the hooks executable on a POSIX box—a hook checked out with CRLF fails as a bad interpreter, which is a gate that is silently absent rather than loudly broken. It does not stand on &quot;the repository was mixed&quot;, because that was never true.</li></ul>

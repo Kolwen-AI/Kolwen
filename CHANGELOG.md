@@ -29,6 +29,12 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ## [Unreleased]
 
+### Fixed
+
+- A printed page has dark text on white, and no line lies over another or is cut at the sheet’s edge. Two headings of the
+  Thai pricing page keep their tone marks in WebKitGTK, and a very long word wraps. One row of footer links is still cut at a
+  sheet’s edge in WebKitGTK.
+
 ### Corrections
 
 Not one of Keep a Changelog's bump-mapped section types, deliberately: this corrects the project's
