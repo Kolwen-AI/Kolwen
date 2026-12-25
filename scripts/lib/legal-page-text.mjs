@@ -73,8 +73,8 @@ export const THAI_OWED = {
 export const TEXT_TWINS = [
   {
     anchor: "`privacy@kolwen.com` reaches the maintainer. Automated tools, including tools",
-    en: "privacy@kolwen.com reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person.",
-    th: "`privacy@kolwen.com` ส่งถึงผู้ดูแล อีเมลที่ส่งมาที่นั่นมีเครื่องมืออัตโนมัติอ่าน รวมถึงเครื่องมือของ Anthropic และผู้ดูแลเปิดดูแบบผ่าน ๆ จึงไม่ใช่ทุกข้อความที่มีคนอ่านทั้งฉบับ"
+    en: "privacy@kolwen.com reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person. A message that asks for something is read by a person before it is answered: no reply goes out unless the maintainer says so.",
+    th: "`privacy@kolwen.com` ส่งถึงผู้ดูแล อีเมลที่ส่งมาที่นั่นมีเครื่องมืออัตโนมัติอ่าน รวมถึงเครื่องมือของ Anthropic และผู้ดูแลเปิดดูแบบผ่าน ๆ จึงไม่ใช่ทุกข้อความที่มีคนอ่านทั้งฉบับ ข้อความที่มีคำขอจะมีคนอ่านก่อนตอบ เพราะไม่มีการตอบกลับใดส่งออกโดยที่ผู้ดูแลไม่ได้สั่ง"
   },
   {
     anchor: "This does not apply to a change of",
@@ -108,8 +108,8 @@ export const TEXT_TWINS = [
   },
   {
     anchor: "The counter is a script that Cloudflare adds",
-    en: "The counter is a script that Cloudflare adds to our pages. Your browser loads it from static.cloudflareinsights.com, an address of Cloudflare's. As of 25 December 2026, our visitor counter is set to leave out visitors whose IP address places them in the European Economic Area, the United Kingdom or Switzerland: they receive no counter script and are not counted by it.",
-    th: "ตัวนับเป็นสคริปต์ที่ Cloudflare เพิ่มเข้ามาในหน้าเว็บของเรา เบราว์เซอร์ของคุณโหลดสคริปต์นี้จาก `static.cloudflareinsights.com` ซึ่งเป็นที่อยู่ของ Cloudflare ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ที่อยู่ IP ระบุว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ผู้เข้าชมกลุ่มนี้ไม่ได้รับสคริปต์ของตัวนับ และตัวนับไม่นับรวม",
+    en: "The counter is a script that Cloudflare adds to our pages. Your browser loads it from static.cloudflareinsights.com, an address of Cloudflare's. As of 25 December 2026, our visitor counter is set to leave out visitors whom Cloudflare estimates, from their IP address, to be in the European Economic Area, the United Kingdom or Switzerland. According to Cloudflare's documentation, the counter script is not added to their pages and the counter processes no performance data about their visit.",
+    th: "ตัวนับเป็นสคริปต์ที่ Cloudflare เพิ่มเข้ามาในหน้าเว็บของเรา เบราว์เซอร์ของคุณโหลดสคริปต์นี้จาก `static.cloudflareinsights.com` ซึ่งเป็นที่อยู่ของ Cloudflare ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ Cloudflare ประมาณจากที่อยู่ IP ว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ตามเอกสารของ Cloudflare สคริปต์ของตัวนับไม่ถูกเพิ่มในหน้าที่ผู้เข้าชมกลุ่มนี้ได้รับ และตัวนับไม่ประมวลผลข้อมูลประสิทธิภาพจากการเข้าชมของผู้เข้าชมกลุ่มนี้",
   },
   {
     anchor: "From 15 January 2027 Cloudflare also uses the",
