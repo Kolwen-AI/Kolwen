@@ -217,7 +217,7 @@ test('the front-door link check keeps developers.cloudflare.com closed on its li
   const { LINK_HOSTS } = await import(pathToFileURL(join(ROOT, 'scripts/lib/link-hosts.mjs')).href);
   const row = LINK_HOSTS.get('developers.cloudflare.com');
   assert.ok(row, 'the host has a line on the list');
-  assert.ok(row.verdict !== 'open' && row.verdict !== 'own', 'a closed host is read as ' + row.verdict);
+  assert.equal(row.verdict, 'closed', 'the host is read as ' + row.verdict);
   const step = readFileSync(join(ROOT, '.github/workflows/front-door-links.yml'), 'utf8');
   assert.match(step, /^\s*node scripts\/front-door-links\.mjs "\$\{files\[@\]\}"/m);
   assert.doesNotMatch(step, /--skip-host|--open|--allow/);
