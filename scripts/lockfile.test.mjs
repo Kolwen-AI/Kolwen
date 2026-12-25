@@ -121,7 +121,9 @@ function autoRunProblems(pkgJson, wranglerText, tracked = [], allowed = AUTO_ALL
 const wranglerText = readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8');
 
 test('package.json starts no script by itself, wrangler.jsonc builds nothing, and no other file starts one', () => {
-  assert.deepEqual(autoRunProblems(pkg, wranglerText, execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0')), []);
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).split('\0');
+  assert.ok(tracked.includes('package.json'), 'the list of tracked files is the tree, not empty');
+  assert.deepEqual(autoRunProblems(pkg, wranglerText, tracked), []);
   for (const file of ['binding.gyp', 'sub/binding.gyp', 'wrangler.json', 'wrangler.toml', '.wrangler/deploy/config.json']) assert.deepEqual(autoRunProblems({}, '{}', [file]), ['file:' + file]);
   assert.deepEqual(autoRunProblems({}, '{ "containers": [{ "image": "./Dockerfile" }] }'), ['wrangler:containers']);
   // written out, so a shorter list above is red
