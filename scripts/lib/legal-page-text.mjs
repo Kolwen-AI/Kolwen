@@ -68,6 +68,7 @@ export const THAI_OWED = {
 };
 
 // A TEXT passage whose Thai twin is supplied here. The English must equal the source passage (checked at render, so a source edit cannot drift from it).
+// The Thai twin is read by the same inline reader as the source, so it may carry a Markdown link to an https address; all else in it is escaped.
 export const TEXT_TWINS = [
   {
     anchor: "This does not apply to a change of",
@@ -112,7 +113,7 @@ export const TEXT_TWINS = [
   {
     anchor: "Mail sent to a kolwen.com address is received",
     en: "Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic; Kolwen's subprocessors page has no row for Anthropic yet.",
-    th: "อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft อีเมลที่ส่งถึงที่อยู่ของ Kolwen ยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย หน้าผู้ประมวลผลช่วงของ Kolwen ยังไม่มีแถวของ Anthropic",
+    th: "อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft อีเมลที่ส่งถึงที่อยู่ของ Kolwen ยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย [หน้าผู้ประมวลผลช่วงของ Kolwen](https://kolwen.com/th/subprocessors) ยังไม่มีแถวของ Anthropic",
   },
 ];
 

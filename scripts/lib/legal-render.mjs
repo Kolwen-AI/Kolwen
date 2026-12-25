@@ -163,7 +163,7 @@ export function renderSource(file, md, lang, opts) {
       cls = 't';
       const twin = TEXT_TWINS.find(t => t.anchor === it.anchor);
       if (twin && plain(it.text) !== twin.en) errors.push(`the Thai twin for "${twin.anchor}" is out of step with the source passage`);
-      if (twin && lang === 'th') { body = escText(twin.th); } else { body = inline(it.text); attr = enAttr; }
+      if (twin && lang === 'th') { body = inline(twin.th); } else { body = inline(it.text); attr = enAttr; }
     }
     if (it.list) {
       if (!list || list.kind !== it.list) { flush(); list = { kind: it.list, rows: [] }; }

@@ -85,7 +85,7 @@ test('each legacy s-N fragment still reaches the section it reached, on both pag
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const lib = await import(new URL('./lib/legal-render.mjs', import.meta.url));
-const { REFUND_ROWS } = await import(new URL('./lib/legal-page-text.mjs', import.meta.url));
+const { REFUND_ROWS, TEXT_TWINS } = await import(new URL('./lib/legal-page-text.mjs', import.meta.url));
 const slotLib = await import(new URL('./lib/controller-slot.mjs', import.meta.url));
 const fontCoverage = await import(new URL('./lib/font-coverage.mjs', import.meta.url));
 const { HEADER_CSS, classify, renderPages, renderSource, shell, inline, plain, escText, escAttr, anchorOf, holdProblems, siteFooterHtml, footersOf, FOOTER_CSS, STYLE, SOURCES } = lib;
@@ -295,6 +295,22 @@ test('the Thai twin of a statement is checked against the source, so an edit to 
   assert.match(out.problems.join('\n'), /Thai twin .* out of step/);
 });
 
+test('a Thai twin carries an https link through the inline reader, and escapes everything else', () => {
+  const twin = TEXT_TWINS.find(t => t.anchor.startsWith('Mail sent to a kolwen.com address'));
+  const keep = twin.th;
+  const thai = () => Object.entries(renderPages(inputs()).pages).find(([f]) => f.replace(/\\/g, '/') === 'web/th/privacy.html')[1];
+  try {
+    twin.th = 'ก [ข](https://kolwen.com/th/subprocessors) ค';
+    assert.ok(thai().includes('ก <a href="https://kolwen.com/th/subprocessors">ข</a> ค'), 'the https link is a link');
+    twin.th = 'ก <b>ข</b> ค';
+    assert.ok(thai().includes('ก &lt;b&gt;ข&lt;/b&gt; ค'), 'a tag in a twin is text');
+    twin.th = 'ก [ข](javascript:alert(1)) ค';
+    const page = thai();
+    assert.ok(page.includes('ก [ข](javascript:alert(1)) ค'), 'a javascript address stays written out');
+    assert.ok(!page.includes('href="javascript:'), 'and is no link');
+  } finally { twin.th = keep; }
+});
+
 test('inline marks: bold, italic around code, code with a pipe, and escaping', () => {
   assert.equal(inline('a **b** c'), 'a <strong>b</strong> c');
   assert.equal(inline('*Measured: `x | y` ok.*'), '<em>Measured: <code>x | y</code> ok.</em>');
@@ -394,12 +410,12 @@ test('the CLI refuses an unknown flag with exit 2 and prints usage on --help', (
 });
 
 // ── the shared footer and the changelog page ────────────────────────────────────────────────────
-const LINKS = ['/', '/pricing', '/changelog', '/terms', '/privacy', '/refund', '/accessibility', 'https://github.com/Kolwen-AI/Kolwen', 'https://huggingface.co/kolwen', 'https://www.npmjs.com/package/kolwen', '/llms.txt', 'mailto:info@kolwen.com', 'mailto:support@kolwen.com', 'mailto:abuse@kolwen.com', 'mailto:appeals@kolwen.com', 'https://kolwen.com/.well-known/security.txt'];
+const LINKS = ['/', '/pricing', '/changelog', '/terms', '/privacy', '/subprocessors', '/refund', '/accessibility', 'https://github.com/Kolwen-AI/Kolwen', 'https://huggingface.co/kolwen', 'https://www.npmjs.com/package/kolwen', '/llms.txt', 'mailto:info@kolwen.com', 'mailto:support@kolwen.com', 'mailto:abuse@kolwen.com', 'mailto:appeals@kolwen.com', 'https://kolwen.com/.well-known/security.txt'];
 const hrefs = block => [...block.matchAll(/<a href="([^"]*)"/g)].map(m => m[1]);
 
 // The Thai footer links to the Thai address of each page of the site (one language per file: /th/ for the home page, /th/<page> for the rest). The plain-link switch is a <a class="lang-link">, which hrefs() does not read.
-const THAI_LINKS = LINKS.map(h => (['/', '/pricing', '/changelog', '/terms', '/privacy', '/refund', '/accessibility'].includes(h) ? (h === '/' ? '/th/' : '/th' + h) : h));
-test('the shared footer links the same sixteen places in both languages, in one order, with no buy word and no payment address', () => {
+const THAI_LINKS = LINKS.map(h => (['/', '/pricing', '/changelog', '/terms', '/privacy', '/subprocessors', '/refund', '/accessibility'].includes(h) ? (h === '/' ? '/th/' : '/th' + h) : h));
+test('the shared footer links the same seventeen places in both languages, in one order, with no buy word and no payment address', () => {
   for (const [lang, want] of [['en', LINKS], ['th', THAI_LINKS]]) {
     const b = siteFooterHtml({ lang, path: '/' });
     assert.deepEqual(hrefs(b), want, lang);
