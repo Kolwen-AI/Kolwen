@@ -112,6 +112,11 @@ export const TEXT_TWINS = [
     th: "ตัวนับเป็นสคริปต์ที่ Cloudflare เพิ่มเข้ามาในหน้าเว็บของเรา เบราว์เซอร์ของคุณโหลดสคริปต์นี้จาก `static.cloudflareinsights.com` ซึ่งเป็นที่อยู่ของ Cloudflare ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ที่อยู่ IP ระบุว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ผู้เข้าชมกลุ่มนี้ไม่ได้รับสคริปต์ของตัวนับ และตัวนับไม่นับรวม",
   },
   {
+    anchor: "From 15 January 2027 Cloudflare also uses the",
+    en: "From 15 January 2027 Cloudflare also uses the network data it derives from requests for its own purposes (see \"Who else sees your request\").",
+    th: "ตั้งแต่ 15 มกราคม 2570 Cloudflare ยังใช้ข้อมูลเครือข่าย (“Network Data”) ที่ Cloudflare สร้างขึ้นจากคำขอ เพื่อวัตถุประสงค์ของ Cloudflare เองด้วย (ดู “Who else sees your request”)",
+  },
+  {
     anchor: "Cloudflare's network is worldwide, so your request may",
     en: "Cloudflare's network is worldwide, so your request may be processed on servers outside Thailand.",
     th: "เครือข่ายของ Cloudflare กระจายอยู่ทั่วโลก คำขอของคุณจึงอาจถูกประมวลผลบนเซิร์ฟเวอร์นอกประเทศไทย",
