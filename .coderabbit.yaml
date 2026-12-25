@@ -93,7 +93,7 @@ reviews:
         - A claim states only what runs. The site says the product is in development and not open for use. The Kolwen word mark is filed and pending, never registered, and no page carries the registration symbol. No filing number appears on a page (surface-check rules 1, 2 and 17).
         - The browser floor is Baseline widely available: a newer feature is used only behind feature detection, with a fallback that keeps the page readable and the language switch working, and with no polyfill bundle and no transpile step.
         - WCAG 2.2 Level A and AA hold (web-build rule W-A11Y-01).
-    # Restates the headers of scripts/lib/i18n-catalogue.mjs and scripts/lib/page-template.mjs, and the house catalogue rules for translated strings as scripts/legal-pages.mjs checks them.
+    # Restates the headers of scripts/lib/i18n-catalogue.mjs and scripts/lib/page-template.mjs, and the house catalogue rules for translated strings as scripts/legal-pages.mjs checks them, and PRIVACY.md.
     - path: "web-src/**"
       instructions: |
         web-src/ holds the sources of the home, pricing and 404 pages: web-src/i18n/<bcp47>.json is the language catalogue, one file per language, and web-src/pages/*.html are the templates that scripts/legal-pages.mjs fills from it. Report a change that breaks any of these:
@@ -103,6 +103,7 @@ reviews:
         - A value that is empty stands for an element that language's document does not have, and no template slot shows it in that language.
         - A change here comes with the pages re-rendered by node scripts/legal-pages.mjs --write; CI runs it with --check.
         - web-src/pages/topup.html is built into web/top-up.html and web/th/top-up.html only when the environment variable KOLWEN_TOPUP is 1; in every served build it is unset, so no file under web/ is expected for it.
+        In web-src/i18n/en.json and th.json, under subprocessors, the dated account of the published terms of Cloudflare (row1.data) and the explanation why GitHub is not in the list (intro) stand visible on the subprocessors page, while the related passages of PRIVACY.md, under Who else sees your request and Contact, are held for legal review.
     # Restates the comments of web/_headers and surface-check rules 7 and 13.
     - path: "web/_headers"
       instructions: |
@@ -148,7 +149,7 @@ reviews:
     - path: "{wrangler.jsonc,package.json,package-lock.json}"
       instructions: |
         wrangler.jsonc pins compatibility_date; it moves only in a deliberate change that says why and reads Cloudflare's compatibility flags for every date crossed, never as a side effect of another change. Wrangler itself is pinned in package.json and package-lock.json, and package.json declares no runtime dependency (docs/DEPLOY.md). Report a floating install, a moved date with no stated reason, and a runtime dependency.
-    # Restates TERMS.md and PRIVACY.md (the head of each), legal/README.md and surface-check rules 10 and 19.
+    # Restates TERMS.md and PRIVACY.md (the head of each), legal/README.md, scripts/lib/legal-render.mjs and surface-check rules 10 and 19.
     - path: "{TERMS.md,PRIVACY.md,legal/**}"
       instructions: |
         TERMS.md and PRIVACY.md are published as drafts with legal gaps: not signed and not in force. A clause that is open carries the marker [pending legal review] (Thai: [รอที่ปรึกษากฎหมาย]), and every gap carries one (surface-check rule 10). Report a change that breaks any of these:
@@ -156,11 +157,18 @@ reviews:
         - Nothing is written as settled that the draft marks as counsel's to decide.
         - legal/legal-state.json holds state only: a schema number, the seller type, and per trigger a value that is null or a calendar date. An identifier, a registration number or a revenue figure never enters this repository (legal/README.md). TERMS.md holds the Thai 7-day clause only while that record says a trigger is met (surface-check rule 19).
         - TERMS.md, PRIVACY.md and legal/thai-7day-clause.md are the sources of web/terms.html, web/privacy.html and web/refund.html, so a change here comes with those pages re-rendered by node scripts/legal-pages.mjs --write.
-    # Restates the head of CHANGELOG.md and the generator of web/changelog.html.
+        The passage Evidence and claims, in PRIVACY.md under When the assistant ships, this changes, and here is exactly how, is held for legal review and does not stand on the public privacy pages built from that file (scripts/lib/legal-render.mjs holds a passage that carries the pending-review marker).
+    # Restates the head of CHANGELOG.md, the generator of web/changelog.html and PRIVACY.md.
     - path: "CHANGELOG.md"
       instructions: |
         The format is Keep a Changelog, and the dash in the house style is the unspaced em dash. No product has shipped. Two name reservations were published from this repository, kolwen 0.0.1 on PyPI and kolwen 0.0.2 on npm, and each has a dated entry; everything else sits under Unreleased. web/changelog.html is generated from this file by scripts/legal-pages.mjs. A released entry is never rewritten: a correction is a forward-pointing note in the new entry. The entries under Unreleased are edited in place. Report a rewritten released entry, a figure the code or a tool output contradicts, and a claim that a product has shipped.
-    # Restates the head of governance/incident-cards/README.md and section A7 of governance/incident-response.md.
+        An entry under Unreleased that tells of a passage held for legal review in PRIVACY.md says that the passage is held. Report an entry that does not.
+    # Restates the head of governance/incident-cards/README.md, sections A7 and A9 of governance/incident-response.md, and PRIVACY.md.
     - path: "governance/{incident-response.md,incident-cards/**}"
       instructions: |
         governance/incident-response.md is the authority for every clock, order of steps and notice. The cards under governance/incident-cards/ are its short forms, one per playbook, each in English and in Thai, and are read against it: a card says nothing the plan does not say, and where the two differ the plan holds. Report a card line the plan contradicts, and a Thai line that says more or less than its English.
+        The contact list for notices, described in section A9 of governance/incident-response.md, has no keeping period of its own in the privacy notice: PRIVACY.md names no such list.
+    # Restates section 4 of docs/TRUST.md and the section Who else sees your request of PRIVACY.md.
+    - path: "docs/TRUST.md"
+      instructions: |
+        In docs/TRUST.md, section 4, Sub-processors, the statement on the terms of Cloudflare effective 2027-01-15 stands with no pending-review marker. The matching passage of PRIVACY.md, under Who else sees your request, carries the marker [pending legal review], which holds that whole passage (scripts/lib/legal-render.mjs).
