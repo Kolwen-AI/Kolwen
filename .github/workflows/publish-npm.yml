@@ -28,16 +28,15 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  # Reads the repository and builds. It holds no id-token and no environment, so it cannot publish.
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # one run as of 2026-12-20 (npm-v0.0.2, 2026-11-03), its job 37 s: one run cannot size a timeout, so 15 stays as an upper bound, not a measurement
-    environment: npm
-    # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it.
-    # Without `contents: read` here, `contents` is `none` inside this job and the gate's API
-    # calls cannot read the tag: the release path would fail on its first real run. Do not "tidy" this back to id-token alone.
+    timeout-minutes: 15 # an upper bound, not a measurement
     permissions:
       contents: read
-      id-token: write # Trusted Publishing: npm exchanges this GitHub OIDC token for a publish credential. No API token is stored anywhere.
+    outputs:
+      commit: ${{ steps.gate.outputs.commit }}
+      sums: ${{ steps.sums.outputs.list }}
     steps:
       # ── THE GATE: only a SIGNED ANNOTATED tag may publish. Fail-closed, every branch. ─────────
       # A publish is irreversible at its version, so "who authorised this exact tree" is answered
@@ -156,16 +155,6 @@ jobs:
           node-version: "24.22.2"
           package-manager-cache: false # never cache in a release build
 
-      - name: Assert the Node and npm versions trusted publishing needs
-        run: |
-          set -euo pipefail
-          node_v="$(node --version | sed 's/^v//')"
-          npm_v="$(npm --version)"
-          at_least() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" = "$2" ]; }
-          at_least "$node_v" 22.14.0 || { echo "::error::refusing to publish: Node $node_v is older than 22.14.0"; exit 1; }
-          at_least "$npm_v" 11.5.1 || { echo "::error::refusing to publish: npm $npm_v is older than 11.5.1"; exit 1; }
-          echo "node $node_v, npm $npm_v: trusted publishing is supported."
-
       # ── THE VERSION GUARD: a release tag must NAME the version npm/package.json declares. ─────
       # The gate above proves who signed the tag; it does not prove that the tag and the package
       # agree. Without this, a signed npm-v0.0.3 over a tree that still declares 0.0.2 would try to
@@ -178,11 +167,87 @@ jobs:
           set -euo pipefail
           node scripts/npm-release-guard.mjs "$TAG" npm/package.json
 
+      # --ignore-scripts: packing runs no script of the package.
+      - name: Build
+        working-directory: npm
+        run: |
+          mkdir ../dist
+          npm pack --ignore-scripts --pack-destination ../dist
+
+      # One SHA-256 line per built file, handed to the publish job beside the files themselves.
+      - name: Name the built files
+        id: sums
+        run: |
+          set -euo pipefail
+          cd dist
+          {
+            echo 'list<<KW_SUMS'
+            find . -mindepth 1 -type f -exec sha256sum {} + | LC_ALL=C sort
+            echo KW_SUMS
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  # Publishes what `build` made. No checkout and no file of the repository is run here. The environment's
+  # approval is asked when this job is due, after the build.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # an upper bound, not a measurement: the runs measured so far were of one job that built and published
+    environment: npm
+    # A job-level `permissions:` block replaces the workflow-level one: this job reads nothing from the repository.
+    permissions:
+      id-token: write # Trusted Publishing: the registry exchanges this GitHub OIDC token for a publish credential. No API token is stored anywhere.
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-dist
+          path: dist
+
+      # Node 24.22.2 bundles npm 11.19.1 (nodejs.org/dist/index.json, read 2026-11-03). Both clear
+      # the npm docs' floor for trusted publishing (npm CLI 11.5.1, Node 22.14.0), so no npm is
+      # downloaded at publish time. No registry-url here: setup-node would write an .npmrc line
+      # that reads a token variable, and this job carries no token.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.2"
+          package-manager-cache: false # never cache in a release build
+
+      - name: Assert the Node and npm versions trusted publishing needs
+        run: |
+          set -euo pipefail
+          node_v="$(node --version | sed 's/^v//')"
+          npm_v="$(npm --version)"
+          at_least() { [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -n1)" = "$2" ]; }
+          at_least "$node_v" 22.14.0 || { echo "::error::refusing to publish: Node $node_v is older than 22.14.0"; exit 1; }
+          at_least "$npm_v" 11.5.1 || { echo "::error::refusing to publish: npm $npm_v is older than 11.5.1"; exit 1; }
+          echo "node $node_v, npm $npm_v: trusted publishing is supported."
+
+      # Nothing is published unless the folder holds exactly the files the build job named, each with its hash,
+      # and this run stands on the commit that was built.
+      - name: Require exactly the files the build job named
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+          BUILT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_SHA" = "$BUILT" ] || { echo "::error::refusing to publish: this run's commit $GITHUB_SHA is not the commit that was built ($BUILT)"; exit 1; }
+          [ -n "$SUMS" ] || { echo "::error::refusing to publish: the build job named no file"; exit 1; }
+          cd dist
+          [ -z "$(find . -mindepth 1 ! -type f)" ] || { echo "::error::refusing to publish: the folder holds something that is not a file"; exit 1; }
+          have=$(find . -mindepth 1 -type f -exec sha256sum {} + | LC_ALL=C sort)
+          [ "$have" = "$SUMS" ] || { echo "::error::refusing to publish: the files are not those the build job named"; printf 'named:\n%s\nhere:\n%s\n' "$SUMS" "$have"; exit 1; }
+
       # ── THE PUBLISH. NO token anywhere in this job: no NODE_AUTH_TOKEN, no .npmrc token. ──────
       # The registry is named on the command line. Provenance is generated automatically for a
       # public package published from a public repository through Trusted Publishing, so no
       # --provenance flag and no --provenance-file are passed.
       - name: Publish
-        working-directory: npm
         # --ignore-scripts: npm publish runs no script of the package.
-        run: npm publish --ignore-scripts --registry=https://registry.npmjs.org/
+        run: npm publish ./dist/*.tgz --ignore-scripts --registry=https://registry.npmjs.org/
