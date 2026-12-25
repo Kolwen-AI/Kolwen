@@ -182,7 +182,7 @@ test('no passage is dropped: for each source, passages = shown as written + held
 test('the counts of the three sources today', () => {
   const i = inputs();
   const s = file => classify(file, i[{ 'TERMS.md': 'terms', 'PRIVACY.md': 'privacy', 'legal/thai-7day-clause.md': 'clause' }[file]], { holds: holds.holds }).stats;
-  assert.deepEqual(s('TERMS.md'), { passages: 108, text: 24, held: 84, draft: 0 });
+  assert.deepEqual(s('TERMS.md'), { passages: 107, text: 24, held: 83, draft: 0 });
   assert.deepEqual(s('PRIVACY.md'), { passages: 98, text: 21, held: 54, draft: 23 });
   assert.deepEqual(s('legal/thai-7day-clause.md'), { passages: 4, text: 0, held: 4, draft: 0 });
 });
@@ -1640,8 +1640,8 @@ test('every language of the site has its words in the rules of this file', () =>
   });
 });
 
-// A bullet moves when another is laid beside it, so a pointer by place goes wrong without a word changing. One older sentence per language counts back over two bullets and is named here.
+// A bullet moves when another is laid beside it, so a pointer by place goes wrong without a word changing.
 test('no sentence of the Terms points to a neighbouring bullet by its place', () => {
-  const byPlace = /\b(?:next|previous|preceding|following)\s+bullet\b|\bbullets?\s+(?:above|below)\b|ข้อ(?:ถัดไป|ก่อนหน้า|ข้างต้น|ด้านล่าง|ด้านบน)/g;
-  assert.deepEqual(read('TERMS.md').match(byPlace), ['bullets above', 'ข้อข้างต้น']);
+  const byPlace = /\b(?:next|previous|preceding|following)\s+(?:bullet|paragraph|clause)\b|\b(?:bullets?|paragraphs?|clauses?)\s+(?:above|below)\b|(?:ข้อ|ย่อหน้า)(?:ถัดไป|ก่อนหน้า|ข้างต้น|ด้านล่าง|ด้านบน)/g;
+  assert.equal(read('TERMS.md').match(byPlace), null);
 });

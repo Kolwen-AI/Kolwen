@@ -21,12 +21,12 @@
   },
   "https://kolwen.com/terms": {
     "page": "web/terms.html",
-    "sha256": "1da71f0d507ff20b1a2e4c08b24b5993cbe277bba269a21b91f04323e8841211",
+    "sha256": "789cc14122e5856d680f4a741121c6461cf0e8b5fe353b338c5f1f12e7970c17",
     "lastmod": "2026-12-25"
   },
   "https://kolwen.com/th/terms": {
     "page": "web/th/terms.html",
-    "sha256": "fe9faabee78d9bcdaa65be7215cd8bd4b0642e8d01273abae1c72cf4dfc43643",
+    "sha256": "f2bf1d59f931b8e8fe217671eac0fc8e207ecca2944ed944e6856570626716df",
     "lastmod": "2026-12-25"
   },
   "https://kolwen.com/privacy": {
