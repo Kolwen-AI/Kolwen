@@ -262,22 +262,10 @@
     "intro": "The legal pages published today:",
     "repository": "The repository github.com/Kolwen-AI/Kolwen is Kolwen's and holds this site's source. The Terms and the Privacy notice are linked above, and the security contact is security@kolwen.com.",
     "item": {
-      "terms": {
-        "name": "Terms",
-        "text": ": the licence to use Kolwen and Kolwen's own policies."
-      },
-      "privacy": {
-        "name": "Privacy",
-        "text": ": what kolwen.com does with data today, and which parts change when the assistant ships."
-      },
-      "refund": {
-        "name": "Refunds",
-        "text": ": what can be refunded, and how to ask."
-      },
-      "accessibility": {
-        "name": "Accessibility",
-        "text": ": how the site is built and checked, and how to report a problem."
-      }
+      "terms": "{#terms}Terms{/terms}: the licence to use Kolwen and Kolwen's own policies.",
+      "privacy": "{#privacy}Privacy{/privacy}: what kolwen.com does with data today, and which parts change when the assistant ships.",
+      "refund": "{#refund}Refunds{/refund}: what can be refunded, and how to ask.",
+      "accessibility": "{#accessibility}Accessibility{/accessibility}: how the site is built and checked, and how to report a problem."
     }
   },
   "accessibility": {

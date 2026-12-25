@@ -678,3 +678,9 @@ test('(g) U+2800, U+2028 and U+2029 before the Thai repetition mark fail too', (
     assert.ok(catalogueProblems(bad).some(p => /pricing\.soon/.test(p) && /before the Thai repetition mark/.test(p)), 'U+' + cp.toString(16));
   }
 });
+
+// A link and the words after it are one sentence, so they are one value: a language may need the link in another place, or a space before its colon (which the check above refuses at the start of a value).
+test('no value is the rest of a sentence that another value begins: none starts with a colon, a comma, a full stop, a semicolon or a closing bracket', () => {
+  const rest = Object.entries(CAT.messages).flatMap(([lang, m]) => Object.entries(m).filter(([, v]) => /^[:,.;)\]]/.test(v)).map(([k]) => `${lang}.json: ${k}`));
+  assert.deepEqual(rest, []);
+});
