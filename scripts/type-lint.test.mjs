@@ -211,3 +211,10 @@ test('a page that is always dark prints its text dark: a browser leaves the grou
     for (const name of ['--txt', '--txt2', '--quiet', '--accent2']) { const r = ratio(parseColor(vars[name]), parseColor('#ffffff')); assert.ok(r >= 4.5, `${page}: ${name} ${vars[name]} on white paper is ${r.toFixed(2)}:1, under 4.5:1`); }
   }
 });
+
+test('no column of text is a flex box on paper: a flex item is cut or covered where a sheet ends', () => {
+  for (const [page, , css] of SETTINGS_PAGES) {
+    const block = printRules(css).filter(([, d]) => /display:block/.test(d)).map(([s]) => s).join(' ');
+    for (const s of ['body', 'main', '.legal', '.legal ul', '.legal ol', '.card', '.card ul', '.row', '.site-footer .fwrap']) assert.ok(block.split(/[(),]/).includes(s), `${page}: "${s}" stays a flex box in print`);
+  }
+});
