@@ -176,7 +176,7 @@
   .lswitch a,.lswitch [aria-current="page"]{font-size:var(--kw-font-size-header-switch);color:inherit;border:1px solid var(--kw-color-switch-border);border-radius:8px;padding:var(--kw-space-switch);min-height:var(--kw-size-header-switch);display:inline-flex;align-items:center;text-decoration:none}
   .lswitch a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
   .lswitch [aria-current="page"]{border-color:currentColor;font-weight:600}
-  .site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  :where(main a):focus-visible,.site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .skip{position:absolute;z-index:100;inset-block-start:var(--kw-space-header-top);inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-left, 0px));display:inline-flex;align-items:center;min-height:var(--kw-size-header-row);padding-inline:var(--kw-space-button);color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:var(--kw-font-size-header-link);text-decoration:none;clip-path:inset(50%)}
 .skip:focus-visible{clip-path:none;outline:2px solid currentColor;outline-offset:2px}
 /* site-header-css:end */
@@ -360,18 +360,18 @@
     var h = document.getElementById(hashSection() || ''), at = h && h.getBoundingClientRect().top;
     return h && at > 0 && at < window.innerHeight && at + window.scrollY > document.documentElement.scrollHeight - window.innerHeight + 1 && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 40 ? h.id : found;
   }
-  // Focusing the language link (Tab) scrolls the page to the top, where no section is above, so the last section read while nothing had the link's focus is kept. A
-  // keyboard activation (detail 0) uses it when the live read is empty; a mouse click reads the live section only, as before.
+  // Moving the focus (Tab) to the language link, or to a link before it, scrolls the page to the top, where no section is above, so the last section read while no link or control had the focus is kept. A
+  // keyboard activation (detail 0, or in Firefox detail 1 with an empty pointerType) uses it when the live read is empty; a mouse click reads the live section only, as before.
   // The section the page opened at, when its fragment names one, is known before any scroll event, so it starts the remembered value.
   function hashSection() { var h = location.hash.slice(1), el = h && document.getElementById(h); el = el && el.closest('main h2[id]'); return el ? el.id : null; }
   var links = document.querySelectorAll('a.lang-link'), kept = hashSection();
-  function languageFocused() { var a = document.activeElement; return !!a && a.classList.contains('lang-link'); }
-  window.addEventListener('scroll', function () { var s = sectionAbove(); if (s || !languageFocused()) kept = s; }, { passive: true });
+  function controlFocused() { var a = document.activeElement; return !!a && a.matches('a,button,input,.plans-wrap'); }
+  window.addEventListener('scroll', function () { var s = sectionAbove(); if (s || !controlFocused()) kept = s; }, { passive: true });
   // Every activation writes the href, so an address a keyboard switch left behind is never reused: no fragment when no section applies. A page the browser restores from
   // its back-forward cache (persisted) keeps the last href and the remembered section of the earlier visit, so both are reset to the page's own address.
   for (var i = 0; i < links.length; i++) {
     links[i].addEventListener('click', function (e) {
-      var id = sectionAbove() || (e.detail === 0 ? kept : null);
+      var id = sectionAbove() || (e.detail === 0 || e.pointerType === '' ? kept : null);
       this.href = this.href.split('#')[0] + (id ? '#' + id : '');
     });
   }
