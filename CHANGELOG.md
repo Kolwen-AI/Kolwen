@@ -114,6 +114,7 @@ the pointer to it.
 
 - The privacy notice now shows its passage on your rights as a marked draft, in English on the English page and in Thai on the Thai page, and its passage on Cloudflare's network data from 15 January 2027 in each page's own language. Under Contact it says that automated tools read the mail and that not every message is read in full by a person. The subprocessors page's introduction says on what terms Anthropic handles what its tools read, and Anthropic's row now reports what Anthropic's help article says on how long chats are kept. The passages on GitHub and the controller line still wait for legal review.
 - The privacy notice now says where your browser loads the visitor counter from and, as of 25 December 2026, which visitors it is set to leave out.
+- Anthropic's row on the subprocessors page now says which data Anthropic's help article says is kept longer, and the date it was read. On the Thai privacy page, the sentence on Cloudflare's own use of network data is now in Thai.
 - The subprocessors page and the trust page's table now have a row for Anthropic, whose AI tools read the mail sent to Kolwen's addresses, and the security notes say what happens to a report. The privacy notice now says that some of that reading runs on the tools' own schedule. The privacy notice drafts a passage on your rights and a line naming the controller; both wait for legal review. The site shows the rights passage as a marked draft, and does not show the controller line yet.
 - The privacy notice and the trust page say that what people post on Kolwen's GitHub repository is also read with AI tools from Anthropic. The passage of the privacy notice under Contact, on what reaches Kolwen through GitHub, waits for legal review on the public privacy pages.
 - The health check that runs every 15 minutes now also requests the subprocessors page in English and in Thai, sixteen addresses in place of fourteen. The privacy notice, the status page and the other files that give that number say sixteen.
@@ -267,6 +268,7 @@ the pointer to it.
 
 ### Fixed
 
+- Changing the language with the keyboard keeps the section you were reading, in Firefox too, and links in the main part of every page show the site's own focus ring.
 - The privacy notice says what alert mail does while the status record cannot be written: each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure. It also says that no recovery note is sent while the record is not yet bound or cannot be read.
 - The chosen billing period on the pricing page has a thick ring beside its name, so colour is no longer the only difference; the group a screen reader announces holds the two periods and nothing else.
 - With large text on a narrow screen, the footer goes to one column, so no word in it is cut in two. Its link to the other language has space around its word again.
