@@ -21,6 +21,8 @@ listed here as a fallback rather than the primary channel: private reporting kee
 in one place and is preferred wherever possible. The same address is published for automated
 readers at `/.well-known/security.txt`, per RFC 9116.
 
+What you report, by either channel, is read by the maintainer and also with AI tools from Anthropic; `PRIVACY.md` says more. Please include other people's personal data only where it is needed to show the problem.
+
 **One-person project, no second pair of hands.** Your report will be read, but if the maintainer
 is unavailable there is no backup route—that is a real limitation, not an oversight, and it is
 stated so nobody plans around a responsiveness this project cannot guarantee.
