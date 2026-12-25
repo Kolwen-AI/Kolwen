@@ -7,6 +7,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { jsoncWithoutComments, withoutTrailingCommas } from './lib/wrangler-jsonc.mjs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -96,3 +98,38 @@ plant('integrity-sha1', lock => { lock.packages[SCOPED].integrity = 'sha1-' + 'A
 plant('script', lock => { lock.packages[PLAIN].hasInstallScript = true; }, /zz-sound-plain has an install script/);
 // esbuild stays: it is on the stated list, and the first test says in plain words if no entry needs it any more.
 plant('scriptNeeded', lock => { delete lock.packages['node_modules/esbuild'].hasInstallScript; }, /esbuild is on the install-script list but no entry needs it/);
+
+// A command that runs by itself, on an install or a deploy, is named here with its reason or it is a problem.
+const AUTO_SCRIPTS = ['preinstall', 'install', 'postinstall', 'prepublish', 'preprepare', 'prepare', 'postprepare', 'dependencies'];
+const AUTO_ALLOWED = {}; // 'script:prepare', 'file:binding.gyp' or 'wrangler:build.command' -> the reason
+// Files that make npm or Wrangler run or read something else by their mere presence.
+const AUTO_FILES = /(^|\/)binding\.gyp$|^wrangler\.(json|toml)$|^\.wrangler\/deploy\/config\.json$/;
+function autoRunProblems(pkgJson, wranglerText, tracked = [], allowed = AUTO_ALLOWED) {
+  const found = AUTO_SCRIPTS.filter(n => Object.hasOwn(pkgJson.scripts || {}, n)).map(n => 'script:' + n);
+  found.push(...tracked.filter(f => AUTO_FILES.test(f)).map(f => 'file:' + f));
+  const walk = (node, path) => {
+    if (!node || typeof node !== 'object') return;
+    for (const [key, value] of Object.entries(node)) {
+      if (key === 'build' && value && Object.hasOwn(value, 'command')) found.push(`wrangler:${path}build.command`);
+      if (key === 'containers') found.push(`wrangler:${path}containers`);
+      walk(value, `${path}${key}.`);
+    }
+  };
+  walk(JSON.parse(withoutTrailingCommas(jsoncWithoutComments(wranglerText))), '');
+  return found.filter(f => !allowed[f]);
+}
+const wranglerText = readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8');
+
+test('package.json starts no script by itself, wrangler.jsonc builds nothing, and no other file starts one', () => {
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', timeout: 30000 }).split('\0');
+  assert.ok(tracked.includes('package.json'), 'the list of tracked files is the tree, not empty');
+  assert.deepEqual(autoRunProblems(pkg, wranglerText, tracked), []);
+  for (const file of ['binding.gyp', 'sub/binding.gyp', 'wrangler.json', 'wrangler.toml', '.wrangler/deploy/config.json']) assert.deepEqual(autoRunProblems({}, '{}', [file]), ['file:' + file]);
+  assert.deepEqual(autoRunProblems({}, '{ "containers": [{ "image": "./Dockerfile" }] }'), ['wrangler:containers']);
+  // written out, so a shorter list above is red
+  for (const name of ['preinstall', 'install', 'postinstall', 'prepublish', 'preprepare', 'prepare', 'postprepare', 'dependencies']) assert.deepEqual(autoRunProblems({ scripts: { [name]: 'x' } }, '{}'), ['script:' + name]);
+  assert.deepEqual(autoRunProblems({}, '{ "build": { "command": "x" }, }'), ['wrangler:build.command']);
+  assert.deepEqual(autoRunProblems({}, '{ "env": { "a": { "build": { "command": "x" } } } } // c'), ['wrangler:env.a.build.command']);
+  assert.deepEqual(autoRunProblems({ scripts: { test: 'x' } }, '{ "build": {} }', ['wrangler.jsonc', 'docs/binding.gyp.md']), []);
+  assert.deepEqual(autoRunProblems({ scripts: { prepare: 'x' } }, '{}', [], { 'script:prepare': 'a reason' }), []);
+});

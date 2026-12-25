@@ -32,7 +32,7 @@ export function jsoncWithoutComments(text) {
 }
 
 // A comma before a closing brace or bracket, outside a string. Comments are already gone, so only whitespace can sit between the comma and the closer.
-function withoutTrailingCommas(text) {
+export function withoutTrailingCommas(text) {
   let out = '';
   let i = 0;
   const n = text.length;
