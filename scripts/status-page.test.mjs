@@ -163,3 +163,13 @@ test('Enter on the language link keeps the section in every engine: Chromium and
 test('a press with the mouse or a finger at the top of the page opens the other language at its top', () => {
   for (const pointerType of ['mouse', 'touch', 'pen', undefined]) { const p = page(); p.scroll(1600); p.focus(p.link); assert.equal(p.opens({ detail: 1, pointerType }), '', String(pointerType)); }
 });
+
+test('the keyboard passes another link on its way up to the language link, and the section is still kept', () => {
+  const p = page(); p.scroll(1600); p.focus(p.other); p.focus(p.link);
+  assert.equal(p.opens({ detail: 0, pointerType: '' }), 'two');
+});
+
+test('a reader who scrolls back to the top with nothing in focus gets the top', () => {
+  const p = page(); p.scroll(1600); p.scroll(0); p.focus(p.link);
+  assert.equal(p.opens({ detail: 0, pointerType: '' }), '');
+});
