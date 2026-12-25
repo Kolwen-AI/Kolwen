@@ -160,7 +160,7 @@ image.
 
 `privacy@kolwen.com` reaches the maintainer. Anything you send there is read by a person.
 
-Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic; Kolwen's subprocessors page has no row for Anthropic yet.
+Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic; [Kolwen's subprocessors page](https://kolwen.com/subprocessors) has no row for Anthropic yet.
 
 [pending legal review] What reaches Kolwen through GitHub is what a person posts there from their own account: an issue, which anyone can read, or a private report (`SECURITY.md`). GitHub holds it under its own terms with that person, and Kolwen reads it to answer it. What is posted there is also read with AI tools from Anthropic. How long Kolwen keeps it, and on what basis, is not stated yet.
 
