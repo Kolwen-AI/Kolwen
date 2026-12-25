@@ -1,5 +1,5 @@
 // What a page's own file can say about WCAG 2.2 A and AA, read from web/ without a browser: the text colours a `:root` rule names (SC 1.4.3; the reading theme's are
-// surface-check's rule 22), a link or control taken out of the Tab order and a positive tabindex (SC 2.1.1, 2.4.3), a focus mark taken away (SC 2.4.7), Thai text
+// surface-check's rule 22), a link or control taken out of the Tab order and a positive tabindex (SC 2.1.1, 2.4.3), a focus mark taken away or, for the links of the main part, left to the browser (SC 2.4.7), Thai text
 // outside a Thai passage (SC 3.1.2), a table body row with no header cell (SC 1.3.1) and an added Tab stop with no role or name (SC 4.1.2). Each rule reads only the
 // page's own tags and style blocks.
 // LIMIT: it does not see what needs a rendered page, such as the contrast of a control's edge, wider text spacing, what covers a focused control and the size of a target. It also does not read the language of a text in an attribute (`alt`, `aria-label`, `title`).
@@ -151,6 +151,17 @@ test('no page takes a link or a control out of the Tab order (SC 2.1.1, 2.4.3)',
 
 test('no page takes a focus mark away (SC 2.4.7)', () => {
   assert.deepEqual(across('focus'), []);
+});
+
+// Without a rule the browser's own ring is drawn, and that is not equally strong in every browser.
+test('a link in the main part of every page has a focus rule of the site', () => {
+  assert.ok(pages.length >= 2, 'no page was read');
+  const without = pages.map(p => p.name).filter(name => {
+    const text = readFileSync(join(WEB, name), 'utf8'), main = text.slice(text.search(/<main\b/), text.lastIndexOf('</' + 'main'));
+    // a rule for all links, or for the links of the main part, that draws an outline
+    return /<a\s[^>]*href=/.test(main) && !/(^|[\s,{}])(a|:where\(main a\)|main a):focus-visible[^{}]*\{[^}]*outline:\s*[1-9]/m.test(text);
+  });
+  assert.deepEqual(without, []);
 });
 
 test('Thai text stands in a Thai passage on every page (SC 3.1.2)', () => {
