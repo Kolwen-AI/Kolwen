@@ -114,7 +114,7 @@
 #    to add to my Content Security Policy": for automatic injection "ensure your connect-src includes 'self'").
 #    The beacon carries no Subresource Integrity, a named exception to the W3C Subresource Integrity practice for third-party scripts: the FAQ
 #    ("How can I enforce Subresource Integrity (SRI) with the JS beacon?") says Cloudflare does not support
-#    version-pinning the beacon, so no stable hash exists to pin.
+#    version-pinning the beacon, so this policy names no hash: the tag the edge adds carries one, but its version moves without this repository.
 #  - style-src: every inline <style> block of the pages, and the <style> of every SVG image under web/ (the SVG is a document this policy governs; surface-check rule 13 recomputes them and reports how many it hashed) is admitted by hash too, so there
 #    is no 'unsafe-inline' anywhere. The font manifest is a same-origin file, so 'self' admits it; the Google Fonts stylesheet,
 #    which varied by user agent and could carry no fixed hash, was the one third-party exception, and self-hosting the two IBM Plex families retired it.

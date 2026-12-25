@@ -110,7 +110,7 @@ HTML and fails the build if the two disagree. One origin is named in the policy 
 cannot carry a fixed hash: the Cloudflare Web
 Analytics beacon, admitted in `script-src` by the path prefix
 `https://static.cloudflareinsights.com/beacon.min.js/` (Cloudflare does not support version-pinning
-the beacon, so it has no integrity hash). The policy also sets `form-action 'self'`, and the same
+the beacon, so this policy names no integrity hash: the tag Cloudflare's edge adds carries one, but its version moves without this repository). The policy also sets `form-action 'self'`, and the same
 rule sets `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-origin`.
 Two images answer `Cross-Origin-Resource-Policy: cross-origin` instead, because another site may show them:
 `/apple-touch-icon.png`, the brand icon, and `/og.jpg`, the image shown beside a link to the site. Each one's own
