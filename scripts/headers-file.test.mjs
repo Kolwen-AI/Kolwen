@@ -170,8 +170,8 @@ test('the wall: every page under web/ is read-only or has a policy that names no
 
 // Read alone, "your browser loads it" would be untrue for the visitors the counter's setting leaves out, so the dated sentence stands directly after it.
 const COUNTER = {
-  'web/privacy.html': ["<code>static.cloudflareinsights.com</code>, an address of Cloudflare&#39;s.", "As of 25 December 2026, our visitor counter is set to leave out visitors whose IP address places them in the European Economic Area, the United Kingdom or Switzerland: they receive no counter script and are not counted by it."],
-  'web/th/privacy.html': ["<code>static.cloudflareinsights.com</code> ซึ่งเป็นที่อยู่ของ Cloudflare", "ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ที่อยู่ IP ระบุว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ผู้เข้าชมกลุ่มนี้ไม่ได้รับสคริปต์ของตัวนับ และตัวนับไม่นับรวม"],
+  'web/privacy.html': ["<code>static.cloudflareinsights.com</code>, an address of Cloudflare&#39;s.", "As of 25 December 2026, our visitor counter is set to leave out visitors whom Cloudflare estimates, from their IP address, to be in the European Economic Area, the United Kingdom or Switzerland. According to Cloudflare&#39;s documentation, the counter script is not added to their pages and the counter processes no performance data about their visit."],
+  'web/th/privacy.html': ["<code>static.cloudflareinsights.com</code> ซึ่งเป็นที่อยู่ของ Cloudflare", "ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ Cloudflare ประมาณจากที่อยู่ IP ว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ตามเอกสารของ Cloudflare สคริปต์ของตัวนับไม่ถูกเพิ่มในหน้าที่ผู้เข้าชมกลุ่มนี้ได้รับ และตัวนับไม่ประมวลผลข้อมูลประสิทธิภาพจากการเข้าชมของผู้เข้าชมกลุ่มนี้"],
 };
 // every mention of the host, in every paragraph, and at least one
 const datedFollows = (page, [host, dated]) => {

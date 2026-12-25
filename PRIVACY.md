@@ -139,9 +139,7 @@ viewed, the referring site, the visitor's country and the browser. No one is ide
 low.
 
 The counter is a script that Cloudflare adds to our pages. Your browser loads it from
-`static.cloudflareinsights.com`, an address of Cloudflare's. As of 25 December 2026, our visitor counter is
-set to leave out visitors whose IP address places them in the European Economic Area, the United Kingdom or
-Switzerland: they receive no counter script and are not counted by it.
+`static.cloudflareinsights.com`, an address of Cloudflare's. As of 25 December 2026, our visitor counter is set to leave out visitors whom Cloudflare estimates, from their IP address, to be in the European Economic Area, the United Kingdom or Switzerland. According to Cloudflare's documentation, the counter script is not added to their pages and the counter processes no performance data about their visit.
 
 ⚠️ **[pending legal review] What Cloudflare retains, and for how long, is a provider-side setting that leaves no
 trace in this repository. It cannot be measured from here, and it is not stated as fact.** Returned as an
@@ -163,7 +161,7 @@ image.
 
 ## Contact
 
-`privacy@kolwen.com` reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person.
+`privacy@kolwen.com` reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person. A message that asks for something is read by a person before it is answered: no reply goes out unless the maintainer says so.
 
 Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic. Some of that reading runs on its own schedule, without a request for each message. [Kolwen's subprocessors page](https://kolwen.com/subprocessors) has a row for Anthropic.
 

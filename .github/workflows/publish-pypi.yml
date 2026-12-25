@@ -194,8 +194,9 @@ jobs:
       - name: Build
         working-directory: py
         run: |
-          python -m pip install --require-hashes -r requirements-build.txt
-          python -m build --no-isolation
+          # -P: python does not put the working folder on its import path.
+          python -P -m pip install --require-hashes -r requirements-build.txt
+          python -P -m build --no-isolation
 
       # WHERE THIS PUBLISHES, decided fail-safe: ONLY a clean release tag (py-vX.Y.Z, digits
       # only), pushed as a tag, reaches real PyPI. Everything else — a PEP 440 pre-release or .devN,

@@ -184,4 +184,5 @@ jobs:
       # --provenance flag and no --provenance-file are passed.
       - name: Publish
         working-directory: npm
-        run: npm publish --registry=https://registry.npmjs.org/
+        # --ignore-scripts: npm publish runs no script of the package.
+        run: npm publish --ignore-scripts --registry=https://registry.npmjs.org/

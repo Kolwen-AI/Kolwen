@@ -30,10 +30,10 @@ export function parseHeadersFile(text) {
 // of the fence, a changed line of ours, or our lines missing is a miss. Limit: if Cloudflare renames the fence
 // comments this fails closed (red, naming the file), never open.
 const EDGE_ROBOTS_PREFIX = /^(?:#[^\n]*\n)*# BEGIN Cloudflare Managed content[^\n]*\n[\s\S]*\n# END Cloudflare Managed Content[ \t]*\n$/i;
-// The agents the site's edge still refuses on purpose, while the origin file lists neither. A managed block may refuse them. A managed
-// block that refuses any OTHER agent our file allows is a contradiction, and is refused. Empty this list when the edge sync is turned
-// off (the owner's switch), so every managed-block refusal the origin file does not carry is refused from then on.
-export const EDGE_REFUSED_BY_DESIGN = ['Baiduspider', 'PetalBot'];
+// The agents that only the site's edge refuses, on purpose. A managed block may refuse them although our file allows them. The list is
+// empty: every agent the site refuses is refused by web/robots.txt itself, so a managed block that refuses any agent our file allows is
+// a contradiction, and is refused.
+export const EDGE_REFUSED_BY_DESIGN = [];
 
 // The groups of a robots.txt, RFC 9309 style: a run of User-agent lines starts a group, and its rules follow. Each group is
 // { agents: lowercased names, refuses: true when it has Disallow: / }. Comments and blank lines are ignored.
