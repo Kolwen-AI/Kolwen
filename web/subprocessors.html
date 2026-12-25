@@ -155,7 +155,7 @@ a{color:var(--amber)}
 <!-- site-header:end -->
 <main id="main" tabindex="-1">
   <h1>Subprocessors</h1>
-  <p>This list covers Kolwen&#39;s service, its website and its mailboxes. These are the providers that process personal data of Kolwen&#39;s customers, of visitors to the website, and of people who write to Kolwen&#39;s mailboxes, on Kolwen&#39;s behalf: what each one does, where it processes the data, the transfer terms its own agreement offers, and the data processing agreement it is under. Mail sent to Kolwen&#39;s addresses is also read with AI tools from Anthropic; this list has no row for Anthropic yet. Paddle is listed for transparency: it acts as its own controller for purchase data. The transfer column states what each provider&#39;s own agreement offers, not the basis Kolwen relies on for a transfer. Each row takes effect on the day that row&#39;s provider first holds a customer&#39;s data, and until then the row says so. The Microsoft row is in effect now, because it holds the mail people send to Kolwen, and the Cloudflare row is in effect now for the website. The Cloudflare, Paddle and Microsoft rows say where those providers also use data for their own purposes. GitHub is not in the list: people who open an issue or send a report there use GitHub under its own terms. Kolwen&#39;s trust page, docs/TRUST.md in its public repository, names it.</p>
+  <p>This list covers Kolwen&#39;s service, its website and its mailboxes. These are the providers that process personal data of Kolwen&#39;s customers, of visitors to the website, and of people who write to Kolwen&#39;s mailboxes, on Kolwen&#39;s behalf: what each one does, where it processes the data, the transfer terms its own agreement offers, and the data processing agreement it is under. Mail sent to Kolwen&#39;s addresses is also read with AI tools from Anthropic. Anthropic is listed for transparency: no agreement shows that it acts on Kolwen&#39;s behalf. Paddle is listed for transparency: it acts as its own controller for purchase data. The transfer column states what each provider&#39;s own agreement offers, not the basis Kolwen relies on for a transfer. Each row takes effect on the day that row&#39;s provider first holds a customer&#39;s data, and until then the row says so. The Microsoft row is in effect now, because it holds the mail people send to Kolwen, the Cloudflare row is in effect now for the website, and the Anthropic row is in effect now for the reading of that mail. The Cloudflare, Paddle and Microsoft rows say where those providers also use data for their own purposes. GitHub is not in the list: people who open an issue or send a report there use GitHub under its own terms. Kolwen&#39;s trust page, docs/TRUST.md in its public repository, names it.</p>
   <dl class="row">
     <dt><p>Provider</p></dt><dd><p>Cloudflare</p></dd>
     <dt><p>Purpose</p></dt><dd><p>Serving the site and the service: hosting, Workers and their storage, and logs, and counting visits (Web Analytics).</p></dd>
@@ -207,6 +207,16 @@ a{color:var(--amber)}
     <dt><p>From</p></dt><dd><p>in use now, for mail sent to a kolwen.com address.</p></dd>
   </dl>
   <dl class="row">
+    <dt><p>Provider</p></dt><dd><p>Anthropic (Claude)</p></dd>
+    <dt><p>Purpose</p></dt><dd><p>Reading the mail in Kolwen&#39;s shared mailboxes with AI tools, to sort it, to draft replies and to brief the person in charge</p></dd>
+    <dt><p>Personal data</p></dt><dd><p>The sender&#39;s name and e-mail address, and what a message and any attachment opened with these tools contain. These tools also check the connected Microsoft 365 account on their own schedule, without a request for each message, and may reach its calendar, chats and files</p></dd>
+    <dt><p>Where it is processed</p></dt><dd><p>Not stated</p></dd>
+    <dt><p>Transfer terms in the provider&#39;s agreement</p></dt><dd><p>[pending legal review] None shown</p></dd>
+    <dt><p>How long it is kept</p></dt><dd><p>How long Anthropic keeps what these tools read is not stated here yet. [pending legal review] Information already read may also stay in the tool&#39;s saved tasks and memory.</p></dd>
+    <dt><p>Data processing agreement</p></dt><dd><p>No data processing agreement is shown to cover this reading: the tools run on whichever Anthropic account is in use, personal plans included, and no such agreement comes with a personal plan</p></dd>
+    <dt><p>From</p></dt><dd><p>in use now, for mail sent to a kolwen.com address.</p></dd>
+  </dl>
+  <dl class="row">
     <dt><p>Provider</p></dt><dd><p>An off-provider backup store (named before the first customer data is stored there).</p></dd>
     <dt><p>Purpose</p></dt><dd><p>Encrypted backup copies of account and billing records.</p></dd>
     <dt><p>Personal data</p></dt><dd><p>As held in those records, encrypted.</p></dd>
@@ -217,7 +227,8 @@ a{color:var(--amber)}
     <dt><p>From</p></dt><dd><p>from the day it first holds customer data.</p></dd>
   </dl>
   <h2 id="changes-title"><span id="s-1"></span>Changes</h2>
-  <p>25 December 2026: the list now says that it covers the service, the website and the mailboxes; the Cloudflare row names Web Analytics and is marked as in use for the website; it says that mail is also read with AI tools from Anthropic, and that it has no row for Anthropic yet.</p>
+  <p>25 December 2026: Anthropic was added, for the AI tools that read the mail sent to Kolwen&#39;s addresses.</p>
+  <p>25 December 2026: the list now says that it covers the service, the website and the mailboxes; the Cloudflare row names Web Analytics and is marked as in use for the website; it said that mail is also read with AI tools from Anthropic, and that it had no row for Anthropic then.</p>
   <p>24 December 2026: Microsoft was added, for the mail sent to Kolwen&#39;s addresses.</p>
   <p>31 October 2026: this list was created.</p>
 

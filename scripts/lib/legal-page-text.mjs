@@ -112,8 +112,13 @@ export const TEXT_TWINS = [
   },
   {
     anchor: "Mail sent to a kolwen.com address is received",
-    en: "Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic; Kolwen's subprocessors page has no row for Anthropic yet.",
-    th: "อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft อีเมลที่ส่งถึงที่อยู่ของ Kolwen ยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย [หน้าผู้ประมวลผลช่วงของ Kolwen](https://kolwen.com/th/subprocessors) ยังไม่มีแถวของ Anthropic",
+    en: "Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic. Some of that reading runs on its own schedule, without a request for each message. Kolwen's subprocessors page has a row for Anthropic.",
+    th: "อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft อีเมลที่ส่งถึงที่อยู่ของ Kolwen ยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย การอ่านบางส่วนทำตามรอบของเครื่องมือเอง โดยไม่มีการสั่งเป็นรายข้อความ [หน้าผู้ประมวลผลช่วงของ Kolwen](https://kolwen.com/th/subprocessors) มีแถวของ Anthropic แล้ว",
+  },
+  {
+    anchor: "Kolwen's own systems—the site and its Worker—collect and",
+    en: "Kolwen's own systems—the site and its Worker—collect and store nothing about a visitor, except what \"Worker logs\" above describes, so there is nothing there to sell or share. Parties outside those systems do handle data: Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address, and that mail is also read with AI tools from Anthropic; and GitHub holds what you post there, which is also read with AI tools from Anthropic. What each retains cannot be measured from this repository.",
+    th: "ระบบของ Kolwen เอง คือเว็บไซต์และ Worker ไม่ได้เก็บรวบรวมหรือจัดเก็บข้อมูลเกี่ยวกับผู้เข้าชม เว้นแต่ที่อธิบายไว้ในหัวข้อ “Worker logs” ข้างต้น จึงไม่มีข้อมูลในระบบนั้นให้ขายหรือแบ่งปัน **แต่มีบุคคลภายนอกระบบดังกล่าวที่จัดการข้อมูล** ได้แก่ Cloudflare จัดการคำขอทุกรายการ Microsoft 365 เก็บอีเมลที่คุณส่งถึงที่อยู่ติดต่อ และอีเมลนั้นยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย ส่วน GitHub เก็บสิ่งที่คุณโพสต์ที่นั่น ซึ่งถูกอ่านด้วยเครื่องมือ AI ของ Anthropic เช่นกัน จากคลังรหัสนี้วัดไม่ได้ว่าแต่ละรายเก็บอะไรไว้",
   },
 ];
 
