@@ -37,6 +37,9 @@ export const MARKUP = {
   hl: ['<span class="hl">', '</span>'],
   th: ['<span lang="th">', '</span>'],
   refund: ['<a href="/refund">', '</a>'],
+  terms: ['<a href="/terms">', '</a>'],
+  privacy: ['<a href="/privacy">', '</a>'],
+  accessibility: ['<a href="/accessibility">', '</a>'],
   notices: ['<a href="https://github.com/Kolwen-AI/Kolwen/issues?q=is%3Aissue%20in%3Atitle%20SEV">', '</a>'],
 };
 

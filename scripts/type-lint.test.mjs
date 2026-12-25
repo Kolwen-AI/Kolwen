@@ -174,3 +174,15 @@ test('a name first expanded deep in a chain does not hand a shallower reference 
   const css = `:root{${defs}} h1{font-size: var(--a0)} p{font-size: var(--a7)}`;
   assert.equal(fontSizeProblems([css]).length, 1, 'the 12px behind --a7 is the one px finding; a 1rem fallback cut by the depth limit must not hide it');
 });
+
+// The safe-area insets are named by the sides of the screen, the gutters by the direction of the line. In a right-to-left page the start of a line is on the right, so the two insets must change places there, or a
+// phone's camera covers the text on one side and leaves a wide empty gutter on the other.
+test('each inline side that holds a left or right safe-area inset has a right-to-left rule with the other one', () => {
+  const RTL = /\[dir="rtl"\][^{}]*\{([^{}]*)\}/g, swap = v => v.replace(/left|right/g, s => (s === 'left' ? 'right' : 'left'));
+  for (const f of htmlPages(WEB)) {
+    const css = [...readFileSync(join(WEB, f), 'utf8').matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n'), rtl = [...css.matchAll(RTL)].map(m => m[1]).join(';');
+    const inline = [...css.replace(RTL, '').matchAll(/([\w-]*inline[\w-]*):([^;{}]*safe-area-inset-(?:left|right)[^;{}]*)/g)];
+    assert.ok(inline.length >= 3, `${f}: the two gutters and the skip link are read: ${inline.length}`);
+    for (const [, prop, value] of inline) assert.ok(rtl.includes(`${prop}:${swap(value)}`), `${f}: ${prop} has no right-to-left rule that changes the two insets`);
+  }
+});

@@ -15,8 +15,8 @@
 // THE ADAPTIVE SCALE is one band: a fluid token is its small value at and below FLUID_FROM and its large value at and above FLUID_TO, and moves linearly between. The band sits just above the
 // 420px step the pages used before (their `@media (max-width:420px)` rules), so at any width but the 20px of that band a page renders exactly as it did.
 // THE SAFE AREA: a gutter is `max(<our minimum token>, env(safe-area-inset-*))`, so the insets win only on a notched screen; `viewport-fit=cover` (VIEWPORT_META) is what asks the browser for them.
-// The pair written for `padding-inline` is (start, end) = (left, right), which is right for left-to-right text, the only direction the site ships; env() insets are physical, so a right-to-left
-// language swaps the pair (a rule to write with that language).
+// The pair written for `padding-inline` is (start, end) = (left, right), which is right for left-to-right text, the only direction the site ships; env() insets are physical, so on a
+// right-to-left page a rule of its own swaps the pair (rtlCss below).
 
 export const PX_PER_REM = 16; // the browser default; used only to WRITE rem values from px numbers
 export const FLUID_FROM = 420; // CSS px of viewport width
@@ -165,7 +165,15 @@ export const readingMeta = () => [
   `<meta name="theme-color" content="${READING.dark.bg}" media="(prefers-color-scheme: dark)">`,
 ].join('\n');
 
-// The block as a page carries it: one :root rule, one declaration per line, then the reading theme's rules (they apply only under data-job="prose").
+// The safe-area insets name the sides of the screen: in a right-to-left page the first of a gutter's two values is the right side, so the two insets change places.
+// The skip link starts at the same edge, so its rule stands here too; its other rules are in HEADER_CSS (scripts/lib/legal-render.mjs).
+const otherSide = v => v.replace(/left|right/g, s => (s === 'left' ? 'right' : 'left'));
+const RTL_GUTTERS = ['space.gutter-inline', 'space.gutter-inline-roomy'];
+const rtlCss = () => [
+  `  [dir="rtl"]{${RTL_GUTTERS.map(path => `${tokenName(path)}:${otherSide(TOKENS[path])}`).join(';')}}`,
+  `  [dir="rtl"] .skip{inset-inline-start:max(var(${tokenName('space.inset-inline')}), env(safe-area-inset-right, 0px))}`,
+];
+// The block as a page carries it: one :root rule, one declaration per line, the rules of a right-to-left page, then the reading theme's rules (they apply only under data-job="prose").
 export function tokensCss() {
-  return ['  :root{', ...Object.entries(TOKENS).map(([path, value]) => `    ${tokenName(path)}:${value};`), '  }', readingCss()].join('\n');
+  return ['  :root{', ...Object.entries(TOKENS).map(([path, value]) => `    ${tokenName(path)}:${value};`), '  }', ...rtlCss(), readingCss()].join('\n');
 }
