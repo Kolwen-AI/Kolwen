@@ -256,7 +256,7 @@ dashboard and nobody else changes; on 25 December 2026 it was "Enable, excluding
 No read was made from an address in those places, so this repository does not show what a visitor there gets.
 
 **The wall:** no page on which a person pays, signs in or talks with the assistant ever runs the counter or any third
-party's script. Such a page gets a policy of its own whose `script-src` names no other host, and the live page is read in a browser to see that it does not load before it opens.
+party's script. Such a page gets a policy of its own whose `script-src` names no other host, and the live page is read in a browser to see that it does not load before it opens. If the counter's setting changes, both of its sentences on the privacy page are read again before the next deploy.
 
 ### Redirects: `web/_redirects`
 

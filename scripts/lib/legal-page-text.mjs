@@ -107,6 +107,11 @@ export const TEXT_TWINS = [
     th: "เว็บไซต์ใช้ Cloudflare Web Analytics ซึ่งนับการเข้าชมโดยไม่ใช้คุกกี้และไม่เก็บข้อมูลในเบราว์เซอร์ ให้เราเห็นเฉพาะสถิติรวม เช่น หน้าที่ถูกเปิด เว็บที่พามา ประเทศของผู้เข้าชม และเบราว์เซอร์ โดยไม่ระบุตัวบุคคลใด ตัวบล็อกโฆษณาอาจบล็อกตัวนับนี้ ตัวเลขจึงอาจต่ำกว่าความจริง",
   },
   {
+    anchor: "The counter is a script that Cloudflare adds",
+    en: "The counter is a script that Cloudflare adds to our pages. Your browser loads it from static.cloudflareinsights.com, an address of Cloudflare's. As of 25 December 2026, our visitor counter is set to leave out visitors whose IP address places them in the European Economic Area, the United Kingdom or Switzerland: they receive no counter script and are not counted by it.",
+    th: "ตัวนับเป็นสคริปต์ที่ Cloudflare เพิ่มเข้ามาในหน้าเว็บของเรา เบราว์เซอร์ของคุณโหลดสคริปต์นี้จาก `static.cloudflareinsights.com` ซึ่งเป็นที่อยู่ของ Cloudflare ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ที่อยู่ IP ระบุว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ผู้เข้าชมกลุ่มนี้ไม่ได้รับสคริปต์ของตัวนับ และตัวนับไม่นับรวม",
+  },
+  {
     anchor: "Cloudflare's network is worldwide, so your request may",
     en: "Cloudflare's network is worldwide, so your request may be processed on servers outside Thailand.",
     th: "เครือข่ายของ Cloudflare กระจายอยู่ทั่วโลก คำขอของคุณจึงอาจถูกประมวลผลบนเซิร์ฟเวอร์นอกประเทศไทย",

@@ -138,6 +138,11 @@ without cookies and without browser storage. It gives us aggregate statistics on
 viewed, the referring site, the visitor's country and the browser. No one is identified by them. A visitor's ad-blocker can block the counter, so the counts run
 low.
 
+The counter is a script that Cloudflare adds to our pages. Your browser loads it from
+`static.cloudflareinsights.com`, an address of Cloudflare's. As of 25 December 2026, our visitor counter is
+set to leave out visitors whose IP address places them in the European Economic Area, the United Kingdom or
+Switzerland: they receive no counter script and are not counted by it.
+
 ⚠️ **[pending legal review] What Cloudflare retains, and for how long, is a provider-side setting that leaves no
 trace in this repository. It cannot be measured from here, and it is not stated as fact.** Returned as an
 owner question.
