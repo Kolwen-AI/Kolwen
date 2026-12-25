@@ -23,6 +23,8 @@ for a product that has not shipped yet.
 2. Make the change and keep the gates green (below).
 3. Say in the PR how you verified it. "It looks right" is not a verification; the command you ran
    is.
+4. A change to a workflow, or to a script, a tool or a settings file that a check runs, is read by a
+   maintainer before its green checks are relied on.
 
 A first-time contributor: the gate commands in the next section ARE the getting-started steps.
 Clone, install nothing, run them.

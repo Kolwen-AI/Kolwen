@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The contributing guide now says that a change to a workflow, or to a script, a tool or a settings file that a check runs, is read by a maintainer before its green checks are relied on.
 - The two publish jobs now run `npm publish` with `--ignore-scripts` and the Python install and build with `-P`; the pull request label now also counts files the checks run outside `.github/`, `.githooks/` and `scripts/`, and its job runs the copy of the script from `main`.
 - The privacy notice now shows its passage on your rights as a marked draft, in English on the English page and in Thai on the Thai page, and its passage on Cloudflare's network data from 15 January 2027 in each page's own language. Under Contact it says that automated tools read the mail and that not every message is read in full by a person. The subprocessors page's introduction says on what terms Anthropic handles what its tools read, and Anthropic's row now reports what Anthropic's help article says on how long chats are kept. The passages on GitHub and the controller line still wait for legal review.
 - The privacy notice now says where your browser loads the visitor counter from and, as of 25 December 2026, which visitors it is set to leave out.
