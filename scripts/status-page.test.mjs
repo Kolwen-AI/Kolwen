@@ -1,4 +1,4 @@
-// Tests for the status page (web/status.html, generated from web-src/pages/status.html) and its script (web/status.js). Read-only: nothing here writes web/ or reaches the
+// Tests for the status page (web/status.html, generated from web-src/pages/status.html) and its script (web/status.js), and for the page script's language link. Read-only: nothing here writes web/ or reaches the
 // network. Run: node --test scripts/status-page.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -154,4 +154,40 @@ test('the script writes the path and the time taken of a checked page as left-to
     assert.equal(cell.dir, undefined, text + ': the cell keeps the direction of the page');
     assert.equal(cell.kids.find(k => k.textContent === text)?.dir, 'ltr', text + ' stands in an element of its own that reads from left to right');
   }
+});
+
+// The page script's language link, in node:vm against a small stand-in for the page: which section the other language opens at, for each kind of activation the browsers send.
+// A page of three sections, 1000 px apart, in a window of 800 px. focus() scrolls to the top, as a browser does for a link in the header.
+function page() {
+  let y = 0, active = null; const on = {};
+  const heading = (id, at) => { const h = { id, querySelector: () => null, closest: () => h, getBoundingClientRect: () => ({ top: at - y }) }; return h; };
+  const heads = [heading('one', 500), heading('two', 1500), heading('three', 2500)];
+  const control = lang => ({ href: 'https://example.test/th/terms', classList: { contains: c => lang && c === 'lang-link' }, matches: s => s.split(',').includes('a') || (lang && s.includes('.lang-link')), addEventListener(type, f) { this.click = f; } });
+  const link = control(true), other = control(false), body = { classList: { contains: () => false }, matches: () => false };
+  const document = { body, documentElement: { scrollHeight: 4000 }, get activeElement() { return active || body; }, getElementById: id => heads.find(h => h.id === id) || null, querySelector: () => null, querySelectorAll: s => (s === 'main h2[id]' ? heads : s === 'a.lang-link' ? [link] : []) };
+  const window = { innerHeight: 800, get scrollY() { return y; }, addEventListener: (type, f) => { on[type] = f; } };
+  vm.runInNewContext(SCRIPT, { document, window, location: { hash: '' }, localStorage: { removeItem() {} } });
+  const scroll = to => { y = to; on.scroll({}); };
+  return { scroll, focus: what => { active = what; scroll(0); }, link, other, opens: event => { link.click.call(link, event); return link.href.split('#')[1] ?? ''; } };
+}
+
+test('Enter on the language link keeps the section in every engine: Chromium and WebKit send detail 0, Firefox sends detail 1 with an empty pointerType', () => {
+  for (const [engine, event] of [['Chromium and WebKit', { detail: 0, pointerType: '' }], ['Firefox', { detail: 1, pointerType: '' }], ['a browser whose click has no pointerType', { detail: 0 }]]) {
+    const p = page(); p.scroll(1600); p.focus(p.link);
+    assert.equal(p.opens(event), 'two', engine);
+  }
+});
+
+test('a press with the mouse or a finger at the top of the page opens the other language at its top', () => {
+  for (const pointerType of ['mouse', 'touch', 'pen', undefined]) { const p = page(); p.scroll(1600); p.focus(p.link); assert.equal(p.opens({ detail: 1, pointerType }), '', String(pointerType)); }
+});
+
+test('the keyboard passes another link on its way up to the language link, and the section is still kept', () => {
+  const p = page(); p.scroll(1600); p.focus(p.other); p.focus(p.link);
+  assert.equal(p.opens({ detail: 0, pointerType: '' }), 'two');
+});
+
+test('a reader who scrolls back to the top with nothing in focus gets the top', () => {
+  const p = page(); p.scroll(1600); p.scroll(0); p.focus(p.link);
+  assert.equal(p.opens({ detail: 0, pointerType: '' }), '');
 });
