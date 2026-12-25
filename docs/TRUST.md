@@ -46,7 +46,7 @@ should be read as false the moment it stops matching the code.
 | Cloudflare | serves the static site, and runs its page-check script, which tries to mail the owner when the result of the checks changes once an alert address is set, and keeps one status record once its store is bound, and counts visits (Web Analytics); TLS termination; under Cloudflare's terms and Privacy Policy effective 2027-01-15, Cloudflare treats the network data it derives from traffic as its own and is its independent controller, and may inspect traffic and logs to make it | global edge | <https://www.cloudflare.com/trust-hub/compliance-resources/> (HTTP 200, 2026-09-06) | Customer DPA, Version 6.4, effective 3 April 2026; [pending legal review] in place through the Self-Serve Subscription Agreement where the content includes personal data of European data subjects or personal information covered by the CCPA; not shown for personal data that only Thai law covers |
 | GitHub | source code, checks (CI) and package publishing; not customers' data | global | <https://github.com/trust-center> (HTTP 200, 2026-09-06) | no |
 | Microsoft (Microsoft 365) | receives and holds the mail sent to the published addresses | not stated here | not read | Microsoft Products and Services Data Protection Addendum, last updated 1 November 2026; [pending legal review] not shown for personal data that only Thai law covers |
-| AI model provider | none — no conversational service exists | — | — | no |
+| AI model provider | none for the service: no conversational service exists. For mail sent to Kolwen's addresses, see the sentence on Anthropic under this table | — | — | no |
 
 Mail sent to Kolwen's addresses is also read with AI tools from Anthropic; this list has no row for Anthropic yet.
 
