@@ -162,9 +162,9 @@ image.
 
 Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic; Kolwen's subprocessors page has no row for Anthropic yet.
 
-[pending legal review] What reaches Kolwen through GitHub is what a person posts there from their own account: an issue, which anyone can read, or a private report (`SECURITY.md`). GitHub holds it under its own terms with that person, and Kolwen reads it to answer it. How long Kolwen keeps it, and on what basis, is not stated yet.
+[pending legal review] What reaches Kolwen through GitHub is what a person posts there from their own account: an issue, which anyone can read, or a private report (`SECURITY.md`). GitHub holds it under its own terms with that person, and Kolwen reads it to answer it. What is posted there is also read with AI tools from Anthropic. How long Kolwen keeps it, and on what basis, is not stated yet.
 
-> [รอที่ปรึกษากฎหมาย] สิ่งที่มาถึง Kolwen ผ่าน GitHub คือสิ่งที่บุคคลนั้นโพสต์ที่นั่นจากบัญชีของตนเอง ได้แก่ issue ซึ่งใครก็อ่านได้ หรือรายงานส่วนตัว (`SECURITY.md`) GitHub เก็บสิ่งนั้นไว้ตามข้อกำหนดของตนกับบุคคลนั้น และ Kolwen อ่านเพื่อตอบกลับ ยังไม่ได้ระบุว่า Kolwen เก็บไว้นานเท่าใดและอาศัยฐานใด
+> [รอที่ปรึกษากฎหมาย] สิ่งที่มาถึง Kolwen ผ่าน GitHub คือสิ่งที่บุคคลนั้นโพสต์ที่นั่นจากบัญชีของตนเอง ได้แก่ issue ซึ่งใครก็อ่านได้ หรือรายงานส่วนตัว (`SECURITY.md`) GitHub เก็บสิ่งนั้นไว้ตามข้อกำหนดของตนกับบุคคลนั้น และ Kolwen อ่านเพื่อตอบกลับ สิ่งที่โพสต์ที่นั่นยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย ยังไม่ได้ระบุว่า Kolwen เก็บไว้นานเท่าใดและอาศัยฐานใด
 
 ⚠️ **What the mailbox retains, and for how long, is account configuration outside this repository.** Not measurable here; returned rather than described.
 
@@ -176,7 +176,7 @@ Mail sent to a kolwen.com address is received and held by Microsoft 365, Microso
   Web Analytics described above.
 - No account, no sign-up, and nothing to log in to.
 - Kolwen's own systems—the site and its Worker—collect and store nothing about a visitor, except what "Worker logs" above describes, so there is nothing
-  there to sell or share. **Parties outside those systems do handle data:** Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address, and that mail is also read with AI tools from Anthropic; and GitHub holds what you post there. What each
+  there to sell or share. **Parties outside those systems do handle data:** Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address, and that mail is also read with AI tools from Anthropic; and GitHub holds what you post there, which is also read with AI tools from Anthropic. What each
   retains cannot be measured from this repository.
 - [pending legal review] From 15 January 2027 Cloudflare also uses the network data it derives from requests for its own purposes (see "Who else sees your request").
 
