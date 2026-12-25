@@ -20,6 +20,7 @@ import * as wslLib from './lib/wsl-route.mjs';
 import { stripComments, readsOwnPath, startsItself } from './lib/entry-scan.mjs'; // toWslPath, decodeWslText, findWslRoute
 import { makeResponder } from './lib/static-server.mjs';
 import { reportField } from './lib/report-field.mjs';
+import { needWords } from './lib/language-words.mjs';
 import { renderedChecks, urlPathOf } from './rendered-check.mjs';
 import * as checkLib from './rendered-check.mjs'; // classifyLogs
 import { htmlPages } from './lib/web-files.mjs';
@@ -1807,4 +1808,13 @@ test('a throw in one per-page check is that page\'s finding for that check, and 
     assert.deepEqual(threw.map(f => f.page), ['index.html'], `${c}: one throw finding, on the page whose load threw: ` + JSON.stringify(both.failures));
   }
   assert.deepEqual(both.failures.filter(f => f.check === 'reflow').map(f => f.page).sort(), ['index.html', 'th/index.html'], 'the reflow findings on both pages are still reported');
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the reading theme as the browser draws it': ['en', 'th'],
+    'the reading ladder': ['en', 'th'],
+    'the faces that draw the text': ['en', 'th'],
+  });
 });

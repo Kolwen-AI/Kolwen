@@ -103,7 +103,7 @@ reviews:
         - A value that is empty stands for an element that language's document does not have, and no template slot shows it in that language.
         - A change here comes with the pages re-rendered by node scripts/legal-pages.mjs --write; CI runs it with --check.
         - web-src/pages/topup.html is built into web/top-up.html and web/th/top-up.html only when the environment variable KOLWEN_TOPUP is 1; in every served build it is unset, so no file under web/ is expected for it.
-        In web-src/i18n/en.json and th.json, under subprocessors, the dated account of the published terms of Cloudflare (row1.data) and the explanation why GitHub is not in the list (intro) stand visible on the subprocessors page, while the related passages of PRIVACY.md, under Who else sees your request and Contact, are held for legal review.
+        In web-src/i18n/en.json and th.json, under subprocessors, the dated account of the published terms of Cloudflare (row1.data) and the explanation why GitHub is not in the list (intro) stand visible on the subprocessors page. In PRIVACY.md the passage on network data, under Who else sees your request, stands visible on the privacy page, and the passage on GitHub, under Contact, is held for legal review.
     # Restates the comments of web/_headers and surface-check rules 7 and 13.
     - path: "web/_headers"
       instructions: |
@@ -171,4 +171,4 @@ reviews:
     # Restates section 4 of docs/TRUST.md and the section Who else sees your request of PRIVACY.md.
     - path: "docs/TRUST.md"
       instructions: |
-        In docs/TRUST.md, section 4, Sub-processors, the statement on the terms of Cloudflare effective 2027-01-15 stands with no pending-review marker. The matching passage of PRIVACY.md, under Who else sees your request, carries the marker [pending legal review], which holds that whole passage (scripts/lib/legal-render.mjs).
+        In docs/TRUST.md, section 4, Sub-processors, the statement on the terms of Cloudflare effective 2027-01-15 stands with no pending-review marker. The matching passage of PRIVACY.md, under Who else sees your request, carries no pending-review marker and stands on the privacy page.

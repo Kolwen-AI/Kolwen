@@ -1,4 +1,5 @@
 import vm from 'node:vm';
+import { needWords } from './lib/language-words.mjs';
 // Tests for the credit-pack amount picker (scripts/lib/amount-picker.mjs), written red first from docs/AMOUNT-PICKER.md section 6.
 // The money is an integer count of minor units end to end: no float arithmetic, no parseFloat, no Number() on cents.
 // Nothing here opens a network connection, loads a script or reads a key.
@@ -1578,4 +1579,12 @@ test('refuses a quote for another amount than the one asked for, although its fi
 test('refuses a quote with a tax below zero, although its figures add up', () => {
   const asked = { amount_minor: 2000, currency: 'USD', country: 'DE', postal_code: '10115' };
   assert.equal(lib.readQuote(quoteFor(asked, { tax_minor: -380, total_minor: 1620 }), asked), null);
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the top-up pages that are built and removed': ['en', 'th'],
+    'the words of the picker and its review': { en: EN, th: TH },
+  });
 });
