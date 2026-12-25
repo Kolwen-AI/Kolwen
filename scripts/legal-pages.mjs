@@ -17,6 +17,8 @@
 //                                           doubled or out of order, or pairs that overlap or nest, a style-src or script-src hash of web/_headers no longer
 //                                           matches the pages (or a style-src-elem or script-src-elem, when the policy has one, lacks one), or the hold list is unsound
 //
+// A source passage is shown as written, stands as a pending line, or (a draft pair of LANGUAGE_PAIRS) is shown in full as a marked draft; a language pair shows each member on its own page.
+//
 // WHAT IT RENDERS and what it does not: see the header of scripts/lib/legal-render.mjs (the rules for a held passage, the three
 // Markdown shapes it reads, the stated limits). The pages are a pure function of their sources (TERMS.md, PRIVACY.md, the clause file, CHANGELOG.md), the legal-state record
 // (legal/legal-state.json), the hold list (scripts/lib/legal-holds.json) and the text in scripts/lib/legal-page-text.mjs, so nobody
