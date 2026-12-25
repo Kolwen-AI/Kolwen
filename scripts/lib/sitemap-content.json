@@ -68,5 +68,15 @@
     "page": "web/th/accessibility.html",
     "sha256": "7e1ec56e81123aa3d778b604d517b876dc63cf11e508585b3ff86afdcba23c62",
     "lastmod": "2026-12-10"
+  },
+  "https://kolwen.com/subprocessors": {
+    "page": "web/subprocessors.html",
+    "sha256": "e17b3a66df072a18a6af435f3c7319a407bf989b7cac4d328684a17225962153",
+    "lastmod": "2026-12-25"
+  },
+  "https://kolwen.com/th/subprocessors": {
+    "page": "web/th/subprocessors.html",
+    "sha256": "ac09a4dc0f923b7286bc269bb819749424ac7e5161e3576081a3aee2918f6569",
+    "lastmod": "2026-12-25"
   }
 }

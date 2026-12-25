@@ -73,6 +73,18 @@
 		<xhtml:link rel="alternate" hreflang="th" href="https://kolwen.com/th/changelog"/>
 	</url>
 	<url>
+		<loc>https://kolwen.com/subprocessors</loc>
+		<lastmod>2026-12-25</lastmod>
+		<xhtml:link rel="alternate" hreflang="en" href="https://kolwen.com/subprocessors"/>
+		<xhtml:link rel="alternate" hreflang="th" href="https://kolwen.com/th/subprocessors"/>
+	</url>
+	<url>
+		<loc>https://kolwen.com/th/subprocessors</loc>
+		<lastmod>2026-12-25</lastmod>
+		<xhtml:link rel="alternate" hreflang="en" href="https://kolwen.com/subprocessors"/>
+		<xhtml:link rel="alternate" hreflang="th" href="https://kolwen.com/th/subprocessors"/>
+	</url>
+	<url>
 		<loc>https://kolwen.com/accessibility</loc>
 		<lastmod>2026-12-10</lastmod>
 		<xhtml:link rel="alternate" hreflang="en" href="https://kolwen.com/accessibility"/>

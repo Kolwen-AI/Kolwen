@@ -259,7 +259,7 @@ export const markSvg = (size, cls) => `<svg class="${cls}" viewBox="0 0 100 100"
 const FOOTER_GROUPS = [
   [null, [['/', 'home']]],
   ['group-product', [['/pricing', 'pricing'], ['/changelog', 'changelog']]],
-  ['group-legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/refund', 'refund'], ['/accessibility', 'accessibility']]],
+  ['group-legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/subprocessors', 'subprocessors'], ['/refund', 'refund'], ['/accessibility', 'accessibility']]],
   ['group-code', [['https://github.com/Kolwen-AI/Kolwen', 'github'], ['https://huggingface.co/kolwen', 'huggingface'], ['https://www.npmjs.com/package/kolwen', 'npm'], ['/llms.txt', 'llms']]],
   ['group-contact', [['mailto:info@kolwen.com', 'email'], ['mailto:support@kolwen.com', 'support'], ['mailto:abuse@kolwen.com', 'abuse'], ['mailto:appeals@kolwen.com', 'appeals'], ['https://kolwen.com/.well-known/security.txt', 'security']]],
 ];
@@ -668,7 +668,7 @@ const BASE_SITE_PAGES = [
   { group: 'pricing', template: 'web-src/pages/pricing.html', file: 'web/pricing.html', path: '/pricing' },
   { group: 'notfound', template: 'web-src/pages/notfound.html', file: 'web/404.html', path: null },
   { group: 'status', template: 'web-src/pages/status.html', file: 'web/status.html', path: '/status' },
-  // The subprocessor page: prose, unannounced; its noindex is exempted by name in surface-check rule 16.
+  // The subprocessor page: prose, linked from the legal group of every footer and in the sitemap; it carries no noindex.
   { group: 'subprocessors', template: 'web-src/pages/subprocessors.html', file: 'web/subprocessors.html', path: '/subprocessors' },
   { group: 'legal', template: 'web-src/pages/legal.html', file: 'web/legal.html', path: '/legal' },
   { group: 'accessibility', template: 'web-src/pages/accessibility.html', file: 'web/accessibility.html', path: '/accessibility' },

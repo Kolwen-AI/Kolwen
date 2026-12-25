@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{subprocessors.meta.title}}</title>
 <meta name="description" content="{{=subprocessors.meta.description}}">
-<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{=subprocessors.meta.title}}">
+<meta property="og:description" content="{{=subprocessors.meta.og-description}}">
+<meta property="og:image" content="https://kolwen.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{=shared.share.image-alt}}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{=subprocessors.meta.title}}">
+<meta name="twitter:description" content="{{=subprocessors.meta.og-description}}">
 {{raw:reading}}
 {{block:site-links}}
 {{block:site-fonts}}
