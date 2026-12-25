@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { MARK_EN, MARK_TH } from './legal-page-text.mjs';
 
 // The words that mark a text as waiting for review, per language, and any passage in square brackets.
-const MARKS = { en: MARK_EN, th: MARK_TH };
+export const MARKS = { en: MARK_EN, th: MARK_TH };
 const BRACKETED = /\[[^\[\]]+\]/g;
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
