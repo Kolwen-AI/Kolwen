@@ -58,7 +58,7 @@ test('rule 16 fires on a robots noindex meta on the home page, and fails surface
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('rule 16 reads EVERY production page: the meta planted in each page but the 404 is named by that page, and the 404 page and the subprocessor page keep their named exemptions', () => {
+test('rule 16 reads EVERY production page: the meta planted in each page but the 404 is named by that page, and the 404 page and the legal hub keep their named exemptions', () => {
   const dir = surfaceCopy();
   try {
     const pages = pagesOf(dir);
