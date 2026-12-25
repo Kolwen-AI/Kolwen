@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { decodeAttribute } from './lib/rendered-text.mjs';
 import { htmlTokens } from './lib/html-tokens.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => readFileSync(join(ROOT, f), 'utf8');
@@ -378,4 +379,20 @@ test('the Thai privacy page marks each quoted English section name as English', 
     assert.ok(page.includes('“<span lang="en">' + name + '</span>”'), name + ' is not marked');
     assert.ok(!page.includes('“' + name + '”'), name + ' stands unmarked');
   }
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the footer link to the subprocessors page': ['en', 'th'],
+    'the no-link scan of the dark pages': ['en', 'th'],
+    'the pages that may carry noindex': ['en', 'th'],
+    'the dated lines of the changes': ['en', 'th'],
+    'why GitHub has no row': ['en', 'th'],
+    'the heading and the sentence of the transfer column': ['en', 'th'],
+    'the Network Data sentences': NETWORK_DATA_SENTENCES,
+    'the Anthropic row': ['en', 'th'],
+    'the drafts shown on the privacy page': DRAFT_FP,
+    'the passages of the privacy page in its own language': ['en', 'th'],
+  });
 });
