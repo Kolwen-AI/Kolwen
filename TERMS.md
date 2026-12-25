@@ -173,8 +173,9 @@ in "Ending the contract".
 
 This does not apply to a change of price, which has its own rule; that rule waits for legal review.
 
+<!-- at-opening: terms-changes-record-en -->
 At your first sign-in after a change takes effect, you see a one-time screen to
-review and accept it. A public dated record of each change to these Terms is kept. If an email bounces,
+review and accept it. Once the service opens, a public dated record of each change to these Terms will be kept. If an email bounces,
 that is logged and the in-app screen carries the notice.
 
 ## Price changes
@@ -267,7 +268,7 @@ has broken a rule, which is a process, in this order:
 5. **One appeal to a human** against an upheld decision. You have **30 business days** after the written
    decision to file it, through **appeals@kolwen.com**, and Kolwen answers within **14 business days**. If
    the appeal succeeds, the account is restored in full.
-6. **A register of cases** is kept, so that the same conduct draws the same answer.
+6. **A register of cases** will be kept once the service opens, so that the same conduct draws the same answer. <!-- at-opening: terms-cases-register-en -->
 
 [pending legal review] The contract is terminated, with no refund except the refund of credit bought with money that "Refunds" sets out, only when the appeal is dismissed or the 30 business days pass with no appeal filed.
 
@@ -303,7 +304,7 @@ directly.
 > 5. อุทธรณ์ต่อมนุษย์ได้หนึ่งครั้งเมื่อคำตัดสินยืนตาม ภายใน **30 วันทำการ** หลังคำตัดสิน ผ่าน **appeals@kolwen.com** และ Kolwen
 >    ตอบภายใน **14 วันทำการ** หากอุทธรณ์สำเร็จ คืนบัญชีเต็มที่ สัญญาจะสิ้นสุดโดยไม่คืนเงิน เว้นแต่การคืนเครดิตที่ซื้อด้วยเงินตามที่หัวข้อ "Refunds" กำหนด ก็ต่อเมื่ออุทธรณ์ถูกยกเท่านั้น
 >    หรือครบ 30 วันทำการโดยไม่มีการยื่นอุทธรณ์
-> 6. เก็บทะเบียนเคส เพื่อให้พฤติกรรมเดียวกันได้คำตอบเดียวกัน
+> 6. เมื่อบริการเปิด จะเก็บทะเบียนเคส เพื่อให้พฤติกรรมเดียวกันได้คำตอบเดียวกัน <!-- at-opening: terms-cases-register-th -->
 >
 > **วันทำการ** ในหัวข้อนี้คือวันทำงานปกติในประเทศไทย ตั้งแต่วันจันทร์ถึงวันศุกร์ ไม่รวมวันหยุดราชการที่สำนักนายกรัฐมนตรีประกาศในราชกิจจานุเบกษา
 > และไม่ใช้วันหยุดของธนาคาร
