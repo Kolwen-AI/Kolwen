@@ -253,10 +253,10 @@ Cloudflare's edge adds the Web Analytics script to every HTML page it serves for
 loads from `static.cloudflareinsights.com` (read at the live site on 25 December 2026 from an address in Thailand,
 seventeen addresses in both languages). For whom it is added is a setting that the owner holds in the Cloudflare
 dashboard and nobody else changes; on 25 December 2026 it was "Enable, excluding visitor data in the EU (EEA, GB, CH)".
-No read was made from an address in those places, so this repository does not show what a visitor there gets.
+No read was made from an address in those places, so this repository does not show what a visitor there gets. Before that setting is changed, the privacy page's paragraph on the counter is read again, and changed with it.
 
 **The wall:** no page on which a person pays, signs in or talks with the assistant ever runs the counter or any third
-party's script. Such a page gets a policy of its own whose `script-src` names no other host, and the live page is read in a browser to see that it does not load before it opens. If the counter's setting changes, both of its sentences on the privacy page are read again before the next deploy.
+party's script. Such a page gets a policy of its own whose `script-src` names no other host, and the live page is read in a browser to see that it does not load before it opens.
 
 ### Redirects: `web/_redirects`
 

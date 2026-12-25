@@ -173,7 +173,11 @@ const COUNTER = {
   'web/privacy.html': ["<code>static.cloudflareinsights.com</code>, an address of Cloudflare&#39;s.", "As of 25 December 2026, our visitor counter is set to leave out visitors whose IP address places them in the European Economic Area, the United Kingdom or Switzerland: they receive no counter script and are not counted by it."],
   'web/th/privacy.html': ["<code>static.cloudflareinsights.com</code> ซึ่งเป็นที่อยู่ของ Cloudflare", "ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ที่อยู่ IP ระบุว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ผู้เข้าชมกลุ่มนี้ไม่ได้รับสคริปต์ของตัวนับ และตัวนับไม่นับรวม"],
 };
-const datedFollows = (page, [host, dated]) => page.split('</p>').some(p => p.includes(host) && p.slice(p.indexOf(host) + host.length).trimStart().startsWith(dated));
+// every mention of the host, in every paragraph, and at least one
+const datedFollows = (page, [host, dated]) => {
+  const rest = page.split('</p>').flatMap(p => p.split(host).slice(1));
+  return rest.length > 0 && rest.every(r => r.trimStart().startsWith(dated));
+};
 test('the counter: on both privacy pages the dated sentence follows the one naming the counter host, in one paragraph', () => {
   for (const [file, pair] of Object.entries(COUNTER)) {
     const page = readFileSync(join(ROOT, file), 'utf8');
@@ -185,6 +189,7 @@ test('the counter: on both privacy pages the dated sentence follows the one nami
       ['the dated sentence moved before the first', gone.replace(host, dated + ' ' + host)],
       ['the dated sentence in the next paragraph', page.replace(' ' + dated, '</p><p class="t">' + dated)],
       ['the first alone, the dated sentence in another paragraph', gone.replace('</main>', '<p class="t">' + dated + '</p></main>')],
+      ['the host named again, alone, in a second paragraph', page.replace('</main>', '<p class="t">' + host + '</p></main>')],
     ]) {
       assert.notEqual(planted, page, file + ': nothing planted, ' + what);
       assert.ok(!datedFollows(planted, pair), file + ': not caught, ' + what);
