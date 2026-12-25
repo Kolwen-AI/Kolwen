@@ -101,6 +101,7 @@ test('the record carries STATE ONLY: an unknown key, a registration-number-shape
     ['a taxpayer-id key under a trigger', { directMarketingRegistered: { on: null, taxId: '8'.repeat(13) } }],
     ['a non-date string', { incorporated: { on: 'soon' } }],
     ['an impossible calendar date', { directMarketingRegistered: { on: '2027-02-30' } }],
+    ['a month that does not exist, refused by name and not a stack trace', { directMarketingRegistered: { on: '2027-13-01' } }],
     ['an unknown seller type', { sellerType: 'partnership' }],
   ];
   for (const [label, o] of bad) {
