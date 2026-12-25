@@ -112,6 +112,7 @@ the pointer to it.
 
 ### Changed
 
+- The privacy notice says that mail sent to the contact address is also read with AI tools from Anthropic, and names Kolwen's subprocessors page as the list with no row for Anthropic yet. The trust page's row on an AI model provider points to that sentence, and the Thai subprocessors page separates two sentences that ran together.
 - The trust page says, under its table of sub-processors, that mail sent to Kolwen's addresses is also read with AI tools from Anthropic, for which the table has no row yet.
 - The front-door link check asks only the hosts that a list marks as open or as the project's own, and asks GitHub's API about a `github.com` link. A link into any other host is printed as not checked. The interim list of skipped hosts is gone.
 - The subprocessors page says why GitHub is not in it, says that it covers the service, the website and the mailboxes, and puts the visit counter with what Cloudflare does for Kolwen, saying that how long its data is kept is not stated, and says that mail is also read with AI tools from Anthropic, for which it has no row yet.

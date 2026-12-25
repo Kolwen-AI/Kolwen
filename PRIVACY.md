@@ -160,7 +160,7 @@ image.
 
 `privacy@kolwen.com` reaches the maintainer. Anything you send there is read by a person.
 
-Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic; this list has no row for Anthropic yet.
+Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic; Kolwen's subprocessors page has no row for Anthropic yet.
 
 [pending legal review] What reaches Kolwen through GitHub is what a person posts there from their own account: an issue, which anyone can read, or a private report (`SECURITY.md`). GitHub holds it under its own terms with that person, and Kolwen reads it to answer it. How long Kolwen keeps it, and on what basis, is not stated yet.
 
@@ -176,7 +176,7 @@ Mail sent to a kolwen.com address is received and held by Microsoft 365, Microso
   Web Analytics described above.
 - No account, no sign-up, and nothing to log in to.
 - Kolwen's own systems—the site and its Worker—collect and store nothing about a visitor, except what "Worker logs" above describes, so there is nothing
-  there to sell or share. **Parties outside those systems do handle data:** Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address; and GitHub holds what you post there. What each
+  there to sell or share. **Parties outside those systems do handle data:** Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address, and that mail is also read with AI tools from Anthropic; and GitHub holds what you post there. What each
   retains cannot be measured from this repository.
 - [pending legal review] From 15 January 2027 Cloudflare also uses the network data it derives from requests for its own purposes (see "Who else sees your request").
 
