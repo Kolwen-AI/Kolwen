@@ -325,10 +325,13 @@ test('the Anthropic row stands in both languages with its eight cells, as the ca
     assert.deepEqual(Object.keys(row), keys, tag + ' row7 has its eight cells');
     const page = plainApostrophes(read(file));
     // each cell under its own label, in order: the row's whole list as the page writes it
-    const cell = k => '<dt><p>' + escaped(columns[k]) + '</p></dt><dd><p>' + escaped(row[k]) + '</p></dd>';
+    // the retention cell alone is a `t` paragraph, so that a pin of the surface check can reach it
+    const cell = k => '<dt><p>' + escaped(columns[k]) + '</p></dt><dd><p' + (k === 'retention' ? ' class="t"' : '') + '>' + escaped(row[k]) + '</p></dd>';
     const list = '<dl class="row">' + keys.map(cell).join('') + '</dl>';
-    assert.ok(page.replace(/>\s+</g, '><').includes(plainApostrophes(list)), file + ' does not carry the row, each cell under its label');
+    assert.ok(page.replace(/<!--[^>]*-->/g, '').replace(/>\s+</g, '><').includes(plainApostrophes(list)), file + ' does not carry the row, each cell under its label');
     assert.doesNotMatch(page.split('id="changes-title"')[0], /this list has no row for Anthropic|รายการนี้ยังไม่มีแถวของ Anthropic/, file);
+    assert.doesNotMatch(row.retention, /\[pending legal review\]|\[รอที่ปรึกษากฎหมาย\]/, tag + ' retention carries no pending mark');
+    assert.doesNotMatch(page, /is not stated here yet|ยังไม่ได้ระบุในที่นี้ว่า/, file);
   }
 });
 

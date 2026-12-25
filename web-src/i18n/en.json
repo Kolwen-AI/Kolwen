@@ -231,7 +231,7 @@
       "data": "The sender's name and e-mail address, and what a message and any attachment opened with these tools contain. These tools also check the connected Microsoft 365 account on their own schedule, without a request for each message, and may reach its calendar, chats and files",
       "where": "Not stated",
       "basis": "[pending legal review] None shown",
-      "retention": "How long Anthropic keeps what these tools read is not stated here yet. [pending legal review] Information already read may also stay in the tool's saved tasks and memory.",
+      "retention": "Anthropic's help article “How long do you store my data?” (dated 1 July 2026), about its consumer plans such as Claude Free, Pro and Max, states no fixed period for a chat that is not deleted, and says a user can delete conversations at any time. It says a deleted conversation is removed from the chat history at once and from Anthropic's back-end storage systems within 30 days. Those 30 days run from a deletion; they are not a period after which a conversation is deleted. The article gives longer periods for some data, such as content flagged under Anthropic's Usage Policy and data associated with feedback. Anthropic's Privacy Policy (effective 10 December 2026) says that rating an answer may store the entire related conversation. Information already read may also stay in the tool's saved tasks and memory.",
       "dpa": "No data processing agreement is shown to cover this reading: the tools run on whichever Anthropic account is in use, personal plans included, and no such agreement comes with a personal plan",
       "from": "in use now, for mail sent to a kolwen.com address."
     },
@@ -247,7 +247,7 @@
     },
     "changes": {
       "title": "Changes",
-      "latest": "25 December 2026: Anthropic was added, for the AI tools that read the mail sent to Kolwen's addresses.",
+      "latest": "25 December 2026: Anthropic was added, for the AI tools that read the mail sent to Kolwen's addresses; its row reports what Anthropic's help article says on how long chats are kept.",
       "earlier": "25 December 2026: the list now says that it covers the service, the website and the mailboxes; the Cloudflare row names Web Analytics and is marked as in use for the website; it said that mail is also read with AI tools from Anthropic, and that it had no row for Anthropic then.",
       "added": "24 December 2026: Microsoft was added, for the mail sent to Kolwen's addresses.",
       "line": "31 October 2026: this list was created."
