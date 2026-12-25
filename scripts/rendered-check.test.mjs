@@ -1636,37 +1636,14 @@ async function arrowOutcome(values, landed) {
   let idx = values.indexOf(landed);
   const visited = [values[idx]];
   for (let k = 0; k < walk.presses; k++) { idx = (idx + 1) % values.length; visited.push(values[idx]); }
-  if (walk.finalPress) idx = (idx + 1) % values.length;
-  return { visited, checked: values[idx] };
+  return { visited };
 }
 
-test('the arrow walk from the first radio visits every radio once, and leaves a preset checked when Other is last', async () => {
-  const values = ['20', '50', '100', 'other'];
-  const { visited, checked } = await arrowOutcome(values, '20');
-  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
-  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
-});
-
-test('the arrow walk from a pre-checked preset visits every radio once, and leaves a preset checked', async () => {
-  const values = ['20', '50', '100', 'other'];
-  const { visited, checked } = await arrowOutcome(values, '50');
-  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
-  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
-});
-
-test('the arrow walk from Other itself visits every radio once, and leaves a preset checked', async () => {
-  const values = ['20', '50', '100', 'other'];
-  const { visited, checked } = await arrowOutcome(values, 'other');
-  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
-  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
-});
-
-test('the arrow walk leaves a preset checked when Other sits in the middle, from a preset on either side of it', async () => {
-  const values = ['20', 'other', '50', '100'];
-  for (const landed of ['20', '50']) {
-    const { visited, checked } = await arrowOutcome(values, landed);
+test('the arrow walk from any radio visits every radio once', async () => {
+  const values = ['2000', '5000', '10000', '20000'];
+  for (const landed of values) {
+    const { visited } = await arrowOutcome(values, landed);
     assert.deepEqual([...visited].sort(), [...values].sort(), `from ${landed}: every radio is visited, and none twice`);
-    assert.notEqual(checked, 'other', `from ${landed}: the radio left checked is a preset`);
   }
 });
 
@@ -1720,22 +1697,17 @@ test('builtFolder writes one stderr line naming the folder when its removal fail
 });
 
 // The typing judges of the focus leg: the pure judge of each typing row of section 6 of the amount picker design, by the row's own name.
-import { judgeTyping34, judgeRadios41 } from './rendered-check.mjs';
-const GOOD_34 = { focusIsField: true, selectionStart: 2, selectionEnd: 2, caretAfter: 2, value: '159', expectedValue: '159', otherChecked: true };
-test('keeps focus and the caret in the amount field when typing selects Other', () => {
-  assert.deepEqual(judgeTyping34(GOOD_34), [], 'the state a correct page leaves passes');
-  assert.match(judgeTyping34({ ...GOOD_34, selectionStart: 3, selectionEnd: 3 }).join(), /caret at 3-3, expected 2/, 'a caret at the end of the text fails');
-  assert.match(judgeTyping34({ ...GOOD_34, focusIsField: false }).join(), /focus left the amount field/, 'focus that left the field fails');
-  assert.match(judgeTyping34({ ...GOOD_34, otherChecked: false }).join(), /Other is not checked/, 'Other not checked fails');
+import { judgeTyping, newLiveText } from './rendered-check.mjs';
+const GOOD = { focusIsField: true, selectionStart: 2, selectionEnd: 2, caretAfter: 2, value: '159', expectedValue: '159' };
+test('keeps focus, the caret and the typed text in the postal code field', () => {
+  assert.deepEqual(judgeTyping(GOOD), [], 'the state a correct page leaves passes');
+  assert.match(judgeTyping({ ...GOOD, selectionStart: 3, selectionEnd: 3 }).join(), /caret at 3-3, expected 2/, 'a caret at the end of the text fails');
+  assert.match(judgeTyping({ ...GOOD, focusIsField: false }).join(), /focus left the postal code field/, 'focus that left the field fails');
+  assert.match(judgeTyping({ ...GOOD, value: '15' }).join(), /value "15", expected "159"/, 'a rewritten text fails');
 });
-const RADIOS_OK = [{ value: '2000', role: 'radio', checked: false }, { value: '5000', role: 'radio', checked: false }, { value: '10000', role: 'radio', checked: false }, { value: '20000', role: 'radio', checked: false }, { value: 'other', role: 'radio', checked: true }];
-test('exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other', () => {
-  assert.deepEqual(judgeRadios41(RADIOS_OK, 5), [], 'the state a correct page exposes passes');
-  assert.match(judgeRadios41(RADIOS_OK.slice(0, 4), 5).join(), /read 4 radios of 5/, 'a radio not read fails, it is never a pass');
-  assert.match(judgeRadios41([], 0).join(), /exactly one radio is Other/, 'an empty group fails: no radio is Other');
-  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: true } : r)), 5).join(), /preset 5000 is checked/, 'a preset still checked fails');
-  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === 'other' ? { ...r, checked: false } : r)), 5).join(), /Other is not checked/, 'Other not checked fails');
-  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: undefined } : r)), 5).join(), /1 radio\(s\) not read/, 'a radio without a checked state fails');
+test('a live region may empty or keep its text across a key press, and gains none', () => {
+  assert.deepEqual(newLiveText(['a', 'b'], ['', 'b']), []);
+  assert.deepEqual(newLiveText(['a', ''], ['a', 'c']), ['c']);
 });
 
 // A plant that breaks the billing group or its mark must turn the check red (finding set); a change that leaves the group right must not (finding null).

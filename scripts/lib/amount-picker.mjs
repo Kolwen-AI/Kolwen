@@ -73,7 +73,10 @@ export function readQuote(answer, asked) {
   if (answer.credits !== pack.credits || answer.place_known !== true) return null;
   // The total is the amount plus the tax: a quote whose figures do not add up is refused, never shown.
   if (answer.total_minor !== answer.amount_minor + answer.tax_minor) return null;
-  return answer;
+  // A whole quote is a quote whatever else it carries; the refusal's own field is not passed on, so no caller takes it for one.
+  if (!('code' in answer)) return answer;
+  const { code, ...quote } = answer;
+  return quote;
 }
 
 export const QUOTE_TIMEOUT_MS = 10000;
@@ -83,8 +86,9 @@ export async function getQuote(asked, send = fetch) {
   try {
     const res = await send('/top-up/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(asked), signal: AbortSignal.timeout(QUOTE_TIMEOUT_MS) });
     const body = await res.json();
-    if (body && (body.code === 'country_not_offered' || body.code === 'postal_code_unknown')) return { code: body.code };
-    return res.status === 200 ? readQuote(body, asked) : null;
+    const quote = res.status === 200 ? readQuote(body, asked) : null;
+    if (quote) return quote;
+    return body && (body.code === 'country_not_offered' || body.code === 'postal_code_unknown') ? { code: body.code } : null;
   } catch {
     return null;
   }

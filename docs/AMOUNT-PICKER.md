@@ -7,7 +7,7 @@ Scope: the control that lets a customer choose how much prepaid usage credit to 
 Rules this design follows:
 
 - Credit packs come first: prepaid usage credit, bought as a pack the customer picks.
-- Four packs at fixed prices: $20, $50, $100 and $200. There is no custom amount: the free amount field of an earlier draft ("Other") is removed. The prices are the signed presets. Each pack gives 1,000 Kolwen credits for a dollar (20,000 to 200,000); that rate is a working value, one constant in one place. Balances and what a pack gives are whole credits, never dollars.
+- Four packs at fixed prices: $20, $50, $100 and $200. There is no custom amount: the free amount field of an earlier draft is removed. The prices are the signed presets. Each pack gives 1,000 Kolwen credits for a dollar (20,000 to 200,000); that rate is a working value, one constant in one place. Balances and what a pack gives are whole credits, never dollars.
 - Nothing is preselected.
 - There is no discount at launch.
 - Three account switches, shown the way claude.ai shows them:
@@ -99,7 +99,7 @@ Removed from the first draft: every state that rested on the monthly cap, includ
 
 Each text below becomes a key in both language files, following the rule in `CONTRIBUTING.md` (keys by page, in `web-src/i18n/en.json` and `web-src/i18n/th.json`, each a whole sentence). The Thai text is written later, by the site's own rule for Thai text. It is not written in this document.
 
-- The page keeps its own catalogue group, `topup`. The catalogue keys below sit in that group (for example `topup.legend`, `topup.pack`), not under `pricing`. The error, status, review and EU-line texts are keys in the same group.
+- The page keeps its own catalogue group, `topup`. The catalogue keys below sit in that group (for example `topup.legend`, `topup.pack`), not under `pricing`. The error, status, review and EU-line texts are keys in the same group. The names of countries are not catalogue values: the reader's browser gives them, on purpose.
 - A pack's label (`topup.pack`): **"[credits] Kolwen credits for [price]"**.
 - Server-refused message: **"We could not use this amount. Choose again."** Every refusal code about the amount shows it.
 - Submitting status: **"Opening the payment."**
@@ -265,7 +265,7 @@ The page sends:
 { "quote_id": "q_1", "amount_minor": 2000, "currency": "USD", "country": "DE", "credits": 20000, "tax_minor": 380, "total_minor": 2380, "place_known": true }
 ```
 
-- A field the page does not know in a quote is not read and does not refuse it.
+- An answer has one of two shapes, and the page tells them apart by the whole shape. A quote: status 200 with every field below valid; any other field, a `code` among them, is not read. A refusal: an answer that is not a quote and carries `{ "code": "..." }`. Anything that is neither shows "no total" and no figure.
 - The page accepts a quote only when every field has its type, the money values are safe integers of zero or more, the amount, currency and country are the ones it asked for, `credits` equals the chosen pack's credits, `total_minor` equals `amount_minor` plus `tax_minor`, and `place_known` is true. Anything else is "no total". The sum is a check on whole numbers: it catches a tax taken out of the price instead of added to it. No figure on the page comes from it.
 - `place_known` is true only when the service has itself recognised the place. The provider does not say so (section 3.6).
 - A refusal is `{ "code": "..." }`, whatever its status. The codes are those of section 4.2 and two more: `country_not_offered` and `postal_code_unknown`. The first shows the refused-country error, the second the refused-code error, each at its field and announced. `postal_code_unknown` for a country that uses no code is shown as "no total", because no field is there to correct. Every other code shows "no total", because the page has already checked the amount.
