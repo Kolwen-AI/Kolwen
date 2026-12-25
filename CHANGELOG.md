@@ -113,6 +113,7 @@ the pointer to it.
 ### Changed
 
 - The privacy notice and the trust page say that what people post on Kolwen's GitHub repository is also read with AI tools from Anthropic. The passage of the privacy notice under Contact, on what reaches Kolwen through GitHub, waits for legal review on the public privacy pages.
+- The health check that runs every 15 minutes now also requests the subprocessors page in English and in Thai, sixteen addresses in place of fourteen. The privacy notice, the status page and the other files that give that number say sixteen.
 - The subprocessors page is now linked from every page and from the privacy notice, and stands in the site map. Some of its rows take effect only when that provider first holds a customer's data, as each row says.
 - The privacy notice says that mail sent to the contact address is also read with AI tools from Anthropic, and names Kolwen's subprocessors page as the list with no row for Anthropic yet. The trust page's row on an AI model provider points to the sentence on Anthropic under its own table, and the Thai subprocessors page separates two sentences that ran together.
 - The trust page says, under its table of sub-processors, that mail sent to Kolwen's addresses is also read with AI tools from Anthropic, for which the table has no row yet.

@@ -36,7 +36,7 @@ test('/accessibility and /status carry a canonical on their own address', () => 
 });
 
 test('/status carries the meta description the SEO text gives it', () => {
-  assert.equal(metaByName(page('status'), 'description'), 'Kolwen checks the fourteen pages in its sitemap every 15 minutes; this page shows the last stored check result.');
+  assert.equal(metaByName(page('status'), 'description'), 'Kolwen checks the sixteen pages in its sitemap every 15 minutes; this page shows the last stored check result.');
 });
 
 // Every Thai page in web/th/ carries one nonempty meta description. The presence leg reads the folder, so a Thai page added later is checked too.

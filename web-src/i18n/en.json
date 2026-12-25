@@ -140,7 +140,7 @@
   },
   "status": {
     "title": "Status",
-    "intro": "Kolwen checks the fourteen pages in its sitemap every 15 minutes. The last check is shown here.",
+    "intro": "Kolwen checks the sixteen pages in its sitemap every 15 minutes. The last check is shown here.",
     "none": "No stored check result is available yet.",
     "markok": "OK",
     "markfail": "FAIL",
@@ -153,8 +153,8 @@
     "notices": "Written notices of SEV-1 and SEV-2 incidents are published on Kolwen's {#notices}public issue tracker on GitHub{/notices}. Each notice is titled with its SEV and start time. A notice is opened by the maintainer's account; an issue opened by any other account is not a notice.",
     "meta": {
       "title": "Kolwen status: the last health check of the public pages",
-      "description": "Kolwen checks the fourteen pages in its sitemap every 15 minutes; this page shows the last stored check result.",
-      "og-description": "Kolwen checks the fourteen pages in its sitemap every 15 minutes; this page shows the last stored check result."
+      "description": "Kolwen checks the sixteen pages in its sitemap every 15 minutes; this page shows the last stored check result.",
+      "og-description": "Kolwen checks the sixteen pages in its sitemap every 15 minutes; this page shows the last stored check result."
     }
   },
   "subprocessors": {
