@@ -182,7 +182,7 @@ test('the counts of the three sources today', () => {
   const i = inputs();
   const s = file => classify(file, i[{ 'TERMS.md': 'terms', 'PRIVACY.md': 'privacy', 'legal/thai-7day-clause.md': 'clause' }[file]], { holds: holds.holds }).stats;
   assert.deepEqual(s('TERMS.md'), { passages: 106, text: 24, held: 82, draft: 0 });
-  assert.deepEqual(s('PRIVACY.md'), { passages: 97, text: 20, held: 54, draft: 23 });
+  assert.deepEqual(s('PRIVACY.md'), { passages: 98, text: 21, held: 54, draft: 23 });
   assert.deepEqual(s('legal/thai-7day-clause.md'), { passages: 4, text: 0, held: 4, draft: 0 });
 });
 
