@@ -1315,10 +1315,39 @@ const NOINDEX_META_OK = new Set(['web/404.html', 'web/subprocessors.html', 'web/
   }
 }
 
+// ── 23. Sentences that wait for the opening are marked, and the marks match the list ──
+// scripts/lib/opening-list.mjs reads every tracked Markdown file for an `at-opening` mark and legal/opening-list.json for its rows. While the list's openedOn is null the
+// rule passes and the summary line says how many sentences wait; once a date is set, any mark left is a finding. NON-VACUITY: an empty list with a mark somewhere is a finding.
+// The limit: this finds marks and rows, never a sentence that should carry a mark and does not.
+let openingNote = '';
+{
+  let ol = null;
+  try { ol = await import(pathToFileURL(resolve('scripts/lib/opening-list.mjs')).href); }
+  catch (e) { note('scripts/lib/opening-list.mjs', 'could not be loaded, so rule 23 could not check the opening marks (' + (e.code || 'import failed') + ')'); }
+  if (ol) {
+    const markdown = {};
+    for (const f of tracked.filter(f => f.endsWith('.md'))) {
+      try { markdown[f] = readFileSync(f, 'utf8'); }
+      catch (e) { note(f, 'could not be read, so rule 23 does not check its opening marks (' + (e.code || e.message) + ')'); }
+    }
+    const json = {};
+    for (const f of tracked.filter(f => /^web-src\/i18n\/[^/]+\.json$/.test(f))) {
+      try { json[f] = readFileSync(f, 'utf8'); }
+      catch (e) { note(f, 'could not be read, so rule 23 does not check its language rows (' + (e.code || e.message) + ')'); }
+    }
+    let listText = null, listFailed = false;
+    try { listText = existsSync(ol.LIST_FILE) ? readFileSync(ol.LIST_FILE, 'utf8') : null; }
+    catch (e) { listFailed = true; note(ol.LIST_FILE, 'could not be read, so rule 23 does not check the opening list (' + (e.code || e.message) + ')'); }
+    const res = listFailed ? { problems: [], waiting: 0 } : ol.openingProblems({ listText, markdown, json });
+    for (const p of res.problems) note(p.file, p.msg);
+    if (res.waiting > 0) openingNote = ` · ${res.waiting} opening sentence(s) wait`;
+  }
+}
+
 // The exit code is set, never forced: process.exit() can drop writes to stdout or stderr that are still pending, and a pipe is asynchronous on POSIX, so a long findings list could be cut short there.
 if (fail.length) {
   console.error('surface check FAILED:\n' + fail.map(f => '  - ' + f).join('\n'));
   process.exitCode = 1;
 } else {
-  console.log(`surface check passed — ${tracked.length} tracked files, ${tracked.filter(SCANNABLE).length} scanned · CSP hashes recomputed for ${CSP_STATS.scripts} inline script(s) and ${CSP_STATS.styles} inline style(s)${gapNote}`);
+  console.log(`surface check passed — ${tracked.length} tracked files, ${tracked.filter(SCANNABLE).length} scanned · CSP hashes recomputed for ${CSP_STATS.scripts} inline script(s) and ${CSP_STATS.styles} inline style(s)${gapNote}${openingNote}`);
 }
