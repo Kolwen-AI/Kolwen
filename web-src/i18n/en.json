@@ -140,7 +140,7 @@
   },
   "status": {
     "title": "Status",
-    "intro": "Kolwen checks the fourteen pages in its sitemap every 15 minutes. The last check is shown here.",
+    "intro": "Kolwen checks the sixteen pages in its sitemap every 15 minutes. The last check is shown here.",
     "none": "No stored check result is available yet.",
     "markok": "OK",
     "markfail": "FAIL",
@@ -153,14 +153,15 @@
     "notices": "Written notices of SEV-1 and SEV-2 incidents are published on Kolwen's {#notices}public issue tracker on GitHub{/notices}. Each notice is titled with its SEV and start time. A notice is opened by the maintainer's account; an issue opened by any other account is not a notice.",
     "meta": {
       "title": "Kolwen status: the last health check of the public pages",
-      "description": "Kolwen checks the fourteen pages in its sitemap every 15 minutes; this page shows the last stored check result.",
-      "og-description": "Kolwen checks the fourteen pages in its sitemap every 15 minutes; this page shows the last stored check result."
+      "description": "Kolwen checks the sixteen pages in its sitemap every 15 minutes; this page shows the last stored check result.",
+      "og-description": "Kolwen checks the sixteen pages in its sitemap every 15 minutes; this page shows the last stored check result."
     }
   },
   "subprocessors": {
     "meta": {
       "title": "Subprocessors — Kolwen",
-      "description": "The providers that process data for Kolwen, what each one does and where."
+      "description": "The providers that process data for Kolwen, what each one does and where.",
+      "og-description": "The providers that process data for Kolwen, what each one does and where."
     },
     "title": "Subprocessors",
     "intro": "This list covers Kolwen's service, its website and its mailboxes. These are the providers that process personal data of Kolwen's customers, of visitors to the website, and of people who write to Kolwen's mailboxes, on Kolwen's behalf: what each one does, where it processes the data, the transfer terms its own agreement offers, and the data processing agreement it is under. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic; this list has no row for Anthropic yet. Paddle is listed for transparency: it acts as its own controller for purchase data. The transfer column states what each provider's own agreement offers, not the basis Kolwen relies on for a transfer. Each row takes effect on the day that row's provider first holds a customer's data, and until then the row says so. The Microsoft row is in effect now, because it holds the mail people send to Kolwen, and the Cloudflare row is in effect now for the website. The Cloudflare, Paddle and Microsoft rows say where those providers also use data for their own purposes. GitHub is not in the list: people who open an issue or send a report there use GitHub under its own terms. Kolwen's trust page, docs/TRUST.md in its public repository, names it.",
@@ -321,6 +322,7 @@
       "group-legal": "Legal",
       "terms": "Terms",
       "privacy": "Privacy",
+      "subprocessors": "Subprocessors",
       "refund": "Refunds",
       "accessibility": "Accessibility",
       "group-code": "Code",

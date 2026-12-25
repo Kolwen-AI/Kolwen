@@ -163,7 +163,7 @@ export function renderSource(file, md, lang, opts) {
       cls = 't';
       const twin = TEXT_TWINS.find(t => t.anchor === it.anchor);
       if (twin && plain(it.text) !== twin.en) errors.push(`the Thai twin for "${twin.anchor}" is out of step with the source passage`);
-      if (twin && lang === 'th') { body = escText(twin.th); } else { body = inline(it.text); attr = enAttr; }
+      if (twin && lang === 'th') { body = inline(twin.th); } else { body = inline(it.text); attr = enAttr; }
     }
     if (it.list) {
       if (!list || list.kind !== it.list) { flush(); list = { kind: it.list, rows: [] }; }
@@ -259,7 +259,7 @@ export const markSvg = (size, cls) => `<svg class="${cls}" viewBox="0 0 100 100"
 const FOOTER_GROUPS = [
   [null, [['/', 'home']]],
   ['group-product', [['/pricing', 'pricing'], ['/changelog', 'changelog']]],
-  ['group-legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/refund', 'refund'], ['/accessibility', 'accessibility']]],
+  ['group-legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/subprocessors', 'subprocessors'], ['/refund', 'refund'], ['/accessibility', 'accessibility']]],
   ['group-code', [['https://github.com/Kolwen-AI/Kolwen', 'github'], ['https://huggingface.co/kolwen', 'huggingface'], ['https://www.npmjs.com/package/kolwen', 'npm'], ['/llms.txt', 'llms']]],
   ['group-contact', [['mailto:info@kolwen.com', 'email'], ['mailto:support@kolwen.com', 'support'], ['mailto:abuse@kolwen.com', 'abuse'], ['mailto:appeals@kolwen.com', 'appeals'], ['https://kolwen.com/.well-known/security.txt', 'security']]],
 ];
@@ -661,14 +661,14 @@ ${pageNoteHtml(lang)}`;
 // ── 5c. The four site pages, from their templates and the language catalogue ──────────────────────────────────
 // Home, pricing, the 404 page and the status page are templates (web-src/pages/<group>.html) whose slots are filled from web-src/i18n/<tag>.json, and the shared blocks come in whole as
 // {{block:name}}, so these pages are all generated and none has a part that is kept by hand (the house rule against hand-kept pages). The group is the top-level key of the catalogue that the page reads (with `shared`): a page that
-// moves to another domain keeps its strings. The status page is unannounced (no link, not in the sitemap; it carries no noindex, which surface-check rule 16 refuses on a production page). The subprocessor page is unannounced the same way; it carries the one noindex that rule 16 exempts by name; its reading of /status.json is part of the shared inline page script, which runs it only on a page with [data-status].
+// moves to another domain keeps its strings. The status page is unannounced (no link, not in the sitemap; it carries no noindex, which surface-check rule 16 refuses on a production page). Its reading of /status.json is part of the shared inline page script, which runs it only on a page with [data-status]. The subprocessor page is public: linked from every footer, in the sitemap, with no noindex.
 // `path` is the English address of the page (the Thai file's address is /th/ followed by it); null for the 404 page, which has no address of its own.
 const BASE_SITE_PAGES = [
   { group: 'home', template: 'web-src/pages/home.html', file: 'web/index.html', path: '/' },
   { group: 'pricing', template: 'web-src/pages/pricing.html', file: 'web/pricing.html', path: '/pricing' },
   { group: 'notfound', template: 'web-src/pages/notfound.html', file: 'web/404.html', path: null },
   { group: 'status', template: 'web-src/pages/status.html', file: 'web/status.html', path: '/status' },
-  // The subprocessor page: prose, unannounced; its noindex is exempted by name in surface-check rule 16.
+  // The subprocessor page: prose, linked from the legal group of every footer and in the sitemap; it carries no noindex.
   { group: 'subprocessors', template: 'web-src/pages/subprocessors.html', file: 'web/subprocessors.html', path: '/subprocessors' },
   { group: 'legal', template: 'web-src/pages/legal.html', file: 'web/legal.html', path: '/legal' },
   { group: 'accessibility', template: 'web-src/pages/accessibility.html', file: 'web/accessibility.html', path: '/accessibility' },

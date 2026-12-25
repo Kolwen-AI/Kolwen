@@ -10,8 +10,8 @@ import { MTA_STS_HOST, MTA_STS_PATH, MTA_STS_POLICY } from './mta-sts.mjs';
 // shortcut: whether a cron or a secret reaches a preview deployment is not on the Cloudflare pages read for this file; the ALERT_TO secret is the guard until a preview setting is read.
 // shortcut: KV is eventually consistent; the window is not on the pages read, so /status.json can lag a run by that window.
 
-// The public pages: the English ones and their Thai twins under /th/. The sitemap lists the same 14 addresses (worker-monitor.test.mjs holds them equal).
-export const PATHS = ['/', '/pricing', '/terms', '/privacy', '/refund', '/changelog', '/accessibility', '/th/', '/th/pricing', '/th/terms', '/th/privacy', '/th/refund', '/th/changelog', '/th/accessibility'];
+// The public pages: the English ones and their Thai twins under /th/. The sitemap lists the same 16 addresses (worker-monitor.test.mjs holds them equal).
+export const PATHS = ['/', '/pricing', '/terms', '/privacy', '/subprocessors', '/refund', '/changelog', '/accessibility', '/th/', '/th/pricing', '/th/terms', '/th/privacy', '/th/subprocessors', '/th/refund', '/th/changelog', '/th/accessibility'];
 const ORIGIN = 'https://kolwen.com';
 const TIMEOUT_MS = 10_000;
 const HTML = 'text/html';

@@ -1,11 +1,11 @@
 // The descriptive titles, the Open Graph and Twitter tags, and the canonicals of the public pages, read from the committed web/ pages, so each
-// page is judged as shipped. The public list is every page a visitor can reach from the site and the sitemap, minus the 404; the two dark pages
-// (/legal and /subprocessors) are outside it: they are not linked, carry noindex, and no SEO text was written for them. Run: node --test scripts/seo-tags.test.mjs
+// page is judged as shipped. The public list is every page a visitor can reach from the site and the sitemap, minus the 404; the dark page
+// (/legal) is outside it: it is not linked, carries noindex, and no SEO text was written for it. Run: node --test scripts/seo-tags.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-const PUBLIC = ['index', 'pricing', 'terms', 'privacy', 'refund', 'changelog', 'status', 'accessibility'];
+const PUBLIC = ['index', 'pricing', 'terms', 'privacy', 'refund', 'changelog', 'status', 'accessibility', 'subprocessors'];
 const page = name => readFileSync(new URL('../web/' + name + '.html', import.meta.url), 'utf8');
 const metas = html => [...html.matchAll(/<meta\b[^>]*>/gi)].map(m => Object.fromEntries([...m[0].matchAll(/([\w:-]+)="([^"]*)"/g)].map(a => [a[1].toLowerCase(), a[2]])));
 const metaByProperty = (html, property) => metas(html).find(m => m.property === property)?.content;
@@ -36,7 +36,7 @@ test('/accessibility and /status carry a canonical on their own address', () => 
 });
 
 test('/status carries the meta description the SEO text gives it', () => {
-  assert.equal(metaByName(page('status'), 'description'), 'Kolwen checks the fourteen pages in its sitemap every 15 minutes; this page shows the last stored check result.');
+  assert.equal(metaByName(page('status'), 'description'), 'Kolwen checks the sixteen pages in its sitemap every 15 minutes; this page shows the last stored check result.');
 });
 
 // Every Thai page in web/th/ carries one nonempty meta description. The presence leg reads the folder, so a Thai page added later is checked too.
