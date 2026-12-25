@@ -214,7 +214,7 @@ test('mutant: drop the author clause lets another author through', () => {
 // The front-door link check asks only the hosts its list reads as open or own. developers.cloudflare.com is closed on that list, so its link is a NOTE line, and
 // the step passes no flag that would open a host.
 test('the front-door link check keeps developers.cloudflare.com closed on its list, and its step passes no host flag', async () => {
-  const { LINK_HOSTS } = await import(pathToFileURL(process.env.LINK_HOSTS || join(ROOT, 'scripts/lib/link-hosts.mjs')).href);
+  const { LINK_HOSTS } = await import(pathToFileURL(join(ROOT, 'scripts/lib/link-hosts.mjs')).href);
   const row = LINK_HOSTS.get('developers.cloudflare.com');
   assert.ok(row, 'the host has a line on the list');
   assert.ok(row.verdict !== 'open' && row.verdict !== 'own', 'a closed host is read as ' + row.verdict);
