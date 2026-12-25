@@ -212,17 +212,35 @@ test('a page that is always dark prints its text dark: a browser leaves the grou
   }
 });
 
-test('no column of text is a flex box on paper: a flex item is cut or covered where a sheet ends', () => {
-  for (const [page, , css] of SETTINGS_PAGES) {
-    const block = printRules(css).filter(([, d]) => /display:block/.test(d)).map(([s]) => s).join(' ');
-    for (const s of ['body', 'main', '.legal', '.legal ul', '.legal ol', '.card', '.card ul', '.row', '.site-footer .fwrap']) assert.ok(block.split(/[(),]/).includes(s), `${page}: "${s}" stays a flex box in print`);
+test('on paper every colour name that a page writes text in has a light value: a plain page names its own', () => {
+  for (const [page, html, css] of SETTINGS_PAGES) {
+    const paper = Object.fromEntries(printRules(css).filter(([s]) => s === 'html[data-job]').flatMap(r => r[1].split(';')).map(d => d.split(':')));
+    for (const name of new Set([...html.matchAll(/[;{" ]color:var\((--[a-z0-9-]+)\)/g)].map(m => m[1]))) {
+      assert.ok(paper[name], `${page}: text is written in ${name}, which print does not set`);
+      const r = ratio(parseColor(paper[name]), parseColor('#ffffff'));
+      assert.ok(r >= 4.5, `${page}: ${name} ${paper[name]} on white paper is ${r.toFixed(2)}:1, under 4.5:1`);
+    }
   }
 });
 
-test('no Thai heading is letter-spaced by the site: WebKit then drops the shaping that lifts a tone mark over a vowel', () => {
+test('no column of text is a flex box on paper: a flex item is cut or covered where a sheet ends', () => {
   for (const [page, , css] of SETTINGS_PAGES) {
-    const spaced = [...css.matchAll(/([^{}]*\.card h2[^{}]*)\{[^{}]*letter-spacing:([^;}]+)/g)];
-    if (spaced.length) assert.equal(spaced.filter(m => /:lang\(th\)/.test(m[1])).at(-1)?.[2], '0', `${page}: ".card h2" is letter-spaced in Thai`);
+    const block = printRules(css).filter(([, d]) => /display:block/.test(d)).map(([s]) => s).join(' ');
+    const named = block.split(/[(),]/);
+    for (const s of ['body', 'main', '.legal', '.legal ul', '.legal ol', '.draft', '.card', '.card ul', '.pcard', '.pcard ul', '.row', '.site-footer .fwrap']) assert.ok(named.includes(s), `${page}: "${s}" stays a flex box in print`);
+    // Two boxes stay: .bill lays the billing controls side by side and .pcards is the grid of plan cards; each card in it is a block.
+    for (const s of ['.bill', '.pcards']) assert.ok(!named.includes(s), `${page}: "${s}" is in the rule now: move it to the list above`);
+  }
+});
+
+// Card headings only: the other spaced rules (names, the footer's group titles) hold no word with a tone mark over a vowel today and are not read here.
+test('no Thai card heading is letter-spaced by the site: WebKit then drops the shaping that lifts a tone mark over a vowel', () => {
+  for (const [page, , css] of SETTINGS_PAGES) {
+    const spaced = [...css.matchAll(/([^{}]+)\{[^{}]*letter-spacing:([^;}]+)/g)];
+    for (const heading of ['.card h2', '.card h3']) {
+      const own = spaced.filter(m => m[1].includes(heading));
+      if (own.length) assert.equal(own.filter(m => /:lang\(th\)/.test(m[1])).at(-1)?.[2], '0', `${page}: "${heading}" is letter-spaced in Thai`);
+    }
   }
 });
 

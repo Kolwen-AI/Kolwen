@@ -150,8 +150,8 @@ export function readingCss() {
   return [
     `  ${prose}{color-scheme:light dark;${cssVars(READING.light)}}`,
     `  @media (prefers-color-scheme:dark){${prose}{${cssVars(READING.dark)}}}`,
-    // On paper every page takes the light colours: a browser leaves the ground out by default, and the text of a page that is always dark would stand nearly white on white.
-    `  @media print{html[data-job]{${cssVars(READING.light)}}}`,
+    // On paper every page takes the light colours (the plain pages' own names --ink, --dim and --amber too): a browser leaves the ground out by default, and the text of a page that is always dark would stand nearly white on white.
+    `  @media print{html[data-job]{${cssVars(READING.light)};--ink:${READING.light.txt};--dim:${READING.light.quiet};--amber:${READING.light.accent}}}`,
     // On paper the columns are blocks: some browsers cut or cover a line where a sheet ends inside a flex or grid box. The margins stand in for the gaps those boxes had.
     '  @media print{html :is(body,main,.legal,.legal ul,.legal ol,.draft,.card,.card ul,.pcard,.pcard ul,.row,.site-footer .fwrap){display:block}main > :where(* + *),html :is(.legal,.draft,.card,.pcard,.fwrap) > :where(* + *),html li + li{margin-top:12px}}',
     `  ${prose} body{background:var(--bg)}`,
