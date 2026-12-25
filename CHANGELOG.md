@@ -71,7 +71,7 @@ the pointer to it.
 - **`TERMS.md` stated a retention period of 90 days while `PRIVACY.md` said conversations are
   session-only.** Both, and `docs/TRUST.md`, `docs/SUPPORT-AGENT-SPEC.md` and
   `governance/retention-deletion.md`, now carry one bracketed `[N days]`: no period has been
-  chosen, and none is stated as fact.
+  chosen, and none is stated as fact, and on the public privacy pages that passage waits for legal review.
 - **`governance/change-management.md` said a reviewer inspects every change before it is pushed.**
   Dependabot bumps were merged by no workflow when this was written, and the item said so; a later bullet replaces that. (An earlier change in this unreleased
   version described a patch and minor auto-merge; the automatic merge was removed later in the same version.)
@@ -101,7 +101,7 @@ the pointer to it.
   languages, and in its gapped note. That published the numbering of a decision log that is not
   public. It now cites the ruling by its date. The governance documents keep their ids, and their
   index now says in one line what such an id is.
-- **One interim clause in `PRIVACY.md` was phrased as a legal conclusion** while the gap it sits under reserves that characterisation to counsel. It is now phrased as Kolwen's own undertaking, in English and Thai alike. The gap and its marker are unchanged.
+- **One interim clause in `PRIVACY.md` was phrased as a legal conclusion** while the gap it sits under reserves that characterisation to counsel. It is now phrased as Kolwen's own undertaking, in English and Thai alike. The gap and its marker are unchanged, and on the public privacy pages the clause waits for legal review.
 - **A correction to the correction to `governance/policies.md`: its list of what the surface check
   fails the build on was closed ("a named list of failures only") and the check outgrew it.** The
   list named eight classes; the check has ten rules. It left out the legal-gap marker rule, which
@@ -216,7 +216,7 @@ the pointer to it.
   changed beyond moving its marker to the front of its own sentence.
 - `PRIVACY.md` now carries an interim position beside each of its four `[pending legal review]`
   gaps, labelled as not legal advice. Every marker and the draft notice are unchanged: the gaps
-  are still open for counsel, and the interim positions say only what Kolwen will do meanwhile.
+  are still open for counsel, and the interim positions say only what Kolwen will do meanwhile; on the public privacy pages they wait for legal review.
 - The favicon and touch icon are now generated from the brand icon rather than copied. The
   generator writes both places from one call, and CI fails if either drifts, so the mark cannot
   disagree with itself.
@@ -543,7 +543,7 @@ the pointer to it.
 - A front-door link check (`scripts/front-door-links.mjs`) in its own workflow. It fetches every outside link in the five front doors, except one to `developers.cloudflare.com`, which is left to a person, and fails on a link that no longer answers at the page it names. A redirect passes when its final address contains the link's last path segment, so a redirect to an unrelated page can pass; a one-segment link may land on a site root. A timeout, a 5xx or a 429 on an image is a warning, not a failure.
 - A relative-link and anchor check (`scripts/link-check.mjs`) in its own workflow. It reads the inline links of the repository's Markdown files and fails on a link to a file or heading that is not there; reference-style links, raw HTML links and autolinks are not read. A fragment is checked only in a Markdown target: a fragment on any other file is not checked.
 - A pull request that changes a file under `.github/`, `.githooks/` or `scripts/` gets the label `touches checks` from a new workflow (`gate-files-label.yml`), so a reader sees that a file of the checks moved. The label blocks nothing. The workflow runs on `pull_request`; for a pull request from a fork GitHub gives a read-only token, so where a label is due there it is not set, and the job fails and says so.
-- The incident-response plan has closing notices, ready as templates with blanks, for the Office, for customers, for the people concerned and for providers, in English and in Thai. The plan also says when an incident is closed and who reads the notices before they go. The contact list for these notices is now kept until 30 days after the incident, and any claim or request about it, is closed, as the privacy notice says for such data, in a part that waits for legal review. Nothing has been sent, and no drill has run.
+- The incident-response plan has closing notices, ready as templates with blanks, for the Office, for customers, for the people concerned and for providers, in English and in Thai. The plan also says when an incident is closed and who reads the notices before they go. The contact list for these notices is now kept until 30 days after the incident, and any claim or request about it, is closed. Nothing has been sent, and no drill has run.
 
 ## [npm 0.0.2] - 2026-11-03
 
