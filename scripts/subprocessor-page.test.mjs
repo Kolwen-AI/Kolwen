@@ -317,3 +317,38 @@ test('the subprocessors pages date Cloudflare\'s terms, not its activity; the in
     for (const sentence of NETWORK_DATA_SENTENCES[lang]) assert.ok(page.includes(escaped(sentence)), `${file} does not carry: ${sentence.slice(0, 60)}`);
   }
 });
+
+test('the Anthropic row stands in both languages with its eight cells, as the catalogue has them, and the page no longer says it has no row', () => {
+  for (const [tag, file] of [['en', 'web/subprocessors.html'], ['th', 'web/th/subprocessors.html']]) {
+    const { columns, row7: row = {} } = JSON.parse(read('web-src/i18n/' + tag + '.json')).subprocessors;
+    const keys = ['provider', 'purpose', 'data', 'where', 'basis', 'retention', 'dpa', 'from'];
+    assert.deepEqual(Object.keys(row), keys, tag + ' row7 has its eight cells');
+    const page = plainApostrophes(read(file));
+    // each cell under its own label, in order: the row's whole list as the page writes it
+    const cell = k => '<dt><p>' + escaped(columns[k]) + '</p></dt><dd><p>' + escaped(row[k]) + '</p></dd>';
+    const list = '<dl class="row">' + keys.map(cell).join('') + '</dl>';
+    assert.ok(page.replace(/>\s+</g, '><').includes(plainApostrophes(list)), file + ' does not carry the row, each cell under its label');
+    assert.doesNotMatch(page.split('id="changes-title"')[0], /this list has no row for Anthropic|รายการนี้ยังไม่มีแถวของ Anthropic/, file);
+  }
+});
+
+test('the drafts of the controller line and the rights passage are held on both built privacy pages', () => {
+  const source = read('PRIVACY.md');
+  const drafted = [
+    'show you the personal data it holds about you', 'correct data that is wrong, out of date',
+    'ขอให้แก้ไขข้อมูลให้ถูกต้อง', 'คุณไม่จำเป็นต้องส่งสิ่งใดให้ Kolwen',
+    // the passage's last paragraph: a hold that stops short of the end shows it
+    'You may also complain to a data protection authority', 'คุณมีสิทธิร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลส่วนบุคคล',
+    "Controller: [not yet named] ", "ผู้ควบคุมข้อมูลส่วนบุคคล: [ยังไม่ได้ระบุ",
+  ];
+  for (const d of drafted) {
+    assert.ok(source.includes(d), 'PRIVACY.md does not carry the draft: ' + d);
+    for (const file of ['web/privacy.html', 'web/th/privacy.html']) assert.ok(!read(file).includes(d), file + ' shows the draft: ' + d);
+  }
+});
+
+test('the summary bullet on Kolwen\'s own systems stands in Thai on the Thai privacy page, its bold part bold', () => {
+  const page = read('web/th/privacy.html');
+  assert.ok(page.includes("<li class=\"t\">ระบบของ Kolwen เอง คือเว็บไซต์และ Work"), 'the bullet is in Thai');
+  assert.ok(page.includes("<strong>แต่มีบุคคลภายนอกระบบดังกล่าวที่จัดการข้อมูล</strong>"), 'the bold part is bold');
+});

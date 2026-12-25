@@ -160,7 +160,7 @@ image.
 
 `privacy@kolwen.com` reaches the maintainer. Anything you send there is read by a person.
 
-Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic; [Kolwen's subprocessors page](https://kolwen.com/subprocessors) has no row for Anthropic yet.
+Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic. Some of that reading runs on its own schedule, without a request for each message. [Kolwen's subprocessors page](https://kolwen.com/subprocessors) has a row for Anthropic.
 
 [pending legal review] What reaches Kolwen through GitHub is what a person posts there from their own account: an issue, which anyone can read, or a private report (`SECURITY.md`). GitHub holds it under its own terms with that person, and Kolwen reads it to answer it. What is posted there is also read with AI tools from Anthropic. How long Kolwen keeps it, and on what basis, is not stated yet.
 
@@ -169,6 +169,46 @@ Mail sent to a kolwen.com address is received and held by Microsoft 365, Microso
 ⚠️ **What the mailbox retains, and for how long, is account configuration outside this repository.** Not measurable here; returned rather than described.
 
 > ⚠️ **กล่องจดหมายเก็บอะไรไว้และเก็บนานเท่าไร เป็นการตั้งค่าบัญชีที่อยู่นอกที่เก็บนี้** วัดจากที่นี่ไม่ได้ จึงส่งเรื่องกลับแทนการบรรยาย
+
+Controller: [not yet named] [pending legal review]
+
+> ผู้ควบคุมข้อมูลส่วนบุคคล: [ยังไม่ได้ระบุ] [รอที่ปรึกษากฎหมาย]
+
+## Your rights
+
+> [pending legal review] You may ask Kolwen, by writing to `privacy@kolwen.com`, to:
+>
+> - show you the personal data it holds about you, give you a copy, and say where it got data you did not agree to give;
+> - correct data that is wrong, out of date, incomplete or misleading;
+> - delete or destroy data, or make it no longer identify you;
+> - restrict its use;
+> - stop collecting or using it, where Kolwen relies on its legitimate interests (you may object);
+> - give you data you provided in a form another service can use, or send it on, where Kolwen relies on your consent or a contract;
+> - withdraw a consent you gave, at any time; this does not undo what was done before.
+>
+> The law sets conditions and limits on these rights. If Kolwen refuses a request, it says why. It may ask for what is needed to confirm that the request comes from the person concerned.
+>
+> You do not have to send Kolwen anything; if you send nothing, there is nothing to answer. No decision about you is made by automated means alone.
+>
+> You may also complain to a data protection authority: in Thailand, to the expert committee under the Personal Data Protection Act B.E. 2562, through the Office of the Personal Data Protection Committee; in the European Union, to the supervisory authority of the country where you live or work, or where you think the law was broken.
+
+> [รอที่ปรึกษากฎหมาย] **สิทธิของคุณ**
+>
+> คุณขอให้ Kolwen ดำเนินการต่อไปนี้ได้ โดยเขียนถึง `privacy@kolwen.com`
+>
+> - ขอเข้าถึงและขอรับสำเนาข้อมูลส่วนบุคคลของคุณที่ Kolwen ถืออยู่ และขอให้เปิดเผยที่มาของข้อมูลที่คุณไม่ได้ให้ความยินยอม
+> - ขอให้แก้ไขข้อมูลให้ถูกต้อง เป็นปัจจุบัน สมบูรณ์ และไม่ก่อให้เกิดความเข้าใจผิด
+> - ขอให้ลบ ทำลาย หรือทำให้ข้อมูลไม่สามารถระบุตัวคุณได้
+> - ขอให้ระงับการใช้ข้อมูล
+> - คัดค้านการเก็บรวบรวมหรือใช้ข้อมูล ในกรณีที่ Kolwen อาศัยประโยชน์โดยชอบด้วยกฎหมาย
+> - ขอรับข้อมูลที่คุณให้ไว้ในรูปแบบที่บริการอื่นใช้ได้ หรือขอให้ส่งต่อ ในกรณีที่ Kolwen อาศัยความยินยอมหรือสัญญา
+> - ถอนความยินยอมที่ให้ไว้ได้ทุกเมื่อ การถอนไม่กระทบสิ่งที่ทำไปแล้วก่อนหน้า
+>
+> สิทธิเหล่านี้มีเงื่อนไขและข้อจำกัดตามกฎหมาย หาก Kolwen ปฏิเสธคำขอ จะแจ้งเหตุผล และอาจขอข้อมูลเท่าที่จำเป็นเพื่อยืนยันว่าคำขอมาจากเจ้าของข้อมูล
+>
+> คุณไม่จำเป็นต้องส่งสิ่งใดให้ Kolwen หากไม่ส่ง ก็ไม่มีเรื่องให้ตอบกลับ และไม่มีการตัดสินใจเกี่ยวกับคุณโดยอัตโนมัติเพียงอย่างเดียว
+>
+> คุณมีสิทธิร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลส่วนบุคคลได้ ในประเทศไทย ร้องเรียนต่อคณะกรรมการผู้เชี่ยวชาญตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 ผ่านสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล ในสหภาพยุโรป ร้องเรียนต่อหน่วยงานกำกับของประเทศที่คุณอาศัยหรือทำงาน หรือที่คุณเห็นว่ามีการฝ่าฝืน
 
 ## What we do not do
 
