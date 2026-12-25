@@ -31,10 +31,10 @@ const only = rows => { assert.equal(rows.length, 1); return rows[0]; };
 
 // The one way this file starts a child: a node process with a heap cap and a kill timeout, and its own HOME, USERPROFILE, TEMP, TMP and TMPDIR under os.tmpdir(), removed after it, so nothing the child
 // (or a later change to the CLI) writes reaches the real home. `used`, when given, collects the folder made.
-function runNode(args, used = []) {
+function runNode(args, used = [], extraEnv = {}) {
   const home = mkdtempSync(join(tmpdir(), 'page-weight-home-'));
   used.push(home);
-  try { return spawnSync(process.execPath, ['--max-old-space-size=2048', ...args], { encoding: 'utf8', timeout: 120000, env: { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home } }); } finally { gone(home); }
+  try { return spawnSync(process.execPath, ['--max-old-space-size=2048', ...args], { encoding: 'utf8', timeout: 120000, env: { ...process.env, ...extraEnv, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home } }); } finally { gone(home); }
 }
 const cliRun = (...args) => runNode([join(ROOT, 'scripts/page-weight.mjs'), ...args]);
 
@@ -461,4 +461,21 @@ test('an unknown flag exits 2, --help prints usage and exits 0, and a tree with 
   assert.match(h.stdout, /usage: node scripts\/page-weight\.mjs/);
   const empty = mkdtempSync(join(tmpdir(), 'page-weight-empty-'));
   try { const e = run('--web', empty); assert.equal(e.status, 1); assert.match(e.stderr, /empty check is not a pass/); } finally { gone(empty); }
+});
+
+// On GitHub an overdue Almanac median is also an annotation of the run, which the run's own page shows; the exit code stays 0 and off GitHub the line is the plain one.
+// The child's clock is set past the 13 months (its own process, so this file's clock is not touched).
+test('on GitHub the overdue Almanac median is an annotation of the run; off GitHub it is the plain line only', () => {
+  const clock = 'data:text/javascript,' + encodeURIComponent('const R = Date; globalThis.Date = class extends R { constructor(...a) { super(...(a.length ? a : ["2028-01-01T12:00:00Z"])); } static now() { return new R("2028-01-01T12:00:00Z").getTime(); } };');
+  const dir = fixture({});
+  const run = github => runNode(['--import', clock, join(ROOT, 'scripts/page-weight.mjs'), '--web', dir], [], { GITHUB_ACTIONS: github ? 'true' : '' });
+  try {
+    const on = run(true);
+    assert.equal(on.status, 0, on.stderr);
+    assert.match(on.stdout, /^WARNING: the Web Almanac median was read on /m, 'the plain line stays');
+    assert.match(on.stdout, /^::warning title=page-weight::WARNING: the Web Almanac median was read on /m, 'the annotation is printed on GitHub');
+    const off = run(false);
+    assert.equal(off.status, 0, off.stderr);
+    assert.doesNotMatch(off.stdout, /^::/m, 'no annotation off GitHub');
+  } finally { gone(dir); }
 });

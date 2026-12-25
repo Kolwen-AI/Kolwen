@@ -372,3 +372,17 @@ test('extractChangelogEntry exact: the entry of THAT version is read from below 
   assert.equal(extractChangelogEntry(two, '0.0.1', { exact: true, pkg: 'py' }).summary, 'The py one.');
   assert.throws(() => extractChangelogEntry(two, '0.0.1', { pkg: 'py' }), /first \[py\] entry is \[py 0\.0\.3\] but the pushed tag is py-v0\.0\.1/);
 });
+
+// A heading date is a real day, and it is not earlier than the entry of the same package it follows (the slip of the old year).
+const DATED = date => `## [npm 0.0.3] - ${date}\n\nA line.\n\n## [py 0.0.9] - 2027-05-01\n\nThe other package.\n\n## [npm 0.0.2] - 2026-11-03\n\nOld.\n`;
+test('a heading date that is in no calendar is refused by name', () => {
+  for (const bad of ['2027-02-29', '2027-02-30', '2026-13-01', '2027-00-10']) {
+    assert.throws(() => extractChangelogEntry(DATED(bad), '0.0.3', { pkg: 'npm' }), e => e instanceof ChangelogShapeError && e.message.includes(`${bad} is not a real calendar date`), bad);
+  }
+  assert.equal(extractChangelogEntry(DATED('2028-02-29'), '0.0.3', { pkg: 'npm' }).date, '2028-02-29', 'a leap day is a date');
+});
+test('an entry dated before the entry of its package it follows is refused by name; another package below is not compared', () => {
+  assert.throws(() => extractChangelogEntry(DATED('2026-01-02'), '0.0.3', { pkg: 'npm' }), e => e instanceof ChangelogShapeError && /2026-01-02 is earlier than 2026-11-03/.test(e.message));
+  assert.equal(extractChangelogEntry(DATED('2027-01-02'), '0.0.3', { pkg: 'npm' }).date, '2027-01-02');
+  assert.equal(extractChangelogEntry(DATED('2026-11-03'), '0.0.3', { pkg: 'npm' }).date, '2026-11-03', 'two releases on one day');
+});
