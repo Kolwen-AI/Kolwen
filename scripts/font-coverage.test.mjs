@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodeEntities, decodeAttribute, textOf, stripCssComments, cssContentOf, scriptStringsOf, renderedChars } from './lib/rendered-text.mjs';
 import { woff2Cmap, woff2Names } from './lib/woff2-cmap.mjs';
 import { htmlPages } from './lib/web-files.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 // Many doubled-slash spellings of one font address are one file on the disk: each must give one glyph-set entry, not one entry with its own copy of the needs.
 test('many spellings of one font address give one glyph-set entry, with the needs of that one address', () => {
@@ -749,4 +750,11 @@ test('the cut files carry every code point of the cut set (the baseline reached 
     const cmap = woff2Cmap(readFileSync(join(WEB, f.url)));
     assert.deepEqual(cutSet(f).filter(c => !cmap.has(c)), [], f.url + ' lacks a baseline or derived code point');
   }
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the characters a script needs beyond the text': { en: 'none: Latin text needs no more than its letters', th: THAI_SHAPING },
+  });
 });

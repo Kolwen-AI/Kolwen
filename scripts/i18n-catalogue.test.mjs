@@ -369,7 +369,7 @@ test('the render is a pure function of the templates, the catalogue and the shar
 
 // ── the CLI, against a throwaway copy of the tree ────────────────────────────────────────────────────────────────
 const TREE = ['scripts/legal-pages.mjs', 'scripts/lib/sitemap-content.json', 'scripts/lib/legal-render.mjs', 'scripts/lib/amount-picker.mjs', 'scripts/lib/picker-script.mjs', 'scripts/lib/legal-section-legacy.mjs', 'scripts/lib/layout-tokens.mjs', 'scripts/lib/legal-page-text.mjs', 'scripts/lib/legal-state.mjs', 'scripts/lib/legal-holds.json', 'scripts/lib/headers-file.mjs', 'scripts/lib/page-sync.mjs', 'scripts/lib/csp-hashes.mjs', 'scripts/lib/page-claims.mjs',
-  'scripts/lib/i18n-catalogue.mjs', 'scripts/lib/page-template.mjs', 'scripts/lib/html-tokens.mjs', 'scripts/lib/rendered-text.mjs', 'scripts/lib/contained-read.mjs', 'scripts/lib/web-files.mjs', 'scripts/lib/html-entities.json', 'TERMS.md', 'PRIVACY.md', 'legal/thai-7day-clause.md', 'legal/legal-state.json', 'legal/controller.json', 'scripts/lib/controller-slot.mjs', 'CHANGELOG.md', 'web/_headers',
+  'scripts/lib/i18n-catalogue.mjs', 'scripts/lib/page-template.mjs', 'scripts/lib/html-tokens.mjs', 'scripts/lib/rendered-text.mjs', 'scripts/lib/contained-read.mjs', 'scripts/lib/web-files.mjs', 'scripts/lib/language-words.mjs', 'scripts/lib/report-field.mjs', 'scripts/lib/html-entities.json', 'TERMS.md', 'PRIVACY.md', 'legal/thai-7day-clause.md', 'legal/legal-state.json', 'legal/controller.json', 'scripts/lib/controller-slot.mjs', 'CHANGELOG.md', 'web/_headers',
   'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/changelog.html', 'web/index.html', 'web/pricing.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/accessibility.html', 'web/legal.html', 'web/band-404.svg', 'web/band-home.svg', 'web-src/i18n/en.json', 'web-src/i18n/th.json', ...SITE_PAGES.map(p => p.template),
   // the Thai pages, each in its own file (web/th/), and the Thai legal documents' pages
   ...SITE_PAGES.map(p => p.file.replace('web/', 'web/th/')), 'web/th/terms.html', 'web/th/privacy.html', 'web/th/refund.html', 'web/th/changelog.html'];
@@ -683,4 +683,15 @@ test('(g) U+2800, U+2028 and U+2029 before the Thai repetition mark fail too', (
 test('no value is the rest of a sentence that another value begins: none starts with a colon, a comma, a full stop, a semicolon or a closing bracket', () => {
   const rest = Object.entries(CAT.messages).flatMap(([lang, m]) => Object.entries(m).filter(([, v]) => /^[:,.;)\]]/.test(v)).map(([k]) => `${lang}.json: ${k}`));
   assert.deepEqual(rest, []);
+});
+
+// What a check can hold in a language that nobody here reads: the prices and percentages of a text, and whether it was translated at all. A text that is right as it is stands in SAME.
+test('in every other language a text holds the prices and percentages of the English one, and is not the English sentence itself', () => {
+  const SAME = [], figures = s => (s.match(/\$\d[\d,.]*\d|\$\d|\d[\d.]* ?%/g) ?? []).map(f => f.replace(' ', '')).sort().join(' '), out = [];
+  for (const [lang, texts] of Object.entries(CAT.messages)) for (const [key, text] of Object.entries(lang === 'en' ? {} : texts)) {
+    const en = CAT.messages.en[key], at = `${lang}.json: ${key}`;
+    if (figures(text) !== figures(en)) out.push(`${at} has the figures ${figures(text) || 'none'}, not ${figures(en) || 'none'}`);
+    if (text === en && en.split(' ').length > 3 && !SAME.includes(key)) out.push(`${at} is the English text`);
+  }
+  assert.deepEqual(out, []);
 });

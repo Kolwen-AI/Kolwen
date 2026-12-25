@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseHeadersFile, declarations, parsePolicy, patternMatches, resolveHeaders, CROSS_ORIGIN_PATHS } from './lib/headers-file.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // KOLWEN_WEB_DIR, when set, is the web/ folder the shipped list is read from: a test-only way to hold a scratch copy to the same assertions.
@@ -195,4 +196,11 @@ test('the counter: on both privacy pages the dated sentence follows the one nami
       assert.ok(!datedFollows(planted, pair), file + ': not caught, ' + what);
     }
   }
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the dated sentence beside the visitor counter': { en: COUNTER['web/privacy.html'], th: COUNTER['web/th/privacy.html'] },
+  });
 });

@@ -15,6 +15,7 @@ import { styleBlocksOf, stripCssComments } from './lib/rendered-text.mjs';
 import { htmlPages } from './lib/web-files.mjs';
 import { parseColor, ratio } from './lib/contrast.mjs';
 import { LANGS, PAGE_PATHS, urlOf } from './lib/legal-render.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 const WEB = join(dirname(dirname(fileURLToPath(import.meta.url))), 'web');
 const NATIVE = new Set(['a', 'button', 'input', 'select', 'textarea', 'summary']);
@@ -174,4 +175,11 @@ test('every row of a table body has a header cell (SC 1.3.1)', () => {
 
 test('a Tab stop that a page adds has a role and a name (SC 4.1.2)', () => {
   assert.deepEqual(across('stop'), []);
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'text stands in a passage of its own language': ['en', 'th'],
+  });
 });

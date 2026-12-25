@@ -14,6 +14,7 @@
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { reportField } from './lib/report-field.mjs';
+import { wordProblems } from './lib/language-words.mjs';
 
 // ── language of a REPLY, by script range ─────────────────────────────────────
 // Deliberately script-based, not a model: a script range is deterministic, needs no network and
@@ -108,6 +109,8 @@ export function scanTree() {
     const s = readFileSync(f, 'utf8');
     if (NON_LATIN.test(s)) findings.push(`${f}: contains non-Latin text in a reply-emitting file`);
   }
+  // A language of the site that has no message here would never be asked in, on any path.
+  findings.push(...wordProblems({ 'the language of a reply': LANGS }));
   return { scanned: files.filter(REPLY_EMITTING).length, findings };
 }
 

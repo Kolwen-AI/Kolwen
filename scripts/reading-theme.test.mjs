@@ -10,6 +10,7 @@ import { parseColor, ratio, over, luminance, isLargeText, readingContrast } from
 import { JOBS, PX_PER_REM, READING, READING_PAIRS, TOKENS, readingCss, readingMeta, tokensCss, tokenName } from './lib/layout-tokens.mjs';
 import { pageJobProblems, pageTypeProblems } from './lib/type-lint.mjs';
 import { htmlPages } from './lib/web-files.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 const WEB = join(resolve(dirname(fileURLToPath(import.meta.url)), '..'), 'web');
 const C = parseColor;
@@ -194,4 +195,11 @@ test('the built pages declare the jobs they are meant to have: the legal pages a
     if (want[f] === 'prose') assert.ok(html.includes(readingMeta()), f + ' carries the reading meta lines');
     else assert.ok(!html.includes('name="color-scheme"'), f + ' sets no color-scheme');
   }
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the line height of a reading page': { en: TOKENS['line-height.body'], th: TOKENS['line-height.thai'] },
+  });
 });

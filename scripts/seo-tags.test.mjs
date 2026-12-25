@@ -4,6 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { needWords } from './lib/language-words.mjs';
 
 const PUBLIC = ['index', 'pricing', 'terms', 'privacy', 'refund', 'changelog', 'status', 'accessibility', 'subprocessors'];
 const page = name => readFileSync(new URL('../web/' + name + '.html', import.meta.url), 'utf8');
@@ -53,4 +54,11 @@ test('every Thai page (web/th/) carries a nonempty meta description, and its og:
     else if (PUBLIC.includes(name) && name !== 'index' && metaByProperty(html, 'og:description') !== description) misses.push(name + ': og:description is not the meta description');
   }
   assert.deepEqual(misses, [], 'Thai pages without a description (web/th/<name>.html)');
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the description of a page': ['en', 'th'],
+  });
 });
