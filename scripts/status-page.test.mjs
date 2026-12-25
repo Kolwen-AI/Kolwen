@@ -7,6 +7,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { SCRIPT } from './lib/legal-render.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => readFileSync(join(ROOT, f), 'utf8');
@@ -200,4 +201,12 @@ test('the page script writes the section a reader is in into every link of the l
   vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} } });
   for (const link of links) link.click?.({ detail: 1 });
   assert.deepEqual(links.map(l => l.href), ['/th/pricing#compare-title', '/xx/pricing#compare-title', '/yy/pricing#compare-title']);
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the status page: its request, its lines and its link to the notices': ['en', 'th'],
+    'the words of the status page': ['en', 'th'],
+  });
 });

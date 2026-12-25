@@ -1,4 +1,5 @@
 import vm from 'node:vm';
+import { needWords } from './lib/language-words.mjs';
 // Tests for the credit-pack amount picker (scripts/lib/amount-picker.mjs), written red first from docs/AMOUNT-PICKER.md section 6.
 // The money is an integer count of minor units end to end: no float arithmetic, no parseFloat, no Number() on cents.
 // Nothing here opens a network connection, loads a script or reads a key.
@@ -1274,4 +1275,12 @@ test('keeps focus and the caret in the amount field when typing removes an error
   typeInto(dom, '190');
   assert.equal(dom.doc.focused, dom.field, 'focus stays in the amount field');
   assert.equal(dom.field.value, '190', 'the text is kept as typed');
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the top-up pages that are built and removed': ['en', 'th'],
+    'the words of the picker and its review': { en: EN, th: TH },
+  });
 });

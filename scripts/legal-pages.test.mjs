@@ -13,6 +13,7 @@ import { READING } from './lib/layout-tokens.mjs';
 import { sectionIds, sectionIdsFor, headingText } from './lib/legal-render.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 import { parseHeadersFile, resolveHeaders } from './lib/headers-file.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 // CodeRabbit 4638814826: a slug collision fails the render. A positional suffix would give a later heading a new fragment, and a heading inserted above would move an existing one.
 test('CodeRabbit 4638814826: two headings that slug alike fail the render, and a heading inserted above them is refused, so no fragment moves', () => {
@@ -1613,4 +1614,28 @@ test('no built page other than the six legal pages carries data-page-versions', 
   const walk = dir => readdirSync(join(VERSIONS_ROOT, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(dir + '/' + e.name) : [dir + '/' + e.name]);
   const carriers = walk('web').filter(f => /\.(html|xml|txt|json|svg)$/.test(f) && readFileSync(join(VERSIONS_ROOT, f), 'utf8').includes('data-page-versions'));
   assert.deepEqual(carriers.sort(), [...legal].sort());
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the section ids of a page': ['en', 'th'],
+    'no passage of a legal source is dropped': ['en', 'th'],
+    'the link to the subprocessors page': ['en', 'th'],
+    'the footer links, in order': { en: LINKS, th: THAI_LINKS },
+    'the accessibility link in the footer': ['en', 'th'],
+    'every passage of the changelog': ['en', 'th'],
+    'a passage in another script on the changelog': ['en', 'th'],
+    'the line on the language of the changelog': ['en', 'th'],
+    'the template pages: header, footer, script and document language': ['en', 'th'],
+    'no Dashboard and no Sign in': ['en', 'th'],
+    'the registration slot': ['en', 'th'],
+    'the title of a page': ['en', 'th'],
+    'llms.txt under Code': ['en', 'th'],
+    'the trademark status': ['en', 'th'],
+    'the contact addresses': ['en', 'th'],
+    'the structured data of the home page': ['en', 'th'],
+    'the alert mail sentence': ['en', 'th'],
+    'the last-changed line of a legal page': { en: VERSIONS_EN, th: VERSIONS_TH },
+  });
 });

@@ -313,6 +313,24 @@ const LANGUAGE_RULES = {
   'scripts/rendered-check.mjs': ['measure', 'lineheight', 'glyphs', 'keys', 'lang-url', 'm5', 'fragment', 'billing', 'large-text'],
   'scripts/rendered-check.mjs --only focus': ['focus'],
 };
+const LANGUAGE_TEST_RULES = {
+  'scripts/accessibility-statement.test.mjs': ['the notice that the product is not available', 'the sentence that says where the notice stands'],
+  'scripts/amount-picker.test.mjs': ['the top-up pages that are built and removed', 'the words of the picker and its review'],
+  'scripts/font-coverage.test.mjs': ['the characters a script needs beyond the text'],
+  'scripts/fonts.test.mjs': ['no page says the fonts come from Google'],
+  'scripts/headers-file.test.mjs': ['the dated sentence beside the visitor counter'],
+  'scripts/legal-pages.test.mjs': ['the section ids of a page', 'no passage of a legal source is dropped', 'the link to the subprocessors page', 'the footer links, in order', 'the accessibility link in the footer',
+    'every passage of the changelog', 'a passage in another script on the changelog', 'the line on the language of the changelog', 'the template pages: header, footer, script and document language', 'no Dashboard and no Sign in',
+    'the registration slot', 'the title of a page', 'llms.txt under Code', 'the trademark status', 'the contact addresses', 'the structured data of the home page', 'the alert mail sentence', 'the last-changed line of a legal page'],
+  'scripts/page-access.test.mjs': ['text stands in a passage of its own language'],
+  'scripts/reading-theme.test.mjs': ['the line height of a reading page'],
+  'scripts/rendered-check.test.mjs': ['the reading theme as the browser draws it', 'the reading ladder', 'the faces that draw the text'],
+  'scripts/seo-tags.test.mjs': ['the description of a page'],
+  'scripts/status-page.test.mjs': ['the status page: its request, its lines and its link to the notices', 'the words of the status page'],
+  'scripts/subprocessor-page.test.mjs': ['the footer link to the subprocessors page', 'the no-link scan of the dark pages', 'the pages that may carry noindex', 'the dated lines of the changes', 'why GitHub has no row',
+    'the heading and the sentence of the transfer column', 'the Network Data sentences', 'the Anthropic row', 'the drafts shown on the privacy page', 'the passages of the privacy page in its own language'],
+};
+const FILE_TEST = 'every language of the site has its words in the rules of this file';
 const node = (dir, args, extra = {}) => {
   // Without the test runner's own variable a child node --test runs as a run of its own; a browser that is not there keeps the child from starting one.
   const env = { ...childEnv(dir), CI: 'true', KOLWEN_BROWSER: join(dir, 'no-browser'), ...extra };
@@ -333,6 +351,18 @@ test('a language folder that a rule has no words for stops the build: each check
       const r = node(dir, command.split(' '));
       assert.deepEqual(refusedFor(r.out, 'qaa'), [...rules].sort(), command);
       assert.equal(r.status, 1, command + ' fails: ' + r.out.slice(-2000));
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a language folder that a test has no words for stops the build: each test file names the language and the rule', () => {
+  const dir = surfaceCopy();
+  try {
+    stage(dir, 'web/qaa/index.html', readFileSync(join(dir, 'web/index.html'), 'utf8').replace('<html lang="en"', '<html lang="qaa"'));
+    for (const [file, rules] of Object.entries(LANGUAGE_TEST_RULES)) {
+      const r = node(dir, ['--test', '--test-reporter=tap', '--test-name-pattern=^' + FILE_TEST + '$', file]);
+      assert.deepEqual(refusedFor(r.out, 'qaa'), [...rules].sort(), file);
+      assert.equal(r.status, 1, file + ' fails: ' + r.out.slice(-2000));
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
