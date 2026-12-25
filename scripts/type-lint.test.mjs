@@ -218,3 +218,10 @@ test('no column of text is a flex box on paper: a flex item is cut or covered wh
     for (const s of ['body', 'main', '.legal', '.legal ul', '.legal ol', '.card', '.card ul', '.row', '.site-footer .fwrap']) assert.ok(block.split(/[(),]/).includes(s), `${page}: "${s}" stays a flex box in print`);
   }
 });
+
+test('no Thai heading is letter-spaced by the site: WebKit then drops the shaping that lifts a tone mark over a vowel', () => {
+  for (const [page, , css] of SETTINGS_PAGES) {
+    const spaced = [...css.matchAll(/([^{}]*\.card h2[^{}]*)\{[^{}]*letter-spacing:([^;}]+)/g)];
+    if (spaced.length) assert.equal(spaced.filter(m => /:lang\(th\)/.test(m[1])).at(-1)?.[2], '0', `${page}: ".card h2" is letter-spaced in Thai`);
+  }
+});
