@@ -113,6 +113,7 @@ the pointer to it.
 ### Changed
 
 - The trust page says, under its table of sub-processors, that mail sent to Kolwen's addresses is also read with AI tools from Anthropic, for which the table has no row yet.
+- The front-door link check reads its hosts from a list that says, for each host, whether it may be asked. A link into a host the list does not read is printed as not checked, never silently skipped, and the interim list of skipped hosts is gone.
 - The subprocessors page says why GitHub is not in it, says that it covers the service, the website and the mailboxes, and puts the visit counter with what Cloudflare does for Kolwen, saying that how long its data is kept is not stated, and says that mail is also read with AI tools from Anthropic, for which it has no row yet.
 - The daily deploy check names a cookie set by any file, redirect or 404 page it reads, and the security.txt expiry is watched in the daily run: a date less than 30 days away is reported, and it does not stop a pull request.
 - The trust page names the three providers chosen but not yet in use: Supabase for sign-in and the database, Paddle as merchant of record, and Resend for the service's e-mail. None holds a customer's data yet. The subprocessor page names Microsoft 365 as the holder of the mail sent to Kolwen's addresses, with its agreement.

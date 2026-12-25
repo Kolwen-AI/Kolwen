@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -211,8 +211,14 @@ test('mutant: drop the author clause lets another author through', () => {
   assert.equal(arms('true', armExpr, CASE['another pull request author']), true);
 });
 
-// The front-door link check reads the links that leave the repository; one host is left to a person, and the step says so by its flag.
-test('the front-door link check does not ask developers.cloudflare.com', () => {
+// The front-door link check asks only the hosts its list reads as open or own. developers.cloudflare.com is closed on that list, so its link is a NOTE line, and
+// the step passes no flag that would open a host.
+test('the front-door link check keeps developers.cloudflare.com closed on its list, and its step passes no host flag', async () => {
+  const { LINK_HOSTS } = await import(pathToFileURL(process.env.LINK_HOSTS || join(ROOT, 'scripts/lib/link-hosts.mjs')).href);
+  const row = LINK_HOSTS.get('developers.cloudflare.com');
+  assert.ok(row, 'the host has a line on the list');
+  assert.ok(row.verdict !== 'open' && row.verdict !== 'own', 'a closed host is read as ' + row.verdict);
   const step = readFileSync(join(ROOT, '.github/workflows/front-door-links.yml'), 'utf8');
-  assert.match(step, /^\s*node scripts\/front-door-links\.mjs --skip-host=developers\.cloudflare\.com /m);
+  assert.match(step, /^\s*node scripts\/front-door-links\.mjs "\$\{files\[@\]\}"/m);
+  assert.doesNotMatch(step, /--skip-host|--open|--allow/);
 });
