@@ -19,6 +19,8 @@ import {
   renderPicker,
 } from './lib/amount-picker.mjs';
 import * as lib from './lib/amount-picker.mjs';
+import { htmlTokens } from './lib/html-tokens.mjs';
+import { decodeEntities } from './lib/rendered-text.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 
 
@@ -34,11 +36,6 @@ test('selects one preset and clears any other choice', () => {
 });
 
 
-
-
-
-
-
 test('the checkout stub takes the order id and the quote id, sends nothing and answers not_open', async () => {
   const calls = [];
   const realFetch = globalThis.fetch;
@@ -50,9 +47,6 @@ test('the checkout stub takes the order id and the quote id, sends nothing and a
 });
 
 
-
-
-
 test('maps currency_not_offered to the refused message', () => {
   assert.equal(refusalForCode('currency_not_offered'), 'topup.error.refused');
 });
@@ -61,12 +55,6 @@ test('maps shape_not_allowed to the refused message', () => {
   assert.equal(refusalForCode('shape_not_allowed'), 'topup.error.refused');
   assert.match(serverRefusalMessage('shape_not_allowed', EN), /We could not use this amount\. Choose again\./);
 });
-
-
-
-
-
-
 
 
 test('builds the picker page in a test build, never deployed, when the page switch is on', () => {
@@ -97,18 +85,12 @@ test('with the page switch unset, no top-up page is built and no page links to i
 });
 
 
-
 test('offers USD only and shows no currency choice on the picker', () => {
   const html = renderPicker({ copy: EN, chosen: null, env: {} });
   assert.doesNotMatch(html, /<select[^>]*currency|name="currency"/);
 });
 
 // Helper for the red tests: the same parse path for a minor-unit value, expressed through the text parser.
-
-
-
-
-
 
 
 // The page build, run in a throwaway copy of this tree (the existing legal-pages test pattern: mkdtemp under the OS temp folder, removed in finally).
@@ -199,7 +181,6 @@ test('the page script is an inline script with no src, one same-origin address, 
   assert.deepEqual(script.match(/['"]\/[a-z-]+\/[a-z-]+['"]/g), ["'/top-up/quote'"], 'the one address it asks is on this site');
   for (const bad of [/https?:/, /XMLHttpRequest/, /\beval\s*\(/, /new Function/, /\bon[a-z]+\s*=/]) assert.doesNotMatch(script, bad);
 });
-
 
 
 // Red first: the unreviewed EU line text is in the page's data only while its switch is on.
@@ -332,7 +313,6 @@ function builtTopupBuild(extra = { KOLWEN_TOPUP: '1' }) {
 }
 
 
-
 test('the built picker script goes Back to the picker, and Confirm calls the stub with nothing to send', async () => {
   const dom = await reviewed(pickerScriptBody(builtTopup()), pickerDom('5000', ''));
   const review = dom.doc.replaced[0].new;
@@ -368,7 +348,6 @@ test('with the EU line switch off, the served review has no EU line', async () =
   const dom = await reviewed(pickerScriptBody(builtTopup()), pickerDom('5000', ''));
   assert.equal(reviewEuLines(dom.doc.replaced[0].new).length, 0);
 });
-
 
 
 test('Continue with nothing chosen moves focus to the fieldset, which can take it', async () => {
@@ -661,7 +640,6 @@ test('a shadow list shows when any of its shadows is visible, and inset is never
 });
 
 
-
 // Item (b), red first: a shadow paints only if it has an offset, a blur or a positive spread; a negative spread with no offset and no blur paints nothing.
 test('an outer shadow with a negative spread and no offset or blur is not a visible focus; a positive spread and a visible inset still are', async () => {
   const { focusVisible } = await import('./lib/focus-visible.mjs');
@@ -775,42 +753,6 @@ test('a focused control below the opacity floor is not visibly focused, and one 
 });
 
 
-
-
-
-// Section 6, rows 33 to 43 (the ones written here): typing in the amount field selects Other, on the built script in the stub.
-const typeInto = (dom, text, extra = {}) => {
-  dom.field.value = text;
-  for (const f of dom.field.listeners.input || []) f({ inputType: 'insertText', isComposing: false, ...extra });
-  return dom;
-};
-const pickerRunFor = (radioValue, fieldValue) => runPicker(pickerScriptBody(pickerScriptHtml({ copy: EN, euOn: false })), pickerDom(radioValue, fieldValue));
-const otherChecked = dom => dom.radios.find(r => r.value === 'other').checked;
-
-
-
-
-
-
-
-
-// The review lines the picker last put on the page, from the page's own replace call.
-const lineOfReview = dom => reviewLines(dom.doc.replaced[0].new);
-
-
-// Section 6, rows 39 and 40: choosing Other with kept text shows the parser's error, without moving focus.
-const chooseOtherRadio = dom => {
-  dom.radios[4].checked = true;
-  for (const f of dom.form.listeners.change || []) f({ target: dom.radios[4] });
-  return dom;
-};
-
-
-
-
-
-
-
 // The review's three lines, the pages that link to the top-up page, and the review with the EU line switch off.
 const reviewOrder = copy => [copy['topup.pack'].replace('[credits]', '50,000').replace('[price]', '$50'), copy['topup.total.pay'].replace('[amount]', '$55.00'), copy['topup.total.tax-included'].replace('[amount]', '$5.00'), copy['topup.total.credit'].replace('[amount]', '50,000'), copy['topup.review.expiry']];
 
@@ -859,18 +801,6 @@ test('leaves the review page whole, with no other element moved, when the EU lin
     assert.deepEqual(off, onMinusEu, 'the switch-off review equals the switch-on review minus the EU line');
   }
 });
-
-// Errors while typing: the error on show goes at the first change of the amount text, and typing never shows one.
-const errorShown = dom => dom.doc.byId['amount-error'] ?? null;
-
-
-
-
-
-
-
-
-
 
 
 // The total to pay (sections 3.6 and 4.4): the figures come from the quote as counts of cents.
@@ -1370,7 +1300,6 @@ test('a Tab walk that first reaches the postal code before the country is a faul
 });
 
 
-
 // The signed draft sentences are held by a fingerprint, so that the exemption below cannot grow or drift.
 const TERMS_FP = { en: '3b5ddf2c21b2342c', th: '426ec8101604f22e' };
 const termsOf = copyLang => JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/' + copyLang + '.json'), 'utf8')).topup.terms;
@@ -1587,7 +1516,7 @@ test('no text of the page says a pack is reduced because of another payment, in 
   for (const [copy, page] of [[EN, builtTopup()], [TH, builtThai()]]) {
     const dom = submit(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: false })), pickerDom('2000', ''))));
     const review = allUnder(dom.doc.replaced[0].new).map(e => e.textContent).join('\n');
-    assert.deepEqual(saysReduced(page.replace(/<script[\s\S]*?<\/script>/g, '') + review + Object.values(copy).join('\n')), []);
+    assert.deepEqual(saysReduced(page + review + Object.values(copy).join('\n')), []);
   }
   assert.notDeepEqual(saysReduced('Credits owed from an earlier payment: 5,000. They are taken from this pack first.'), []);
   assert.notDeepEqual(saysReduced('we remove the same number of credits from your balance, including credits from other purchases.'), []);
@@ -1602,8 +1531,21 @@ test('a quote with a field the page does not know is read as before, and the rev
 
 // Every sentence that waits for a legal reading, and where it stands.
 const WAITING = { first: [1, 3, 4, 5, 6, 7].map(n => 's' + n), review: ['s2', 'chargeback'], held: ['estimate'], outside: ['topup.review.expiry', 'topup.review.estimate', 'topup.eu.line'] };
-const noScripts = html => html.replace(/<script[\s\S]*?<\/script>/g, '');
-const outsideBlock = (html, sentence) => noScripts(html).replace(/<div class="draft"[\s\S]*?<\/div>/g, '').includes(sentence);
+// The text and attribute values of a built page, read from its tokens: a script's body is not in it. With `dropDraft`, the draft block is left out too.
+const shownText = (html, dropDraft = false) => {
+  const tokens = htmlTokens(html);
+  let depth = 0;
+  let out = '';
+  for (const [i, t] of tokens.entries()) {
+    if (t.type === 'raw' && t.name === 'script' && !(tokens[i + 1]?.closing && tokens[i + 1].name === 'script')) throw new Error('a script element has no end');
+    if (dropDraft && t.name === 'div' && (depth || (!t.closing && t.attrs.get('class') === 'draft'))) { depth += t.closing ? -1 : 1; continue; }
+    if (depth) continue;
+    if (t.type === 'text') out += t.text;
+    else if (t.attrs) out += ' ' + [...t.attrs.values()].join(' ') + ' ';
+  }
+  return decodeEntities(out);
+};
+const outsideBlock = (html, sentence) => shownText(html, true).includes(sentence);
 // The mark, the label and the held line are the block's own furniture, not sentences that wait.
 const FURNITURE = ['mark', 'label', 'held'];
 test('every sentence that waits for a legal reading stands under a draft mark, or is marked DRAFT in the source', async () => {
@@ -1614,7 +1556,7 @@ test('every sentence that waits for a legal reading stands under a draft mark, o
   for (const [lang, built, copy] of [['en', page, EN], ['th', builtThai(), TH]]) {
     for (const k of WAITING.first) {
       const sentence = termsOf(lang)[k].replace('[top-up page]', copy['topup.heading']);
-      assert.ok(noScripts(built).includes(sentence), lang + ' ' + k + ' is on the page');
+      assert.ok(shownText(built).includes(sentence), lang + ' ' + k + ' is on the page');
       assert.ok(!outsideBlock(built, sentence), lang + ' ' + k + ' stands outside the block');
       assert.ok(outsideBlock(built + '<p>' + sentence + '</p>', sentence), lang + ' ' + k + ': a planted sentence out of the block is caught');
     }
