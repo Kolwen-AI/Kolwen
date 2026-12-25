@@ -1,4 +1,4 @@
-# This file lists neither Baiduspider nor PetalBot. While the site's edge prepends its managed block above this file, that block still refuses both.
+# This file refuses Baiduspider and PetalBot itself, each in its own group below the managed content, whatever the site's edge puts above this file.
 # Built 2026-11-01 from the Cloudflare-managed robots.txt served on kolwen.com that day.
 # As a condition of accessing this website, you agree to abide by the following
 # content signals:
@@ -123,6 +123,12 @@ User-agent: CitibotSiteCrawler
 Disallow: /
 
 # END Cloudflare Managed Content
+
+User-agent: Baiduspider
+Disallow: /
+
+User-agent: PetalBot
+Disallow: /
 
 User-agent: *
 Allow: /
