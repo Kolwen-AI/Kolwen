@@ -103,6 +103,7 @@ reviews:
         - A value that is empty stands for an element that language's document does not have, and no template slot shows it in that language.
         - A change here comes with the pages re-rendered by node scripts/legal-pages.mjs --write; CI runs it with --check.
         - web-src/pages/topup.html is built into web/top-up.html and web/th/top-up.html only when the environment variable KOLWEN_TOPUP is 1; in every served build it is unset, so no file under web/ is expected for it.
+        In web-src/i18n/en.json and th.json, under subprocessors, the dated account of the published terms of Cloudflare (row1.data) and the explanation why GitHub is not in the list (intro) stand visible on the subprocessors page, while the related passages of PRIVACY.md, under Who else sees your request and Contact, are held for legal review.
     # Restates the comments of web/_headers and surface-check rules 7 and 13.
     - path: "web/_headers"
       instructions: |
@@ -156,11 +157,18 @@ reviews:
         - Nothing is written as settled that the draft marks as counsel's to decide.
         - legal/legal-state.json holds state only: a schema number, the seller type, and per trigger a value that is null or a calendar date. An identifier, a registration number or a revenue figure never enters this repository (legal/README.md). TERMS.md holds the Thai 7-day clause only while that record says a trigger is met (surface-check rule 19).
         - TERMS.md, PRIVACY.md and legal/thai-7day-clause.md are the sources of web/terms.html, web/privacy.html and web/refund.html, so a change here comes with those pages re-rendered by node scripts/legal-pages.mjs --write.
+        The passage Evidence and claims, in PRIVACY.md under When the assistant ships, is held for legal review and does not stand on the public privacy pages built from that file (scripts/lib/legal-render.mjs holds a passage that carries the pending-review marker).
     # Restates the head of CHANGELOG.md and the generator of web/changelog.html.
     - path: "CHANGELOG.md"
       instructions: |
         The format is Keep a Changelog, and the dash in the house style is the unspaced em dash. No product has shipped. Two name reservations were published from this repository, kolwen 0.0.1 on PyPI and kolwen 0.0.2 on npm, and each has a dated entry; everything else sits under Unreleased. web/changelog.html is generated from this file by scripts/legal-pages.mjs. A released entry is never rewritten: a correction is a forward-pointing note in the new entry. The entries under Unreleased are edited in place. Report a rewritten released entry, a figure the code or a tool output contradicts, and a claim that a product has shipped.
+        An entry under Unreleased tells a passage that stands in the draft of PRIVACY.md apart from what the public privacy pages show, with words such as pending legal review or waits for legal review.
     # Restates the head of governance/incident-cards/README.md and section A7 of governance/incident-response.md.
     - path: "governance/{incident-response.md,incident-cards/**}"
       instructions: |
         governance/incident-response.md is the authority for every clock, order of steps and notice. The cards under governance/incident-cards/ are its short forms, one per playbook, each in English and in Thai, and are read against it: a card says nothing the plan does not say, and where the two differ the plan holds. Report a card line the plan contradicts, and a Thai line that says more or less than its English.
+        The contact list for notices, described in section A9 of governance/incident-response.md, has no keeping period of its own in the privacy notice: PRIVACY.md names no such list.
+    # Restates section 4 of docs/TRUST.md and the section Who else sees your request of PRIVACY.md.
+    - path: "docs/TRUST.md"
+      instructions: |
+        In docs/TRUST.md, section 4, Sub-processors, the statement on the terms of Cloudflare effective 2027-01-15 stands with no pending-review marker. The matching passage of PRIVACY.md, under Who else sees your request, carries the marker [pending legal review], which holds that whole passage (scripts/lib/legal-render.mjs).
