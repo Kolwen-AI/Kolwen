@@ -114,7 +114,7 @@ export const tokenName = path => '--kw-' + path.replace(/\./g, '-');
 
 // ── THE READING THEME ────────────────────────────────────────────────────────────────────────────────────────────
 // A page declares its JOB with data-job on <html>: a page whose main content is prose read top to bottom (the legal pages, the changelog, and any later page that does the same job) is
-// `prose` and takes the reading theme; a page of cards, buttons or figures to choose from is `default` and keeps its own. The scope is the job, never a list of files: a new page says
+// `prose` and takes the reading theme; a page of cards, buttons or figures to choose from is `default` and keeps its own on a screen. The scope is the job, never a list of files: a new page says
 // what it is. The theme is a variant of the same colour names the pages already use (--bg, --txt ...), not a second stylesheet: a solid ground (no gradient), light or dark by the
 // visitor's prefers-color-scheme (no manual toggle), the same header, footer, fonts and accent. Dark is the colours the pages already had; light is new, and darker where a colour sits on it
 // (the accent #a65a19, the link colour #8a4510). Each scheme is measured on its own against SC 1.4.3 (4.5:1 for text, 3:1 for large text and, under SC 1.4.11, for the parts of a control and
@@ -150,6 +150,8 @@ export function readingCss() {
   return [
     `  ${prose}{color-scheme:light dark;${cssVars(READING.light)}}`,
     `  @media (prefers-color-scheme:dark){${prose}{${cssVars(READING.dark)}}}`,
+    // On paper every page takes the light colours: a browser leaves the ground out by default, and the text of a page that is always dark would stand nearly white on white.
+    `  @media print{html[data-job]{${cssVars(READING.light)}}}`,
     `  ${prose} body{background:var(--bg)}`,
     `  ${prose} main{font-size:var(${tokenName('font.size.body')});max-width:calc(var(${tokenName('size.measure.reading')}) + 2 * var(${tokenName('space.inset-inline')}))}`,
     `  ${prose} h1{font-size:var(${tokenName('font.size.reading-title')})}`,

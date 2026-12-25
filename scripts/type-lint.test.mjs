@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { sizeProblem, fontSizeProblems, pageTypeProblems, declarationsOf } from './lib/type-lint.mjs';
 import { TOKENS, tokenName, tokensCss, VIEWPORT_META, FLUID_FROM, FLUID_TO, PX_PER_REM } from './lib/layout-tokens.mjs';
 import { htmlPages } from './lib/web-files.mjs';
+import { parseColor, ratio } from './lib/contrast.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'web');
@@ -184,5 +185,29 @@ test('each inline side that holds a left or right safe-area inset has a right-to
     const inline = [...css.replace(RTL, '').matchAll(/([\w-]*inline[\w-]*):([^;{}]*safe-area-inset-(?:left|right)[^;{}]*)/g)];
     assert.ok(inline.length >= 3, `${f}: the two gutters and the skip link are read: ${inline.length}`);
     for (const [, prop, value] of inline) assert.ok(rtl.includes(`${prop}:${swap(value)}`), `${f}: ${prop} has no right-to-left rule that changes the two insets`);
+  }
+});
+
+// ── the built pages under a reader's own settings (paper, letter spacing, a long word): the rules that keep the text readable stand in every page's style block ──
+const SETTINGS_PAGES = htmlPages(WEB).map(p => [p, readFileSync(join(WEB, p), 'utf8')]).map(([p, html]) => [p, html, html.match(/<style>([\s\S]*?)<\/style>/)[1]]);
+// The rules inside every @media print block of a style sheet, as [selector, declarations].
+function printRules(css) {
+  const out = [];
+  for (const m of css.matchAll(/@media print\s*\{/g)) {
+    let depth = 1, i = m.index + m[0].length; const from = i;
+    for (; depth && i < css.length; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
+    for (const r of css.slice(from, i - 1).matchAll(/([^{}]+)\{([^{}]*)\}/g)) out.push([r[1].trim(), r[2]]);
+  }
+  return out;
+}
+
+test('a page that is always dark prints its text dark: a browser leaves the ground out, so each text colour is measured on white paper', () => {
+  const own = css => [...css.matchAll(/(?:^|\n)\s*:root\{(--bg:[^}]*--txt:[^}]*)\}/g)].at(-1)?.[1];
+  const dark = SETTINGS_PAGES.filter(([, html, css]) => /<html[^>]*data-job="default"/.test(html) && own(css));
+  assert.ok(dark.length >= 4, 'home and pricing, in two languages');
+  for (const [page, , css] of dark) {
+    const vars = Object.fromEntries([own(css), ...printRules(css).filter(([s]) => /^html\[data-job(="default")?\]$/.test(s)).map(r => r[1])]
+      .flatMap(d => d.split(';')).map(d => d.split(':').map(x => x.trim())).filter(d => d.length === 2));
+    for (const name of ['--txt', '--txt2', '--quiet', '--accent2']) { const r = ratio(parseColor(vars[name]), parseColor('#ffffff')); assert.ok(r >= 4.5, `${page}: ${name} ${vars[name]} on white paper is ${r.toFixed(2)}:1, under 4.5:1`); }
   }
 });
