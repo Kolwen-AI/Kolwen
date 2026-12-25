@@ -191,3 +191,13 @@ test('a reader who scrolls back to the top with nothing in focus gets the top', 
   const p = page(); p.scroll(1600); p.scroll(0); p.focus(p.link);
   assert.equal(p.opens({ detail: 0, pointerType: '' }), '');
 });
+
+// The browser checks of the switch press its first link only (`querySelector`), so with three languages the second link is never pressed. Here the page script runs with three links and a section above the top.
+test('the page script writes the section a reader is in into every link of the language switch, not only the first', () => {
+  const links = ['/th/pricing', '/xx/pricing', '/yy/pricing'].map(href => ({ href, addEventListener(type, press) { this[type] = press; } }));
+  const h2 = { id: 'compare-title', querySelector: () => null, getBoundingClientRect: () => ({ top: 0 }) };
+  const document = { querySelector: s => (s === 'a.lang-link' ? links[0] : null), querySelectorAll: s => (s === 'a.lang-link' ? links : s === 'main h2[id]' ? [h2] : []), getElementById: () => null };
+  vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} } });
+  for (const link of links) link.click?.({ detail: 1 });
+  assert.deepEqual(links.map(l => l.href), ['/th/pricing#compare-title', '/xx/pricing#compare-title', '/yy/pricing#compare-title']);
+});
