@@ -1,8 +1,9 @@
 name: gate-files-label
 
-# Puts the label `touches checks` on a pull request that changes a file under .github/, .githooks/ or scripts/, so a reviewer sees that a file of the
+# Puts the label `touches checks` on a pull request that changes a file under .github/, .githooks/, scripts/, tools/ or worker/,
+# or brand/*.mjs, package.json, .npmrc, npm/package.json, py/**/*.py, so a reviewer sees that a file of the
 # checks moved. The label TELLS: it stops no merge, and no ruleset requires this job.
-# The event is pull_request, so the job runs the pull request's own copy of the script. Its token can write only where the pull request comes from this
+# The job checks out the base commit, so the script it runs is main's copy; the workflow file is still the pull request's. Its token can write only where the pull request comes from this
 # repository. For a pull request from a fork GitHub gives a read-only token: where there is a label to set, the write is refused, the job ends 1 and says so, and it is never skipped.
 # The checkout leaves no token in .git/config, and no title, branch name or file content of the pull request is put into a script line.
 on:
@@ -32,6 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.base.sha }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
