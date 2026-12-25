@@ -137,3 +137,21 @@ test('the status page states who opens an incident notice as a definition, both 
   assert.doesNotMatch(en, /this repository's/, 'English: no "this repository"');
   assert.doesNotMatch(th, /ของคลังโค้ดนี้/, 'Thai: no "this repository"');
 });
+
+// A path and a measure read from left to right in every language. In a right-to-left page a browser draws "/pricing" as "pricing/" and "40 ms" as "ms 40" unless the text stands in an element of its own with a
+// direction; and that element stands inside the cell, because a direction on the cell itself moves its text to the other side of the column.
+test('the script writes the path and the time taken of a checked page as left-to-right text, inside a cell that keeps the direction of the page', async () => {
+  const make = tag => ({ tag, kids: [], attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.kids.push(c); return c; } });
+  const list = { ...make('ul'), closest: () => ({ querySelector: () => ({ textContent: 'label' }) }) };
+  const lines = [{ hidden: true, getAttribute: () => 'ok' }];
+  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="probes"]' ? [list] : []), createElement: make, getElementById: () => null };
+  vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} }, fetch: answers({ checked: '2026-01-01T00:00:00Z', probes: [{ path: '/pricing', status: 200, ms: 40, ok: true }] }), AbortController, setTimeout() {} });
+  await new Promise(r => setImmediate(r));
+  assert.equal(list.kids.length, 1, 'one row');
+  for (const text of ['/pricing', '40 ms']) {
+    const cell = list.kids[0].kids.find(c => c.textContent === text || c.kids.some(k => k.textContent === text));
+    assert.ok(cell, 'the row shows ' + text);
+    assert.equal(cell.dir, undefined, text + ': the cell keeps the direction of the page');
+    assert.equal(cell.kids.find(k => k.textContent === text)?.dir, 'ltr', text + ' stands in an element of its own that reads from left to right');
+  }
+});

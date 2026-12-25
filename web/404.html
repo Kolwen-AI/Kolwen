@@ -233,15 +233,23 @@ img{max-width:100%;height:auto}
     return { ok: lang.querySelector('[data-mark="ok"]').textContent, fail: lang.querySelector('[data-mark="fail"]').textContent };
   }
 
+  // A path and a measure read from left to right in every language; the direction stands inside the cell, so the cell keeps the side of the page.
+  function ltr(cell, text) {
+    var b = document.createElement('bdi');
+    b.dir = 'ltr';
+    b.textContent = text;
+    cell.appendChild(b);
+  }
+
   function probeRow(p, labels) {
     var li = document.createElement('li');
     var path = document.createElement('span');
     path.className = 'path';
-    path.textContent = p.path;
+    ltr(path, p.path);
     var code = document.createElement('span');
     code.textContent = p.status ? String(p.status) : '-';
     var ms = document.createElement('span');
-    ms.textContent = p.ms + ' ms';
+    ltr(ms, p.ms + ' ms');
     var mark = document.createElement('span');
     mark.textContent = p.ok ? labels.ok : labels.fail;
     li.appendChild(path);
