@@ -147,8 +147,10 @@ function wallProblems(pages, ownPolicy, rules) {
     }
     const address = '/' + p.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
     const csp = resolveHeaders(rules, address).get('content-security-policy') || '';
-    const src = csp.split(';').map(d => d.trim()).find(d => d.startsWith('script-src ')) || '';
-    if (!src || src.split(/\s+/).slice(1).some(v => !/^'.*'$/.test(v))) out.push(`${p}: THE WALL, its served script-src must exist and name no host`);
+    // script-src-elem, where a policy has one, is what rules the script elements
+    const scripts = csp.split(';').map(d => d.trim().toLowerCase().split(/\s+/)).filter(d => d[0] === 'script-src' || d[0] === 'script-src-elem');
+    const bad = v => !/^'.*'$/.test(v) || v === "'unsafe-inline'" || v === "'strict-dynamic'";
+    if (!scripts.some(d => d[0] === 'script-src') || scripts.some(d => d.slice(1).some(bad))) out.push(`${p}: THE WALL, its served script-src must exist and name no host`);
   }
   return out;
 }
@@ -160,4 +162,8 @@ test('the wall: every page under web/ is read-only or has a policy that names no
   const planted = parseHeadersFile("/pay\n  Content-Security-Policy: script-src 'self' https://static.cloudflareinsights.com\n");
   assert.match(wallProblems(['pay.html'], ['pay.html'], planted).join(), /name no host/);
   assert.deepEqual(wallProblems(['pay.html'], ['pay.html'], parseHeadersFile("/pay\n  Content-Security-Policy: script-src 'self'\n")), []);
+  for (const policy of ["script-src 'self'; script-src-elem 'self' https://evil.example", "script-src 'self' 'unsafe-inline'", "script-src 'self' 'strict-dynamic'",
+    "script-src 'self'; script-src-elem 'unsafe-inline'", "script-src 'self'; script-src-elem 'strict-dynamic'"]) {
+    assert.match(wallProblems(['pay.html'], ['pay.html'], parseHeadersFile("/pay\n  Content-Security-Policy: " + policy + "\n")).join(), /THE WALL/, policy);
+  }
 });

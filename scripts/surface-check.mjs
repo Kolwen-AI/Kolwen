@@ -940,7 +940,7 @@ const WEB_PAGES = tracked.filter(f => f.startsWith('web/') && f.endsWith('.html'
 // of copies (a pinned passage pasted into a new entry) the pin exempts none of them and a finding names the count, so a copy cannot ride on a pin.
 // STATED LIMITS: a pin compares text, not meaning. Editing a pinned passage changes its fingerprint and fires both a new hit and a stale pin, so a person
 // re-confirms the pin; and it holds only the rendered page, not CHANGELOG.md itself (where the same words are history).
-// The list also holds a second kind: a passage that names another provider's plan, which is no claim about a plan of Kolwen's.
+// The list also holds a second kind: a passage that names another provider's plan, which is no claim about a plan of Kolwen's. Its cell on the subprocessors page carries class "t" so that a pin can read it.
 // A pin excuses a passage's WORDS only: a claim inside a tag, an attribute of the passage's own opener or of a nested tag, is reported.
 const HISTORY_PINS = [
   { file: 'web/changelog.html', fp: '518613b551644633', start: "The home page footer no longer says \"no trackers ...\"", count: 1, reason: 'a record of a withdrawn claim' },

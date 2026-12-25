@@ -255,9 +255,8 @@ seventeen addresses in both languages). For whom it is added is a setting that t
 dashboard and nobody else changes; on 25 December 2026 it was "Enable, excluding visitor data in the EU (EEA, GB, CH)".
 No read was made from an address in those places, so this repository does not show what a visitor there gets.
 
-**The wall:** no page on which a person pays, signs in or talks with the assistant ever carries the counter or any third
-party's script. Such a page gets a policy of its own whose `script-src` names no other host, and the live page is read for
-the script before it opens.
+**The wall:** no page on which a person pays, signs in or talks with the assistant ever runs the counter or any third
+party's script. Such a page gets a policy of its own whose `script-src` names no other host, and the live page is read in a browser to see that it does not load before it opens.
 
 ### Redirects: `web/_redirects`
 
@@ -277,7 +276,7 @@ lawyer is the parts a page holds, on any of three routes: a counsel-pending mark
 quote it sits in), an unset placeholder such as `[N days]`, or an entry on the tracked hold list
 `scripts/lib/legal-holds.json`. The page shows each held part as a marked pending
 line (class `pending`), never as settled text, and `scripts/legal-pages.mjs` never prints a held passage's own words.
-A marked draft that the site does show is the one exception, one passage today: "Your rights" of the privacy page, listed
+A marked draft that the site does show is the one exception: of the privacy page's passages, one today, "Your rights", listed
 as a draft in `LANGUAGE_PAIRS` (`scripts/lib/legal-page-text.mjs`) and shown in full under its mark. On the privacy page
 these parts still wait: the passages on GitHub, the controller's line and the older held parts. The passages on
 Cloudflare's Network Data no longer do: a dated, plain report of a provider's own published terms is not a part that

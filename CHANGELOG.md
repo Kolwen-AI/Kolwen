@@ -472,7 +472,7 @@ the pointer to it.
   exceptions, pinned by origin or path, because neither can carry a fixed hash: Google Fonts (its
   stylesheet varies by browser) and the Cloudflare Web Analytics beacon, admitted in `script-src`
   by the path prefix `https://static.cloudflareinsights.com/beacon.min.js/` (Cloudflare does not
-  support version-pinning it, so it carries no integrity hash). `Cross-Origin-Embedder-Policy` is
+  support version-pinning it. This policy pins no hash for the beacon). `Cross-Origin-Embedder-Policy` is
   not set, and `_headers` says why. On kolwen.com the edge appends an inline bot-detection script to the page; it has
   per-request contents, so this policy blocks it. Strict-Transport-Security and
   `X-Content-Type-Options` stay at the Cloudflare zone, and `_headers` says so.

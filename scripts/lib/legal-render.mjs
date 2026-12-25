@@ -173,7 +173,8 @@ export function renderSource(file, md, lang, opts) {
     if (block === draftBlock) return;
     flush();
     if (draftBlock !== null) out.push('</div>');
-    if (block !== null) out.push('<div class="draft">');
+    // the box is named, so that a reader who cannot see its look is told where the draft starts and ends
+    if (block !== null) out.push(`<div class="draft" role="group" aria-label="${lang === 'th' ? 'ฉบับร่าง รอที่ปรึกษากฎหมายตรวจสอบ' : 'Draft, waiting for legal review'}">`);
     draftBlock = block;
   };
   for (const it of c.items) {
@@ -763,6 +764,9 @@ export function renderPages(inputs) {
     [SOURCES.clause]: classify(SOURCES.clause, clauseText, opts),
   };
   problems.push(...holdProblems(holds.holds, perFile));
+  // A Thai twin that no passage of any source starts with would never be shown, and nothing else would say so.
+  const anchors = new Set([terms, privacy, clauseText, changelog].flatMap(md => splitSource(md || '').filter(i => i.kind === 'passage').map(i => anchorOf(i.text))));
+  for (const t of TEXT_TWINS) if (!anchors.has(t.anchor)) problems.push(`a Thai twin matches no passage of any source: ${t.anchor}`);
   for (const c of Object.values(perFile)) problems.push(...c.problems);
   for (const p of PENDING_LINES) if (!(perFile[p.file] && perFile[p.file].items.some(i => i.kind === 'passage' && i.held && i.anchor === p.anchor))) problems.push(`the specific pending line for "${p.anchor}" matches no held passage of ${p.file}`);
 

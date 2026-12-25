@@ -72,7 +72,7 @@ export const THAI_OWED = {
 // The Thai twin is read by the same inline reader as the source, so it may carry a Markdown link to an https address, bold, italic and code; all else in it is escaped.
 export const TEXT_TWINS = [
   {
-    anchor: "`privacy@kolwen.com` reaches the maintainer. Automated tools, including",
+    anchor: "`privacy@kolwen.com` reaches the maintainer. Automated tools, including tools",
     en: "privacy@kolwen.com reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person.",
     th: "`privacy@kolwen.com` ส่งถึงผู้ดูแล อีเมลที่ส่งมาที่นั่นมีเครื่องมืออัตโนมัติอ่าน รวมถึงเครื่องมือของ Anthropic และผู้ดูแลเปิดดูแบบผ่าน ๆ จึงไม่ใช่ทุกข้อความที่มีคนอ่านทั้งฉบับ"
   },

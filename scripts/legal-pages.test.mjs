@@ -203,12 +203,20 @@ test('a language pair stands each on its own page, a draft pair in full under it
   assert.deepEqual(classify('PRIVACY.md', md, { pairs }).problems, []);
   assert.deepEqual(classify('PRIVACY.md', md, { pairs }).stats, { passages: 6, text: 2, held: 0, draft: 4 });
   const en = renderSource('PRIVACY.md', md, 'en', { pairs }).html, th = renderSource('PRIVACY.md', md, 'th', { pairs }).html;
-  assert.ok(en.includes('<div class="draft">') && en.includes('[pending legal review] You may ask') && en.includes('first right') && !en.includes('ข้อแรก') && !en.includes('Thai net'), en);
-  assert.ok(th.includes('<div class="draft">') && th.includes('[รอที่ปรึกษากฎหมาย]') && th.includes('ข้อแรก') && th.includes('Thai net') && !th.includes('first right') && !th.includes('A net paragraph'), th);
+  assert.ok(en.includes('<div class="draft" role="group"') && en.includes('[pending legal review] You may ask') && en.includes('first right') && !en.includes('ข้อแรก') && !en.includes('Thai net'), en);
+  assert.ok(th.includes('<div class="draft" role="group"') && th.includes('[รอที่ปรึกษากฎหมาย]') && th.includes('ข้อแรก') && th.includes('Thai net') && !th.includes('first right') && !th.includes('A net paragraph'), th);
   const refused = p => classify('PRIVACY.md', md, { pairs: [p] }).problems.join(' ');
   assert.match(refused({ file: 'PRIVACY.md', en: 'no such passage', th: 'Thai net one two three four five six.' }), /matches no passage/);
   assert.match(refused({ file: 'PRIVACY.md', draft: true, en: 'A net paragraph one two three four five.', th: '[รอที่ปรึกษากฎหมาย] **สิทธิ**' }), /carries no pending mark/);
   assert.match(refused({ file: 'PRIVACY.md', en: '[pending legal review] You may ask one two', th: 'Thai net one two three four five six.' }), /no draft carries a pending mark/);
+});
+
+test('a Thai twin that matches no passage of any source is a render problem', () => {
+  TEXT_TWINS.push({ anchor: 'no passage starts with these words at all ever', en: 'x', th: 'y' });
+  try {
+    assert.match(renderPages(inputs()).problems.join('\n'), /Thai twin matches no passage of any source: no passage starts/);
+  } finally { TEXT_TWINS.pop(); }
+  assert.doesNotMatch(renderPages(inputs()).problems.join('\n'), /Thai twin matches no passage/);
 });
 
 test('a held passage never shows its own text', () => {

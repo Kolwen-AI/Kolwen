@@ -112,7 +112,7 @@
 #    No `connect-src` is added: with automatic injection the beacon posts to this same origin's
 #    /cdn-cgi/rum, which `default-src 'self'` already covers (Cloudflare Web Analytics FAQ, "What do I need
 #    to add to my Content Security Policy": for automatic injection "ensure your connect-src includes 'self'").
-#    The beacon carries no Subresource Integrity, a named exception to the W3C Subresource Integrity practice for third-party scripts: the FAQ
+#    This policy pins no hash for the beacon, a named exception to the W3C Subresource Integrity practice for third-party scripts: the FAQ
 #    ("How can I enforce Subresource Integrity (SRI) with the JS beacon?") says Cloudflare does not support
 #    version-pinning the beacon, so this policy names no hash: the tag the edge adds carries one, but its version moves without this repository.
 #  - style-src: every inline <style> block of the pages, and the <style> of every SVG image under web/ (the SVG is a document this policy governs; surface-check rule 13 recomputes them and reports how many it hashed) is admitted by hash too, so there
