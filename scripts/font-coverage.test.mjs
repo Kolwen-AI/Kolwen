@@ -764,6 +764,7 @@ test('the one allowed rule, :lang(th) keeping calt, passes; any other feature, s
 test('a quoted text opens no comment, and a quote or a slash may stand before a style attribute', () => {
   assert.ok(asksForLayoutFeature("<style>a{b:'}/*'}p{font-variant:small-caps}/* */</style>"), 'a comment opener inside a quoted text');
   assert.ok(asksForLayoutFeature('<style>a{b:url(x/*y)}p{font-variant:small-caps}/* */</style>'), 'a comment opener inside a bare url');
+  assert.ok(asksForLayoutFeature('<style>a{b:url(x\\)/*)}p{font-variant:small-caps}/* */</style>'), 'an escaped closing bracket in a bare url');
   assert.ok(asksForLayoutFeature('<p class="a"style="font-variant:small-caps">x</p>'), 'a quote before style');
   assert.ok(asksForLayoutFeature('<p/style="font-variant:small-caps">x</p>'), 'a slash before style');
   assert.ok(!asksForLayoutFeature('<style>/* p{font-variant:small-caps} */</style>'), 'a real comment');

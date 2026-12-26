@@ -77,7 +77,7 @@ export const hasThaiFeatureRule = html => styleBlocks(html).some(css => withoutT
 // rule above, once in a block, is the exception. Comments are dropped and CSS escapes read before the names are looked for, in any letter case.
 const escaped = (m, hex, c) => (hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff)) : c);
 // A comment opener inside a quoted text, a bare url or after a backslash opens no comment. The names are looked for with and without the escapes read.
-const COMMENT = /(\\[\s\S]|url\([^"')]*\)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?)|\/\*[\s\S]*?(?:\*\/|$)/gi;
+const COMMENT = /(\\[\s\S]|url\((?:\\[\s\S]|[^"')\\])*\)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?)|\/\*[\s\S]*?(?:\*\/|$)/gi;
 const FEATURE = /font-feature-settings|font-variant|font-variation-settings|font-language-override/i;
 const namesFeature = css => {
   const code = css.replace(COMMENT, (m, kept) => kept ?? '');
