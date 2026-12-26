@@ -286,3 +286,12 @@ test('wrangler.jsonc sends no request and no log line to a place PRIVACY.md does
     assert.deepEqual([seen?.logs?.invocation_logs, seen?.logs?.destinations, seen?.traces?.destinations], [false, undefined, undefined], `${where}: invocation_logs, logs.destinations, traces.destinations`);
   }
 });
+
+test('a failure thrown as a bare text, with no class name, is logged as "error" at the read, the send and the write', async () => {
+  const no = async () => { throw undefined; };
+  const { errors } = await captureBoth(() => monitor(
+    { ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: { send: no }, STATUS: { get: no, put: no } },
+    { fetchImpl: stubFetch({ '/': new Response('x', { status: 503 }) }) },
+  ));
+  assert.deepEqual(errors, ['state read failed: error', 'alert send failed: error', 'state write failed: error']);
+});

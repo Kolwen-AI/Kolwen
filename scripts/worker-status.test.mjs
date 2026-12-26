@@ -342,3 +342,30 @@ test('what a visitor sends is in no log line, no answer and no header, no reques
   }
   assert.deepEqual(answers.filter(a => /"set-cookie"/.test(a)), [], 'an answer sets a cookie');
 });
+
+test('the first run of an empty store, with every check passing, stores notified "ok"', async () => {
+  const store = kv();
+  await monitor({ STATUS: store }, { fetchImpl: fetchWith() });
+  assert.deepEqual([...store.m.values()].map(v => JSON.parse(v).notified), ['ok']);
+});
+
+test('/subscribe reads a body whose declared length is exactly 4096 bytes', async () => {
+  const store = kv(), body = 'email=a%40b.example&pad='.padEnd(4096, 'x');
+  const request = new Request('https://kolwen.com/subscribe', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'content-length': '4096' }, body });
+  assert.equal((await handleSubscription(request, { SUBSCRIBE: 'on', SUBSCRIBERS: store })).status, 200);
+  assert.equal(store.m.size, 1);
+});
+
+test('a POST to /subscribe with no body at all is answered 400, and does not throw', async () => {
+  const store = kv();
+  const answer = await handleSubscription(new Request('https://kolwen.com/subscribe', { method: 'POST' }), { SUBSCRIBE: 'on', SUBSCRIBERS: store });
+  assert.equal(answer.status, 400);
+  assert.equal(store.m.size, 0);
+});
+
+test('only /subscribe subscribes: a form sent to /status.json goes to the assets and stores nothing', async () => {
+  const store = kv(), body = new URLSearchParams({ email: 'a@b.example' });
+  const env = { SUBSCRIBE: 'on', SUBSCRIBERS: store, ASSETS: { fetch: async () => new Response('asset', { status: 405 }) } };
+  const answer = await worker.fetch(new Request('https://kolwen.com/status.json', { method: 'POST', body }), env);
+  assert.deepEqual([answer.status, await answer.text(), store.m.size], [405, 'asset', 0]);
+});
