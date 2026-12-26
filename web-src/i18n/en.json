@@ -264,6 +264,7 @@
     "item": {
       "terms": "{#terms}Terms{/terms}: the licence to use Kolwen and Kolwen's own policies.",
       "privacy": "{#privacy}Privacy{/privacy}: what kolwen.com does with data today, and which parts change when the assistant ships.",
+      "subprocessors": "{#subprocessors}Subprocessors{/subprocessors}: the providers that handle personal data in Kolwen's service, website and mailboxes, what each one does and where.",
       "refund": "{#refund}Refunds{/refund}: what can be refunded, and how to ask.",
       "accessibility": "{#accessibility}Accessibility{/accessibility}: how the site is built and checked, and how to report a problem."
     }

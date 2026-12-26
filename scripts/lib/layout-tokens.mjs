@@ -145,6 +145,11 @@ export const READING_PAIRS = [
 ];
 
 const cssVars = p => `--bg:${p.bg};--bg2:${p.bg2};--card:${p.card};--line:${p.line};--txt:${p.txt};--txt2:${p.txt2};--quiet:${p.quiet};--accent:${p.accent};--accent2:${p.accent2};${tokenName('color.switch-border')}:${p.switchBorder}`;
+// Left out on paper: what works only on a screen (the controls and the navigation) and the home page's dark band. No price, term, notice or waiting box is in them.
+export const PRINT_HIDDEN = ['.skip', '.lswitch', '.bperiod', '.pcard button:disabled', '.site-header nav > a:not(.hmark)', '.site-footer .fgroups', 'img.band[src="/band-home.svg"]'];
+// An outside link of the main text prints its address after it; an address under this one is inside the site.
+export const PRINT_ADDRESS_OWN = 'https://kolwen.com/';
+const printCss = () => `  @media print{html[data-job] :is(${PRINT_HIDDEN.join(',')}){display:none}main .ch,main .ch a{display:block}main .ch a + a{margin-top:12px}main a:is([href^="http://"],[href^="https://"]):not([href^="${PRINT_ADDRESS_OWN}"])::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}}`;
 export function readingCss() {
   const prose = 'html[data-job="prose"]';
   return [
@@ -154,6 +159,7 @@ export function readingCss() {
     `  @media print{html[data-job]{${cssVars(READING.light)};--ink:${READING.light.txt};--dim:${READING.light.quiet};--amber:${READING.light.accent}}}`,
     // On paper the columns are blocks: some browsers cut or cover a line where a sheet ends inside a flex or grid box. The margins stand in for the gaps those boxes had.
     '  @media print{html :is(body,main,.legal,.legal ul,.legal ol,.draft,.card,.card ul,.pcard,.pcard ul,.row,.site-footer .fwrap){display:block}main > :where(* + *),html :is(.legal,.draft,.card,.pcard,.fwrap) > :where(* + *),html li + li{margin-top:12px}}',
+    printCss(),
     `  ${prose} body{background:var(--bg)}`,
     `  ${prose} main{font-size:var(${tokenName('font.size.body')});max-width:calc(var(${tokenName('size.measure.reading')}) + 2 * var(${tokenName('space.inset-inline')}))}`,
     `  ${prose} h1{font-size:var(${tokenName('font.size.reading-title')})}`,
@@ -177,7 +183,11 @@ const rtlCss = () => [
   `  [dir="rtl"]{${RTL_GUTTERS.map(path => `${tokenName(path)}:${otherSide(TOKENS[path])}`).join(';')}}`,
   `  [dir="rtl"] .skip{inset-inline-start:max(var(${tokenName('space.inset-inline')}), env(safe-area-inset-right, 0px))}`,
 ];
+// The one layout feature the site asks for. `calt` is on by default; asking keeps a browser from switching it off under letter spacing, which sinks a Thai tone
+// mark into the vowel below it (WebKitGTK does; Chromium loses the feature under spacing too, and marks on tall letters then touch). A later feature for Thai text goes into this same rule, because the property replaces its whole list.
+export const THAI_FEATURE_RULE = ':lang(th){font-feature-settings:"calt" 1}';
+const THAI_FEATURE_CSS = '  ' + THAI_FEATURE_RULE;
 // The block as a page carries it: one :root rule, one declaration per line, the rules of a right-to-left page, then the reading theme's rules (they apply only under data-job="prose").
 export function tokensCss() {
-  return ['  :root{', ...Object.entries(TOKENS).map(([path, value]) => `    ${tokenName(path)}:${value};`), '  }', ...rtlCss(), readingCss()].join('\n');
+  return ['  :root{', ...Object.entries(TOKENS).map(([path, value]) => `    ${tokenName(path)}:${value};`), '  }', ...rtlCss(), readingCss(), THAI_FEATURE_CSS].join('\n');
 }

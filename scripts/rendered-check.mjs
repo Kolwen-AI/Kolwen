@@ -260,7 +260,7 @@ function measureLines(rootSelector, locale) {
   // the column is the text column: the box less its own inline padding (the 33em column is the max-width of the content, the inset sits outside it)
   const colCs = getComputedStyle(root);
   const col = root.getBoundingClientRect().width - parseFloat(colCs.paddingLeft) - parseFloat(colCs.paddingRight);
-  const fontPx = parseFloat(getComputedStyle(root.querySelector('.legal p, .legal li') || root.querySelector('p, li')).fontSize); // the BODY text (a subtitle or a note before it is not the body)
+  const fontPx = parseFloat(getComputedStyle(root.querySelector('.legal p, .legal li') || root.querySelector('p, li') || root).fontSize); // the BODY text (a subtitle or a note before it is not the body)
   return { lines: lines.length, max: lines.reduce((m, l) => Math.max(m, l.chars), 0), average: full.length ? full.reduce((s, l) => s + l.chars, 0) / full.length : null, columnPx: col, fontPx, columnEm: col / fontPx };
 }
 

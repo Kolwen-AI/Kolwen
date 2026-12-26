@@ -39,6 +39,7 @@ export const MARKUP = {
   refund: ['<a href="/refund">', '</a>'],
   terms: ['<a href="/terms">', '</a>'],
   privacy: ['<a href="/privacy">', '</a>'],
+  subprocessors: ['<a href="/subprocessors">', '</a>'],
   accessibility: ['<a href="/accessibility">', '</a>'],
   notices: ['<a href="https://github.com/Kolwen-AI/Kolwen/issues?q=is%3Aissue%20in%3Atitle%20SEV">', '</a>'],
 };

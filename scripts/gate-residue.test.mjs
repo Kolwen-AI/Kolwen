@@ -377,3 +377,8 @@ test('the languages of the site are English and each folder of web/ that holds a
   assert.throws(() => needWords({ 'a rule': { en: /x/, th: /y/ } }, ['en', 'th', 'ar']), /the language "ar" \(web\/ar\/\) has no words in the rule \[a rule\]/);
   assert.deepEqual(wordProblems({ r: ['en', 'th'] }), [], 'by default the languages are those of this tree');
 });
+
+test('the line on a rule without words says where the words stand', async () => {
+  const { wordProblems } = await import(pathToFileURL(join(ROOT, 'scripts/lib/language-words.mjs')).href);
+  assert.match(wordProblems({ 'a rule': ['en', 'th'] }, ['en', 'th', 'qtz'])[0], /stands in scripts\/, beside the text "a rule"/);
+});

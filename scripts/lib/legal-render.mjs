@@ -308,12 +308,12 @@ export const REGISTRATION = null;
 export const LANGS = ['en', 'th'];
 // The switch is a plain link now: no live button is written, so rule 17 allows none.
 export const SWITCH_BUTTONS = [];
-export const urlOf = (path, lang) => (lang === 'th' ? (path === '/' ? '/th/' : '/th' + path) : path);
+export const urlOf = (path, lang) => (lang === 'en' ? path : '/' + lang + path);
 // The site's own page addresses. A Thai page writes these under /th/ (its links to each other and to the header and footer); no other address is rewritten.
 export const PAGE_PATHS = ['/', '/pricing', '/changelog', '/terms', '/privacy', '/refund', '/accessibility', '/legal', '/subprocessors', '/status'];
 const localHref = (u, lang) => (PAGE_PATHS.includes(u) ? urlOf(u, lang) : u);
 // The file of a page in one language: web/terms.html is English, web/th/terms.html is Thai.
-export const fileOf = (file, lang) => (lang === 'th' ? file.replace(/^web\//, 'web/th/') : file);
+export const fileOf = (file, lang) => (lang === 'en' ? file : file.replace(/^web\//, `web/${lang}/`));
 // A whole page's links to its own site pages, in the Thai file. Only an exact href to one of PAGE_PATHS moves.
 // The language switch's own link is left alone: it names the OTHER language's address, which the shared block already holds (its render is the page's context).
 export const localizeLinks = (html, lang) => (lang === 'en' ? html : html.replace(/<a\b[^>]*>/g, tag => (tag.includes('class="lang-link"') ? tag : tag.replace(/href="(\/[^"]*)"/g, (m, p) => (PAGE_PATHS.includes(p) ? `href="${urlOf(p, 'th')}"` : m)))));

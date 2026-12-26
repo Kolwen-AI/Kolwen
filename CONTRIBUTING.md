@@ -22,7 +22,7 @@ for a product that has not shipped yet.
    not the PR.
 2. Make the change and keep the gates green (below).
 3. Say in the PR how you verified it. "It looks right" is not a verification; the command you ran
-   is.
+   is. Say too whether an outside review was made.
 4. A change to a workflow, or to a script, a tool or a settings file that a check runs, is read in
    review before its green checks are relied on. The one exception is the automatic update of Wrangler
    that `governance/change-management.md` describes.
@@ -43,7 +43,7 @@ node scripts/rendered-check.mjs     # every page in a real headless browser: 320
 node --test scripts/rendered-check.test.mjs   # that check's own tests, each defect planted in a copy of web/
 node scripts/surface-check.mjs      # the room's own laws: claims, leakage, orthography, contrast, the tracker claim, production noindex
 node scripts/secret-gate.mjs        # the house secret scan over the staged tree, what a commit records (the hooks also scan what a commit or push adds)
-node --test scripts/secret-scan.test.mjs scripts/secret-gate.test.mjs scripts/legal-state.test.mjs   # the scanner's, the gate's and the legal-state switch's own tests
+node --test scripts/secret-scan*.test.mjs scripts/secret-gate*.test.mjs scripts/legal-state.test.mjs   # the scanner's, the gate's and the legal-state switch's own tests
 node scripts/legal-state.mjs        # check TERMS.md against legal/legal-state.json; --write renders it, and is the only way to flip the Thai 7-day clause
 node brand/make-brand.mjs           # regenerate every brand asset; must leave git clean
 node scripts/post-deploy-check.mjs  # compare the live site to what is committed (needs network); --origin <url> checks one host
@@ -121,6 +121,8 @@ CHANGELOG entry, annotated tag, GitHub Release for stable tags only. A first pub
 
 The series pattern allows a pre-release as a first version; Kolwen's packages do not use it. Kolwen now publishes no pre-release of a package, to PyPI or to npm: a package gets a version when it is ready to stand. One tag of that shape stands from before, `py-v0.0.1.dev1` of 5 September 2026. The npm workflow refuses a tag with a suffix; the PyPI workflow would send one to TestPyPI, and Kolwen no longer pushes one.
 
+**A run of either publish workflow on a commit that holds the stop step ends red before anything is built, uploaded or published.** A tag on an older commit runs that commit's own workflow file, with the checks that file has; the approval of the environment stands in the way of every one. What follows says how they work once the change that finishes the open release checks takes the stop step out.
+
 **A `py-v*` tag publishes to PyPI, so a tag here is an outward act—and the workflow enforces
 that it was an intentional one.** Only a SIGNED, ANNOTATED tag passes: a lightweight tag has no
 tag object and nothing to attribute, an unsigned one proves nothing, and a signature that does not
@@ -137,7 +139,7 @@ checks out the tree:
 For a clean `py-vX.Y.Z` tag the version in the tag must also be the version `py/pyproject.toml` declares and the
 `__version__` line of `py/src/kolwen/__init__.py`.
 
-The publish job runs in the GitHub environment `pypi`. That environment's deployment rule allows only tags matching `py-v*`, with no branch, so a run started from `main` or from any other branch cannot reach it; the maintainer approves each run, and administrators cannot bypass the rules (read on GitHub, 24 December 2026).
+The publish job runs in the GitHub environment `pypi`. It is the second of two jobs: the first builds with read access only, and the approval is asked after it. That environment's deployment rule allows only tags matching `py-v*`, with no branch, so a run started from `main` or from any other branch cannot reach it; the maintainer approves each run, and administrators cannot bypass the rules (read on GitHub, 24 December 2026).
 
 **A `npm-v*` tag publishes `kolwen` to npm, so a tag here is an outward act too.** The release route is the
 tag: a signed, annotated tag publishes through `.github/workflows/publish-npm.yml`, which uses Trusted
@@ -152,7 +154,7 @@ git tag -s npm-vX.Y.Z -m "npm-vX.Y.Z"
 git push origin npm-vX.Y.Z
 ```
 
-Then approve the run in the `npm` environment, set up as described below. The workflow checks
+The workflow builds first, in a job that can only read the repository. Then approve the run in the `npm` environment, set up as described below: the approval is asked after the build, before the job that publishes. For both packages the built files are kept for one day: an approval given later than that fails, and all jobs have to be run again. The workflow checks
 the tag before it builds anything, and refuses at the first failure:
 
 - the tag name is exactly `npm-vX.Y.Z`, digits only, with no suffix;
@@ -189,7 +191,7 @@ queued, never cancelled: a publish killed midway cannot be retried at the same v
 
 ```sh
 cd npm
-npm publish --registry=https://registry.npmjs.org/ --provenance=false
+npm publish --ignore-scripts --registry=https://registry.npmjs.org/ --provenance=false
 ```
 
 The `--registry` flag names the public registry for this command. npm's config page gives the `registry`

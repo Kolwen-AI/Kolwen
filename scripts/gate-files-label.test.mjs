@@ -106,7 +106,7 @@ test('the workflow: pull_request and no wider event, two permissions, pinned act
 });
 
 test('a file the checks run outside the three folders counts, one of each kind', async () => {
-  for (const name of ['tools/x.ps1', 'worker/index.mjs', 'brand/make-brand.mjs', 'package.json', '.npmrc', 'npm/package.json', 'py/src/kolwen/__init__.py']) {
+  for (const name of ['tools/x.ps1', 'worker/index.mjs', 'brand/make-brand.mjs', 'package.json', '.npmrc', 'npm/package.json', 'py/src/kolwen/__init__.py', 'package-lock.json', 'py/requirements-build.txt', 'py/pyproject.toml', 'npm/.npmrc']) {
     const r = await labelRun({ pages: [[file(name)]] });
     assert.deepEqual([r.code, r.writes.length], [0, 1], name + ': ' + r.log);
   }

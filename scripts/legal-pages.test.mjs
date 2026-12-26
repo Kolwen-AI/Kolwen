@@ -10,7 +10,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reEscape } from './lib/re-escape.mjs';
 import { READING } from './lib/layout-tokens.mjs';
-import { sectionIds, sectionIdsFor, headingText } from './lib/legal-render.mjs';
+import { sectionIds, sectionIdsFor, headingText, fileOf, urlOf } from './lib/legal-render.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 import { parseHeadersFile, resolveHeaders } from './lib/headers-file.mjs';
 import { needWords } from './lib/language-words.mjs';
@@ -1616,6 +1616,11 @@ test('no built page other than the six legal pages carries data-page-versions', 
   assert.deepEqual(carriers.sort(), [...legal].sort());
 });
 
+test('a language the site does not have yet gets its own file and address, never those of the English page', () => {
+  assert.equal(fileOf('web/terms.html', 'qtz'), 'web/qtz/terms.html');
+  assert.deepEqual(['/', '/terms'].map(p => urlOf(p, 'qtz')), ['/qtz/', '/qtz/terms']);
+});
+
 // ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
 test('every language of the site has its words in the rules of this file', () => {
   needWords({
@@ -1644,4 +1649,16 @@ test('every language of the site has its words in the rules of this file', () =>
 test('no sentence of the Terms points to a neighbouring bullet by its place', () => {
   const byPlace = /\b(?:next|previous|preceding|following)\s+(?:bullet|paragraph|clause)\b|\b(?:bullets?|paragraphs?|clauses?)\s+(?:above|below)\b|(?:ข้อ|ย่อหน้า)(?:ถัดไป|ก่อนหน้า|ข้างต้น|ด้านล่าง|ด้านบน)/g;
   assert.equal(read('TERMS.md').match(byPlace), null);
+});
+
+// The list on /legal against the footer's "Legal" group of the same page: the footer is written from one list in scripts/lib/legal-render.mjs, so no third one is kept here.
+test('the list on /legal names the legal pages the footer links, in both languages, and each is a page the site ships', () => {
+  for (const prefix of ['', '/th']) {
+    const html = readFileSync(join(ROOT, `web${prefix}/legal.html`), 'utf8');
+    const hrefs = s => [...s.matchAll(/<a href="(\/[^"]*)"/g)].map(m => m[1]);
+    const listed = hrefs(html.slice(html.indexOf('<main'), html.indexOf('</main>')));
+    const footer = [...html.matchAll(/<div class="fgroup">.*?<\/div>/g)].map(m => hrefs(m[0])).find(g => g.includes(`${prefix}/terms`)) ?? [];
+    assert.deepEqual(listed, footer, `web${prefix}/legal.html`);
+    for (const href of listed) assert.ok(existsSync(join(ROOT, `web${href}.html`)), href + ' is listed and not shipped');
+  }
 });

@@ -251,7 +251,7 @@ Until the provider's checkout is wired, the function is a stub. It sends nothing
 
 ### 4.4 The quote
 
-`POST /top-up/quote`, on the same origin. It is a POST so that the place does not stand in an address or a log of addresses. The route does not exist yet, so it answers 404 and the page says it could not work out the total.
+`POST /top-up/quote`, on the same origin. It is a POST so that the place does not stand in an address or a log of addresses. The route does not exist yet, so the Worker answers the POST with 405 and the page says it could not work out the total.
 
 The page sends:
 
