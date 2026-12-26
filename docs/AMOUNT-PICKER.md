@@ -70,6 +70,8 @@ Before the page switch is turned on, each of these is done. The first is done be
 3. **The page without its script.** Continue does nothing until the script runs, and a visitor with scripts off reads why.
 4. **The render check in CI** runs with the page switch on. Today it runs with the switch unset, and a committed top-up page fails it.
 5. **The browser leg** passes: `node scripts/rendered-check.mjs --only focus`.
+6. **The draft sentences.** They have had their legal reading, and what they promise is built: the account shows the expiry date of each purchase or that it has none, the two emails before expiry are sent, and the unused credits of a charged-back pack are removed.
+7. **The privacy page** says that the page sends the pack, the country and the postal code to the billing service before a purchase, and what is kept of them.
 
 ## 3. The component
 

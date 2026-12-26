@@ -1767,3 +1767,9 @@ test('before the page script runs, the form can send nothing, by a press or by E
     assert.equal(form.attrs.get('method'), 'dialog', lang + ': a browser posts this form on Enter although it has no submit button');
   }
 });
+
+test('the list of what is done before the page switch is turned on names the draft sentences and the privacy page', () => {
+  const list = readFileSync(join(ROOT, 'docs/AMOUNT-PICKER.md'), 'utf8').split('Before the page switch is turned on')[1].split('\n## ')[0];
+  const points = [...list.matchAll(/^\d+\. \*\*(.+?)\*\*/gm)].map(m => m[1].toLowerCase());
+  for (const point of ['draft sentences', 'privacy page']) assert.ok(points.some(p => p.includes(point)), 'no point on the ' + point);
+});
