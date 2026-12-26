@@ -100,3 +100,9 @@ test('MTA-STS: no cache on the way keeps the policy, on GET and on HEAD', async 
     assert.equal(res.headers.get('cache-control'), 'no-store', method);
   }
 });
+
+// surface-check also takes "single-page-application" here, which would answer every missing path with the front page and a 200. Traces would record a visitor's request.
+test('wrangler.jsonc: a missing path is the 404 page, and traces are off', () => {
+  assert.equal(config.assets.not_found_handling, '404-page');
+  assert.equal(config.observability.traces.enabled, false);
+});
