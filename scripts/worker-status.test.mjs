@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { inspect } from 'node:util';
 import worker, { buildState, emailShape, handleSubscription, monitor, statusResponse, transition } from '../worker/index.mjs';
 
 const HTML = { 'content-type': 'text/html; charset=utf-8' };
@@ -298,4 +299,46 @@ test('while it is off, /subscribe gives every method the same 404, which names n
     const res = await worker.fetch(new Request('https://kolwen.com/subscribe', { method, headers: { origin: 'https://other.example', 'access-control-request-method': 'POST' } }), { ASSETS: { fetch: async () => new Response('from assets') } });
     assert.deepEqual([res.status, await res.text(), res.headers.get('access-control-allow-origin')], [404, 'not found', null], method);
   }
+});
+
+// What a visitor sends reaches no log line and no answer, and the one record that may hold it holds the address alone. PRIVACY.md: "It does not log, keep or store a visitor's request itself".
+// What this cannot see: a value that is changed before it is logged (cut, hashed, encoded), and a new store or queue, which the stand-ins below do not hold.
+const SENT = { mail: 'reader@person.example', ip: '203.0.113.77', ip6: '2001:db8::77', agent: 'MadeUpBrowser/1.0', query: 'made-up-query', referer: 'https://other.example/made-up-page', language: 'xk-MadeUp', cookie: 'made-up=cookie' };
+// One logged argument in full: a text as it is, anything else with all that it holds, so that a value inside an object, a list, an error or a request is seen too.
+const written = a => (typeof a === 'string' ? a : inspect(a, { depth: Infinity, maxArrayLength: Infinity, maxStringLength: Infinity, breakLength: Infinity, showHidden: true, getters: true }));
+const visitor = (path, method, body) => new Request(`https://kolwen.com${path}?mail=${SENT.mail}&q=${SENT.query}`, {
+  method, body: method === 'POST' ? body : undefined, headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': SENT.agent, referer: SENT.referer, 'accept-language': SENT.language, cookie: SENT.cookie, 'cf-connecting-ip': SENT.ip, 'x-forwarded-for': SENT.ip6 } });
+test('what a visitor sends is in no log line, no answer and no header, no request of theirs calls fetch, and a subscriber record holds the address, verified and created only', async () => {
+  const SINKS = ['log', 'info', 'warn', 'error', 'debug'], kept = Object.fromEntries(SINKS.map(k => [k, console[k]])), lines = [];
+  // the message of a refused call names what was sent, as a careless library's would
+  const refuse = async (...a) => { throw new Error(`refused: ${a.join(' ')} ${Object.values(SENT).join(' ')}`); };
+  const bodies = [`email=${SENT.mail}`, `email=${SENT.mail} x`, `email=${SENT.mail}${'x'.repeat(4096)}`];
+  const answers = [], stores = [], sentOn = [], late = [], realFetch = globalThis.fetch;
+  const ctx = { waitUntil: p => { late.push(p); }, passThroughOnException: () => {} };
+  for (const k of SINKS) console[k] = (...a) => lines.push(a.map(written).join(' '));
+  globalThis.fetch = async (to, init) => { sentOn.push(`${init?.method ?? to?.method ?? 'GET'} ${to?.url ?? to}`); return new Response(null, { status: 204 }); };
+  try {
+    for (const SUBSCRIBE of ['off', 'on']) for (const down of [false, true]) {
+      const SUBSCRIBERS = kv(), STATUS = down ? { get: refuse, put: refuse } : kv();
+      if (down) SUBSCRIBERS.put = SUBSCRIBERS.delete = refuse;
+      const env = { SUBSCRIBE, SUBSCRIBERS, STATUS, ASSETS: { fetch: async () => new Response('from assets', { status: 404 }) } };
+      stores.push(SUBSCRIBERS, STATUS);
+      for (const path of ['/', '/nope', '/status.json', '/subscribe', '/.well-known/mta-sts.txt']) for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'DELETE']) for (const body of method === 'POST' ? bodies : ['']) {
+        const res = await worker.fetch(visitor(path, method, body), env, ctx).catch(() => null); // a throw is the platform's to answer, with no word of ours
+        if (res) answers.push(`${method} ${path} ${res.status} ${JSON.stringify([...res.headers])} ${await res.text()}`);
+      }
+    }
+    await Promise.allSettled(late);
+  } finally { Object.assign(console, kept); globalThis.fetch = realFetch; }
+  assert.deepEqual([...new Set(sentOn)], [], 'a request of a visitor is sent on');
+  assert.ok(answers.length > 100 && lines.length > 0, `${answers.length} answers, ${lines.length} lines`);
+  const records = stores.flatMap(s => [...(s.m ?? [])]).map(([k, v]) => [k, JSON.parse(v)]);
+  assert.equal(records.length, 1, 'one address accepted, one record');
+  assert.deepEqual(Object.keys(records[0][1]).sort(), ['created', 'email', 'verified']);
+  for (const value of Object.values(SENT)) {
+    assert.deepEqual(lines.filter(l => l.includes(value)), [], `a log line holds ${value}`);
+    assert.deepEqual(answers.filter(a => a.includes(value)), [], `an answer holds ${value}`);
+    assert.ok(!records[0][0].includes(value), `the record's key holds ${value}`);
+  }
+  assert.deepEqual(answers.filter(a => /"set-cookie"/.test(a)), [], 'an answer sets a cookie');
 });
