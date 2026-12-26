@@ -2,7 +2,7 @@
 
 > **Published as a DRAFT with legal gaps by the owner's order of 2026-09-05.** The
 > `[pending legal review]` / `[รอที่ปรึกษากฎหมาย]` markers below are the clauses awaiting counsel:
-> the four legal gaps, and the statements about cookies, trackers, analytics and age checks marked the
+> the five legal gaps, and the statements about cookies, trackers, analytics and age checks marked the
 > same way (the cookie and tracker ones because the home page's no-trackers claim was withdrawn).
 > **Not yet reviewed by a lawyer.** Every statement about this site's own behaviour was MEASURED
 > on 2026-09-04 and carries the command that produced it; every statement that could not be
@@ -11,7 +11,7 @@
 > why the unanswered parts are marked rather than filled in.
 >
 > **เผยแพร่เป็นฉบับร่างที่ยังมีช่องว่างทางกฎหมาย ตามคำสั่งเจ้าของ 2026-09-05** —
-> เครื่องหมาย `[รอที่ปรึกษากฎหมาย]` / `[pending legal review]` คือข้อที่ยังรอทนายความ ได้แก่ช่องว่างทางกฎหมายสี่จุด
+> เครื่องหมาย `[รอที่ปรึกษากฎหมาย]` / `[pending legal review]` คือข้อที่ยังรอทนายความ ได้แก่ช่องว่างทางกฎหมายห้าจุด
 > และข้อความอื่น ๆ เกี่ยวกับคุกกี้ ตัวติดตาม การวิเคราะห์ และการตรวจอายุ ที่ทำเครื่องหมายแบบเดียวกัน
 > (ส่วนของคุกกี้และตัวติดตามเพราะหน้าแรกถอนข้อความว่าไม่มีตัวติดตามแล้ว) **ยังไม่ผ่านการตรวจโดยทนายความ**
 > **GAPPED 2026-09-06 (LWK-146, owner ruling of 2026-09-05): every clause below that is a legal
@@ -19,7 +19,7 @@
 > DPO/representative status determination, or any other class the lawyer must confirm—is now marked
 > `[pending legal review]` at the exact spot, replacing an asserted sentence. Facts this
 > repository can already back (what the site does today, the contact) stay asserted,
-> unchanged. Four gaps total; the numbered list with the exact question for the lawyer is at
+> unchanged. Five gaps total; the numbered list with the exact question for the lawyer is at
 > an internal gaps list held for counsel.**
 
 Kolwen has not launched. This page describes what **kolwen.com** does today, and says plainly
@@ -147,14 +147,10 @@ owner question.
 
 ## Age
 
-[pending legal review] Kolwen is for people who are at least 18, or the age at which the law where they live
-lets them consent, whichever is higher. At sign-up we ask for a neutral confirmation of that, and we do not
-ask for or keep an image of any identity document. If signals in how an account is used show that its holder
-is under that age, we disable the account and refund the unused part. Should a case ever need a stronger
-check, it is done by a verification provider that tells us only pass or fail, and we never hold the ID
-image.
+[pending legal review] Kolwen is for people who are at least 18, and old enough to make the contract with Kolwen on their own under the law of the place where they live. For a person who lives in Thailand, that is 20. That is the age to make the contract. Whether a younger person can consent to the use of their personal data is a different question, which data protection law answers with its own rules; this notice does not treat the one age as the other. At sign-up we ask for a neutral confirmation of that, and we do not ask for or keep an image of any identity document. If signals in how an account is used show that its holder is under that age, we disable the account and refund the unused part. Should a case ever need a stronger check, it is done by a verification provider that tells us only pass or fail, and we never hold the ID image.
 
-> [รอที่ปรึกษากฎหมาย] Kolwen สำหรับผู้ที่มีอายุอย่างน้อย 18 ปี หรืออายุที่กฎหมายถิ่นที่อยู่ให้ความยินยอมได้ แล้วแต่อย่างใดสูงกว่า
+> [รอที่ปรึกษากฎหมาย] Kolwen สำหรับผู้ที่มีอายุอย่างน้อย 18 ปี และมีอายุถึงเกณฑ์ที่ทำสัญญากับ Kolwen ได้ด้วยตนเองตามกฎหมายของที่ที่ผู้นั้นอาศัยอยู่ หากอาศัยอยู่ในประเทศไทย เกณฑ์นั้นคือ 20 ปี
+> อายุข้างต้นเป็นเกณฑ์สำหรับทำสัญญา ส่วนผู้ที่อายุน้อยกว่านั้นจะให้ความยินยอมเรื่องข้อมูลส่วนบุคคลได้หรือไม่เป็นอีกคำถามหนึ่ง ซึ่งกฎหมายคุ้มครองข้อมูลส่วนบุคคลกำหนดหลักเกณฑ์ไว้ต่างหาก ประกาศนี้ไม่ถือว่าอายุสองเกณฑ์นี้เป็นเกณฑ์เดียวกัน
 > ตอนสมัครเราขอเพียงการยืนยันกลาง ๆ และไม่ขอหรือเก็บภาพเอกสารระบุตัวตนใด ๆ
 > หากสัญญาณจากการใช้งานบ่งว่าเจ้าของบัญชีอายุต่ำกว่าเกณฑ์ เราจะปิดบัญชีและคืนเงินส่วนที่ยังไม่ได้ใช้
 > หากกรณีใดต้องตรวจเข้มขึ้น ผู้ให้บริการตรวจสอบจะแจ้งเราเพียงผ่านหรือไม่ผ่าน และเราไม่เก็บภาพบัตรไว้
@@ -237,7 +233,13 @@ The data controller is [legal name: to be filled in], operating under the name K
 
 ## When the assistant ships
 
-⚠️ **Everything in this section is unwritten and must not be guessed.** These are the questions a
+⚠️ **Everything in this section is unwritten and must not be guessed.**
+
+[pending legal review] One part of this section is written, as a draft: "Payments and chargebacks", at its end. The rest is unwritten.
+
+> [รอที่ปรึกษากฎหมาย] หัวข้อนี้มีส่วนที่เขียนแล้วหนึ่งส่วนในฐานะฉบับร่าง คือ "การชำระเงินและการเรียกเงินคืนผ่านธนาคาร" ซึ่งอยู่ท้ายหัวข้อ ส่วนที่เหลือยังไม่ได้เขียน
+
+These are the questions a
 launch has to answer before this document can describe it:
 
 - What a conversation sends, and to which providers.
@@ -330,22 +332,23 @@ launch has to answer before this document can describe it:
     period, consent-flow copy, or DPO appointment, all of which remain unwritten per this
     section's own header until Kolwen actually ships a conversational feature.**
 
-[pending legal review] **Payments and chargebacks.** This passage describes what the purchase of credits will
-do, not what the site does today: nothing is on sale. If a payment for credits is charged back, we keep a record
-that says which pack it was, how many of its credits were bought, refunded and used, the amount recorded as owed,
-and how the dispute ended. We keep it because of the contract with you, because accounting and tax law require
-records of a sale, and to answer disputes and claims. Paddle receives it, for a dispute. No other customer does.
-We keep it for as long as accounting and tax law require for that sale, and then we delete it. Your rights over
-it are in the section "Your rights".
+[pending legal review] **Payments and chargebacks.** This passage describes what the purchase of credits will do, not what the site does today: nothing is on sale. If a payment for credits is charged back, we keep a record that says which pack it was, how many of its credits were bought, refunded and used, the amount recorded as owed, and how the dispute ended. We use it to apply "If a payment is charged back" and "What Kolwen may set off from a refund it owes you" in the Terms, to restore credits, to give Paddle the evidence a dispute needs, to answer a legal claim or a lawful request, and to keep the accounts and tax records the law requires. Paddle receives it, for a dispute. A court or a public authority receives it where a legal claim or a lawful request calls for it. Our legal and accounting advisers see it where their work calls for it. Companies that store or run our records for us handle it on our behalf. We show it to no other customer. We keep it for as long as accounting and tax law require for that sale, and then we delete it. Your rights over it are in the section "Your rights".
 
-> [รอที่ปรึกษากฎหมาย] **การชำระเงินและการเรียกเงินคืนผ่านธนาคาร** ข้อความนี้อธิบายสิ่งที่การซื้อเครดิตจะทำ ไม่ใช่สิ่งที่เว็บไซต์ทำในวันนี้ ยังไม่มีอะไรวางขาย หากการชำระค่าเครดิตถูกเรียกเงินคืนผ่านธนาคาร เราเก็บบันทึกที่ระบุว่าเป็นแพ็กใด ซื้อไปกี่เครดิต คืนเงินไปแล้วกี่เครดิต ใช้ไปแล้วกี่เครดิต ยอดที่บันทึกเป็นยอดค้าง และผลของข้อพิพาท เราเก็บบันทึกนี้เพราะสัญญากับคุณ เพราะกฎหมายบัญชีและภาษีกำหนดให้เก็บหลักฐานการขาย และเพื่อตอบข้อพิพาทและข้อเรียกร้อง Paddle ได้รับบันทึกนี้เพื่อใช้ในข้อพิพาท ลูกค้ารายอื่นไม่ได้รับ เราเก็บบันทึกนี้นานเท่าที่กฎหมายบัญชีและภาษีกำหนดสำหรับการขายครั้งนั้น แล้วจึงลบ สิทธิของคุณต่อบันทึกนี้อยู่ในหัวข้อ "Your rights"
+> [รอที่ปรึกษากฎหมาย] **การชำระเงินและการเรียกเงินคืนผ่านธนาคาร** ข้อความนี้อธิบายสิ่งที่การซื้อเครดิตจะทำ ไม่ใช่สิ่งที่เว็บไซต์ทำในวันนี้ ยังไม่มีอะไรวางขาย หากการชำระค่าเครดิตถูกเรียกเงินคืนผ่านธนาคาร เราเก็บบันทึกที่ระบุว่าเป็นแพ็กใด ซื้อไปกี่เครดิต คืนเงินไปแล้วกี่เครดิต ใช้ไปแล้วกี่เครดิต ยอดที่บันทึกเป็นยอดค้าง และผลของข้อพิพาท เราใช้บันทึกนี้เพื่อทำตามข้อ "หากมีการเรียกเงินคืนผ่านธนาคาร" และข้อ "สิ่งที่ Kolwen หักออกจากเงินคืนที่ต้องจ่ายให้คุณได้" ในข้อกำหนด เพื่อคืนเครดิต เพื่อส่งหลักฐานที่ Paddle ต้องใช้ในข้อพิพาท เพื่อตอบข้อเรียกร้องทางกฎหมายหรือคำขอที่ชอบด้วยกฎหมาย และเพื่อจัดทำบัญชีและภาษีตามที่กฎหมายกำหนด Paddle ได้รับบันทึกนี้เพื่อใช้ในข้อพิพาท ศาลหรือหน่วยงานของรัฐได้รับเมื่อข้อเรียกร้องทางกฎหมายหรือคำขอที่ชอบด้วยกฎหมายต้องใช้ ที่ปรึกษากฎหมายและที่ปรึกษาบัญชีของเราเห็นเมื่องานของเขาต้องใช้ บริษัทที่เก็บหรือดำเนินระบบบันทึกให้เราจัดการบันทึกนี้ในนามของเรา เราไม่แสดงบันทึกนี้แก่ลูกค้ารายอื่น เราเก็บบันทึกนี้นานเท่าที่กฎหมายบัญชีและภาษีกำหนดสำหรับการขายครั้งนั้น แล้วจึงลบ สิทธิของคุณต่อบันทึกนี้อยู่ในหัวข้อ "Your rights"
 
-**GAP for counsel—[pending legal review]: which lawful basis carries each of these purposes, and how long
+**GAP 5—[pending legal review]: which lawful basis carries each of these purposes, and how long
 accounting and tax law require the record of a sale to be kept; counsel names the figure before the purchase
 switch opens.**
 
 Until those are decided and written, this page describes the static site, the one script described above, and nothing else. **Do not extend it by
 inference.**
+
+[pending legal review] Until those are decided and written, this page describes the static site, the one script described above and, as a draft, the record kept if a payment is charged back, and nothing else. **Do not extend it by inference.**
+
+> [รอที่ปรึกษากฎหมาย] จนกว่าเรื่องเหล่านั้นจะตัดสินและเขียนแล้ว หน้านี้อธิบายเว็บไซต์แบบคงที่ สคริปต์หนึ่งตัวที่กล่าวไว้ข้างต้น และบันทึกที่เก็บเมื่อมีการเรียกเงินคืนผ่านธนาคาร (ในฐานะฉบับร่าง) เท่านั้น ห้ามอนุมานเกินจากนี้
+
+**Note for the signature—[pending legal review]: the closing sentence and its marked replacement are swapped
+in the one commit that signs the payments passage.**
 
 ## Changes
 

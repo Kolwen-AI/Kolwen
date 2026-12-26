@@ -42,6 +42,14 @@ purchase contract itself sits with Paddle.
 
 ## Age
 
+You must be at least 18, or the age at which the law of the place where you are lets you consent,
+whichever is higher. At sign-up you confirm this. Kolwen does not ask for, or keep, an image of any
+identity document. If the way an account is used shows that its holder is under that age, the account is
+disabled and the unused part is refunded.
+
+**Note for the signature—[pending legal review]: the served Age paragraph and its marked replacement are
+swapped in the one commit that signs the new one.**
+
 [pending legal review] You must be at least 18, and old enough to make this contract on your own under the law of the place where you live. If you live in Thailand, that is 20. At sign-up you confirm this. Kolwen does not ask for, or keep, an image of any
 identity document. If the way an account is used shows that its holder is under that age, the account is
 disabled and the unused part is refunded.
@@ -50,7 +58,7 @@ disabled and the unused part is refunded.
 >
 > [รอที่ปรึกษากฎหมาย] คุณต้องมีอายุอย่างน้อย 18 ปี และต้องมีอายุถึงเกณฑ์ที่ทำสัญญานี้ได้ด้วยตนเองตามกฎหมายของที่ที่คุณอาศัยอยู่ หากคุณอาศัยอยู่ในประเทศไทย เกณฑ์นั้นคือ 20 ปี
 >
-> คุณยืนยันข้อนี้เมื่อสมัครใช้งาน Kolwen ไม่ขอและไม่เก็บภาพเอกสารยืนยันตัวตนใด ๆ หากการใช้บัญชีแสดงให้เห็นว่าเจ้าของบัญชีมีอายุต่ำกว่าเกณฑ์ บัญชีจะถูกปิดการใช้งาน และเราคืนเงินส่วนที่ยังไม่ได้ใช้
+> [รอที่ปรึกษากฎหมาย] คุณยืนยันข้อนี้เมื่อสมัครใช้งาน Kolwen ไม่ขอและไม่เก็บภาพเอกสารยืนยันตัวตนใด ๆ หากการใช้บัญชีแสดงให้เห็นว่าเจ้าของบัญชีมีอายุต่ำกว่าเกณฑ์ บัญชีจะถูกปิดการใช้งาน และเราคืนเงินส่วนที่ยังไม่ได้ใช้
 
 **GAP 3 [pending legal review]:** counsel confirms that 20 is the age at which a person living in Thailand can make this contract alone (Civil and Commercial Code ss.19-21), and PDPA s.20 for consent.
 
@@ -287,7 +295,7 @@ toward the 90. If Kolwen misses a deadline of its own (the 7 business days for t
 an upheld decision, is lifted. If a deadline of yours lapses (the 14 business days to answer, or the 30 business days to
 appeal), the case proceeds to its next step.
 
-[pending legal review] **Chargebacks run on Paddle's track.** A bank dispute is handled through Paddle as merchant of record, and Paddle asks Kolwen for evidence. A chargeback does not by itself suspend your account or end your contract: what it removes and records is in "If a payment is charged back". Your account is suspended only through the process above. Buying again does not bring back removed credits and does not pay an amount owed: a new payment buys new credits. Kolwen does not argue a chargeback with you directly.
+[pending legal review] **Chargebacks run on Paddle's track.** A bank dispute is handled through Paddle as merchant of record, and Paddle asks Kolwen for evidence. A chargeback does not by itself suspend your account or end your contract: what it removes and records is in "If a payment is charged back". Your account is suspended only through the process above. [pending legal review] "Suspended" in this paragraph means the step in that process; the pause described below, while we check our records, is a separate thing and is no finding about your conduct. Buying again does not bring back removed credits and does not pay an amount owed: a new payment buys new credits. Kolwen does not argue a chargeback with you directly.
 
 [pending legal review] We may pause billing and use of an account while we check our records. This is not a finding about your conduct. When the pause ends, we add its length to your plan and to the expiry date of your credits.
 
@@ -316,7 +324,7 @@ for the owner's signature to take or leave.**
 > (7 วันทำการสำหรับคำตัดสิน 14 วันทำการสำหรับตอบอุทธรณ์ หรือเพดาน 90 วัน) การระงับ รวมถึงการระงับที่ต่อเนื่องจากคำตัดสินที่ยืนตาม จะหลุด หากกำหนดของลูกค้าหมดลง
 > (14 วันทำการสำหรับตอบ หรือ 30 วันทำการสำหรับอุทธรณ์) เคสเดินต่อไปยังขั้นถัดไป
 >
-> [รอที่ปรึกษากฎหมาย] **การเรียกเงินคืนผ่านธนาคาร (chargeback)** ดำเนินตามขั้นตอนของ Paddle ข้อพิพาทกับธนาคารจัดการผ่าน Paddle ในฐานะผู้ขายตามกฎหมาย (merchant of record) และ Paddle ขอหลักฐานจาก Kolwen การเรียกเงินคืนไม่ทำให้บัญชีของคุณถูกระงับหรือสัญญาสิ้นสุดโดยตัวเอง สิ่งที่ถอนและบันทึกอยู่ในข้อ "หากมีการเรียกเงินคืนผ่านธนาคาร" บัญชีจะถูกระงับได้ตามขั้นตอนข้างต้นเท่านั้น การซื้อใหม่ไม่ทำให้เครดิตที่ถอนไปกลับมา และไม่ได้ชำระยอดค้าง เงินที่จ่ายใหม่ซื้อเครดิตใหม่ Kolwen ไม่โต้แย้ง chargeback กับลูกค้าโดยตรง
+> [รอที่ปรึกษากฎหมาย] **การเรียกเงินคืนผ่านธนาคาร (chargeback)** ดำเนินตามขั้นตอนของ Paddle ข้อพิพาทกับธนาคารจัดการผ่าน Paddle ในฐานะผู้ขายตามกฎหมาย (merchant of record) และ Paddle ขอหลักฐานจาก Kolwen การเรียกเงินคืนไม่ทำให้บัญชีของคุณถูกระงับหรือสัญญาสิ้นสุดโดยตัวเอง สิ่งที่ถอนและบันทึกอยู่ในข้อ "หากมีการเรียกเงินคืนผ่านธนาคาร" บัญชีจะถูกระงับได้ตามขั้นตอนข้างต้นเท่านั้น [รอที่ปรึกษากฎหมาย] คำว่า "ระงับ" ในย่อหน้านี้หมายถึงขั้นตอนในกระบวนการนั้น การหยุดชั่วคราวระหว่างที่เราตรวจสอบบันทึกของเราตามที่กล่าวด้านล่างเป็นอีกเรื่องหนึ่ง และไม่ใช่การวินิจฉัยว่าคุณทำผิด การซื้อใหม่ไม่ทำให้เครดิตที่ถอนไปกลับมา และไม่ได้ชำระยอดค้าง เงินที่จ่ายใหม่ซื้อเครดิตใหม่ Kolwen ไม่โต้แย้ง chargeback กับลูกค้าโดยตรง
 >
 > [รอที่ปรึกษากฎหมาย] เราอาจหยุดการคิดเงินและการใช้งานของบัญชีไว้ชั่วคราวระหว่างที่เราตรวจสอบบันทึกของเรา การหยุดนี้ไม่ใช่การวินิจฉัยว่าคุณทำผิด เมื่อการหยุดสิ้นสุด เราจะบวกระยะเวลาที่หยุดเข้าไปในแพ็กเกจของคุณและในวันหมดอายุของเครดิต
 
