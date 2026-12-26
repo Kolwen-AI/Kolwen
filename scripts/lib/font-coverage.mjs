@@ -9,6 +9,7 @@ import { join, posix } from 'node:path';
 import { renderedChars } from './rendered-text.mjs';
 import { woff2Cmap } from './woff2-cmap.mjs';
 import { readContained } from './contained-read.mjs';
+import { THAI_FEATURE_RULE } from './layout-tokens.mjs';
 
 // One object per @font-face.
 export const facesOf = css => [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => {
@@ -59,8 +60,31 @@ export function coverageGaps(webDir) {
   return gaps;
 }
 
-// True when a page's CSS (a <style> block or a style attribute) switches an OpenType layout feature on or off, which the cut files may have dropped.
-export const asksForLayoutFeature = html => /font-feature-settings|font-variant|font-variation-settings|font-language-override/.test((html.match(/<style\b[\s\S]*?<\/style>/g) || []).join('\n') + (html.match(/style="[^"]*"/g) || []).join('\n'));
+// A style block without the one allowed rule, or null when the block does not carry it. The rule counts only as a whole top-level rule: not inside @media or
+// another block, not after a comma of a longer selector, and written as THAI_FEATURE_RULE is, to the character.
+function withoutThaiRule(css) {
+  for (let i = css.indexOf(THAI_FEATURE_RULE); i !== -1; i = css.indexOf(THAI_FEATURE_RULE, i + 1)) {
+    const before = css.slice(0, i).replace(/\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, ' ').trim();
+    if (/\/\*|["']/.test(before) || (before && !before.endsWith('}')) || before.split('{').length !== before.split('}').length) continue;
+    return css.slice(0, i) + css.slice(i + THAI_FEATURE_RULE.length);
+  }
+  return null;
+}
+const styleBlocks = html => [...html.matchAll(/<style\b[^>]*>([\s\S]*?)(?:<\/style|$)/gi)].map(m => m[1]);
+export const hasThaiFeatureRule = html => styleBlocks(html).some(css => withoutThaiRule(css) !== null);
+
+// True when a page's CSS (a <style> block or a style attribute) switches an OpenType layout feature on or off, which the cut files may have dropped; the one
+// rule above, once in a block, is the exception. Comments are dropped and CSS escapes read before the names are looked for, in any letter case.
+const escaped = (m, hex, c) => (hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff)) : c);
+// A comment opener inside a quoted text, a bare url or after a backslash opens no comment. The names are looked for with and without the escapes read.
+const COMMENT = /(\\[\s\S]|url\((?:\\[\s\S]|[^"')\\])*\)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?)|\/\*[\s\S]*?(?:\*\/|$)/gi;
+const FEATURE = /font-feature-settings|font-variant|font-variation-settings|font-language-override/i;
+const namesFeature = css => {
+  const code = css.replace(COMMENT, (m, kept) => kept ?? '');
+  return FEATURE.test(code) || FEATURE.test(code.replace(/\\(?:([0-9a-f]{1,6})\s?|([^\n]))/gi, escaped));
+};
+export const asksForLayoutFeature = html => styleBlocks(html).some(css => namesFeature(withoutThaiRule(css) ?? css))
+  || [...html.matchAll(/style\s*=(?=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))/gi)].some(m => namesFeature((m[1] ?? m[2] ?? m[3]).replace(/&#(?:x([0-9a-f]+)|([0-9]+));?/gi, (e, hex, dec) => String.fromCodePoint(Math.min(parseInt(hex ?? dec, hex ? 16 : 10), 0x10ffff))).replace(/&quot;/g, '"')));
 
 // ── versioned names: /fonts/<folder>/<base>.<first 10 hex of the sha256 of the bytes>.woff2 ────────────────────────────────────
 // A font file's name carries a hash of its bytes, so the long immutable cache (web/_headers) can never serve a stale font: changed bytes are a new url.
