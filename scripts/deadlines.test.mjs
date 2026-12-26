@@ -49,7 +49,7 @@ const EXEMPT = [
   { file: 'scripts/worker-monitor.test.mjs', match: 'worker.fetch(', proof: 'const res = await worker.fetch(req, env);',
     reason: 'the Worker called in-process by the test; a member call, not the global fetch' },
   { file: 'scripts/font-coverage.test.mjs', match: 'return spawnSync(process.execPath, args, options);', proof: 'return spawnSync(process.execPath, args, options);',
-    reason: 'forwards its caller\'s options; the callers at lines 30, 318 and 483 pass timeout (each names it)' },
+    reason: 'forwards the options of subsetChild, which sets timeout; the test of the subsetter child holds that' },
   { file: 'scripts/availability-log.test.mjs', match: 'spawn(process.execPath, [`--max-old-space-size=${HEAP_MB}`', proof: "const kill = setTimeout(() => child.kill('SIGKILL'), KILL_MS);",
     reason: 'async child with a SIGKILL timer in the same function' },
   { file: 'scripts/lib/browser.mjs', match: 'const child = spawn(binary, args', proof: 'c.killer = setTimeout(() => { if (!c.exited) child.kill(); }, lifetimeMs);',
