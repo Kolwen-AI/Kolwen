@@ -1,4 +1,5 @@
 // Tests for surface-check rules 15 (the dropped "no trackers" claim) and 16 (no robots noindex on a production page), and for the readers behind them (scripts/lib/page-claims.mjs).
+// The tests at the end of the file hold findings of the other rules of scripts/surface-check.mjs too.
 //
 // Each rule owes three things, and this file is where they are held:
 //   1. RED-FIRST: the rule FIRES on the dirty input (a mutant with a noindex meta on the home page; the page set at the parent of 94b9415, which says "no trackers"). The gate tests run
@@ -911,4 +912,279 @@ test('surfaceCopy removes the folder it made when a listed file cannot be read, 
     for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
     rmSync(own, { recursive: true, force: true });
   }
+});
+
+// ── the findings of surface-check, rule by rule: each test below plants what a rule names and looks for that rule's own words ──
+// The findings surface-check prints for one file, in its order.
+const saidOf = (r, file) => r.out.split('\n').filter(l => l.startsWith('  - ' + file + ': ')).map(l => l.slice(6 + file.length));
+// Runs surface-check on a copy of the tree with files changed: a string is written, null removes the file, a function edits it. Returns the run.
+function surfaceWith(files, check, { staged = true } = {}) {
+  const dir = surfaceCopy();
+  try {
+    for (const [f, v] of Object.entries(files)) {
+      if (v === null) rmSync(join(dir, f));
+      else if (typeof v === 'function') edit(dir, f, v);
+      else { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), v); }
+    }
+    if (staged) restage(dir);
+    check(surface(dir), dir);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}
+
+test('rules 1 to 3 name each planted file by its own finding, and leave the right words, a digest, a short number and the exempt files alone', () => {
+  const REG = 'contains the registered-trademark symbol', SAYS = 'asserts the mark is registered', PATH = 'contains an internal path or private-repo reference', HOME = 'contains an absolute local path';
+  const want = {
+    'docs/k-sign.md': ['Kolwen\u00ae', [REG]], 'docs/k-says.md': ['The name is registered.', [SAYS]], 'docs/k-not.md': ['It is not registered, and not yet registered.', []],
+    'docs/k-thai.md': ['จดทะเบียนแล้ว', ['claims in Thai that the mark is already registered']], 'docs/k-nine.md': ['No. 123456789', ['contains a 9-digit identifier-shaped number']], 'docs/k-eight.md': ['No. 12345678', []],
+    'docs/k-digest.md': ['sha256:' + '1'.repeat(64), []], 'docs/k-path.md': ['see _wo' + 'rk/ here', [PATH]], 'docs/k-mac.md': ['/Us' + 'ers/someone/x', [HOME]], 'docs/k-win.md': ['C:\\Users\\someone', [HOME]],
+    'docs/k-bank.md': ['Bank' + 'fire', ['names the private repo outside a licence reservation clause']], 'scripts/k-sign.md': ['Kolwen\u00ae 123456789', []], '.github/k-sign.md': ['Kolwen\u00ae 123456789', []], 'scripts/k-path.md': ['see _wo' + 'rk/ here', [PATH]],
+  };
+  surfaceWith({ ...Object.fromEntries(Object.entries(want).map(([f, [text]]) => [f, text])), '.gitignore': s => s + '\n_wo' + 'rk/\n', LICENSE: s => s + '\nBank' + 'fire\n' }, r => {
+    assert.equal(r.status, 1, r.out);
+    for (const [file, [, words]] of Object.entries(want)) { const got = saidOf(r, file); assert.equal(got.length, words.length, file + ': ' + got); words.forEach((w, i) => assert.ok(got[i].startsWith(w), file + ': ' + got[i])); }
+    assert.deepEqual([saidOf(r, '.gitignore'), saidOf(r, 'LICENSE')], [[], []]);
+  });
+});
+
+test('rule 4 reads a Markdown file as GitHub draws it: a reference in a code span, a fence or a comment is text, and every other one is a finding', () => {
+  const N = '&nbsp;', B = '\x60', FENCE = B.repeat(3), cases = [
+    [N, 1], ['&#160;', 1], ['&#xA0;', 1], ['&nbsp', 0], ['&bogus;', 0], [B + N + B, 0], [B + 'a' + B + ' ' + N, 1], [B + 'a ' + N, 1], [B + 'a ' + B + B + N + B + B, 0], [B + B + 'a ' + B + ' ' + N + B + B, 0], [B + 'a ' + B + B + 'b' + B + ' ' + N, 1],
+    ['\\' + N, 0], ['\\' + B + N + B, 1], ['\\\\' + N, 1], ['<!-- ' + N + ' -->', 0], ['<!-- a --> ' + N, 1], ['<!-- ' + N, 1], ['<!-- a <!-- ' + N, 1], ['<b>' + N + '</b>', 1],
+    [FENCE + '\n' + N + '\n' + FENCE, 0], [FENCE + '\nx\n' + FENCE + '\n' + N, 1], [FENCE + '\n~~~\n' + N + '\n' + FENCE, 0], [B + FENCE + '\n' + FENCE + '\n' + N + '\n' + B + FENCE, 0], [FENCE + '\nx\n' + FENCE + ' y\n' + N + '\n' + FENCE, 0],
+    [FENCE + '\nx\n' + B + FENCE + '\n' + N, 1], ['~~~ a' + B + 'b\n' + N + '\n~~~', 0], [FENCE + ' a' + B + 'b\n' + N, 1], ['    ' + FENCE + '\n' + N, 1], [FENCE + '\n' + N, 0],
+  ];
+  const others = { 'docs/k-shy.md': ['a&shy;b', 'invisible character U+AD (written as a character reference)'], 'docs/k-zwsp.md': ['a\u200bb\u200b', 'invisible character U+200B'], 'docs/k-blank.md': ['a\u2800b', 'invisible character U+2800'], 'docs/k-dots.md': ['a\u2026', 'U+2026 ellipsis'], 'docs/k-am.md': ['\u0e4d\u0e32', 'decomposed SARA AM'], 'docs/k-fine.md': ['\u26a0\ufe0f a\u00a0\u0e46 b\ufe0e', ''], 'docs/k-nbsp.md': ['a\u00a0b', 'invisible character U+A0'] };
+  surfaceWith({ ...Object.fromEntries(cases.map(([text], i) => ['docs/k-' + i + '.md', text + '\n'])), ...Object.fromEntries(Object.entries(others).map(([f, [text]]) => [f, text])) }, r => {
+    cases.forEach(([text, n], i) => { const got = saidOf(r, 'docs/k-' + i + '.md'); assert.equal(got.length, n, JSON.stringify(text) + ': ' + got); if (n) assert.match(got[0], /^invisible character U\+A0 written as an entity/); });
+    for (const [file, [, w]] of Object.entries(others)) { const got = saidOf(r, file); assert.equal(got.length, w ? 1 : 0, file + ': ' + got); if (w) assert.ok(got[0].startsWith(w), file + ': ' + got); }
+  });
+});
+
+test('rules 5 to 9 name each thing that is wrong on the home page, in the brand document, under web/, in wrangler.jsonc and in the label file', () => {
+  const HOME = 'web/index.html', TH = 'web/th/index.html', BRAND = 'brand/README.md', W = 'wrangler.jsonc', IC = 'web/ic.json', ic = JSON.parse(readFileSync(join(ROOT, IC), 'utf8')), key = ic.$required_text[0];
+  const has = (files, file, words, opts) => surfaceWith(files, r => { const got = saidOf(r, file); assert.equal(r.status, 1, r.out); for (const w of words) assert.equal(got.filter(l => l.startsWith(w)).length, 1, file + ' ' + w + ': ' + got.join(' | ')); }, opts);
+  has({ [HOME]: s => s.replace('</main>', '').replace('<html lang="en"', '<html lang="fr"').replace('</footer>', '<p id="doc-th"></p></footer>').replaceAll('mailto:info@', 'mailto:hello@').replace(/<script type="application\/ld\+json">/, '$&{'),
+    [TH]: s => s.replace('<html lang="th"', '<html lang="fr"'), [BRAND]: s => s + '\n9.99:1\n', [W]: s => s.replace('"./web"', '"./site"').replace(/"not_found_handling"\s*:\s*"[^"]+"/, '"not_found_handling": "none"'), 'web/k.txt': 'x' },
+  HOME, ['unbalanced <main>: 1 open, 0 close', 'ld+json does not parse', 'default document language is not English', 'carries a language block', 'the published contact channel is missing']);
+  surfaceWith({ [TH]: s => s.replace('<html lang="th"', '<html lang="fr"'), [BRAND]: s => s + '\n9.99:1 and 3:1, 4.5:1, 7:1\n', [W]: s => s.replace('"./web"', '"./site"').replace(/"not_found_handling"\s*:\s*"[^"]+"/, '"not_found_handling": "none"'), 'web/k.txt': 'x', [IC]: s => '{,' + s.slice(1) }, r => {
+    assert.deepEqual([saidOf(r, TH).filter(l => l.startsWith('default document language is not Thai (<html lang="th">)')).length, saidOf(r, BRAND), saidOf(r, 'web/k.txt').length], [1, ['states 9.99:1, which no documented colour pair produces'], 1], r.out);
+    assert.deepEqual(saidOf(r, W).map(l => l.slice(0, 40)), ['assets.directory is not "./web" — surface-', 'assets.not_found_handling is "none", which'].map(l => l.slice(0, 40)), r.out);
+    assert.equal(saidOf(r, IC).filter(l => l.startsWith('does not parse')).length, 1);
+  });
+  surfaceWith({ [HOME]: s => s.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, ''), [BRAND]: s => s.replace(/\b(\d+(?:\.\d+)?):1/g, '$1 to 1'), [W]: s => s.replace(/"not_found_handling"\s*:\s*"[^"]+",?/, ''), [IC]: JSON.stringify({ ...ic, [key]: ' ' }) }, r => {
+    assert.ok(saidOf(r, HOME).includes('structured-data block missing'), r.out);
+    assert.match(saidOf(r, BRAND).join(), /^states no measured contrast ratio/);
+    assert.match(saidOf(r, W).join(), /^assets\.not_found_handling is absent/);
+    assert.ok(saidOf(r, IC).join().startsWith('declares "' + key + '" as required text, but it is empty or missing'), r.out);
+  });
+  for (const list of [undefined, [], [1], ['']]) has({ [IC]: JSON.stringify({ ...ic, $required_text: list }) }, IC, ['does not declare ']);
+  has({ [IC]: JSON.stringify({ ...ic, [key]: 7 }), [BRAND]: null, [TH]: null, 'web/favicon-32.png': null }, IC, ['declares "' + key + '" as required text']);
+  surfaceWith({ [TH]: null, [TH + '/x.txt']: 'x' }, r => assert.deepEqual(saidOf(r, TH).filter(l => l.startsWith('could not be read')), ['could not be read (EISDIR), so the language check on it does not run'], r.out));
+  surfaceWith({ [BRAND]: null, 'web/favicon-32.png': null, 'docs/k-label.md': 'the label is ' + ic[key] }, r => {
+    assert.match(saidOf(r, BRAND).join(), /^is missing — rule 6/);
+    assert.deepEqual(saidOf(r, 'web/favicon-32.png'), ['is declared a shipped asset but is missing from the publish root']);
+    assert.match(saidOf(r, 'docs/k-label.md').join(), /^retypes the IC label from web\/ic\.json/);
+  });
+});
+
+test('rule 10 names a legal draft that is gone, one with no GAP label and a GAP with no marker, and counts the markers in the pass line', () => {
+  surfaceWith({ 'legal/thai-7day-clause.md': null, 'PRIVACY.md': 'No label here.\n', 'TERMS.md': s => s + '\nGAP 99 and nothing beside it.\n' }, r => {
+    assert.match(saidOf(r, 'legal/thai-7day-clause.md').join('\n'), /^is missing — rule 10/m);
+    assert.match(saidOf(r, 'PRIVACY.md').join('\n'), /^names no "GAP n"/m);
+    assert.deepEqual(saidOf(r, 'TERMS.md').filter(l => l.startsWith('GAP ')).map(l => l.slice(0, 13)), ['GAP 99 has no'], r.out);
+  });
+  surfaceWith({ 'TERMS.md': s => s.replace(/\[\s*รอ\s*ที่ปรึกษา\s*กฎหมาย\s*\]/g, '') }, (r, dir) => {
+    assert.equal(r.status, 0, r.out); assert.match(r.out, / · TERMS\.md \d+ named GAPs \(markers, wrap-aware: \d+ English, 0 Thai\)/);
+    for (const doc of ['PRIVACY.md', 'TERMS.md', 'legal/thai-7day-clause.md']) {
+      const s = readFileSync(join(dir, doc), 'utf8'), n = re => [...s.matchAll(re)].length;
+      assert.ok(r.out.includes(' · ' + doc + ' ' + new Set([...s.matchAll(/\bGAP\s+(\d+)\b/g)].map(m => m[1])).size + ' named GAPs (markers, wrap-aware: ' + n(/\[pending\s+legal\s+review\]/g) + ' English, ' + n(/\[\s*รอ\s*ที่ปรึกษา\s*กฎหมาย\s*\]/g) + ' Thai)'), doc + ': ' + r.out);
+    }
+  });
+});
+
+test('rule 11 reads each shape of a job: the ones it can judge, the ones it names as unread, and a repository with no workflow', () => {
+  const CO = '      - uses: actions/checkout@v5\n', job = (perm, steps = CO) => 'jobs:\n  a:\n    runs-on: x\n' + perm + '    steps:\n' + steps;
+  const NO = 'job "a" declares its own permissions: block', BAD = /^line \d+: a line inside permissions: is not/, VAL = /permissions: value "[^"]*" is not one this reader reads/, MEMBER = /^line \d+: a line at job-member indent in job "a"/, ZERO = /^parsed to zero jobs/;
+  const cases = [
+    [job('    permissions:\n      issues: write\n'), [NO]], [job('    permissions:\n      issues: write\n      contents: read\n'), []], [job('    permissions:\n      contents: read\n\n  # a comment\n      issues: write\n'), []],
+    [job('    permissions:\n\n# a comment\n      issues: write\n'), [NO]], [job('    permissions:\n      issues: write\n    env:\n      contents: x\n'), [NO]], [job('    permissions: {}\n'), [NO]], [job('    permissions: { }  # none\n'), [NO]],
+    [job('    permissions: read-all\n'), []], [job('    permissions: write-all\n'), []], [job('    permissions: some\n'), [VAL]], [job('    permissions:\n      "issues": write\n'), [BAD]], [job(''), []],
+    [job('    permissions:\n      issues: write\n', '      - run: true\n'), []], [job('    permissions:\n      issues: write\n', '      - run: |\n          uses: actions/checkout@v5\n'), []],
+    [job('    permissions:\n      issues: write\n', '      - run: |\n          uses: x\n' + CO), [NO]], [job('    permissions:\n      issues: write\n', '      - name: x\n        uses: "actions/checkout@v5"\n'), [NO]],
+    [job('    "if": x\n'), [MEMBER]], [job('') + '\n# a comment\n  # another\nenv:\n  b:\n    "q": 1\n', []], ['on: push\nenv:\n  a:\n    "q": 1\n' + job('    permissions: {}\n'), [NO]],
+    ['jobs:\n  a: { runs-on: x }\n', [/^line 2: job "a" has text after its colon/]], ['jobs:\n  "a":\n    runs-on: x\n', [/^line 2: job ""a"" is not a plain key name/]], ['jobs:\n  a: # why\n    runs-on: x\n', []], ['on: push\n', [ZERO]], ['jobs:\n    a:\n        runs-on: x\n', [ZERO]],
+    ['jobs:\n  a:\n    runs-on: x\n  b:\n    permissions: {}\n    steps:\n' + CO, [/^job "b" declares its own/]], [job('    permissions: {}\n') + '  b:\n    runs-on: x\n', [NO]], [job('    permissions: {}\n') + 'env:\n  c: 1\n', [NO]],
+    ['jobs:\n  a:\n    runs-on: x\n    steps:\n' + CO + '    permissions:\n      issues: write\n', [NO]],
+  ];
+  surfaceWith(Object.fromEntries(cases.map(([text], i) => ['.github/workflows/k-' + i + (i % 2 ? '.yaml' : '.yml'), text])), r => cases.forEach(([text, want], i) => {
+    const got = saidOf(r, '.github/workflows/k-' + i + (i % 2 ? '.yaml' : '.yml')); assert.equal(got.length, want.length, JSON.stringify(text) + ': ' + got.join(' | '));
+    want.forEach((w, n) => assert.ok(typeof w === 'string' ? got[n].startsWith(w) : w.test(got[n]), JSON.stringify(text) + ': ' + got[n]));
+  }));
+  const dir = surfaceCopy(); try {
+    for (const f of readdirSync(join(dir, '.github/workflows'))) rmSync(join(dir, '.github/workflows', f)); mkdirSync(join(dir, 'other'), { recursive: true }); writeFileSync(join(dir, 'other/x.yml'), 'on: push\n'); restage(dir);
+    const r = surface(dir); assert.equal(saidOf(r, '.github/workflows').filter(l => l.startsWith('has no tracked *.yml or *.yaml workflow')).length, 1, r.out); assert.deepEqual(saidOf(r, 'other/x.yml'), []);
+    assert.equal(saidOf(r, '.github/workflows/ci.yml').filter(l => l.startsWith('is not among the files rule 12 scans')).length, 1, r.out);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('each library surface-check loads is named when it is gone and when it fails, and the run still ends with its findings', () => {
+  const LIBS = { 'language-words': 1, 'page-claims': 2, 'wrangler-jsonc': 1, 'csp-hashes': 1, 'headers-file': 2, 'legal-render': 1, 'redirects-file': 1, 'legal-state': 1, 'domain-seams': 1, 'type-lint': 1, contrast: 1, 'opening-list': 1 };
+  const all = v => Object.fromEntries(Object.keys(LIBS).map(l => ['scripts/lib/' + l + '.mjs', v]));
+  for (const [v, why] of [[null, 'ERR_MODULE_NOT_FOUND'], ['throw new Error("planted");\n', 'import failed']]) surfaceWith(all(v), r => {
+    assert.equal(r.status, 1, r.out); assert.match(r.out, /surface check FAILED:/);
+    for (const [l, n] of Object.entries(LIBS)) {
+      const got = saidOf(r, 'scripts/lib/' + l + '.mjs'); assert.equal(got.length, n, l + ': ' + got.join(' | ') + r.out.slice(-600));
+      for (const g of got) assert.ok(g.startsWith('could not be loaded, so ') && g.endsWith('(' + (l === 'wrangler-jsonc' && v ? 'error' : why) + ')'), g);
+    }
+    assert.deepEqual([saidOf(r, 'web/_headers'), saidOf(r, 'web/index.html')], [[], []], 'a library that is gone is one finding, never a page that is blamed for it');
+  });
+});
+
+test('a file that is tracked and gone is named once with its reason, a folder that is no repository is a finding, and neither ends in a pass', () => {
+  surfaceWith({ 'web/_redirects': null, 'web/404.html': null, 'docs/TRUST.md': null }, r => {
+    assert.equal(r.status, 1, r.out);
+    for (const f of ['web/_redirects', 'web/404.html', 'docs/TRUST.md']) assert.equal(saidOf(r, f)[0], 'could not be read (ENOENT), so the rules that read it do not check it', f + ': ' + r.out);
+    assert.deepEqual(saidOf(r, 'web/_redirects').filter(l => l.startsWith('is tracked but')), []); assert.deepEqual(saidOf(r, 'web/_headers'), [], 'no hash is called stale while a page could not be read');
+  }, { staged: false });
+  surfaceWith({ 'web/404.html': null, 'web/th/404.html': null }, r => assert.deepEqual([r.status, saidOf(r, 'web/_headers')], [1, []], r.out), { staged: false });
+  const dir = surfaceCopy(); try {
+    rmSync(join(dir, '.git'), { recursive: true, force: true }); const r = surface(dir); assert.equal(r.status, 1, r.out);
+    assert.match(saidOf(r, 'git ls-files').join('\n'), /^the tracked-file inventory did not finish \(Command failed: git ls-files/); assert.match(saidOf(r, 'git ls-files').join('\n'), /^lists no scannable text file, so rule 12 checked nothing/m);
+    for (const [f, w] of [['.github/workflows', 'has no tracked *.yml'], ['web/index.html', 'is not a tracked HTML page'], ['web/fonts/fonts.css', 'is not tracked: no stylesheet']]) assert.equal(saidOf(r, f).filter(l => l.startsWith(w)).length, 1, f + ': ' + r.out);
+    for (const w of ['has no tracked HTML page outside the pinned changelog', 'has no tracked HTML page, so rule 21 checked nothing']) assert.equal(saidOf(r, 'web/').filter(l => l.startsWith(w)).length, 1, w + r.out);
+    assert.deepEqual(saidOf(r, 'web/').filter(l => /PREVIEW_EXEMPT|holds no <button>/.test(l)), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('rule 18 reads each shape of a redirect: the ones that work are no finding, and each wrong one is its own', () => {
+  const HOST = 'https://' + 'kolwen.com', pad = n => '/k'.padEnd(n - '/x / 301'.length + 2, 'k');
+  const cases = [
+    ['/a1 /pricing 301', []], ['/a2 / 302', []], ['/a3 /pricing', []], ['/a4 /pricing/ 303', []], ['/a5 /pricing?plan=x#y 307', []], ['/a6 /llms.txt 308', []], ['/a7 /th 301', []], ['/a8 https://example.com/x 301', []], ['/a9 ' + HOST + '/pricing 301', []],
+    ['/b1 ' + HOST + '/no-page 301', ['the destination ' + HOST + '/no-page is no page']], ['/b2 /no-page 301', ['the destination /no-page is no page']], ['/b3 /_headers 301', ['the destination /_headers is no page']], ['/b4 /_redirects 301', ['the destination /_redirects is no page']],
+    ['/c1', ['has 1 fields']], ['/c2 /pricing 301 x', ['has 4 fields']], ['c3 /pricing 301', ['the source "c3" does not start']], ['/c4 http://example.com/ 301', ['the destination "http://example.com/" is neither']], ['/c5 /pricing 200', ['the status is not one of']],
+    ['/c6/* /pricing 301', ['is a dynamic redirect']], ['/d1 /d1/ 301', ['the destination /d1/ is no page', 'redirects /d1 to itself']], ['/d2 /a1 301', ['the destination /a1 is no page', 'the destination /a1 is itself a redirect source']], ['/index.html /pricing 301', ['the source /index.html is a live page (web/index.html)']],
+    ['/terms /pricing 301', ['the source /terms is a live page (web/terms.html)']], [pad(1000) + ' / 301', []], [pad(1001) + ' / 301', ['is 1001 characters']],
+  ];
+  surfaceWith({ 'web/_redirects': cases.map(([l]) => l).join('\n') + '\n' }, r => {
+    const got = saidOf(r, 'web/_redirects'); assert.ok(cases.every(([l]) => l.split(' ')[0].length < 990 || l.length === 1000 || l.length === 1001));
+    cases.forEach(([l, want], i) => { const mine = got.filter(g => g.startsWith('line ' + (i + 1) + ': ')).map(g => g.slice(('line ' + (i + 1) + ': ').length)); assert.equal(mine.length, want.length, l.slice(0, 60) + ': ' + mine.join(' | ')); want.forEach((w, n) => assert.ok(mine[n].startsWith(w), l.slice(0, 60) + ': ' + mine[n])); });
+    assert.deepEqual(saidOf(r, 'web/sitemap.xml').map(l => l.slice(0, l.indexOf(','))), ['lists ' + HOST + '/terms'], r.out);
+  });
+  surfaceWith({ 'web/_redirects': '/ /pricing 301\n' }, r => { assert.deepEqual(saidOf(r, 'web/_redirects').length, 1); assert.match(saidOf(r, 'web/_redirects')[0], /^line 1: the source \/ is a live page \(web\/index\.html\)/); assert.deepEqual(saidOf(r, 'web/sitemap.xml').map(l => l.slice(0, l.indexOf(','))), ['lists ' + HOST + '/']); });
+  surfaceWith({ 'web/_redirects': '# nothing\n' }, r => assert.match(saidOf(r, 'web/_redirects').join(), /^holds no redirect, so rule 18 read nothing/));
+  surfaceWith({ 'web/sitemap.xml': null }, r => { assert.match(saidOf(r, 'web/sitemap.xml').join(), /^is declared a shipped asset but is missing/); assert.deepEqual(saidOf(r, 'web/_redirects'), []); });
+});
+
+test('rule 13 holds each part of web/_headers: one plant, one finding, and the clean file none', () => {
+  const H = 'web/_headers', B = 'https://static.cloudflareinsights.com/beacon.min.js/', csp = (a, b) => s => s.replace(/Content-Security-Policy: .*/, l => l.replace(a, b)), rule = (a, b) => s => s.replace(a, b), hash = "'sha256-" + 'A'.repeat(43) + "='";
+  const all = (...fns) => s => fns.reduce((t, fn) => { const u = fn(t); assert.notEqual(u, t, String(fn)); return u; }, s), G = 'the CSP floor needs ', R = 'the "/*" rule needs ', AT = ' would be served Cross-Origin-Resource-Policy ', D = ' (a detach line); the header floor needs it on every response';
+  const PLANTS = [
+    [all(csp("object-src 'none'; ", ''), csp("base-uri 'self'", "base-uri 'none'"), csp('; form-action', "; font-src 'none'; form-action"), csp("script-src 'self' ", "script-src 'self' 'unsafe-inline' 'unsafe-eval' " + hash + " 'sha512-x' "), csp("style-src 'self' ", 'style-src ' + hash + " 'sha384-x' ")),
+      ['the CSP names font-src twice', G + "object-src 'none', found nothing", G + "base-uri 'self', found 'none'", "script-src carries 'unsafe-inline'", "script-src carries 'unsafe-eval'", "script-src uses 'sha512-x'", 'script-src admits ' + hash + ', which matches no inline script in the served HTML (a stale hash)', "style-src uses 'sha384-x'",
+        'style-src admits ' + hash + ', which matches no inline style in the served HTML or SVG (a stale hash)', "the HTML loads a stylesheet from 'self', which style-src does not name"]],
+    [all(csp("default-src 'self'", "default-src 'self' 'unsafe-eval'"), csp(B, B.slice(0, -1)), csp('; font-src', '; script-src-elem ' + B.slice(0, -1) + '; font-src')),
+      [G + "default-src 'self', found 'self' 'unsafe-eval'", "default-src carries 'unsafe-eval'", 'script-src needs the source ' + B + ' (trailing slash included), found ' + B.slice(0, -1), 'script-src carries ' + B.slice(0, -1), 'script-src-elem is the directive a browser applies', 'script-src-elem carries ' + B.slice(0, -1), 'script-src-elem does not admit the inline script']],
+    [csp(/script-src [^;]*; /, ''), ['script-src needs the source ' + B + ' (trailing slash included), found none', 'the CSP has no script-src (and no script-src-elem)']],
+    [all(rule('  Referrer-Policy: strict-origin-when-cross-origin', '  Referrer-Policy: origin'), rule('  Cross-Origin-Opener-Policy: same-origin', '  Cross-Origin-Opener-Policy: unsafe-none'), rule(/  Permissions-Policy: .*\n/, '  Permissions-Policy: camera=*\n'), rule('  Cross-Origin-Resource-Policy: cross-origin', '  Cross-Origin-Resource-Policy: same-site'),
+        s => s + '\n/k\n  ! Referrer-Policy\n  ! X-Other\n  ! Cross-Origin-Resource-Policy\n  Cross-Origin-Resource-Policy: cross-origin\n  Content-Security-Policy: x\n'),
+      ['removes Referrer-Policy on /k' + D + '\n', 'removes Cross-Origin-Resource-Policy on /k' + D + ', and only ', 'sets Cross-Origin-Resource-Policy on /k; only the "/*" rule', '/og.jpg' + AT + '"same-site"', 'sets Content-Security-Policy on 2 rules', R + 'Referrer-Policy: strict-origin-when-cross-origin, found origin', R + 'Cross-Origin-Opener-Policy: same-origin, found unsafe-none', R + 'a Permissions-Policy that disables features (name=()), found none that does']],
+    [all(rule(/  Referrer-Policy: .*\n/, ''), rule(/  Cross-Origin-Opener-Policy: .*\n/, ''), rule(/  Permissions-Policy: .*\n/, ''), rule(/\/og\.jpg\n(  .*\n)+/, '/og.jpg\n  ! Cross-Origin-Resource-Policy\n'), rule(/\n\/\*\n/, '\n/k/*\n'), s => s + '\n/*\n  Cross-Origin-Resource-Policy: same-origin\n'),
+      ['sets Cross-Origin-Resource-Policy on /k/*', '/og.jpg' + AT + '"none"', 'the CSP is on "/k/*", not "/*"', 'the "/k/*" rule needs Referrer-Policy: strict-origin-when-cross-origin, found none', 'the "/k/*" rule needs Cross-Origin-Opener-Policy: same-origin, found none', 'the "/k/*" rule needs a Permissions-Policy that disables features (name=()), found none\n']],
+    [rule(/  Content-Security-Policy: .*\n/, ''), ['declares no Content-Security-Policy']],
+  ];
+  // rule 20 reads the same file and speaks of zones; its findings are its own
+  for (const [plant, want] of PLANTS) surfaceWith({ [H]: plant }, r => { const got = saidOf(r, H).filter(l => !/\bzones?\b|is matched by no CSP rule/.test(l)).map(l => l.replace(/^line \d+: /, '') + '\n'); assert.equal(got.length, want.length, got.join('')); want.forEach((w, i) => assert.ok(got[i].startsWith(w), w + ': ' + got[i])); });
+  const n = readFileSync(join(ROOT, H), 'utf8').split('\n').filter(l => /^\S/.test(l) && !l.startsWith('#')).length, more = k => s => s + Array.from({ length: k - n }, (_, i) => '\n/k' + i + '\n  X-K: 1').join('') + '\n';
+  surfaceWith({ [H]: s => more(100)(s) + '#'.repeat(2000) + '\n' }, r => assert.deepEqual([r.status, saidOf(r, H)], [0, []], r.out));
+  surfaceWith({ [H]: s => more(101)(s) + '#'.repeat(2001) + '\n' }, r => assert.deepEqual(saidOf(r, H).map(l => l.replace(/line \d+/, 'line N')), ['has 101 rules; Cloudflare allows 100', 'line N is 2001 characters; Cloudflare allows 2,000 per line']));
+  surfaceWith({ [H]: null }, r => assert.equal(saidOf(r, H).filter(l => l.startsWith('is missing, so no response carries a CSP')).length, 1, r.out));
+});
+
+test('rules 13 to 17 read each shape of markup on a page: one page for each, its own findings and no other', () => {
+  const BUY = 'has a link that reads as a buy control', BTN = 'has a button that is not disabled', FORM = 'has a form or a submit-type input', PAY = 'carries a payment script', URL_ = 'has a checkout or payment URL', EVT = 'has an inline event handler', FREE = 'says "Free', NOIDX = 'carries a robots noindex', long = 'x'.repeat(5000);
+  const MINE = /event handler|robots|Free plan|not disabled|submit-type|payment script|payment URL|buy control|cannot read|cannot classify|no closer|unclosed|plaintext|CSP in a <meta>|no longer makes|admits in no SVG/;
+  const cases = [
+    ['<p>plain</p>', []], ['<p style="a">x</p>', [EVT]], ['<p ONCLICK="a">x</p>', [EVT]], ['<p onclick style>x</p>', []], ['<p data-style="a" once-x="b">x</p>', []], ['<!-- <p style="a">x</p> -->', []],
+    ['<meta http-equiv="Content-Security-Policy" content="x">', ['sets a CSP in a <meta> tag']], ['<meta http-equiv="refresh" content="x">', []], ['<meta name="robots" content="noindex">', [NOIDX]], ['<meta name="robots" content="index">', []],
+    ['<script type="application/json">{}</script><script type="application/ld+json">{}</script>', []], ['<script type="text/x">a</script>', ['has an inline <script type="text/x"> that rule 13 cannot classify']], ['<script src="/a.js" type="text/x"></script>', []],
+    ['<p>no  trackers</p>', ['says "no trackers", a claim']], ['<p>ไม่มีตัวติดตาม</p>', ['says "ไม่มีตัวติดตาม", a claim']], ['<p>A Free plan</p>', [FREE + '"']], ['<p>a free  tier</p>', ['says "free tier"']], ['<p>freedom</p><!-- Free --><svg><text>Free</text></svg><script type="application/json">"Free"</script>', []], ['<p>ฟรี</p>', ['says "ฟรี"']], ['<style>/* Free */ p{}</style>', []],
+    ['<button disabled>x</button>', []], ['<button>x</button>', [BTN]], ['<button title="disabled">x</button>', [BTN]], ['<form></form>', [FORM]], ['<input type="submit">', [FORM]], ['<input type="submit" disabled>', []], ['<input type="text">', []], ['<div type="submit">x</div>', []],
+    ['<script src="https://cdn.paddle.com/a.js"></script>', [PAY]], ['<script type="application/json">Paddle.x</script>', [PAY]], ['<script src="/checkout.js"></script>', []], ['<p>Paddle.x</p>', []], ['<div data-u="/checkout">x</div>', [URL_]], ['<img src="/a?_ptxn=1" alt="">', [URL_]],
+    ['<a href="/a">Buy</a>', [BUY]], ['<a href="/a">ซื้อ</a>', [BUY]], ['<a href="/a" aria-label="Pay">x</a>', [BUY]], ['<a href="/a"><img alt="Order" src="/a"></a>', [BUY]], ['<a href="/a" role="button">x</a>', [BUY]], ['<a href="/a">Read</a>', []],
+    ['<a href="/a">open', ['has 1 <a> element(s) with no closer']], ['<a title="' + long + '">x</a>', ['has 1 start tag(s) the reader cannot read to its end', 'has 1 start tag(s) the reader cannot read to their end', 'has 1 link tag(s) the reader cannot read to their end']],
+  ];
+  const SITE = spawnSync('git', ['ls-files', 'web'], { cwd: ROOT, encoding: 'utf8', timeout: 30000, env: childEnv(ROOT) }).stdout.split('\n').filter(f => /\.(html|svg)$/.test(f));
+  const page = body => '<!doctype html>\n<html lang="en"><head><title>k</title></head><body>\n' + body + '\n</body></html>\n';
+  surfaceWith(Object.fromEntries(cases.map(([body], i) => ['web/k' + i + '.html', page(body)])), r => {
+    cases.forEach(([body, want], i) => {
+      const got = saidOf(r, 'web/k' + i + '.html').filter(l => MINE.test(l)).map(l => l.replace(/^line 3: /, '')); assert.equal(got.length, want.length, body.slice(0, 90) + ': ' + got.join(' | ')); want.forEach((w, n) => assert.ok(got[n].startsWith(w), body.slice(0, 90) + ': ' + got[n]));
+    });
+    assert.ok(!r.out.includes('(a stale hash)') && !r.out.includes('which the policy'), r.out.slice(-600));
+  });
+  // a site whose pages hold no script and no style: each half of rule 13 says that it is empty
+  const bare = page('<p>plain</p>'), all = Object.fromEntries(SITE.map(f => [f, f.endsWith('.svg') ? '<svg></svg>' : bare]));
+  surfaceWith(all, r => { for (const w of ['has no inline script for rule 13 to hash', 'has no inline style for rule 13 to hash']) assert.equal(saidOf(r, 'web/index.html').filter(l => l.startsWith(w)).length, 1, w + ': ' + saidOf(r, 'web/index.html').join(' | ')); });
+  // each opener that has no end switches the stale-hash check of its kind off, and is named; a script or a style that is new is named at the policy
+  const stale = r => ['script', 'style'].filter(k => saidOf(r, 'web/_headers').some(l => l.includes(k + '-src admits') && l.endsWith('(a stale hash)'))), fresh = (r, k) => saidOf(r, 'web/_headers').filter(l => l.includes('does not admit the inline ' + k)).length;
+  const cut = { 'web/_headers': s => s.replace("script-src 'self' ", "script-src 'self' 'sha256-" + 'A'.repeat(43) + "=' ").replace("style-src 'self' ", "style-src 'self' 'sha256-" + 'A'.repeat(43) + "=' ") };
+  for (const [file, body, left, words, scripts, styles] of [
+    ['web/k.html', page('<script>let k;</script><style>k{}</style>'), ['script', 'style'], [], 1, 1], ['web/k.html', page('<script>let k;'), ['style'], ['has 1 <script> element(s) with no closer (first at line 3)'], 0, 0], ['web/k.html', page('<style>k{}'), ['script'], ['has 1 <style> element(s) with no closer (first at line 3)'], 0, 0],
+    ['web/k.html', page('<script ' + long), ['style'], ['has 1 <script> tag(s) the reader cannot read to its end (first at line 3)'], 0, 0], ['web/k.html', page('<style ' + long), ['script'], ['has 1 <style> tag(s) the reader cannot read to its end (first at line 3)'], 0, 0],
+    ['web/k.html', page('<link ' + long), ['script', 'style'], ['has 1 <link> tag(s) the reader cannot read to its end'], 0, 0], ['web/k.html', page('<meta ' + long), ['script', 'style'], ['has 1 <meta> tag(s) the reader cannot read to its end', 'line 3: a <meta tag that does not end within'], 0, 0],
+    ['web/k.html', page('<!-- a\n<!-- b'), ['script', 'style'], ['line 3: has an unclosed comment'], 0, 0], ['web/k.html', page('<plaintext>'), ['script', 'style'], ['line 3: has a <plaintext> el'], 0, 0], ['web/k.html', page('<textarea>'), ['script', 'style'], ['line 3: has an unclosed <textarea>'], 0, 0],
+    ['web/a/k.svg', '<svg>\n<style>k{}</style></svg>', ['script', 'style'], [], 0, 1], ['web/a/k.svg', '<svg>\n<style>k{}</svg>', ['script'], ['has 1 unclosed <style> element(s) (first at line 2)'], 0, 0], ['web/a/k.svg', '<svg>\n<style ' + long, ['script'], ['has 1 <style> tag(s) the reader cannot read to their end (first at line 2)'], 0, 0],
+    ['web/a/k.svg', '<svg>\n<script>1</script></svg>', ['script', 'style'], ['has 1 <script> element(s), first at line 2, which the policy admits in no SVG'], 0, 0], ['web/a/k.svg', '<svg>\n<script ' + long, ['script', 'style'], ['has 1 <script> tag(s) the reader cannot read to their end (first at line 2)'], 0, 0],
+  ]) surfaceWith({ ...cut, [file]: body }, r => { assert.deepEqual([stale(r), fresh(r, 'script'), fresh(r, 'style')], [left, scripts, styles], body.slice(0, 120) + saidOf(r, 'web/_headers').join(' | ')); for (const w of words) assert.equal(saidOf(r, file).filter(l => l.startsWith(w)).length, 1, w + ': ' + saidOf(r, file).join(' | ')); });
+});
+
+test('rules 7, 13b, 16, 17 and 19 to 23 each name what is planted for them, and a language with no words is refused by every rule that needs them', () => {
+  const only = (r, file, re) => saidOf(r, file).filter(l => re.test(l)), GATE = 'scripts/surface-check.mjs', HOSTS = '.previews.' + 'kolwen.com/*', tag = (p, v) => '\n' + p + '\n  X-Robots-Tag: ' + v + '\n';
+  surfaceWith({
+    'web/k.txt': 'k', 'web/fonts/k.css': '@IMPORT "x";\na{src:url(https://example.com/a)}b{src:url("//example.com/b")}c{src:url(/fonts/none.woff2?v=1#x)}d{src:url(../k.txt)}e{src:url(fonts.css)}f{src:url(/fonts/fonts.css)}', 'brand/k.css': '@import "x";',
+    'web/fr/index.html': '<!doctype html>\n<html lang="fr"><head><title>k</title><style>p{font-size:12px}</style></head><body><p>k</p></body></html>\n',
+    'web/_headers': s => s + tag('/k', 'noindex') + tag('/l', 'all') + tag('/m', 'NONE') + tag('https://a' + HOSTS, 'noindex') + tag('https://a.b' + HOSTS, 'noindex'),
+    'web/pricing.html': s => s.replace(/<header\b[^>]*>/, '$&<button>x</button>'), 'web/changelog.html': s => s.replace('no trackers', 'no tracker'),
+    'legal/legal-state.json': s => s.replace('"schema": 1', '"schema": 2'), 'web-src/seams.json': '{', 'legal/opening-list.json': s => s.replace('"openedOn": null', '"openedOn": "2026-01-31"'),
+  }, r => {
+    assert.deepEqual(only(r, 'web/fonts/k.css', /@import|url|loads/).map(l => l.slice(0, 60)), ['uses @import, which this rule does not follow; link each stylesheet', 'loads https://example.com/a, which is not on this site; font-', 'loads //example.com/b, which is not on this site; font-src is', 'url(/fonts/none.woff2?v=1#x) points at web/fonts/none.woff2, which', 'url(../k.txt) points at web/k.txt, which is not a declared sh'].map(l => l.slice(0, 60)), r.out);
+    assert.deepEqual([saidOf(r, 'brand/k.css'), saidOf(r, 'web/fonts/fonts.css')], [[], []]);
+    assert.deepEqual(only(r, 'web/_headers', /X-Robots-Tag/).map(l => l.match(/sets X-Robots-Tag "(.*?)" on "(.*?)"/).slice(1).join(' ')), ['noindex /k', 'NONE /m', 'noindex https://a.b' + HOSTS]);
+    assert.equal(only(r, 'web/pricing.html', /has a button that is not disabled/).length, 1); assert.equal(only(r, 'web/changelog.html', /^pinned passage \w+ .* matches no passage of the page/).length, 1);
+    assert.equal(only(r, 'web/fr/index.html', /font-size/).length, 1, r.out); assert.equal(saidOf(r, 'web-src/seams.json').length, 1);
+    for (const rule of ['rule 1', 'rule 5', 'rule 15', 'rule 17, no link', 'rule 17, no Free']) assert.ok(only(r, GATE, /./).some(l => l.includes(rule)), rule + ': ' + saidOf(r, GATE).join(' | '));
+    assert.ok(only(r, 'legal/legal-state.json', /schema/).length === 1 && only(r, 'TERMS.md', /at-opening|opening/).length >= 1, r.out);
+  });
+  surfaceWith({ 'TERMS.md': s => s.replace('<!-- legal-state:thai-7day:begin -->', '$&\nplanted'), 'web/pricing.html': s => s.replace(/<button\b[\s\S]*?<\/button>/g, ''), 'web/th/pricing.html': s => s.replace(/<button\b[\s\S]*?<\/button>/g, ''), 'web/changelog.html': s => s.replace(/<(li|p)\b[^>]*>(?:(?!<\/\1>)[\s\S])*no trackers[\s\S]*?<\/\1>/, '$&$&'),
+    'scripts/lib/domain-seams.mjs': 'export const snapshotOf = () => { throw new Error("planted"); };\nexport const seamProblems = x => x;\n', 'scripts/lib/type-lint.mjs': 'let n = 0;\nexport const pageTypeProblems = () => { n++; if (n === 1) throw new Error("planted"); if (n === 2) throw Object.assign(new Error("x"), { code: "KCODE" }); if (n === 3) throw {}; return []; };\n',
+    'scripts/lib/contrast.mjs': 'const p = { scheme: "k", fg: "f", bg: "b", what: "w", floor: 3 };\nexport const readingContrast = () => [{ ...p, ok: false, ratio: null }, { ...p, ok: false, ratio: 2 }, { ...p, ok: true, ratio: 9 }];\n', 'legal/opening-list.json': null, 'legal/opening-list.json/k': 'k' }, r => {
+    assert.equal(only(r, 'web/', /^holds no <button>/).length, 1); assert.equal(only(r, 'web/changelog.html', /^pinned passage \w+ .* appears 2 time\(s\)/).length, 1, saidOf(r, 'web/changelog.html').join(' | ')); assert.equal(only(r, 'TERMS.md', /block|render|legal-state/).length, 1, saidOf(r, 'TERMS.md').join(' | '));
+    assert.deepEqual(saidOf(r, 'scripts/lib/domain-seams.mjs'), ['rule 20 could not complete (planted)']); assert.deepEqual(only(r, 'legal/opening-list.json', /./), ['could not be read, so rule 23 does not check the opening list (EISDIR)']);
+    assert.deepEqual([...r.out.matchAll(/rule 21 could not check this page \((.*)\)/g)].map(m => m[1]), ['planted', 'KCODE', 'error']);
+    assert.deepEqual(saidOf(r, 'scripts/lib/layout-tokens.mjs'), ['reading theme, k scheme: f on b (w) is not a measurable pair, under the floor of 3:1', 'reading theme, k scheme: f on b (w) is 2.00:1, under the floor of 3:1']);
+  });
+  surfaceWith({ 'scripts/lib/contrast.mjs': 'export const readingContrast = () => [];\n', 'scripts/lib/domain-seams.mjs': 'export const snapshotOf = () => { throw "planted"; };\n', 'legal/opening-list.json': null, 'TERMS.md': s => s.replace('<!-- legal-state:thai-7day:end -->', '') }, r => {
+    assert.match(saidOf(r, 'scripts/lib/layout-tokens.mjs').join(), /^lists no reading-theme pair/); assert.deepEqual(saidOf(r, 'scripts/lib/domain-seams.mjs'), ['rule 20 could not complete (planted)']); assert.equal(only(r, 'TERMS.md', /legal-state/).length, 1, saidOf(r, 'TERMS.md').join(' | ')); assert.ok(r.out.includes('has no row in legal/opening-list.json (the list is missing)'), r.out);
+  });
+  surfaceWith({ 'web/fonts/fonts.css': s => s + 'p{font-size:9px}', 'scripts/lib/opening-list.mjs': 'export const LIST_FILE = "legal/opening-list.json";\nexport const openingProblems = () => ({ problems: [], waiting: 0 });\n' }, r => assert.equal(only(r, 'web/index.html', /^font-size: 9px/).length, 1, saidOf(r, 'web/index.html').join(' | ')));
+  surfaceWith({ 'scripts/lib/opening-list.mjs': 'export const LIST_FILE = "legal/opening-list.json";\nexport const openingProblems = () => ({ problems: [], waiting: 0 });\n' }, r => { assert.equal(r.status, 0, r.out); assert.ok(!r.out.includes('opening sentence'), r.out); });
+  surfaceWith({}, (r, dir) => assert.equal(r.out.trim().endsWith(' · ' + JSON.parse(readFileSync(join(dir, 'legal/opening-list.json'), 'utf8')).sentences.length + ' opening sentence(s) wait'), true, r.out));
+});
+
+test('rule 4 says so when a library it reads with is gone, and still names a no-break space it can see', () => {
+  surfaceWith({ 'scripts/lib/rendered-text.mjs': null, 'scripts/lib/html-tokens.mjs': null, 'web/k.html': '<p>a&nbsp;b</p>', 'web/l.html': '<p>a</p>', 'docs/k.md': 'a&nbsp;b' }, r => {
+    const K = saidOf(r, 'web/k.html'), at = (l, w) => l.filter(x => x.startsWith(w)).length;
+    assert.deepEqual([at(K, 'scripts/lib/rendered-text.mjs could not be loaded'), at(K, 'scripts/lib/html-tokens.mjs could not be loaded'), at(K, 'invisible character U+A0 written as an entity'), at(K, 'has a character reference rule 4 cannot read')], [1, 1, 1, 0], K.join(' | '));
+    assert.equal(at(saidOf(r, 'web/l.html'), 'invisible character'), 0); assert.deepEqual([at(saidOf(r, 'docs/k.md'), 'scripts/lib/rendered-text.mjs could not be loaded'), at(saidOf(r, 'docs/k.md'), 'invisible character U+A0 written')], [1, 1], r.out.slice(0, 900));
+  });
+});
+
+test('rule 12 names a file that holds the retired address, a file it must read and cannot, and a pattern of its own that finds nothing or too much', () => {
+  const old = ['con', 'tact', '@', 'kolwen', '.com'].join(''), says = 'the retired contact address appears (plain @) — use a role address', gone = 'scripts/post-deploy-check.mjs';
+  surfaceWith({ 'docs/k-old.md': 'one\ntwo ' + old + '\n', 'docs/k-new.md': 'info@kolwen.com and re' + old + '\n', [gone]: null }, r => {
+    assert.equal(r.status, 1, r.out); assert.deepEqual(saidOf(r, 'docs/k-old.md'), ['line 2: ' + says]); assert.deepEqual(saidOf(r, 'docs/k-new.md'), []);
+    assert.equal(saidOf(r, gone).filter(l => l.startsWith('is not among the files rule 12 scans')).length, 1, r.out); assert.ok(!r.out.includes(old), 'no message prints the address');
+  });
+  const self = 'scripts/surface-check.mjs', broken = (from, to, want) => surfaceWith({ [self]: s => s.replace(from, () => to) }, r => assert.deepEqual(saidOf(r, self).map(l => l.replace(/^(rule 12 self-check: the ".*?" pattern \S+ \S+ \S+ \S+).*/, '$1')), want, r.out));
+  broken("'percent-encoded @': '%40'", "'percent-encoded @': '%41'", ['rule 12 self-check: the "percent-encoded @" pattern does not match its']);
+  broken("'plain @': '@'", "'plain @': '@(?:mail\\\\.)?'", ['rule 12 self-check: the "plain @" pattern matches a near-miss that']);
 });
