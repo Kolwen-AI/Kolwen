@@ -117,3 +117,11 @@ test('a file that is only read does not count', async () => {
   const r = await labelRun({ pages: [names.map(n => file(n))] });
   assert.deepEqual([r.code, r.writes.length], [0, 0], r.log);
 });
+
+test('with no token or no repository name it ends 1 before any request, and an answer 200 that is not a list ends 1', async () => {
+  let asked = 0;
+  const fetch = async () => { asked++; return new Response('"docs"', { status: 200 }); };
+  const go = env => run({ env: { PR_NUMBER: '7', ...env }, fetch, log: () => {} });
+  assert.deepEqual([await go({ GITHUB_REPOSITORY: 'o/r' }), await go({ GITHUB_TOKEN: 't' }), asked], [1, 1, 0]);
+  assert.deepEqual([await go({ GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't' }), asked], [1, 1]);
+});

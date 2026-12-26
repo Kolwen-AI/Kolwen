@@ -1179,3 +1179,75 @@ test('extractLinks: a run of three never closes a span of two, and a four-space 
   assert.deepEqual(extractLinks('````\n[a](https://ex.test/a)\n    ````\n[b](https://ex.test/b)\n````\n'), [], 'a closer four spaces in is fence content, so the block runs to its real closer');
   assert.deepEqual(extractLinks('```\n[a](https://ex.test/a)\n   ```\n[b](https://ex.test/b)\n').map((l) => l.url), ['https://ex.test/b'], 'three spaces in still closes');
 });
+
+test('a front door of exactly 4 MiB is read, and one byte more is refused by its size', async (t) => {
+  const { readBounded } = await import(pathToFileURL(CLI).href);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fdl-bound-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const f = path.join(dir, 'README.md');
+  fs.writeFileSync(f, Buffer.alloc(4194304, 32));
+  assert.equal(readBounded(f).length, 4194304);
+  fs.appendFileSync(f, ' ');
+  assert.throws(() => readBounded(f), { code: '4194305 bytes, past the byte bound of 4194304' });
+});
+
+test('the first and the last character of the C1 range, U+007F and U+009F, are printed as their code point', async () => {
+  const { printable } = await import(pathToFileURL(CLI).href);
+  assert.equal(printable(String.fromCharCode(0x7e, 0x7f, 0x9f, 0xa0)), '~\\u{7f}\\u{9f}\u00a0');
+});
+
+test('the CLI ends 1 and says why where its engine is missing or throws; an empty --skip-host is a usage error; a wait of 1 ms is allowed', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fdl-engine-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'lib'));
+  fs.copyFileSync(path.join(HERE, 'front-door-links.mjs'), path.join(dir, 'front-door-links.mjs'));
+  fs.writeFileSync(path.join(dir, 'README.md'), 'no link\n');
+  const go = (args, env = {}) => { const r = spawnSync(process.execPath, ['--max-old-space-size=512', path.join(dir, 'front-door-links.mjs'), ...args], { cwd: dir, encoding: 'utf8', timeout: 60000, env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot ?? '', HOME: dir, USERPROFILE: dir, TEMP: dir, TMP: dir, TMPDIR: dir, ...env } }); return [r.status, r.stdout + r.stderr]; };
+  const missing = go(['README.md']);
+  assert.equal(missing[0], 1, missing[1]);
+  assert.match(missing[1], /^FAIL front-door-links: the engine could not run \(Cannot find module .*\)\n1 finding\(s\)\n$/);
+  fs.copyFileSync(path.join(HERE, 'lib', 'read-text.cjs'), path.join(dir, 'lib', 'read-text.cjs'));
+  fs.writeFileSync(path.join(dir, 'lib', 'front-door-links.mjs'), "export async function checkFiles() { throw new Error('planted'); }\n");
+  assert.deepEqual(go(['README.md'], { FRONT_DOOR_LINKS_RETRY_MS: '1' }), [1, 'FAIL front-door-links: the engine could not run (planted)\n1 finding(s)\n']);
+  const empty = go(['--skip-host=', 'README.md']);
+  assert.equal(empty[0], 64, empty[1]);
+  assert.match(empty[1], /unknown flag "--skip-host="/);
+});
+
+test('a fence inside a list item is code: a marker at three spaces, a bare marker, a wide gap, and an item that ends its fence', () => {
+  const F = '\x60\x60\x60', read = (...lines) => extractLinks(lines.join('\n')).map((l) => l.line);
+  const a = '[a](https://x.example/a)';
+  assert.deepEqual(read('   - ' + F, '     ' + a, '     ' + F, a), [4], 'three spaces before the marker');
+  assert.deepEqual(read('-', '  ' + F, '  ' + a, '  ' + F, a), [5], 'nothing after the marker');
+  assert.deepEqual(read('-    ' + F, '     ' + a, '     ' + F), [], 'four spaces after the marker');
+  assert.deepEqual(read('-  ' + F, '  ' + a), [2], 'a line left of the item ends the item and its fence');
+});
+
+test('only a [text] followed by ( is a link of that shape, and a backslash at the start of the line makes the bang a character', () => {
+  assert.deepEqual(extractLinks('[a] https://x.example/a, and more').map((l) => l.url), ['https://x.example/a']);
+  assert.deepEqual(extractLinks('\\![a](https://x.example/a)').map((l) => l.image), [false]);
+  assert.deepEqual(extractLinks('![a](https://x.example/a)').map((l) => l.image), [true]);
+});
+
+test('the edges of an answer: 204 is a page, 300 is not, 500 is asked twice, a chain of exactly the allowed hops is followed, and each error is named by its code, its name or "error"', async () => {
+  const asked = [];
+  const go = async (answer, text = '![a](https://x.example/0)', o = {}) => {
+    asked.length = 0;
+    const r = await checkFiles([{ name: 'R.md', text }], { retryMs: 1, sleepFn: async () => {}, fetchFn: async (u, init) => { asked.push(init.headers['user-agent']); return answer(Number(new URL(u).pathname.slice(1))); }, ...o });
+    return [r.findings.map((x) => x.message), r.warnings.map((x) => x.message), asked.length];
+  };
+  const plain = (status) => () => new Response(null, { status });
+  const to = (status, last) => (n) => (n < last ? new Response(null, { status, headers: { location: '/' + (n + 1) } }) : new Response(null, { status: 200 }));
+  const fails = (e) => () => { throw e; };
+  assert.deepEqual(await go(plain(204)), [[], [], 1]);
+  assert.match(asked[0], /front-door-links/, 'the check says who asks');
+  assert.deepEqual(await go(plain(300)), [['HTTP 300'], [], 1]);
+  assert.deepEqual(await go(to(300, 1)), [[], [], 2], 'a 300 that names a place is followed');
+  assert.deepEqual(await go(to(400, 1)), [['HTTP 400'], [], 1], 'a 400 is an answer, whatever place it names');
+  assert.deepEqual(await go(plain(500)), [[], ['HTTP 500'], 2]);
+  assert.deepEqual(await go(to(302, 2), undefined, { maxHops: 2 }), [[], [], 3]);
+  assert.deepEqual(await go(to(302, 3), undefined, { maxHops: 2 }), [['more than 2 redirects (last at https://x.example/2)'], [], 3]);
+  assert.deepEqual((await go(fails(Object.assign(new Error('x'), { code: 'ECODE' }))))[0], ['no answer (ECODE)']);
+  assert.deepEqual((await go(fails(new RangeError('x'))))[0], ['no answer (RangeError)']);
+  assert.deepEqual((await go(fails({})))[0], ['no answer (error)']);
+});
