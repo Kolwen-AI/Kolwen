@@ -1,6 +1,6 @@
 name: Publish to npm
 
-# SWITCHED OFF until the open release checks are done: every run ends red before anything is built (the step named below).
+# A run on a commit that holds the step "Publishing is switched off" ends red before anything is built. A tag on an older commit runs that commit's own file.
 # Manual or tag-driven only. Never on every push: npm refuses a version that already exists,
 # so a push trigger would turn every commit into a red run.
 on:

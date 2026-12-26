@@ -373,20 +373,38 @@ for (const name of ['npm', 'pypi']) {
 
 // The stop step: every run ends red before the checkout and the build, and the job that holds the id-token waits for the job that stops.
 const STOP = 'Publishing is switched off';
+const KEYS = {
+  step: ['name', 'run'],
+  build: ['runs-on', 'timeout-minutes', 'permissions', 'outputs', 'steps'],
+  publish: ['needs', 'runs-on', 'timeout-minutes', 'environment', 'permissions', 'steps'],
+};
+// Each line at the given depth must be a key the list names; blank and comment lines are passed.
+function unknownKeys(what, lines, depth) {
+  const problems = [];
+  for (const line of lines) {
+    if (/^\s*(#.*)?$/.test(line) || line.search(/\S/) > depth) continue;
+    const key = new RegExp(`^ {${depth}}([\\w-]+):( |$)`).exec(line)?.[1];
+    if (!KEYS[what].includes(key)) problems.push(`${what}: a key or line the test does not know: ${line.trim()}`);
+  }
+  return problems;
+}
 function stopProblems(text) {
   const at = text.indexOf('\n  publish:\n'), build = text.slice(text.indexOf('\n  build:\n'), at), publish = text.slice(at);
   const steps = build.slice(build.indexOf('\n    steps:\n')).split(/^ {6}- /m).slice(1);
-  const problems = [];
   const own = steps[1] ?? '';
+  const [first = '', ...rest] = own.split('\n');
+  const problems = [
+    ...unknownKeys('step', [`        ${first}`, ...rest.filter(l => /^ {7}/.test(l))], 8),
+    ...unknownKeys('build', build.split('\n').slice(2), 4),
+    ...unknownKeys('publish', publish.split('\n').slice(2), 4),
+  ];
   if (!own.startsWith(`name: ${STOP}\n`)) problems.push('the stop step is not the step right after the tag gate');
   if (!/^ {8}run: echo "::error::publishing is switched off until [^"\n]*"; exit 1$/m.test(own)) problems.push('the stop step does not end the job red with its message');
-  if (/^ {8}(if|continue-on-error):/m.test(own) || /^ {4}continue-on-error:/m.test(build)) problems.push('the stop can be skipped or ignored');
   if (!/^ {4}needs: build$/m.test(publish)) problems.push('the publish job does not wait for the build job');
-  if (/^ {4}if:/m.test(publish)) problems.push('the publish job has a condition of its own');
   return problems;
 }
 
-test('publishing is switched off: each run stops red after the tag gate, before anything is built, and the publishing job waits for it', () => {
+test('publishing is switched off: a run stops red after the tag gate, before anything is built, and the publishing job waits for it', () => {
   for (const name of ['npm', 'pypi']) {
     const text = workflow(name);
     assert.deepEqual(stopProblems(text), [], name);
@@ -397,6 +415,10 @@ test('publishing is switched off: each run stops red after the tag gate, before 
       'the publish job no longer waits': text.replace('\n    needs: build\n', '\n'),
       'the publish job runs after a failure': text.replace('\n    needs: build\n', '\n    needs: build\n    if: always()\n'),
       'the failure is ignored': text.replace(step, step + '        continue-on-error: true\n'),
+      'ignored by a quoted key': text.replace(step, step + '        "continue-on-error": true\n'),
+      'skipped by a quoted key': text.replace(step, step + "        'if': false\n"),
+      'the publish job runs after a failure, by a quoted key': text.replace('\n    needs: build\n', '\n    needs: build\n    "if": always()\n'),
+      'the failed build job is ignored, by a quoted key': text.replace('\n  build:\n', '\n  build:\n    "continue-on-error": true\n'),
     };
     for (const [why, changed] of Object.entries(planted)) {
       assert.notEqual(changed, text, `${name}: ${why} was not planted`);
@@ -413,6 +435,7 @@ function rightsProblems(text) {
     if (/^\s*(#.*)?$/.test(line)) continue;
     const head = /^ {2}(\S.*?):\s*(#.*)?$/.exec(line);
     if (head) { job = head[1]; held[job] = []; inBlock = false; continue; }
+    if (/^ {2}\S/.test(line)) { problems.push(`cannot read the job line "${line.trim()}"`); job = null; inBlock = false; continue; }
     if (inBlock && /^ {5}/.test(line)) {
       const m = /^ {6}(["']?)([\w-]+)\1: +(["']?)(read|write|none)\3\s*(#.*)?$/.exec(line);
       if (m) held[job].push(`${m[2]}: ${m[4]}`); else problems.push(`${job}: cannot read the permission line "${line.trim()}"`);
@@ -423,7 +446,7 @@ function rightsProblems(text) {
   }
   const want = { build: ['contents: read'], publish: ['id-token: write'] };
   if (JSON.stringify(held) !== JSON.stringify(want)) problems.push('the jobs hold ' + JSON.stringify(held));
-  for (const m of text.matchAll(/\bsecrets\b(\s*\.\s*\w+|(?=\s*[[):},]))/gi)) if (!/^\s*\.\s*GITHUB_TOKEN$/i.test(m[1])) problems.push('a stored secret: ' + m[0] + m.input.slice(m.index + m[0].length, m.index + m[0].length + 12));
+  for (const m of text.matchAll(/\bsecrets\b(\s*\.\s*(?:\w+|\*)|(?=\s*[[):},]))/gi)) if (!/^\s*\.\s*GITHUB_TOKEN$/.test(m[1])) problems.push('a stored secret: ' + m[0] + m.input.slice(m.index + m[0].length, m.index + m[0].length + 12));
   return problems;
 }
 
@@ -443,6 +466,9 @@ test('each job of the two publish workflows holds these permissions and no other
       'a secret by a computed name': text + '# ${{ secrets[env.NAME] }}\n',
       'every secret at once': text + '# ${{ toJSON(secrets) }}\n',
       'secrets handed on': text + '    secrets: inherit\n',
+      'a job written on one line': text + '  third: {permissions: {id-token: write}}\n',
+      'every secret by a star': text + '# ${{ join(secrets.*) }}\n',
+      'the token secret in small letters': text + '# ${{ secrets.github_token }}\n',
     };
     for (const [why, changed] of Object.entries(planted)) {
       assert.notEqual(changed, text, `${name}: ${why} was not planted`);
