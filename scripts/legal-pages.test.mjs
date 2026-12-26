@@ -1662,3 +1662,46 @@ test('the list on /legal names the legal pages the footer links, in both languag
     for (const href of listed) assert.ok(existsSync(join(ROOT, `web${href}.html`)), href + ' is listed and not shipped');
   }
 });
+
+// Runs fn on a copy of the tree, with the named files changed first: null takes one away, a function edits it, a text replaces it.
+const inCopy = (files, fn) => { const dir = copyTree(); try { for (const [f, v] of Object.entries(files)) { if (v === null) rmSync(join(dir, f), { recursive: true }); else edit(dir, f, typeof v === 'function' ? v : () => v); } return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); } };
+const TAIL = ' (run node scripts/legal-pages.mjs --write)';
+
+test('the CLI takes one flag, and a library or a source it cannot use is one line, exit 1, and nothing else', () => {
+  const usage = 'usage: node scripts/legal-pages.mjs [--write | --check]   (--help prints this; no other flag is accepted)\n';
+  inCopy({}, dir => {
+    for (const args of [['--check', '--write'], ['--nope']]) { const r = check(dir, ...args); assert.deepEqual([r.status, r.stdout, r.stderr], [2, '', 'unknown argument: ' + args.join(' ') + '\n' + usage]); }
+    for (const flag of ['-h', '--help']) { const r = check(dir, flag); assert.deepEqual([r.status, r.stdout, r.stderr], [0, usage, '']); }
+  });
+  for (const name of ['amount-picker', 'legal-render', 'page-sync']) for (const [text, why] of [['throw new Error("planted");\n', 'import failed'], ['throw Object.assign(new Error("planted"), { code: "EPLANTED" });\n', 'EPLANTED']]) inCopy({ ['scripts/lib/' + name + '.mjs']: text }, dir => {
+    const r = check(dir); assert.deepEqual([r.status, r.stdout, r.stderr], [1, '', 'FAIL scripts/lib/' + name + '.mjs could not be loaded (' + why + '); restore it from the repository\n'], name);
+  });
+  for (const [f, v, why] of [['TERMS.md', null, /^FAIL a source could not be read: ENOENT\n$/], ['legal/controller.json', '{', /^FAIL a source could not be read: Expected property name [^\n]*\n$/]]) inCopy({ [f]: v }, dir => {
+    const r = check(dir); assert.deepEqual([r.status, r.stdout], [1, '']); assert.match(r.stderr, why);
+  });
+});
+
+test('--write says what it did to web/_headers, and writes nothing when that file or a switched-off page is in its way', () => {
+  const page = 'web/terms.html', drift = { [page]: s => s + 'x' }, kept = (dir, r, said) => { assert.equal(r.status, 1, r.stdout + r.stderr); assert.equal(r.stderr, said); assert.ok(readFileSync(join(dir, page), 'utf8').endsWith('x')); assert.doesNotMatch(r.stdout, /^wrote /m); };
+  inCopy({ ...drift, 'web/_headers': null }, dir => kept(dir, check(dir, '--write'), 'FAIL web/_headers is missing, so its style-src hashes could not be updated\nnothing was written\n'));
+  inCopy({ ...drift, 'web/_headers': s => s.replace(/; script-src [^;\n]*/, '') }, dir => kept(dir, check(dir, '--write'), 'FAIL web/_headers its Content-Security-Policy has no script-src directive\nnothing was written\n'));
+  inCopy({ 'web/_headers': s => s.replace(/(; style-src [^;\n]*?) 'sha256-[^']*'/, '$1') }, dir => { const r = check(dir, '--write'); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /^wrote web\/_headers \(style-src: 0 replaced, 0 removed, 1 added; script-src: 0 replaced, 0 removed, 0 added\)$/m); assert.equal(check(dir).status, 0); });
+  for (const files of [['web/top-up.html'], ['web/top-up.html', 'web/th/top-up.html']]) inCopy(drift, dir => {
+    for (const f of files) mkdirSync(join(dir, f)); const r = check(dir, '--write');
+    kept(dir, r, files.map(f => 'FAIL ' + f + ': ERR_FS_EISDIR\n').join('') + (files.length === 1 ? '1 removal failed' : '2 removals failed') + '; nothing was written\n');
+  });
+});
+
+test('--check names each file that is gone once for each thing it could not compare, and a page whose blocks cannot be read', () => {
+  const said = (files, fn = () => {}) => inCopy(files, dir => { fn(dir); const r = check(dir); assert.equal(r.status, 1, r.stdout + r.stderr); return r.stdout.split('\n').filter(l => l.startsWith('FAIL ')); });
+  assert.deepEqual(said({ 'web/pricing.html': null }).filter(l => l.startsWith('FAIL web/pricing.html')), ['FAIL web/pricing.html is missing' + TAIL, 'FAIL web/pricing.html is missing, so its style block could not be compared', 'FAIL web/pricing.html is missing, so its shared blocks could not be compared']);
+  assert.deepEqual(said({ 'web/_headers': null }), ['FAIL web/_headers is missing, so its style-src hashes could not be compared']);
+  inCopy({ 'web/_headers': null }, dir => { assert.ok(check(dir).stdout.endsWith('\n1 problem(s)\n')); mkdirSync(join(dir, 'web/_headers')); const r = check(dir); assert.equal(r.status, 1); assert.match(r.stderr, /^FAIL legal-pages: EISDIR: [^\n]*\n$/); });
+  const from = 'the render of its sources, line ', at = s => said({ 'web/terms.html': t => t.replace(/<title>.*/, () => s) }).filter(l => l.includes(from)).join('\n');
+  for (const n of [140, 141]) assert.ok(at('y'.repeat(n)).endsWith('but the file has \x60' + 'y'.repeat(140) + (n > 140 ? '...' : '') + '\x60' + TAIL), String(n));
+  assert.match(said({ 'web/terms.html': t => t + '<!-- more -->' }).join('\n'), /rendered \x60\x60 but the file has \x60<!-- more -->\x60/);
+  assert.match(said({ 'web/terms.html': t => t.trimEnd() }).join('\n'), /rendered \x60\x60 but the file has \x60\(no line\)\x60/);
+  const lib = 'scripts/lib/legal-render.mjs', sync = 'scripts/lib/page-sync.mjs';
+  assert.deepEqual([...new Set(said({ [lib]: s => s.replace('return { pages, contexts, problems };', 'return { pages, problems };') }).filter(l => l.startsWith('FAIL web/index.html')))], ['FAIL web/index.html has no page context (language and address), so its shared blocks could not be rendered for comparison']);
+  assert.deepEqual(said({ [sync]: s => s.replace(/(export function inspect\([^)]*\) \{)/, '$1 throw new Error("planted");') }).filter(l => l.startsWith('FAIL web/index.html')), ['FAIL web/index.html: its shared blocks could not be compared (planted)']);
+});
