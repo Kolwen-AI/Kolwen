@@ -38,8 +38,8 @@ This repository is the public face of Kolwen. What ships from it:
   at `kolwen.com`, and CI verifies the served bytes against this repo there. The Worker's own
   `workers.dev` address is turned off by `workers_dev: false` in `wrangler.jsonc`; it answered 404 when read on 2026-10-04.
 - `py/`—the `kolwen` package published to PyPI, and `.github/workflows/publish-pypi.yml`,
-  which publishes it via OIDC Trusted Publishing.
-- `npm/`—the `kolwen` package published to npm, and `.github/workflows/publish-npm.yml`, which publishes it via OIDC Trusted Publishing.
+  which publishes it via OIDC Trusted Publishing (switched off until the open release checks are done).
+- `npm/`—the `kolwen` package published to npm, and `.github/workflows/publish-npm.yml`, which publishes it via OIDC Trusted Publishing (switched off the same way).
 - `brand/`—`make-brand.mjs` and the committed image assets it generates. Several are served
   directly (`web/favicon.svg`, `web/apple-touch-icon.png`), and a hand-edited asset is a real
   attack: CI regenerates and byte-compares them for exactly that reason.

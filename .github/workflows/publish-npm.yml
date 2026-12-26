@@ -1,5 +1,6 @@
 name: Publish to npm
 
+# SWITCHED OFF until the open release checks are done: every run ends red before anything is built (the step named below).
 # Manual or tag-driven only. Never on every push: npm refuses a version that already exists,
 # so a push trigger would turn every commit into a red run.
 on:
@@ -139,6 +140,10 @@ jobs:
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "object=$obj_sha" >> "$GITHUB_OUTPUT"
           echo "$TAG is a signed annotated tag, verified, and this run is bound to it. Publishing the tree at $commit."
+
+      # Publishing is switched off. The change that finishes the open release checks takes this step out.
+      - name: Publishing is switched off
+        run: echo "::error::publishing is switched off until the open release checks are done; the change that finishes them takes this line out"; exit 1
 
       # persist-credentials: false -- nothing after this step runs a git operation that needs the
       # token (the build reads files; the publish goes through OIDC), so it is not left in

@@ -371,12 +371,83 @@ for (const name of ['npm', 'pypi']) {
   });
 }
 
+// The stop step: every run ends red before the checkout and the build, and the job that holds the id-token waits for the job that stops.
+const STOP = 'Publishing is switched off';
+function stopProblems(text) {
+  const at = text.indexOf('\n  publish:\n'), build = text.slice(text.indexOf('\n  build:\n'), at), publish = text.slice(at);
+  const steps = build.slice(build.indexOf('\n    steps:\n')).split(/^ {6}- /m).slice(1);
+  const problems = [];
+  const own = steps[1] ?? '';
+  if (!own.startsWith(`name: ${STOP}\n`)) problems.push('the stop step is not the step right after the tag gate');
+  if (!/^ {8}run: echo "::error::publishing is switched off until [^"\n]*"; exit 1$/m.test(own)) problems.push('the stop step does not end the job red with its message');
+  if (/^ {8}(if|continue-on-error):/m.test(own) || /^ {4}continue-on-error:/m.test(build)) problems.push('the stop can be skipped or ignored');
+  if (!/^ {4}needs: build$/m.test(publish)) problems.push('the publish job does not wait for the build job');
+  if (/^ {4}if:/m.test(publish)) problems.push('the publish job has a condition of its own');
+  return problems;
+}
+
+test('publishing is switched off: each run stops red after the tag gate, before anything is built, and the publishing job waits for it', () => {
+  for (const name of ['npm', 'pypi']) {
+    const text = workflow(name);
+    assert.deepEqual(stopProblems(text), [], name);
+    const step = new RegExp(` {6}- name: ${STOP}\n {8}run: .*\n`).exec(text)[0];
+    const planted = {
+      'the line taken out': text.replace(step, ''),
+      'moved behind the build': text.replace(step, '').replace('\n  publish:\n', `\n${step}  publish:\n`),
+      'the publish job no longer waits': text.replace('\n    needs: build\n', '\n'),
+      'the publish job runs after a failure': text.replace('\n    needs: build\n', '\n    needs: build\n    if: always()\n'),
+      'the failure is ignored': text.replace(step, step + '        continue-on-error: true\n'),
+    };
+    for (const [why, changed] of Object.entries(planted)) {
+      assert.notEqual(changed, text, `${name}: ${why} was not planted`);
+      assert.notDeepEqual(stopProblems(changed), [], `${name}: ${why}`);
+    }
+  }
+});
+
+// What each job holds, read line by line to the end of its permissions block, and every mention of a stored secret. A line the reader cannot read is a problem.
+function rightsProblems(text) {
+  const lines = text.split('\n'), start = lines.indexOf('jobs:'), held = {}, problems = [];
+  let job = null, inBlock = false;
+  for (const line of lines.slice(start + 1)) {
+    if (/^\s*(#.*)?$/.test(line)) continue;
+    const head = /^ {2}(\S.*?):\s*(#.*)?$/.exec(line);
+    if (head) { job = head[1]; held[job] = []; inBlock = false; continue; }
+    if (inBlock && /^ {5}/.test(line)) {
+      const m = /^ {6}(["']?)([\w-]+)\1: +(["']?)(read|write|none)\3\s*(#.*)?$/.exec(line);
+      if (m) held[job].push(`${m[2]}: ${m[4]}`); else problems.push(`${job}: cannot read the permission line "${line.trim()}"`);
+      continue;
+    }
+    inBlock = /^ {4}["']?permissions["']?:\s*(#.*)?$/.test(line);
+    if (!inBlock && /^ {4}["']?permissions["']?:/.test(line)) problems.push(`${job}: cannot read "${line.trim()}"`);
+  }
+  const want = { build: ['contents: read'], publish: ['id-token: write'] };
+  if (JSON.stringify(held) !== JSON.stringify(want)) problems.push('the jobs hold ' + JSON.stringify(held));
+  for (const m of text.matchAll(/\bsecrets\b(\s*\.\s*\w+|(?=\s*[[):},]))/gi)) if (!/^\s*\.\s*GITHUB_TOKEN$/i.test(m[1])) problems.push('a stored secret: ' + m[0] + m.input.slice(m.index + m[0].length, m.index + m[0].length + 12));
+  return problems;
+}
+
 test('each job of the two publish workflows holds these permissions and no other, and no stored secret', () => {
   for (const name of ['npm', 'pypi']) {
-    const text = workflow(name).slice(workflow(name).indexOf('\njobs:\n'));
-    const held = Object.fromEntries(text.split(/\n(?=  [a-z][\w-]*:\n)/).slice(1).map(j => [j.match(/^ {2}([\w-]+):/)[1],
-      [...(j.match(/\n    permissions:\n((?:      .*\n)+)/)?.[1] ?? '').matchAll(/^ {6}([\w-]+: \w+)/gm)].map(m => m[1])]));
-    assert.deepEqual(held, { build: ['contents: read'], publish: ['id-token: write'] }, name);
-    assert.deepEqual([...new Set([...workflow(name).matchAll(/secrets\.(\w+)/g)].map(m => m[1]))], ['GITHUB_TOKEN'], name + ': no stored secret');
+    const text = workflow(name);
+    assert.deepEqual(rightsProblems(text), [], name);
+    const inPublish = line => text.replace(/(\n      id-token: write[^\n]*\n)/, `$1${line}\n`);
+    const planted = {
+      'a permission in quotes': inPublish('      contents: "write"'),
+      'a permission after a blank line': inPublish('\n      contents: write'),
+      'a permission line it cannot read': inPublish('      contents: ${{ env.X }}'),
+      'write-all': text.replace('\n    permissions:\n      contents: read\n', '\n    permissions: write-all\n'),
+      'a job with a capital name': text + '  Extra:\n    runs-on: ubuntu-latest\n    permissions:\n      contents: write\n',
+      'a secret by dot': text + '# ${{ secrets.OTHER }}\n',
+      'a secret by index': text + "# ${{ secrets['OTHER'] }}\n",
+      'a secret by a computed name': text + '# ${{ secrets[env.NAME] }}\n',
+      'every secret at once': text + '# ${{ toJSON(secrets) }}\n',
+      'secrets handed on': text + '    secrets: inherit\n',
+    };
+    for (const [why, changed] of Object.entries(planted)) {
+      assert.notEqual(changed, text, `${name}: ${why} was not planted`);
+      assert.notDeepEqual(rightsProblems(changed), [], `${name}: ${why}`);
+    }
+    assert.deepEqual(rightsProblems(text.replaceAll('${{ secrets.GITHUB_TOKEN }}', '${{ github.token }}')), [], name + ': github.token alone');
   }
 });
