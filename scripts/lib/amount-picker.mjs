@@ -126,7 +126,7 @@ export function renderPicker({ chosen = null, error = null, copy } = {}) {
   // The terms are a marked draft. Sentence 2 names one pack, so it stands on the review only; "[top-up page]" is this page's own name; the estimate is held.
   const draft = [1, 3, 4, 5, 6, 7].map(n => `\n    <p>${x('topup.terms.s' + n).replace('[top-up page]', () => x('topup.heading'))}</p>`).join('');
   return `<section class="amount-picker">
-  <form method="post" action="#" novalidate>
+  <form method="dialog" novalidate>
     <label for="topup-country">${x('topup.country')}</label>
     <select id="topup-country" name="country" autocomplete="country"><option value="">${x('topup.country-choose')}</option></select>
     <div id="topup-postal-row" hidden>

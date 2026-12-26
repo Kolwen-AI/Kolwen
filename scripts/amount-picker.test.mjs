@@ -1760,3 +1760,10 @@ test('the place of the total says that the page needs its script, until the scri
     assert.deepEqual(texts(dom.total), [copy['topup.total.choose']], lang);
   }
 });
+
+test('before the page script runs, the form can send nothing, by a press or by Enter', () => {
+  for (const [lang, html] of [['en', builtTopup()], ['th', builtThai()]]) {
+    const form = htmlTokens(html.match(/<main[\s\S]*<\/main>/)[0]).find(t => t.name === 'form' && !t.closing);
+    assert.equal(form.attrs.get('method'), 'dialog', lang + ': a browser posts this form on Enter although it has no submit button');
+  }
+});
