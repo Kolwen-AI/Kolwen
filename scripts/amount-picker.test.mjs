@@ -1212,7 +1212,7 @@ test('does nothing on Continue before the script runs, and says why when scripts
   const html = renderPicker({ copy: EN });
   assert.match(html, /<button id="topup-continue" type="button">/);
   assert.doesNotMatch(html, /type="submit"|disabled/);
-  assert.ok(html.includes('<noscript><p>' + EN['topup.no-script'] + '</p></noscript>'));
+  assert.ok(html.includes('<div id="topup-total" role="status"><p>' + EN['topup.no-script'] + '</p></div>'));
   assert.ok(html.indexOf('<select id="topup-country"') < html.indexOf('<fieldset'), 'the country stands first');
   assert.doesNotMatch(html, /selected/);
   assert.match(html, /<div id="topup-postal-row" hidden>/);
@@ -1749,4 +1749,14 @@ test('the countries stand under the names of the page\'s language, in that langu
 test('a refused place is said once in the alert region by a copy that is not seen twice', async () => {
   const dom = await priced(run(pickerDom('2000'), { send: async () => ({ status: 400, json: async () => ({ code: 'country_not_offered' }) }) }));
   assert.deepEqual(dom.alertBox.children.map(c => [c.className, c.textContent]), [['unseen', EN['topup.error.country-refused']]]);
+});
+
+test('the place of the total says that the page needs its script, until the script has run', () => {
+  for (const [lang, html, copy] of [['en', builtTopup(), EN], ['th', builtThai(), TH]]) {
+    assert.equal(html.match(/<div id="topup-total" role="status"><p>([^<]*)<\/p><\/div>/)[1], copy['topup.no-script'], lang + ': a visitor whose script did not run is told to choose a country from an empty list');
+    const dom = pickerDom(null);
+    dom.country.value = '';
+    runPicker(pickerScriptBody(html), dom);
+    assert.deepEqual(texts(dom.total), [copy['topup.total.choose']], lang);
+  }
 });

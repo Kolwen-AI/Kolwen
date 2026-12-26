@@ -274,6 +274,7 @@ CFG.sold.map(function (code) { return [names.of(code) || code, code]; })
 postalRow.hidden = !needsPostal();
 // Only now does Continue submit: before the script runs, a press or Enter posts nothing.
 button.type = "submit";
+showTotal(idlePlace());
 
 form.addEventListener("submit", function (e) {
   e.preventDefault();

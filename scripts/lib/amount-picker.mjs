@@ -138,13 +138,12 @@ export function renderPicker({ chosen = null, error = null, copy } = {}) {
 ${presets}${choiceHtml}
       <div id="amount-alert" role="alert"></div>
     </fieldset>
-    <div id="topup-total" role="status"><p>${x('topup.total.choose')}</p></div>
+    <div id="topup-total" role="status"><p>${x('topup.no-script')}</p></div>
     <button id="topup-continue" type="button">${x('topup.continue')}</button>
   </form>
   <div class="draft" role="group" aria-label="${x('topup.terms.label')}">
     <p>${x('topup.terms.mark')}</p>${draft}
     <p class="pending">${x('topup.terms.held')}</p>
   </div>
-  <noscript><p>${x('topup.no-script')}</p></noscript>
 </section>`;
 }
