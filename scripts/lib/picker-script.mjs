@@ -215,9 +215,11 @@ function review(asked, first) {
       refusal.textContent = copy["topup.error.checkout"];
       return;
     }
+    // A fresh quote for one that had expired may hold the same figures: the pack's price is fixed, so an equal total means an equal tax too.
+    var moved = next.total_minor !== current.total_minor;
     current = next;
     fill();
-    refusal.textContent = copy["topup.total.changed"];
+    refusal.textContent = copy[moved ? "topup.total.changed" : "topup.total.same"];
     if (mine) { quote = next; showTotal(figures(next, false)); }
   }
   confirm.addEventListener("click", function () {

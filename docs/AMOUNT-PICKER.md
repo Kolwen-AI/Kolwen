@@ -94,6 +94,7 @@ Before the page switch is turned on, each of these is done. The first is done be
 | Confirm pressed | The button stays enabled and keeps focus. The status region says "Opening the payment." A second press does nothing, and neither does Back until the answer comes or the time limit ends (section 3.7). Both buttons carry `aria-disabled="true"` for that time, so a screen reader hears their state; focus stays where it is. | Wait. |
 | Server refusing | The message for the refusal stands under the buttons, in a region that announces it. The button works again. Nothing has been charged. The end of the time limit shows the same message. | Go back: the page asks for a new quote. Confirm again sends the same order id. The page never sends again on its own. |
 | The total has changed | The new figures replace the old ones, and the page says "The total has changed. Check it, then confirm again." | Confirm the new total, or go back. |
+| The quote had expired, and the total is the same | The figures stay as they are, and the page says "The total is the same, but your quote had expired. Confirm again." It never sends Confirm again by itself. | Confirm again, or go back. |
 
 Removed from the first draft: every state that rested on the monthly cap, including "cap unknown, or $0" and "above the cap". The monthly cap does not bound a pack.
 
@@ -109,6 +110,7 @@ Each text below becomes a key in both language files, following the rule in `CON
 - The place of the total: **"Choose your country to see the total to pay."**, **"Choose an amount to see the total to pay."**, **"Enter your ZIP or postal code to see the total to pay."**, **"Working out the total."**, **"We could not work out the total. Nothing has been charged. Try again."**
 - The refused hand-off: **"We could not open the payment. Nothing has been charged. Try again."**
 - The changed total: **"The total has changed. Check it, then confirm again."**
+- A fresh quote with the same total: **"The total is the same, but your quote had expired. Confirm again."**
 - Without the script: **"This page needs JavaScript to work out the total and open the payment."**
 
 Review page lines:
@@ -247,7 +249,7 @@ The confirm button calls one named function:
 - `orderId`: the id the page made when this review opened (section 3.7).
 - `quoteId`: the id of the quote on the screen. The service knows its amount, place and total; the page sends no money value here.
 
-It only asks the service. It resolves to `{ ok: true, transactionId }`, or to `{ ok: false, code }`. It opens no window: the page does that, by a second named function, `openPayment(transactionId)`, for an answer that came in time (section 3.7). An `ok` without a transaction id opens nothing and is shown as a refusal. Until the checkout is wired `openPayment` is a stub that does nothing. The service refuses a second order id on a quote that already has an order. The code `quote_changed` comes with a new `quote`. For a quote that has expired the service answers `quote_changed` with a fresh one, or any other code. Every other code shows the refused hand-off message, and the page drops the quote. A code for an order that is already paid is owed before the checkout is wired (section 2): the refused hand-off message must never be shown for it.
+It only asks the service. It resolves to `{ ok: true, transactionId }`, or to `{ ok: false, code }`. It opens no window: the page does that, by a second named function, `openPayment(transactionId)`, for an answer that came in time (section 3.7). An `ok` without a transaction id opens nothing and is shown as a refusal. Until the checkout is wired `openPayment` is a stub that does nothing. The service refuses a second order id on a quote that already has an order. The code `quote_changed` comes with a new `quote`. For a quote that has expired the service answers `quote_changed` with a fresh one, or any other code. The page compares the total of the new quote with the one on the screen, and says that the total has changed only when it has. Every other code shows the refused hand-off message, and the page drops the quote. A code for an order that is already paid is owed before the checkout is wired (section 2): the refused hand-off message must never be shown for it.
 
 Until the provider's checkout is wired, the function is a stub. It sends nothing, resolves to `{ ok: false, code: 'not_open' }`, and the page says that the payment could not be opened and nothing was charged.
 

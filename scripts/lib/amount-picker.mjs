@@ -15,7 +15,7 @@ export const TEXT_KEYS = [
   'topup.country', 'topup.country-choose', 'topup.postal', 'topup.no-script',
   'topup.error.refused', 'topup.error.choose',
   'topup.error.country', 'topup.error.postal', 'topup.error.country-refused', 'topup.error.postal-refused', 'topup.error.checkout', 'topup.status.sending',
-  'topup.total.choose', 'topup.total.choose-amount', 'topup.total.enter-postal', 'topup.total.working', 'topup.total.failed', 'topup.total.changed', 'topup.total.pay', 'topup.total.tax-included',
+  'topup.total.choose', 'topup.total.choose-amount', 'topup.total.enter-postal', 'topup.total.working', 'topup.total.failed', 'topup.total.changed', 'topup.total.same', 'topup.total.pay', 'topup.total.tax-included',
   'topup.total.credit', 'topup.total.before-tax', 'topup.total.tax', 'topup.total.tax-later',
   // DRAFT, waiting for a legal reading, outside the marked block: the expiry line and the estimate of the review, and the EU line below (also behind its own switch).
   'topup.review.heading', 'topup.review.expiry', 'topup.review.estimate', 'topup.review.confirm', 'topup.review.back',

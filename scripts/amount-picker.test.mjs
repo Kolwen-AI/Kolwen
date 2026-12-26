@@ -1773,3 +1773,26 @@ test('the list of what is done before the page switch is turned on names the dra
   const points = [...list.matchAll(/^\d+\. \*\*(.+?)\*\*/gm)].map(m => m[1].toLowerCase());
   for (const point of ['draft sentences', 'privacy page']) assert.ok(points.some(p => p.includes(point)), 'no point on the ' + point);
 });
+
+// A quote that ran out is answered with a fresh one. Its figures may be the ones on the screen, and then no total has changed.
+test('a fresh quote whose figures did not move is said to have expired, not to have changed, and nothing is sent by itself', async () => {
+  for (const [copy, same] of [[EN, 'The total is the same, but your quote had expired. Confirm again.'], [TH, 'ยอดที่ต้องจ่ายเท่าเดิม แต่ราคาที่เสนอไว้หมดอายุแล้ว กรุณายืนยันอีกครั้ง']]) {
+    const asked = { amount_minor: 2000, currency: 'USD', country: 'TH' };
+    // the first quote runs out twice, then the total moves, then the moved quote runs out
+    const fresh = [{ quote_id: 'q_2' }, { quote_id: 'q_3' }, { quote_id: 'q_4', tax_minor: 300, total_minor: 2300 }, { quote_id: 'q_5', tax_minor: 300, total_minor: 2300 }].map(x => quoteFor(asked, x));
+    const spy = spying(async n => ({ ok: false, code: 'quote_changed', quote: fresh[n - 1] }));
+    const body = pickerScriptBody(pickerScriptHtml({ copy, euOn: false })).replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }');
+    const review = submit(await priced(runPicker(body, Object.assign(pickerDom('2000'), spy.over)))).doc.replaced[0].new;
+    const confirm = allUnder(review).find(e => e.tag === 'button' && e.textContent === copy['topup.review.confirm']);
+    const before = reviewLines(review);
+    const said = [];
+    for (const n of [1, 2, 3, 4]) {
+      confirm.click(); await tick();
+      said.push(roleIn(review, 'alert').textContent);
+      assert.equal(spy.calls.length, n, 'one press, one hand-off');
+      if (n < 3) assert.deepEqual(reviewLines(review), before, 'no figure moved');
+    }
+    assert.deepEqual(said, [same, same, copy['topup.total.changed'], same]);
+    assert.deepEqual(spy.calls.map(c => c.quoteId), ['q_2000', 'q_2', 'q_3', 'q_4'], 'each press sends the quote on the screen');
+  }
+});
