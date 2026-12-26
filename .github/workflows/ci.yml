@@ -209,10 +209,9 @@ jobs:
       matrix:
         node: [22, 24, 26]
     runs-on: ubuntu-latest
-    # Bounds, stated as arithmetic: each scanner test step is capped at 6 minutes (its file's outer bound, 360 s); two of them are
-    # 12 minutes, and the checkout, setup and gate steps are allowed the remaining 3, so 15 minutes. (The earlier 10-minute bound,
-    # sized on a 9 s basis, could not hold two 6-minute steps.)
-    timeout-minutes: 15
+    # Bounds, stated as arithmetic: each test step is capped at 6 minutes (its file's outer bound, 360 s). Measured on a Windows 11 machine with Node 26: the three scanner
+    # steps together take 98 s (208 tests) and the five gate steps 199 s (128 tests). That is about 5 minutes of tests, and the job is allowed 20.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -228,16 +227,33 @@ jobs:
       # bounds a file, because Node 24's --test-timeout applies to each test inside the file and the file's own wrapper has none (measured
       # by CodeRabbit on #207). --test-timeout (360000 ms) bounds each single test inside its file. Each file has its own step, so a
       # missing file fails its own step: Node 24 runs the other file and passes when one of two listed paths is missing.
-      # The 360 s figure is sized from a measurement: secret-gate.test.mjs runs 88 tests in about 168 s on a Windows runner,
-      # its slowest single test about 8 s (recorded 2026-11-21). This job runs on
-      # ubuntu, a different machine, so the margin (about 2.1 times the Windows figure) is the stated allowance, not a measurement here.
+      # The 360 s figure is sized from a measurement: secret-gate.test.mjs runs 27 tests in about 76 s on a Windows 11 machine with Node 26.
+      # This job runs on ubuntu, a different machine, so the margin is the stated allowance, not a measurement here.
       # The heap cap is the one the rendered job uses for the same kind of test run.
       - name: scanner tests (secret-scan.test.mjs)
         timeout-minutes: 6
         run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-scan.test.mjs
+      - name: scanner tests (secret-scan-2.test.mjs)
+        timeout-minutes: 6
+        run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-scan-2.test.mjs
+      - name: scanner tests (secret-scan-3.test.mjs)
+        timeout-minutes: 6
+        run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-scan-3.test.mjs
       - name: gate tests (secret-gate.test.mjs)
         timeout-minutes: 6
         run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-gate.test.mjs
+      - name: gate tests (secret-gate-2.test.mjs)
+        timeout-minutes: 6
+        run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-gate-2.test.mjs
+      - name: gate tests (secret-gate-3.test.mjs)
+        timeout-minutes: 6
+        run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-gate-3.test.mjs
+      - name: gate tests (secret-gate-4.test.mjs)
+        timeout-minutes: 6
+        run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-gate-4.test.mjs
+      - name: gate tests (secret-gate-5.test.mjs)
+        timeout-minutes: 6
+        run: node --max-old-space-size=1024 --test --test-timeout=360000 scripts/secret-gate-5.test.mjs
       - run: node scripts/secret-gate.mjs
   windows-tools:
     name: windows tools (PowerShell 5.1)
