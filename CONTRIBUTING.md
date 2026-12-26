@@ -116,7 +116,7 @@ here.
 
 ## Releasing
 
-Nothing has been released. When the first release lands, it follows the series release pattern:
+No product has been released. When the first release lands, it follows the series release pattern:
 CHANGELOG entry, annotated tag, GitHub Release for stable tags only. A first public version that is a SemVer pre-release gets one Release marked pre-release, the launch form, as the series release pattern sets out: <https://github.com/TheColliery/.github/blob/main/RELEASE-PATTERN.md>
 
 The series pattern allows a pre-release as a first version; Kolwen's packages do not use it. Kolwen now publishes no pre-release of a package, to PyPI or to npm: a package gets a version when it is ready to stand. One tag of that shape stands from before, `py-v0.0.1.dev1` of 5 September 2026. The npm workflow refuses a tag with a suffix; the PyPI workflow would send one to TestPyPI, and Kolwen no longer pushes one.
@@ -140,6 +140,14 @@ For a clean `py-vX.Y.Z` tag the version in the tag must also be the version `py/
 `__version__` line of `py/src/kolwen/__init__.py`.
 
 The publish job runs in the GitHub environment `pypi`. It is the second of two jobs: the first builds with read access only, and the approval is asked after it. That environment's deployment rule allows only tags matching `py-v*`, with no branch, so a run started from `main` or from any other branch cannot reach it; the maintainer approves each run, and administrators cannot bypass the rules (read on GitHub, 24 December 2026).
+
+**Before approving a run of either publish workflow, ask three questions about its tag.** Fetch first, with `git fetch origin main tag <tag>`. The third command names the workflow of the run, `publish-npm.yml` or `publish-pypi.yml`.
+
+- Is the tag signed by a key the repository trusts? `git verify-tag <tag>` must end without an error and name the maintainer's key. Git takes the trusted keys from the approver's own `gpg.ssh.allowedSignersFile` setting; a signature it cannot check counts as a no.
+- Does the commit stand on `main`? `git branch -r --contains <tag> --list origin/main` must print `origin/main`.
+- Is the workflow file of that commit the same as the one `main` holds now? `git rev-parse "<tag>:.github/workflows/publish-npm.yml" "origin/main:.github/workflows/publish-npm.yml"` must print the same id twice.
+
+A run for which one answer is no is rejected.
 
 **A `npm-v*` tag publishes `kolwen` to npm, so a tag here is an outward act too.** The release route is the
 tag: a signed, annotated tag publishes through `.github/workflows/publish-npm.yml`, which uses Trusted
