@@ -966,7 +966,7 @@ test('rules 5 to 9 name each thing that is wrong on the home page, in the brand 
   has({ [HOME]: s => s.replace('</main>', '').replace('<html lang="en"', '<html lang="fr"').replace('</footer>', '<p id="doc-th"></p></footer>').replaceAll('mailto:info@', 'mailto:hello@').replace(/<script type="application\/ld\+json">/, '$&{'),
     [TH]: s => s.replace('<html lang="th"', '<html lang="fr"'), [BRAND]: s => s + '\n9.99:1\n', [W]: s => s.replace('"./web"', '"./site"').replace(/"not_found_handling"\s*:\s*"[^"]+"/, '"not_found_handling": "none"'), 'web/k.txt': 'x' },
   HOME, ['unbalanced <main>: 1 open, 0 close', 'ld+json does not parse', 'default document language is not English', 'carries a language block', 'the published contact channel is missing']);
-  surfaceWith({ [TH]: s => s.replace('<html lang="th"', '<html lang="fr"'), [BRAND]: s => s + '\n9.99:1 and 3:1, 4.5:1, 7:1\n', [W]: s => s.replace('"./web"', '"./site"').replace(/"not_found_handling"\s*:\s*"[^"]+"/, '"not_found_handling": "none"'), 'web/k.txt': 'x', [IC]: s => s.replace('{', '{,') }, r => {
+  surfaceWith({ [TH]: s => s.replace('<html lang="th"', '<html lang="fr"'), [BRAND]: s => s + '\n9.99:1 and 3:1, 4.5:1, 7:1\n', [W]: s => s.replace('"./web"', '"./site"').replace(/"not_found_handling"\s*:\s*"[^"]+"/, '"not_found_handling": "none"'), 'web/k.txt': 'x', [IC]: s => '{,' + s.slice(1) }, r => {
     assert.deepEqual([saidOf(r, TH).filter(l => l.startsWith('default document language is not Thai (<html lang="th">)')).length, saidOf(r, BRAND), saidOf(r, 'web/k.txt').length], [1, ['states 9.99:1, which no documented colour pair produces'], 1], r.out);
     assert.deepEqual(saidOf(r, W).map(l => l.slice(0, 40)), ['assets.directory is not "./web" — surface-', 'assets.not_found_handling is "none", which'].map(l => l.slice(0, 40)), r.out);
     assert.equal(saidOf(r, IC).filter(l => l.startsWith('does not parse')).length, 1);
@@ -975,7 +975,7 @@ test('rules 5 to 9 name each thing that is wrong on the home page, in the brand 
     assert.ok(saidOf(r, HOME).includes('structured-data block missing'), r.out);
     assert.match(saidOf(r, BRAND).join(), /^states no measured contrast ratio/);
     assert.match(saidOf(r, W).join(), /^assets\.not_found_handling is absent/);
-    assert.match(saidOf(r, IC).join(), new RegExp('^declares "' + key.replace('$', '\\$') + '" as required text, but it is empty or missing'));
+    assert.ok(saidOf(r, IC).join().startsWith('declares "' + key + '" as required text, but it is empty or missing'), r.out);
   });
   for (const list of [undefined, [], [1], ['']]) has({ [IC]: JSON.stringify({ ...ic, $required_text: list }) }, IC, ['does not declare ']);
   has({ [IC]: JSON.stringify({ ...ic, [key]: 7 }), [BRAND]: null, [TH]: null, 'web/favicon-32.png': null }, IC, ['declares "' + key + '" as required text']);
@@ -1095,7 +1095,7 @@ test('rule 13 holds each part of web/_headers: one plant, one finding, and the c
   // rule 20 reads the same file and speaks of zones; its findings are its own
   for (const [plant, want] of PLANTS) surfaceWith({ [H]: plant }, r => { const got = saidOf(r, H).filter(l => !/\bzones?\b|is matched by no CSP rule/.test(l)).map(l => l.replace(/^line \d+: /, '') + '\n'); assert.equal(got.length, want.length, got.join('')); want.forEach((w, i) => assert.ok(got[i].startsWith(w), w + ': ' + got[i])); });
   const n = readFileSync(join(ROOT, H), 'utf8').split('\n').filter(l => /^\S/.test(l) && !l.startsWith('#')).length, more = k => s => s + Array.from({ length: k - n }, (_, i) => '\n/k' + i + '\n  X-K: 1').join('') + '\n';
-  surfaceWith({ [H]: s => more(100)(s) + '#'.repeat(2000) + '\n' }, r => assert.deepEqual(saidOf(r, H), [], r.out));
+  surfaceWith({ [H]: s => more(100)(s) + '#'.repeat(2000) + '\n' }, r => assert.deepEqual([r.status, saidOf(r, H)], [0, []], r.out));
   surfaceWith({ [H]: s => more(101)(s) + '#'.repeat(2001) + '\n' }, r => assert.deepEqual(saidOf(r, H).map(l => l.replace(/line \d+/, 'line N')), ['has 101 rules; Cloudflare allows 100', 'line N is 2001 characters; Cloudflare allows 2,000 per line']));
   surfaceWith({ [H]: null }, r => assert.equal(saidOf(r, H).filter(l => l.startsWith('is missing, so no response carries a CSP')).length, 1, r.out));
 });
@@ -1143,7 +1143,7 @@ test('rules 7, 13b, 16, 17 and 19 to 23 each name what is planted for them, and 
     'web/k.txt': 'k', 'web/fonts/k.css': '@IMPORT "x";\na{src:url(https://example.com/a)}b{src:url("//example.com/b")}c{src:url(/fonts/none.woff2?v=1#x)}d{src:url(../k.txt)}e{src:url(fonts.css)}f{src:url(/fonts/fonts.css)}', 'brand/k.css': '@import "x";',
     'web/fr/index.html': '<!doctype html>\n<html lang="fr"><head><title>k</title><style>p{font-size:12px}</style></head><body><p>k</p></body></html>\n',
     'web/_headers': s => s + tag('/k', 'noindex') + tag('/l', 'all') + tag('/m', 'NONE') + tag('https://a' + HOSTS, 'noindex') + tag('https://a.b' + HOSTS, 'noindex'),
-    'web/pricing.html': s => s.replace('<!-- site-header:begin', '<!-- site-header:begin').replace(/<header\b[^>]*>/, '$&<button>x</button>'), 'web/changelog.html': s => s.replace('no trackers', 'no tracker'),
+    'web/pricing.html': s => s.replace(/<header\b[^>]*>/, '$&<button>x</button>'), 'web/changelog.html': s => s.replace('no trackers', 'no tracker'),
     'legal/legal-state.json': s => s.replace('"schema": 1', '"schema": 2'), 'web-src/seams.json': '{', 'legal/opening-list.json': s => s.replace('"openedOn": null', '"openedOn": "2026-01-31"'),
   }, r => {
     assert.deepEqual(only(r, 'web/fonts/k.css', /@import|url|loads/).map(l => l.slice(0, 60)), ['uses @import, which this rule does not follow; link each stylesheet', 'loads https://example.com/a, which is not on this site; font-', 'loads //example.com/b, which is not on this site; font-src is', 'url(/fonts/none.woff2?v=1#x) points at web/fonts/none.woff2, which', 'url(../k.txt) points at web/k.txt, which is not a declared sh'].map(l => l.slice(0, 60)), r.out);
