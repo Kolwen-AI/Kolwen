@@ -67,7 +67,7 @@ Before the page switch is turned on, each of these is done. The first is done be
 
 1. **One purchase for one decision.** The page ignores a second press while the first is being sent, and the billing service makes one transaction for one order id, whatever the page does (sections 3.7 and 4.3). The service's half is not built.
 2. **The quote is answered.** The billing service answers the route of section 4.4, with a sandbox test for each kind of place named in section 3.6.
-3. **The page without its script.** Continue does nothing until the script runs, and a visitor with scripts off reads why.
+3. **The page without its script.** Continue does nothing until the script runs, and every visitor whose script did not run reads why, not only one who has scripts off.
 4. **The render check in CI** runs with the page switch on. Today it runs with the switch unset, and a committed top-up page fails it.
 5. **The browser leg** passes: `node scripts/rendered-check.mjs --only focus`.
 6. **The draft sentences.** They have had their legal reading, and what they promise is built: the account shows the expiry date of each purchase or that it has none, the two emails before expiry are sent, and the unused credits of a charged-back pack are removed.
@@ -142,7 +142,7 @@ Key names, under the `topup` group: `topup.legend`, `topup.pack`, `topup.error.c
 Each item cites the WCAG 2.2 success criterion by its own number and name.
 
 - **1.3.1 Info and Relationships.** The four packs are one radio group: a `fieldset` with a `legend` ("Credit to buy", from `topup.legend`), each choice a `radio` input with its own `label`. On the review page, the facts are a list: five lines outside the United States, six inside it.
-- **1.4.1 Use of Color.** The chosen state is shown by a filled indicator and by the native radio mark, not by colour alone. An error is shown by text, not by a red border alone.
+- **1.4.1 Use of Color.** The chosen state is shown by the native radio mark, not by colour alone. An error is shown by text, not by a red border alone.
 - **1.4.3 Contrast (Minimum).** Text in the picker, the review page, the EU line and the errors meets 4.5:1 against its ground in both colour schemes.
 - **1.4.11 Non-text Contrast.** The chosen indicator and the input's border meet 3:1 against their background.
 - **2.1.1 Keyboard.** Tab enters the group on the checked choice, or on the first choice while none is checked. The arrow keys move the selection within the group. Tab leaves the group. Every action works from the keyboard without a pointer.
