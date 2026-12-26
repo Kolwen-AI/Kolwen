@@ -1641,3 +1641,10 @@ test('every language of the site has its words in the rules of this file', () =>
     'the words of the picker and its review': { en: EN, th: TH },
   });
 });
+
+test('the block of the first screen carries the draft mark, in both languages', () => {
+  for (const [lang, html, copy] of [['en', builtTopup(), EN], ['th', builtThai(), TH]]) {
+    const block = html.match(/<div class="draft"[\s\S]*?<\/div>/)[0];
+    assert.ok(block.includes(`<p>${copy['topup.terms.mark']}</p>`), lang + ': the draft sentences stand with no mark a reader sees');
+  }
+});
