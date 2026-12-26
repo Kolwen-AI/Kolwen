@@ -152,7 +152,7 @@ git tag -s npm-vX.Y.Z -m "npm-vX.Y.Z"
 git push origin npm-vX.Y.Z
 ```
 
-The workflow builds first, in a job that can only read the repository. Then approve the run in the `npm` environment, set up as described below: the approval is asked after the build, before the job that publishes. The workflow checks
+The workflow builds first, in a job that can only read the repository. Then approve the run in the `npm` environment, set up as described below: the approval is asked after the build, before the job that publishes. For both packages the built files are kept for one day: an approval given later than that fails, and all jobs have to be run again. The workflow checks
 the tag before it builds anything, and refuses at the first failure:
 
 - the tag name is exactly `npm-vX.Y.Z`, digits only, with no suffix;

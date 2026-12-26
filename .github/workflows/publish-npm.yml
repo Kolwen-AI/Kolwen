@@ -36,6 +36,7 @@ jobs:
       contents: read
     outputs:
       commit: ${{ steps.gate.outputs.commit }}
+      object: ${{ steps.gate.outputs.object }}
       sums: ${{ steps.sums.outputs.list }}
     steps:
       # ── THE GATE: only a SIGNED ANNOTATED tag may publish. Fail-closed, every branch. ─────────
@@ -85,8 +86,8 @@ jobs:
           commit=$(printf '%s' "$tag_json" | jq -r '.object.sha')
 
           # ── THE BINDING, IN PLAIN SHELL, BEFORE ANY FETCHED CODE RUNS (review thread 4448984402). These three
-          # checks read environment values only and compare them with the commit the verified tag object names. A tag
-          # moved during the approval wait is refused here, before anything is fetched or checked out.
+          # checks read environment values only and compare them with the commit the verified tag object names, before
+          # anything is fetched or checked out. A tag changed during the approval wait is caught by the publish job's own read.
           case "$EVENT_NAME" in
             workflow_dispatch|push) ;;
             *) echo "::error::refusing to publish: this run's event is '$EVENT_NAME': only a workflow_dispatch or a tag push may publish"; exit 1 ;;
@@ -136,6 +137,7 @@ jobs:
           TAG="$TAG" COMMIT="$commit" TAG_OBJECT_NAME="$tagname" \
             node "$bind/scripts/npm-release-guard.mjs" run || exit 1
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "object=$obj_sha" >> "$GITHUB_OUTPUT"
           echo "$TAG is a signed annotated tag, verified, and this run is bound to it. Publishing the tree at $commit."
 
       # persist-credentials: false -- nothing after this step runs a git operation that needs the
@@ -174,22 +176,25 @@ jobs:
           mkdir ../dist
           npm pack --ignore-scripts --pack-destination ../dist
 
-      # One SHA-256 line per built file, handed to the publish job beside the files themselves.
+      # One SHA-256 line per built file, handed to the publish job beside the files themselves. Only the endings of a
+      # build output are named and uploaded; anything else beside them is named in the log and stays here.
       - name: Name the built files
         id: sums
         run: |
           set -euo pipefail
           cd dist
+          find . -mindepth 1 ! \( -maxdepth 1 -type f -name '*.tgz' ! -name '.*' \) -printf 'not a build output, not uploaded: %p\n'
           {
             echo 'list<<KW_SUMS'
-            find . -mindepth 1 -type f -exec sha256sum {} + | LC_ALL=C sort
+            find . -mindepth 1 -maxdepth 1 -type f -name '*.tgz' ! -name '.*' -exec sha256sum {} + | LC_ALL=C sort
             echo KW_SUMS
           } >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-dist
-          path: dist
+          path: |
+            dist/*.tgz
           if-no-files-found: error
           retention-days: 1
           overwrite: true
@@ -244,7 +249,29 @@ jobs:
           have=$(find . -mindepth 1 -type f -exec sha256sum {} + | LC_ALL=C sort)
           [ "$have" = "$SUMS" ] || { echo "::error::refusing to publish: the files are not those the build job named"; printf 'named:\n%s\nhere:\n%s\n' "$SUMS" "$have"; exit 1; }
 
-      # ── THE PUBLISH. NO token anywhere in this job: no NODE_AUTH_TOKEN, no .npmrc token. ──────
+      # The approval wait can be long, and the run's own commit cannot show a tag that was moved, deleted or signed
+      # anew during it: the tag is read again, right before the publish. The job's token holds no repository permission.
+      - name: Require the tag still names what was built
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+          OBJECT: ${{ needs.build.outputs.object }}
+          BUILT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          api() { curl -sS --max-time 60 --fail-with-body -H "Authorization: Bearer $TOKEN" \
+                    -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/$1"; }
+          refuse() { echo "::error::refusing to publish: $1"; exit 1; }
+          [ -n "$OBJECT" ] && [ -n "$BUILT" ] || refuse "the build job named no tag object or no commit"
+          ref_json=$(api "git/ref/tags/$TAG") || refuse "cannot read the tag $TAG again"
+          now=$(printf '%s' "$ref_json" | jq -r '.object.sha') || refuse "cannot read the answer for the tag $TAG"
+          [ "$now" = "$OBJECT" ] || refuse "the tag $TAG names another object ($now) than the one verified ($OBJECT)"
+          tag_json=$(api "git/tags/$now") || refuse "cannot read the tag object of $TAG again"
+          commit=$(printf '%s' "$tag_json" | jq -r '.object.sha') || refuse "cannot read the answer for the tag object of $TAG"
+          [ "$commit" = "$BUILT" ] || refuse "the tag $TAG names another commit ($commit) than the one built ($BUILT)"
+
+      # ── THE PUBLISH. NO registry token anywhere in this job: no NODE_AUTH_TOKEN, no .npmrc token. ──────
       # The registry is named on the command line. Provenance is generated automatically for a
       # public package published from a public repository through Trusted Publishing, so no
       # --provenance flag and no --provenance-file are passed.

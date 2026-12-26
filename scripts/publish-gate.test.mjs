@@ -115,7 +115,7 @@ function gate(name, over = {}) {
 
 function passes(r, why) {
   assert.equal(r.status, 0, `${why}: ${r.out}`);
-  assert.equal(r.output, `commit=${COMMIT}\n`, why);
+  assert.equal(r.output, `commit=${COMMIT}\nobject=${OTHER}\n`, why);
 }
 function refused(r, words, why) {
   assert.notEqual(r.status, 0, `${why}: the gate did not refuse. It printed:\n${r.out}`);
@@ -277,6 +277,39 @@ function jobs(name) {
   return { build: text.slice(build, publish), publish: text.slice(publish) };
 }
 const CHECK = 'Require exactly the files the build job named';
+const OUT = { npm: ['one.tgz'], pypi: ['one.whl', 'two.tar.gz'] };
+const AGAIN = 'Require the tag still names what was built';
+
+for (const name of ['npm', 'pypi']) {
+  test(`${name}: right before the publish the tag is read again, and a tag that is gone, moved, signed anew or unreadable stops the run`, { skip }, () => {
+    const { publish } = jobs(name);
+    assert.ok(publish.indexOf(AGAIN) > publish.indexOf(CHECK) && publish.indexOf(AGAIN) < publish.search(/npm publish|gh-action-pypi-publish@/), 'the read stands between the file check and the publish');
+    const run = (over = {}) => inFolder(dir => {
+      const a = { ref: { object: { type: 'tag', sha: OTHER } }, tag: { object: { type: 'commit', sha: COMMIT } }, object: OTHER, built: COMMIT, ...over };
+      mkdirSync(join(dir, 'answers'));
+      for (const f of ['ref', 'tag']) if (a[f] !== null) writeFileSync(join(dir, 'answers', f + '.json'), typeof a[f] === 'string' ? a[f] : JSON.stringify(a[f]));
+      return runStep(dir, name, AGAIN, { TAG: TAGS[name], REPO: 'example/example', TOKEN: 'made-up', OBJECT: a.object, BUILT: a.built, KW_ANSWERS: fwd(join(dir, 'answers')) });
+    });
+    const good = run();
+    assert.equal(good.status, 0, good.out);
+    const bad = {
+      'the tag is gone': [{ ref: null }, /cannot read the tag/],
+      'the tag names another object': [{ ref: { object: { type: 'tag', sha: MAIN } } }, /names another object/],
+      'the object names another commit': [{ tag: { object: { type: 'commit', sha: MAIN } } }, /names another commit/],
+      'the tag answer is not JSON': [{ ref: 'not json' }, /cannot read the answer for the tag/],
+      'the object is not answered': [{ tag: null }, /cannot read the tag object/],
+      'the object answer is not JSON': [{ tag: 'not json' }, /cannot read the answer for the tag object/],
+      'an answer without the fields': [{ ref: {} }, /names another object/],
+      'no tag object handed over': [{ object: '' }, /named no tag object/],
+      'no commit handed over': [{ built: '' }, /named no tag object/],
+    };
+    for (const [why, [over, words]] of Object.entries(bad)) {
+      const r = run(over);
+      assert.equal(r.status, 1, `${why}: ${r.out}`);
+      assert.match(r.out, words, why);
+    }
+  });
+}
 
 for (const name of ['npm', 'pypi']) {
   test(`${name}: only the job that builds reads the repository, and only the job that publishes holds the id-token`, () => {
@@ -294,21 +327,24 @@ for (const name of ['npm', 'pypi']) {
     const run = (change = () => {}, built = COMMIT) => inFolder(dir => {
       const made = join(dir, name === 'npm' ? 'dist' : 'py/dist');
       mkdirSync(made, { recursive: true });
-      for (const f of ['one.tgz', 'two.whl']) writeFileSync(join(made, f), f);
+      for (const f of [...OUT[name], 'notes.txt', '.hidden']) writeFileSync(join(made, f), f);
       writeFileSync(join(dir, 'output'), '');
       const sums = runStep(dir, name, 'Name the built files', { GITHUB_OUTPUT: fwd(join(dir, 'output')) });
       assert.equal(sums.status, 0, sums.out);
+      for (const f of ['notes.txt', '.hidden']) assert.match(sums.out, new RegExp('not a build output, not uploaded: \\./' + f.replace('.', '\\.')), f);
       const list = readFileSync(join(dir, 'output'), 'utf8').replace(/^list<<KW_SUMS\n|\nKW_SUMS\n$/g, '');
-      if (name === 'pypi') { mkdirSync(join(dir, 'dist')); for (const f of readdirSync(made)) writeFileSync(join(dir, 'dist', f), readFileSync(join(made, f))); }
+      // The download holds the uploaded files alone.
+      if (name === 'pypi') { mkdirSync(join(dir, 'dist')); for (const f of OUT[name]) writeFileSync(join(dir, 'dist', f), readFileSync(join(made, f))); }
+      else for (const f of ['notes.txt', '.hidden']) rmSync(join(made, f));
       change(join(dir, 'dist'));
       return runStep(dir, name, CHECK, { SUMS: list, BUILT: built, GITHUB_SHA: COMMIT });
     });
     const good = run();
     assert.equal(good.status, 0, good.out);
     const bad = {
-      'a file is missing': d => rmSync(join(d, 'one.tgz')),
+      'a file is missing': d => rmSync(join(d, OUT[name][0])),
       'one file too many': d => writeFileSync(join(d, 'three.tgz'), 'x'),
-      'another content': d => writeFileSync(join(d, 'two.whl'), 'other'),
+      'another content': d => writeFileSync(join(d, OUT[name][0]), 'other'),
       'a folder': d => mkdirSync(join(d, 'sub')),
     };
     for (const [why, change] of Object.entries(bad)) assert.equal(run(change).status, 1, why);
