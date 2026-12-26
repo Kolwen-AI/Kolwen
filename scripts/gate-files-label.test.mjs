@@ -125,3 +125,10 @@ test('with no token or no repository name it ends 1 before any request, and an a
   assert.deepEqual([await go({ GITHUB_REPOSITORY: 'o/r' }), await go({ GITHUB_TOKEN: 't' }), asked], [1, 1, 0]);
   assert.deepEqual([await go({ GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't' }), asked], [1, 1]);
 });
+
+test('the label is written out here, not read from the script: "touches checks", and the log names the file that asked for it', async () => {
+  const r = await labelRun({ pages: [[file('scripts/x.mjs')]], after: ['touches checks'] });
+  assert.equal(r.code, 0, r.log);
+  assert.deepEqual(JSON.parse(r.writes[0].body), { labels: ['touches checks'] });
+  assert.match(r.log, /^a file of the checks: "scripts\/x\.mjs"$/m);
+});
