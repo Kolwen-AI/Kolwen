@@ -115,7 +115,7 @@ function gate(name, over = {}) {
 
 function passes(r, why) {
   assert.equal(r.status, 0, `${why}: ${r.out}`);
-  assert.equal(r.output, `commit=${COMMIT}\n`, why);
+  assert.equal(r.output, `commit=${COMMIT}\nobject=${OTHER}\n`, why);
 }
 function refused(r, words, why) {
   assert.notEqual(r.status, 0, `${why}: the gate did not refuse. It printed:\n${r.out}`);
@@ -193,11 +193,30 @@ test('pypi: a manual run goes to TestPyPI and the log gives that reason; a pushe
   });
   const manual = target('workflow_dispatch');
   assert.equal(manual.status, 0, manual.out);
-  assert.equal(manual.output, 'url=https://test.pypi.org/legacy/\n');
+  assert.equal(manual.output, 'url=https://test.pypi.org/legacy/\nchosen=testpypi\n');
   assert.match(manual.out, /workflow_dispatch of py-v9\.8\.7 -> TestPyPI: only a pushed py-vX\.Y\.Z tag goes to real PyPI/);
   const pushed = target('push');
-  assert.equal(pushed.output, 'url=\n');
+  assert.equal(pushed.output, 'url=\nchosen=pypi\n');
   assert.match(pushed.out, /py-v9\.8\.7 -> real PyPI/);
+});
+
+test('pypi: the job that publishes decides where to, from its own event and ref, and publishes to nothing it did not choose', { skip }, () => {
+  const { build, publish } = jobs('pypi');
+  assert.doesNotMatch(build, /^ {6}url:/m, 'the build job hands over no destination');
+  assert.doesNotMatch(build, /Decide publish target/, 'the build job decides no destination');
+  assert.match(publish, /^ {10}repository-url: \$\{\{ steps\.target\.outputs\.url \}\}$/m);
+  assert.match(publish, /^ {8}id: target$/m);
+  const at = publish.indexOf('Require a known destination');
+  assert.ok(at > publish.indexOf('Decide publish target') && publish.slice(at).match(/^ {6}- /gm).length === 1, 'the check is the step right before the publish');
+  assert.doesNotMatch(publish.slice(at).split(/^ {6}- /m)[0], /^ {8}(if|continue-on-error):/m, 'the check always runs, and its refusal stops the job');
+  const run = (chosen, url) => inFolder(dir => runStep(dir, 'pypi', 'Require a known destination', { CHOSEN: chosen, URL: url }));
+  const TEST_URL = 'https://test.pypi.org/legacy/';
+  for (const [chosen, url] of [['pypi', ''], ['testpypi', TEST_URL]]) assert.equal(run(chosen, url).status, 0, chosen);
+  for (const [chosen, url] of [['', ''], ['', TEST_URL], ['PyPI', ''], ['pypi ', ''], ['pypi', TEST_URL], ['testpypi', ''], ['testpypi', 'https://upload.pypi.org/legacy/'], ['pypi|', '']]) {
+    const r = run(chosen, url);
+    assert.equal(r.status, 1, JSON.stringify([chosen, url]));
+    assert.match(r.out, /refusing to publish/);
+  }
 });
 
 test('pypi: a release tag requires the package source to report the version pyproject.toml declares', { skip }, () => {
@@ -240,18 +259,114 @@ test('each publish group that never cancels also queues every waiting run (queue
   }
 });
 
-// Every command line of every publish workflow, comments left out, so a line added later is held too.
-const publishLines = () => readdirSync(join(ROOT, '.github/workflows')).filter(f => /^publish-.*\.ya?ml$/.test(f))
-  .flatMap(f => readFileSync(join(ROOT, '.github/workflows', f), 'utf8').split(/\r?\n/).filter(l => !/^\s*#/.test(l)).map(l => f + ': ' + l.trim()));
+// Every command of every publish workflow: continued lines joined, comments cut, split where the shell starts another command,
+// so each call is judged by its own flags.
+const commandsOf = text => text.replaceAll('\r\n', '\n').replace(/\\\n\s*/g, ' ').split('\n')
+  .map(l => l.replace(/("(?:\\.|[^"\\])*"|'[^']*')|(^|\s)#.*$/g, (m, quoted, space) => quoted ?? space)).flatMap(l => l.split(/&&|\|\||;|\|/)).map(c => c.trim()).filter(Boolean);
+const publishCommands = () => readdirSync(join(ROOT, '.github/workflows')).filter(f => /^publish-.*\.ya?ml$/.test(f))
+  .flatMap(f => commandsOf(readFileSync(join(ROOT, '.github/workflows', f), 'utf8')).map(c => f + ': ' + c));
+const npmPublishes = list => list.filter(c => /\bnpm\s+publish\b/.test(c));
+const npmBad = list => npmPublishes(list).filter(c => !/ --ignore-scripts(\s|$)/.test(c));
+const pythonCalls = list => list.filter(c => /\bpip[0-9]*\s+install\b|\s-m\s*(pip|build)\b/.test(c));
+const pythonBad = list => pythonCalls(list).filter(c => !/\bpython[0-9.]* -P -m ?/.test(c));
 
-test('every npm publish line runs no package script', () => {
-  const lines = publishLines().filter(l => /\bnpm\s+publish\b/.test(l));
-  assert.ok(lines.length >= 1, 'a publish line is there');
-  assert.deepEqual(lines.filter(l => !/ --ignore-scripts(\s|$)/.test(l)), []);
+test('every npm publish command runs no package script', () => {
+  const list = publishCommands();
+  assert.ok(npmPublishes(list).length >= 1, 'a publish command is there');
+  assert.deepEqual(npmBad(list), []);
 });
 
-test('every python module line keeps the working folder off the import path', () => {
-  const lines = publishLines().filter(l => /\bpip[0-9]*\s+install\b|\s-m\s+(pip|build)\b/.test(l));
-  assert.ok(lines.length >= 2, 'the install and the build lines are there');
-  assert.deepEqual(lines.filter(l => !/\bpython[0-9.]* -P -m /.test(l)), []);
+test('every python module command keeps the working folder off the import path', () => {
+  const list = publishCommands();
+  assert.ok(pythonCalls(list).length >= 2, 'the install and the build commands are there');
+  assert.deepEqual(pythonBad(list), []);
 });
+
+test('the flag checks judge each command on its own, not each line', () => {
+  for (const line of ['npm publish a --ignore-scripts && npm publish b', 'npm publish # --ignore-scripts', 'echo " # " && npm publish', 'npm publish \\\n  --registry=x']) assert.equal(npmBad(commandsOf(line)).length, 1, line);
+  for (const line of ['python -P -m build; python -m build', 'python -mbuild', 'python -m build # python -P -m build', 'python \\\n  -m pip install x']) assert.equal(pythonBad(commandsOf(line)).length, 1, line);
+  for (const line of ['npm publish \\\n  --ignore-scripts', 'python -P -mbuild']) assert.deepEqual([...npmBad(commandsOf(line)), ...pythonBad(commandsOf(line))], [], line);
+});
+
+// The two jobs of a publish workflow, comments left out.
+function jobs(name) {
+  const text = workflow(name).split('\n').filter(l => !/^\s*#/.test(l)).join('\n');
+  const build = text.indexOf('\n  build:\n'), publish = text.indexOf('\n  publish:\n');
+  assert.ok(build !== -1 && publish > build, name + ': a build job, then a publish job');
+  return { build: text.slice(build, publish), publish: text.slice(publish) };
+}
+const CHECK = 'Require exactly the files the build job named';
+const OUT = { npm: ['one.tgz'], pypi: ['one.whl', 'two.tar.gz'] };
+const AGAIN = 'Require the tag still names what was built';
+
+for (const name of ['npm', 'pypi']) {
+  test(`${name}: right before the publish the tag is read again, and a tag that is gone, moved, signed anew or unreadable stops the run`, { skip }, () => {
+    const { publish } = jobs(name);
+    assert.ok(publish.indexOf(AGAIN) > publish.indexOf(CHECK) && publish.indexOf(AGAIN) < publish.search(/npm publish|gh-action-pypi-publish@/), 'the read stands between the file check and the publish');
+    const run = (over = {}) => inFolder(dir => {
+      const a = { ref: { object: { type: 'tag', sha: OTHER } }, tag: { object: { type: 'commit', sha: COMMIT } }, object: OTHER, built: COMMIT, ...over };
+      mkdirSync(join(dir, 'answers'));
+      for (const f of ['ref', 'tag']) if (a[f] !== null) writeFileSync(join(dir, 'answers', f + '.json'), typeof a[f] === 'string' ? a[f] : JSON.stringify(a[f]));
+      return runStep(dir, name, AGAIN, { TAG: TAGS[name], REPO: 'example/example', TOKEN: 'made-up', OBJECT: a.object, BUILT: a.built, KW_ANSWERS: fwd(join(dir, 'answers')) });
+    });
+    const good = run();
+    assert.equal(good.status, 0, good.out);
+    const bad = {
+      'the tag is gone': [{ ref: null }, /cannot read the tag/],
+      'the tag names another object': [{ ref: { object: { type: 'tag', sha: MAIN } } }, /names another object/],
+      'the object names another commit': [{ tag: { object: { type: 'commit', sha: MAIN } } }, /names another commit/],
+      'the tag answer is not JSON': [{ ref: 'not json' }, /cannot read the answer for the tag/],
+      'the object is not answered': [{ tag: null }, /cannot read the tag object/],
+      'the object answer is not JSON': [{ tag: 'not json' }, /cannot read the answer for the tag object/],
+      'an answer without the fields': [{ ref: {} }, /names another object/],
+      'no tag object handed over': [{ object: '' }, /named no tag object/],
+      'no commit handed over': [{ built: '' }, /named no tag object/],
+    };
+    for (const [why, [over, words]] of Object.entries(bad)) {
+      const r = run(over);
+      assert.equal(r.status, 1, `${why}: ${r.out}`);
+      assert.match(r.out, words, why);
+    }
+  });
+}
+
+for (const name of ['npm', 'pypi']) {
+  test(`${name}: only the job that builds reads the repository, and only the job that publishes holds the id-token`, () => {
+    const { build, publish } = jobs(name);
+    assert.doesNotMatch(build, /id-token|^ {4}environment:/m);
+    assert.match(publish, /^ {6}id-token: write/m);
+    assert.match(publish, /^ {4}environment: /m);
+    assert.match(publish, /^ {4}needs: build$/m);
+    assert.doesNotMatch(publish, /actions\/checkout@|npm pack|-m\s*build\b|\bpip[0-9]*\b|scripts\/|py\/|npm\/|working-directory/);
+    const at = publish.indexOf(CHECK), sends = publish.search(/npm publish|gh-action-pypi-publish@/);
+    assert.ok(at !== -1 && at < sends, 'the files are checked before the publish step');
+  });
+
+  test(`${name}: the publish job takes exactly the files the build job named, from the commit it built`, { skip }, () => {
+    const run = (change = () => {}, built = COMMIT) => inFolder(dir => {
+      const made = join(dir, name === 'npm' ? 'dist' : 'py/dist');
+      mkdirSync(made, { recursive: true });
+      for (const f of [...OUT[name], 'notes.txt', '.hidden']) writeFileSync(join(made, f), f);
+      writeFileSync(join(dir, 'output'), '');
+      const sums = runStep(dir, name, 'Name the built files', { GITHUB_OUTPUT: fwd(join(dir, 'output')) });
+      assert.equal(sums.status, 0, sums.out);
+      for (const f of ['notes.txt', '.hidden']) assert.match(sums.out, new RegExp('not a build output, not uploaded: \\./' + f.replace('.', '\\.')), f);
+      const list = readFileSync(join(dir, 'output'), 'utf8').replace(/^list<<KW_SUMS\n|\nKW_SUMS\n$/g, '');
+      // The download holds the uploaded files alone.
+      if (name === 'pypi') { mkdirSync(join(dir, 'dist')); for (const f of OUT[name]) writeFileSync(join(dir, 'dist', f), readFileSync(join(made, f))); }
+      else for (const f of ['notes.txt', '.hidden']) rmSync(join(made, f));
+      change(join(dir, 'dist'));
+      return runStep(dir, name, CHECK, { SUMS: list, BUILT: built, GITHUB_SHA: COMMIT });
+    });
+    const good = run();
+    assert.equal(good.status, 0, good.out);
+    const bad = {
+      'a file is missing': d => rmSync(join(d, OUT[name][0])),
+      'one file too many': d => writeFileSync(join(d, 'three.tgz'), 'x'),
+      'another content': d => writeFileSync(join(d, OUT[name][0]), 'other'),
+      'a folder': d => mkdirSync(join(d, 'sub')),
+    };
+    for (const [why, change] of Object.entries(bad)) assert.equal(run(change).status, 1, why);
+    assert.equal(run(undefined, OTHER).status, 1, 'another commit');
+  });
+}

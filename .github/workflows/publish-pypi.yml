@@ -29,16 +29,16 @@ permissions:
   contents: read
 
 jobs:
-  publish:
+  # Reads the repository and builds. It holds no id-token and no environment, so it cannot publish.
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15 # the publishing run of py-v0.0.1 (2026-11-02) took 44 s in its job: too few runs to size a timeout, so 15 stays as an upper bound, not a measurement
-    environment: pypi
-    # A job-level `permissions:` block REPLACES the workflow-level one, it never merges with it.
-    # Without `contents: read` here, `contents` is `none` inside this job and the gate's
-    # API calls cannot read the tag: the release path would fail on its first real run. Do not "tidy" this back to id-token alone.
+    timeout-minutes: 15 # an upper bound, not a measurement
     permissions:
       contents: read
-      id-token: write # Trusted Publishing — no API token stored anywhere
+    outputs:
+      commit: ${{ steps.gate.outputs.commit }}
+      object: ${{ steps.gate.outputs.object }}
+      sums: ${{ steps.sums.outputs.list }}
     steps:
       # ── THE GATE: only a SIGNED ANNOTATED tag may publish. Fail-closed, every branch. ─────────
       # A publish is irreversible at its version, so "who authorised this exact tree" is
@@ -140,6 +140,7 @@ jobs:
           TAG="$TAG" COMMIT="$commit" TAG_OBJECT_NAME="$tagname" \
             node "$bind/scripts/npm-release-guard.mjs" run || exit 1
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "object=$obj_sha" >> "$GITHUB_OUTPUT"
           echo "$TAG is a signed annotated tag, verified, and this run is bound to it. Publishing the tree at $commit."
 
       # persist-credentials: false — nothing after this step runs a git operation that needs the
@@ -158,7 +159,8 @@ jobs:
       # cannot read (dynamic, single-quoted, absent) is a refusal, never a pass.
       # The version the package reports (__version__) must be that version too, on one line of exactly that shape.
       # Scoped to a clean py-vX.Y.Z tag, the only shape that reaches real PyPI (see the target
-      # step below); every other tag goes to TestPyPI, where a mismatch burns nothing that matters.
+      # step in the publish job); every other tag goes to TestPyPI, where a mismatch burns
+      # nothing that matters.
       # The tag comes through the environment, never interpolated into the script.
       - name: Require the tag to match the built version
         env:
@@ -198,7 +200,84 @@ jobs:
           python -P -m pip install --require-hashes -r requirements-build.txt
           python -P -m build --no-isolation
 
-      # WHERE THIS PUBLISHES, decided fail-safe: ONLY a clean release tag (py-vX.Y.Z, digits
+      # One SHA-256 line per built file, handed to the publish job beside the files themselves. Only the endings of a
+      # build output are named and uploaded; anything else beside them is named in the log and stays here.
+      - name: Name the built files
+        id: sums
+        run: |
+          set -euo pipefail
+          cd py/dist
+          find . -mindepth 1 ! \( -maxdepth 1 -type f \( -name '*.whl' -o -name '*.tar.gz' \) ! -name '.*' \) -printf 'not a build output, not uploaded: %p\n'
+          {
+            echo 'list<<KW_SUMS'
+            find . -mindepth 1 -maxdepth 1 -type f \( -name '*.whl' -o -name '*.tar.gz' \) ! -name '.*' -exec sha256sum {} + | LC_ALL=C sort
+            echo KW_SUMS
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pypi-dist
+          path: |
+            py/dist/*.whl
+            py/dist/*.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+
+  # Publishes what `build` made. No checkout and no file of the repository is run here. The environment's
+  # approval is asked when this job is due, after the build.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # an upper bound, not a measurement: the runs measured so far were of one job that built and published
+    environment: pypi
+    # A job-level `permissions:` block replaces the workflow-level one: this job reads nothing from the repository.
+    permissions:
+      id-token: write # Trusted Publishing: the registry exchanges this GitHub OIDC token for a publish credential. No API token is stored anywhere.
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pypi-dist
+          path: dist
+
+      # Nothing is published unless the folder holds exactly the files the build job named, each with its hash,
+      # and this run stands on the commit that was built.
+      - name: Require exactly the files the build job named
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+          BUILT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_SHA" = "$BUILT" ] || { echo "::error::refusing to publish: this run's commit $GITHUB_SHA is not the commit that was built ($BUILT)"; exit 1; }
+          [ -n "$SUMS" ] || { echo "::error::refusing to publish: the build job named no file"; exit 1; }
+          cd dist
+          [ -z "$(find . -mindepth 1 ! -type f)" ] || { echo "::error::refusing to publish: the folder holds something that is not a file"; exit 1; }
+          have=$(find . -mindepth 1 -type f -exec sha256sum {} + | LC_ALL=C sort)
+          [ "$have" = "$SUMS" ] || { echo "::error::refusing to publish: the files are not those the build job named"; printf 'named:\n%s\nhere:\n%s\n' "$SUMS" "$have"; exit 1; }
+
+      # The approval wait can be long, and the run's own commit cannot show a tag that was moved, deleted or signed
+      # anew during it: the tag is read again, right before the publish. The job's token holds no repository permission.
+      - name: Require the tag still names what was built
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+          OBJECT: ${{ needs.build.outputs.object }}
+          BUILT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          api() { curl -sS --max-time 60 --fail-with-body -H "Authorization: Bearer $TOKEN" \
+                    -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/$1"; }
+          refuse() { echo "::error::refusing to publish: $1"; exit 1; }
+          [ -n "$OBJECT" ] && [ -n "$BUILT" ] || refuse "the build job named no tag object or no commit"
+          ref_json=$(api "git/ref/tags/$TAG") || refuse "cannot read the tag $TAG again"
+          now=$(printf '%s' "$ref_json" | jq -r '.object.sha') || refuse "cannot read the answer for the tag $TAG"
+          [ "$now" = "$OBJECT" ] || refuse "the tag $TAG names another object ($now) than the one verified ($OBJECT)"
+          tag_json=$(api "git/tags/$now") || refuse "cannot read the tag object of $TAG again"
+          commit=$(printf '%s' "$tag_json" | jq -r '.object.sha') || refuse "cannot read the answer for the tag object of $TAG"
+          [ "$commit" = "$BUILT" ] || refuse "the tag $TAG names another commit ($commit) than the one built ($BUILT)"
+
+      # WHERE THIS PUBLISHES, decided in the job that publishes, from this run's own event and ref, and decided fail-safe: ONLY a clean release tag (py-vX.Y.Z, digits
       # only), pushed as a tag, reaches real PyPI. Everything else — a PEP 440 pre-release or .devN,
       # a tag with a word in it, and every workflow_dispatch — goes to TestPyPI.
       #
@@ -218,15 +297,27 @@ jobs:
         run: |
           if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "tag" ] && printf '%s' "$REF_NAME" | grep -Eq '^py-v[0-9]+\.[0-9]+\.[0-9]+$'; then
             echo 'url=' >> "$GITHUB_OUTPUT"
+            echo 'chosen=pypi' >> "$GITHUB_OUTPUT"
             echo "release tag $REF_NAME -> real PyPI"
           else
             echo 'url=https://test.pypi.org/legacy/' >> "$GITHUB_OUTPUT"
+            echo 'chosen=testpypi' >> "$GITHUB_OUTPUT"
             echo "$EVENT of $REF_NAME -> TestPyPI: only a pushed py-vX.Y.Z tag goes to real PyPI"
           fi
 
+      # An empty `url` means the real PyPI, so it is used only when the step above said it chose that one.
+      - name: Require a known destination
+        env:
+          CHOSEN: ${{ steps.target.outputs.chosen }}
+          URL: ${{ steps.target.outputs.url }}
+        run: |
+          case "$CHOSEN|$URL" in
+            'pypi|'|'testpypi|https://test.pypi.org/legacy/') ;;
+            *) echo "::error::refusing to publish: no known destination was chosen ('$CHOSEN' with address '$URL')"; exit 1 ;;
+          esac
 
       - name: Publish
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
-          packages-dir: py/dist
+          packages-dir: dist
           repository-url: ${{ steps.target.outputs.url }}

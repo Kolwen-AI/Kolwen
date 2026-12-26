@@ -137,7 +137,7 @@ checks out the tree:
 For a clean `py-vX.Y.Z` tag the version in the tag must also be the version `py/pyproject.toml` declares and the
 `__version__` line of `py/src/kolwen/__init__.py`.
 
-The publish job runs in the GitHub environment `pypi`. That environment's deployment rule allows only tags matching `py-v*`, with no branch, so a run started from `main` or from any other branch cannot reach it; the maintainer approves each run, and administrators cannot bypass the rules (read on GitHub, 24 December 2026).
+The publish job runs in the GitHub environment `pypi`. It is the second of two jobs: the first builds with read access only, and the approval is asked after it. That environment's deployment rule allows only tags matching `py-v*`, with no branch, so a run started from `main` or from any other branch cannot reach it; the maintainer approves each run, and administrators cannot bypass the rules (read on GitHub, 24 December 2026).
 
 **A `npm-v*` tag publishes `kolwen` to npm, so a tag here is an outward act too.** The release route is the
 tag: a signed, annotated tag publishes through `.github/workflows/publish-npm.yml`, which uses Trusted
@@ -152,7 +152,7 @@ git tag -s npm-vX.Y.Z -m "npm-vX.Y.Z"
 git push origin npm-vX.Y.Z
 ```
 
-Then approve the run in the `npm` environment, set up as described below. The workflow checks
+The workflow builds first, in a job that can only read the repository. Then approve the run in the `npm` environment, set up as described below: the approval is asked after the build, before the job that publishes. For both packages the built files are kept for one day: an approval given later than that fails, and all jobs have to be run again. The workflow checks
 the tag before it builds anything, and refuses at the first failure:
 
 - the tag name is exactly `npm-vX.Y.Z`, digits only, with no suffix;
@@ -189,7 +189,7 @@ queued, never cancelled: a publish killed midway cannot be retried at the same v
 
 ```sh
 cd npm
-npm publish --registry=https://registry.npmjs.org/ --provenance=false
+npm publish --ignore-scripts --registry=https://registry.npmjs.org/ --provenance=false
 ```
 
 The `--registry` flag names the public registry for this command. npm's config page gives the `registry`
