@@ -159,7 +159,8 @@ jobs:
       # cannot read (dynamic, single-quoted, absent) is a refusal, never a pass.
       # The version the package reports (__version__) must be that version too, on one line of exactly that shape.
       # Scoped to a clean py-vX.Y.Z tag, the only shape that reaches real PyPI (see the target
-      # step in the publish job); every other tag goes to TestPyPI, where a mismatch burns nothing that matters.
+      # step in the publish job); every other tag goes to TestPyPI, where a mismatch burns
+      # nothing that matters.
       # The tag comes through the environment, never interpolated into the script.
       - name: Require the tag to match the built version
         env:
@@ -304,14 +305,15 @@ jobs:
             echo "$EVENT of $REF_NAME -> TestPyPI: only a pushed py-vX.Y.Z tag goes to real PyPI"
           fi
 
-      # An empty `url` means the real PyPI, so it is used only when the step above said which of the two it chose.
+      # An empty `url` means the real PyPI, so it is used only when the step above said it chose that one.
       - name: Require a known destination
         env:
           CHOSEN: ${{ steps.target.outputs.chosen }}
+          URL: ${{ steps.target.outputs.url }}
         run: |
-          case "$CHOSEN" in
-            pypi|testpypi) ;;
-            *) echo "::error::refusing to publish: no known destination was chosen ('$CHOSEN')"; exit 1 ;;
+          case "$CHOSEN|$URL" in
+            'pypi|'|'testpypi|https://test.pypi.org/legacy/') ;;
+            *) echo "::error::refusing to publish: no known destination was chosen ('$CHOSEN' with address '$URL')"; exit 1 ;;
           esac
 
       - name: Publish
