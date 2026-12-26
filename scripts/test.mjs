@@ -64,12 +64,11 @@ function unescapeName(text) {
   });
 }
 
-// The last test of a file whose final tests are indented: expectedNames reads column-0 tests only, so an exit 0 after the file's last column-0 test would pass unseen.
-const INDENTED_LAST = { 'scripts/secret-scan.test.mjs': ["two spelled keys glued across a search window's first owned byte are both found"] };
-
-// The names a file declares: its column-0 tests, and the indented one INDENTED_LAST names for it.
-export function expectedFor(file, source) {
-  return [...expectedNames(source), ...(INDENTED_LAST[file] || [])];
+// A part file only imports another listed file with ?part=N, and node reports its tests under that file: the first file's names are expected from all of them together,
+// so a part that ran nothing leaves names missing there.
+export function isPart(file, source, listed) {
+  const m = /^await import\('\.\/([^'?]+)\?part=\d+'\);$/m.exec(source);
+  return Boolean(m) && expectedNames(source).length === 0 && listed.includes(file.slice(0, file.lastIndexOf('/') + 1) + m[1]);
 }
 
 // The file a reported event ran in, as a path relative to the root with forward slashes. Both sides are resolved through the real path, so a short name matches.
@@ -138,7 +137,10 @@ export function runWaves(listed, root = ROOT, { output = 'inherit' } = {}) {
       const waveProblems = [];
       if (r.error || r.status !== 0) waveProblems.push(`wave failed: ${wave.join(' ')}${r.error ? ' (' + r.error.message + ')' : ''}`);
       const expected = {};
-      for (const f of wave) expected[f] = expectedFor(f, readFileSync(join(root, f), 'utf8'));
+      for (const f of wave) {
+        const source = readFileSync(join(root, f), 'utf8');
+        if (!isPart(f, source, wave)) expected[f] = expectedNames(source);
+      }
       const lines = existsSync(report) ? readFileSync(report, 'utf8').split(/\r?\n/) : [];
       waveProblems.push(...missingNames(expected, reportedByFile(lines, root)));
       const unread = unreadableCount(lines);

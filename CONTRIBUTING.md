@@ -43,7 +43,7 @@ node scripts/rendered-check.mjs     # every page in a real headless browser: 320
 node --test scripts/rendered-check.test.mjs   # that check's own tests, each defect planted in a copy of web/
 node scripts/surface-check.mjs      # the room's own laws: claims, leakage, orthography, contrast, the tracker claim, production noindex
 node scripts/secret-gate.mjs        # the house secret scan over the staged tree, what a commit records (the hooks also scan what a commit or push adds)
-node --test scripts/secret-scan.test.mjs scripts/secret-gate.test.mjs scripts/legal-state.test.mjs   # the scanner's, the gate's and the legal-state switch's own tests
+node --test scripts/secret-scan*.test.mjs scripts/secret-gate*.test.mjs scripts/legal-state.test.mjs   # the scanner's, the gate's and the legal-state switch's own tests
 node scripts/legal-state.mjs        # check TERMS.md against legal/legal-state.json; --write renders it, and is the only way to flip the Thai 7-day clause
 node brand/make-brand.mjs           # regenerate every brand asset; must leave git clean
 node scripts/post-deploy-check.mjs  # compare the live site to what is committed (needs network); --origin <url> checks one host

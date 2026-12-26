@@ -349,14 +349,18 @@ test('expectedNames reads a name only when a comma follows its closing quote, so
   assert.deepEqual(expectedNames("test('a', () => {});"), ['a']);
 });
 
-test('expectedFor adds the indented last test of secret-scan, which its source holds, and a report without it is a problem', async () => {
-  const { expectedFor, missingNames, expectedNames } = await entryModule();
-  const file = 'scripts/secret-scan.test.mjs';
-  const name = "two spelled keys glued across a search window's first owned byte are both found";
-  const source = readFileSync(join(ROOT, file), 'utf8');
-  assert.ok(source.includes('two spelled keys glued across a search window'), 'the file holds the named test');
-  assert.ok(expectedFor(file, source).includes(name), 'expectedFor names it');
-  assert.deepEqual(missingNames({ [file]: expectedFor(file, source) }, { [file]: expectedNames(source) }), [`${file}: missing test: ${name}`]);
+test('a part file is not expected to report under its own name, and the first file is expected to report every name', async () => {
+  const { isPart, expectedNames } = await entryModule();
+  const part = "await import('./a.test.mjs?part=2');\n";
+  const listed = ['scripts/a.test.mjs', 'scripts/a-2.test.mjs'];
+  assert.equal(isPart('scripts/a-2.test.mjs', part, listed), true);
+  assert.equal(isPart('scripts/a-2.test.mjs', part, ['scripts/a-2.test.mjs']), false, 'its first file is not listed');
+  assert.equal(isPart('scripts/a-2.test.mjs', part + "test('own', () => {});\n", listed), false, 'a file with a test of its own is judged by itself');
+  for (const [file, n] of [['secret-scan', 3], ['secret-gate', 5]]) {
+    const names = ['scripts/' + file + '.test.mjs', ...Array.from({ length: n - 1 }, (_, i) => `scripts/${file}-${i + 2}.test.mjs`)];
+    for (const p of names.slice(1)) assert.equal(isPart(p, readFileSync(join(ROOT, p), 'utf8'), names), true, p);
+    assert.ok(expectedNames(readFileSync(join(ROOT, names[0]), 'utf8')).length > 0, names[0]);
+  }
 });
 
 test('missingNames names each test a file declared and did not report', async () => {

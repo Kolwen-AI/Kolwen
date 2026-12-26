@@ -1,4 +1,8 @@
 #!/bin/sh
+trap 'echo "$(basename "$0"): stopped from outside before the gate finished; this is refused" >&2; exit 1' HUP INT PIPE ALRM TERM USR1 USR2
+# The line above: a gate that is stopped from outside refuses. No exec below: the shell stays to the end. The last line below: a finished gate prints it, and a push or a commit
+# is judged by that line, read as the last one of the whole output.
+# The template's owed-tests, verify and test.mjs lines are not this room's and stay out.
 # This room's hook differs from the canon's published-code skeleton: the room has its test entry, scripts/test.mjs (the tests the workflows name, in waves), but this hook does not run it, because the whole set is too long for a hook; its gate is the secret gate, then surface-check.
 # Repo gate — wired as BOTH pre-commit and pre-push (identical bytes).
 # Runs the secret scan, then the same fail-loud check CI runs (.github/workflows/ci.yml, `surface` job).
@@ -20,11 +24,16 @@
 # pre-commit scans the staged tree. One file, two hook names, identical bytes: the branch is on the name git invoked.
 # The scan runs first and its stdin is git's, so nothing may read stdin before it.
 if [ "$(basename "$0")" = "pre-push" ]; then
-  node scripts/secret-gate.mjs --pre-push "--remote=$1" || exit 1
+  [ ! -t 0 ] || { echo "pre-push: git hands this hook the pushed refs on stdin, and a terminal is no such list" >&2; exit 1; }
+  refs=$(cat) || exit 1 # git's ref lines, read once
+  printf '%s\n' "$refs" | node scripts/secret-gate.mjs --pre-push "--remote=$1" "--url=$2" || exit 1
 else
   node scripts/secret-gate.mjs || exit 1
 fi
 # Then the surface check. The other two CI gates are wrong for a hook: the brand byte-identity gate REGENERATES
 # assets, so it would write files in the middle of a commit, and the post-deploy check needs the network and a
 # deploy that has not happened yet. This hook moves the room's own laws earlier; it does not try to be CI.
-node scripts/surface-check.mjs
+node scripts/surface-check.mjs || exit 1
+# A commit holds what is staged when this hook ends, not when it began: the tree to be committed is scanned here, and a change during that scan is refused.
+[ "$(basename "$0")" = "pre-push" ] || node scripts/secret-gate.mjs --commit || exit 1
+echo "$(basename "$0"): the gate finished, every check passed"
