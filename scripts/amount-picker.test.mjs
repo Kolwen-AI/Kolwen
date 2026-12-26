@@ -1808,3 +1808,68 @@ test('one line above the packs says that the prices are in US dollars, in both l
     assert.deepEqual([...above.matchAll(/<p[^>]*>([^<]*)<\/p>/g)].map(m => m[1]), [line], lang + ': "$" is also the sign of other dollars, some of them of countries in the list');
   }
 });
+
+// The page's clock, held by the test: a timer runs only when the test moves the clock past it.
+const heldClock = () => {
+  let now = 0;
+  const timers = [];
+  return {
+    globals: { setTimeout: (f, ms) => timers.push({ f, at: now + ms }), clearTimeout: id => { if (id) timers[id - 1].f = null; } },
+    forward: async ms => {
+      now += ms;
+      for (const t of timers.filter(t => t.f && t.at <= now)) { const f = t.f; t.f = null; f(); }
+      await tick();
+    },
+  };
+};
+// One key pressed on the country list, and the country it moved to.
+const byKey = (dom, code) => {
+  for (const f of dom.country.listeners.keydown || []) f({ target: dom.country, key: 'ArrowDown' });
+  dom.country.value = code;
+  fire(dom, dom.country);
+};
+const PASSED = ['AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AG', 'AR', 'AM', 'AW'];
+
+test('a walk through the country list by the keyboard asks for the total of the country it ends on, once, half a second after the last change', async () => {
+  const clock = heldClock();
+  const dom = run(pickerDom('2000'), { globals: clock.globals });
+  for (const code of PASSED) { byKey(dom, code); await clock.forward(400); }
+  assert.deepEqual(dom.asked.map(a => a.country), [], 'a country only passed by is asked for');
+  await clock.forward(lib.COUNTRY_WAIT_MS - 401);
+  assert.equal(dom.asked.length, 0, 'the wait counts from the last change');
+  await clock.forward(1);
+  assert.deepEqual(dom.asked.map(a => a.country), ['AW']);
+  assert.equal(texts(dom.total)[0], 'Total to pay: $22.00');
+  await clock.forward(60000);
+  assert.equal(dom.asked.length, 1, 'no timer of a country passed by asks later');
+  assert.equal(lib.COUNTRY_WAIT_MS, 500);
+});
+
+test('while the page waits after a key on the country list, no old figure stands, Continue opens and asks nothing, and a pack chosen meanwhile is asked for at once', async () => {
+  const clock = heldClock();
+  const dom = await priced(run(pickerDom('2000'), { globals: clock.globals }));
+  assert.equal(texts(dom.total)[0], 'Total to pay: $22.00');
+  byKey(dom, 'SG');
+  assert.deepEqual(texts(dom.total), [EN['topup.total.working']], 'the figures of the last country go at once');
+  await tick();
+  submit(dom); await tick();
+  assert.deepEqual(dom.asked.map(a => a.country), ['TH'], 'nothing is asked while the page waits');
+  assert.equal(dom.doc.replaced.length, 0, 'no review opens without a quote');
+  dom.radios[1].checked = true;
+  fire(dom, dom.radios[1]);
+  assert.deepEqual(dom.asked.slice(1).map(a => [a.country, a.amount_minor]), [['SG', 5000]]);
+  await clock.forward(60000);
+  assert.equal(dom.asked.length, 2, 'the wait that the pack overtook asks nothing more');
+});
+
+test('a country chosen with the pointer is asked for at once, also after the keyboard was used on the list', async () => {
+  const clock = heldClock();
+  const dom = run(pickerDom('2000'), { globals: clock.globals });
+  byKey(dom, 'DZ');
+  for (const f of dom.country.listeners.pointerdown || []) f({ target: dom.country });
+  dom.country.value = 'SG';
+  fire(dom, dom.country);
+  assert.deepEqual(dom.asked.map(a => a.country), ['SG']);
+  await clock.forward(60000);
+  assert.equal(dom.asked.length, 1);
+});

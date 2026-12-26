@@ -198,6 +198,8 @@ A United States code that does not exist (00000) also gave a tax of $0.00, with 
 
 **While no figure is there.** The page shows a sentence, never a figure: not zero, not the figures of an earlier choice, not the price before tax as if it were the total. The review page opens only on a quote for exactly the choice on the screen. An answer that comes back for an earlier choice is dropped. Two exceptions, where the place of the total is empty: while the buyer types in the postal code field, because typing adds no text to a live region, and leaving the field asks again; and after the service has refused the place, because the error stands at its field.
 
+**A country passed by.** The arrow keys and the letters change the country at each press. After such a change the old figures go at once and the place of the total says "Working out the total.", but the page asks only when half a second has passed without another change, so a country that is only passed by is not asked for. A country chosen with the pointer is asked for at once.
+
 **A quote is an estimate.** The provider calls the tax of a preview estimated, and makes no promise that its checkout will show the same total. The review page says where the final total stands. If the service finds another total when it makes the transaction, it opens nothing: it returns the new quote, and the buyer confirms again.
 
 **Which side asks.** A chosen amount is not in the provider's catalogue, and only a preview of a transaction prices it. That call needs a secret key, and no page may hold one. So the page asks Kolwen's billing service (section 4.4), and the service asks the provider.

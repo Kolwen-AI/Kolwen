@@ -80,6 +80,8 @@ export function readQuote(answer, asked) {
 }
 
 export const QUOTE_TIMEOUT_MS = 10000;
+// How long the page waits after the last country reached by the keyboard before it asks for that country's total (section 3.6).
+export const COUNTRY_WAIT_MS = 500;
 
 // Ask the billing service for the total (section 4.4). Resolves to the quote, to { code } for a place it refuses, or to null. It never rejects.
 export async function getQuote(asked, send = fetch) {
