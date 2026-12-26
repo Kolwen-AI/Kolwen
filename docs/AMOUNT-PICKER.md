@@ -104,6 +104,7 @@ Each text below becomes a key in both language files, following the rule in `CON
 
 - The page keeps its own catalogue group, `topup`. The catalogue keys below sit in that group (for example `topup.legend`, `topup.pack`), not under `pricing`. The error, status, review and EU-line texts are keys in the same group. The names of countries are not catalogue values: the reader's browser gives them, on purpose.
 - A pack's label (`topup.pack`): **"[credits] Kolwen credits for [price]"**.
+- One line above the packs (`topup.currency`), because "$" is also the sign of other dollars: **"Prices are in US dollars."**
 - Server-refused message: **"We could not use this amount. Choose again."** Every refusal code about the amount shows it.
 - Submitting status: **"Opening the payment."**
 - Country and postal code: **"Country"** and **"ZIP or postal code"**; the errors of an empty field **"Choose your country."** and **"Enter your ZIP or postal code."**; the errors of a place the service refuses **"We do not sell credit in this country. Choose another country."** and **"We do not recognise this code. Check it."**
@@ -130,7 +131,7 @@ EU line, shown under the confirm button only while its switch is on. The key's v
 
 The line's wording passes a legal review before it ships. Nothing more about withdrawal law is stated in this document.
 
-Key names, under the `topup` group: `topup.legend`, `topup.pack`, `topup.error.choose`, `topup.error.refused`, `topup.status.sending`, the `topup.total.*` keys, the `topup.terms.*` keys, `topup.review.estimate`, `topup.review.expiry`, `topup.review.confirm`, `topup.eu.line`.
+Key names, under the `topup` group: `topup.legend`, `topup.currency`, `topup.pack`, `topup.error.choose`, `topup.error.refused`, `topup.status.sending`, the `topup.total.*` keys, the `topup.terms.*` keys, `topup.review.estimate`, `topup.review.expiry`, `topup.review.confirm`, `topup.eu.line`.
 
 ### 3.3 Money
 

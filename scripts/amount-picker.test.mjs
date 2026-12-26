@@ -1796,3 +1796,15 @@ test('a fresh quote whose figures did not move is said to have expired, not to h
     assert.deepEqual(spy.calls.map(c => c.quoteId), ['q_2000', 'q_2', 'q_3', 'q_4'], 'each press sends the quote on the screen');
   }
 });
+
+test('one line above the packs says that the prices are in US dollars, in both languages, and no label of a pack changes', () => {
+  for (const [lang, html, line, labels] of [
+    ['en', builtTopup(), 'Prices are in US dollars.', ['20,000 Kolwen credits for $20', '50,000 Kolwen credits for $50', '100,000 Kolwen credits for $100', '200,000 Kolwen credits for $200']],
+    ['th', builtThai(), 'ราคาเป็นดอลลาร์สหรัฐ', ['20,000 เครดิต Kolwen ราคา $20', '50,000 เครดิต Kolwen ราคา $50', '100,000 เครดิต Kolwen ราคา $100', '200,000 เครดิต Kolwen ราคา $200']],
+  ]) {
+    const group = html.match(/<fieldset>[\s\S]*?<\/fieldset>/)[0];
+    assert.deepEqual([...group.matchAll(/<label><input type="radio"[^>]*> ([^<]*)<\/label>/g)].map(m => m[1]), labels, lang);
+    const above = group.slice(0, group.indexOf('<label>'));
+    assert.deepEqual([...above.matchAll(/<p[^>]*>([^<]*)<\/p>/g)].map(m => m[1]), [line], lang + ': "$" is also the sign of other dollars, some of them of countries in the list');
+  }
+});

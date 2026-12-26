@@ -11,7 +11,7 @@ export const creditsText = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 
 // Every catalogue key the picker and the review page show (section 3.2). `[amount]` in a review line is replaced by the dollar amount.
 export const TEXT_KEYS = [
-  'topup.amount', 'topup.heading', 'topup.legend', 'topup.pack', 'topup.continue',
+  'topup.amount', 'topup.heading', 'topup.legend', 'topup.currency', 'topup.pack', 'topup.continue',
   'topup.country', 'topup.country-choose', 'topup.postal', 'topup.no-script',
   'topup.error.refused', 'topup.error.choose',
   'topup.error.country', 'topup.error.postal', 'topup.error.country-refused', 'topup.error.postal-refused', 'topup.error.checkout', 'topup.status.sending',
@@ -135,6 +135,7 @@ export function renderPicker({ chosen = null, error = null, copy } = {}) {
     </div>
     <fieldset${fieldsetAttrs}>
       <legend>${x('topup.legend')}</legend>
+      <p class="instruction">${x('topup.currency')}</p>
 ${presets}${choiceHtml}
       <div id="amount-alert" role="alert"></div>
     </fieldset>
