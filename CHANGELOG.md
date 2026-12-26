@@ -31,9 +31,10 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Fixed
 
-- A printed page has dark text on white, and no line lies over another or is cut at the sheet’s edge. Two headings of the
-  Thai pricing page keep their tone marks in WebKitGTK, and a very long word wraps. One row of footer links is still cut at a
-  sheet’s edge in WebKitGTK.
+- A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge but for one row of
+  footer links in WebKitGTK. Two headings of the Thai pricing page keep their tone marks in WebKitGTK, and a very long word
+  wraps.
+- Thai tone marks stay apart from the vowel in WebKitGTK when a reader widens the letter spacing.
 
 ### Corrections
 

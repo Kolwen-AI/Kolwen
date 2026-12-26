@@ -33,7 +33,7 @@ console.log('N ' + m.size + ' ' + needs + ' ' + empty);`;
     assert.equal(r.stdout.trim(), 'N 1 14 1', 'one address, ten rendered needs plus the four Thai shaping characters (the range covers Thai), and one entry with no rendered text: ' + (r.stderr || '').slice(0, 200));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
-import { glyphSets, coverageGaps, facesOf, fileUrlsOf, asksForLayoutFeature, THAI_SHAPING, hashOf } from './lib/font-coverage.mjs';
+import { glyphSets, coverageGaps, facesOf, fileUrlsOf, asksForLayoutFeature, hasThaiFeatureRule, THAI_SHAPING, hashOf } from './lib/font-coverage.mjs';
 import { cutSet, BASELINE } from './font-subset.mjs';
 import * as fontSubset from './font-subset.mjs';
 import * as fontCoverage from './lib/font-coverage.mjs';
@@ -723,11 +723,48 @@ test('the cut files carry the new family name and no "Plex" in the name records 
   }
 });
 
-test('the pages ask for no OpenType layout feature, so the features the cut dropped are unreachable; a page that asks for one is caught', () => {
+test('the pages ask for no OpenType layout feature but the one rule that keeps calt on Thai text, so the features the cut dropped are unreachable; a page that asks for one is caught', () => {
   for (const page of htmlPages(WEB)) assert.ok(!asksForLayoutFeature(readFileSync(join(WEB, page), 'utf8')), page + ' asks for a layout feature');
   assert.ok(asksForLayoutFeature('<style>h1{font-variant-numeric:slashed-zero}</style>'));
   assert.ok(asksForLayoutFeature("<p style=\"font-feature-settings:'zero'\">x</p>"));
   assert.ok(!asksForLayoutFeature('<style>h1{font-weight:600}</style>'));
+});
+
+test('the one allowed rule, :lang(th) keeping calt, passes; any other feature, selector, place or spelling of it is caught', () => {
+  const RULE = ':lang(th){font-feature-settings:"calt" 1}';
+  const page = css => '<style>\n  :root{--a:"{"}\n  /* } */\n' + css + '\n</style>';
+  assert.ok(!asksForLayoutFeature(page(RULE)), 'the rule as it is written');
+  assert.ok(!asksForLayoutFeature(page(RULE + 'p{color:red}')));
+  const refused = {
+    'another feature': ':lang(th){font-feature-settings:"liga" 1}',
+    'calt off': ':lang(th){font-feature-settings:"calt" 0}',
+    'a second feature in the rule': ':lang(th){font-feature-settings:"calt" 1,"zero" 1}',
+    'a second declaration in the rule': ':lang(th){font-feature-settings:"calt" 1;font-variant:small-caps}',
+    'important': ':lang(th){font-feature-settings:"calt" 1!important}',
+    'another selector': 'body{font-feature-settings:"calt" 1}',
+    'a longer selector list': 'h1,\n:lang(th){font-feature-settings:"calt" 1}',
+    'a descendant selector': 'main :lang(th){font-feature-settings:"calt" 1}',
+    'inside @media': '@media print{' + RULE + '}',
+    'inside @media, after a rule': '@media print{p{color:red}' + RULE + '}',
+    'inside a comment opened before it': '/* ' + RULE + ' */ p{font-variant:small-caps}',
+    'twice': RULE + RULE,
+    'upper case': 'p{FONT-FEATURE-SETTINGS:"zero"}',
+    'extra spaces': ':lang(th) { font-feature-settings : "calt" 1 }',
+    'a comment inside': ':lang(th){font-feature-settings:"calt"/**/1}',
+    'an escaped name': 'p{font-f\\65 ature-settings:"zero"}',
+    'font-variant-ligatures': ':lang(th){font-variant-ligatures:contextual}',
+    'a font-face descriptor': '@font-face{font-family:x;font-feature-settings:"calt" 1}',
+  };
+  for (const [why, css] of Object.entries(refused)) assert.ok(asksForLayoutFeature(page(css)), why);
+  for (const attr of ['style=\'font-feature-settings:"calt" 1\'', 'STYLE="font-variant:small-caps"', 'style=font-variant:small-caps', 'style="font-feature-settings:&quot;calt&quot; 1"', 'style="font&#45;variant:small-caps"']) {
+    assert.ok(asksForLayoutFeature('<p lang="th" ' + attr + '>x</p>'), attr);
+  }
+});
+
+test('every built page carries the rule that keeps calt on Thai text, and the font style sheet asks for no feature', () => {
+  for (const page of htmlPages(WEB)) assert.ok(hasThaiFeatureRule(readFileSync(join(WEB, page), 'utf8')), page + ' lacks the rule');
+  assert.ok(!hasThaiFeatureRule('<style>@media print{:lang(th){font-feature-settings:"calt" 1}}</style>'));
+  assert.ok(!asksForLayoutFeature('<style>' + readFileSync(join(WEB, 'fonts/fonts.css'), 'utf8') + '</style>'));
 });
 
 // ── the cut keeps a baseline beyond what the pages render today, so one new letter does not force a re-cut ────────────────────────────────────────────────

@@ -177,7 +177,11 @@ const rtlCss = () => [
   `  [dir="rtl"]{${RTL_GUTTERS.map(path => `${tokenName(path)}:${otherSide(TOKENS[path])}`).join(';')}}`,
   `  [dir="rtl"] .skip{inset-inline-start:max(var(${tokenName('space.inset-inline')}), env(safe-area-inset-right, 0px))}`,
 ];
+// The one layout feature the site asks for. `calt` is on by default; asking keeps a browser from switching it off under letter spacing, which sinks a Thai tone
+// mark into the vowel below it (WebKitGTK does). A later feature for Thai text goes into this same rule, because the property replaces its whole list.
+export const THAI_FEATURE_RULE = ':lang(th){font-feature-settings:"calt" 1}';
+const THAI_FEATURE_CSS = '  ' + THAI_FEATURE_RULE;
 // The block as a page carries it: one :root rule, one declaration per line, the rules of a right-to-left page, then the reading theme's rules (they apply only under data-job="prose").
 export function tokensCss() {
-  return ['  :root{', ...Object.entries(TOKENS).map(([path, value]) => `    ${tokenName(path)}:${value};`), '  }', ...rtlCss(), readingCss()].join('\n');
+  return ['  :root{', ...Object.entries(TOKENS).map(([path, value]) => `    ${tokenName(path)}:${value};`), '  }', ...rtlCss(), readingCss(), THAI_FEATURE_CSS].join('\n');
 }
