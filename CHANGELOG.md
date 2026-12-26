@@ -31,7 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
-- The house secret scan and its tests are copied again from the organization’s canon at 47345253.
+- The house secret scan and its tests are copied again from the organization’s canon at 76b01c96.
 - A printed page leaves out the menus, the language switch, the buttons and the home page’s dark picture, and prints the
   address after each link in the main text that leads to another site.
 - Each publish workflow now has two jobs: one builds with read access only, and one checks the built files by hash and publishes them. The pull request label now also counts the lock file and the Python build files.
