@@ -85,7 +85,7 @@ The name reservations are `py/` (the `kolwen` package on PyPI, whose only source
 - **A future payment provider.** Outside this tree.
 - **GitHub Actions.** Runs the workflows. Workflows default to read access to
   the repository. A pull request from a fork is untrusted input. The publish
-  job runs only on a `py-v*` tag or a manual run.
+  jobs run only on a `py-v*` or an `npm-v*` tag, pushed or named in a manual run.
 - **Maintainers and their automated tools.** A contributor's change reaches `main` only through the required status checks (`all-green`, which collects the CI jobs, and the CodeQL analysis). The link checks (`link-check`, and `front-door-links` when a front door or its script changes) also run on pull requests, as advisory checks and not required ones. Whether the maintainer's admin role can bypass those checks is not read from this tree; this is a one-person repository. The house takes a change to `main` only through a pull request, never a direct push (in force 2026-12-03). The rule is set on GitHub, outside this tree.
 
 ## 5. In scope for a scanner finding

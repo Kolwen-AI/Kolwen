@@ -1641,3 +1641,18 @@ test('every language of the site has its words in the rules of this file', () =>
     'the words of the picker and its review': { en: EN, th: TH },
   });
 });
+
+test('the block of the first screen carries the draft mark, in both languages', () => {
+  for (const [lang, html, copy] of [['en', builtTopup(), EN], ['th', builtThai(), TH]]) {
+    const block = html.match(/<div class="draft"[\s\S]*?<\/div>/)[0];
+    assert.ok(block.includes(`<p>${copy['topup.terms.mark']}</p>`), lang + ': the draft sentences stand with no mark a reader sees');
+  }
+});
+
+test('the country list is never wider than a narrow page', () => {
+  for (const [lang, html] of [['en', builtTopup()], ['th', builtThai()]]) {
+    const css = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+    const own = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, names]) => names.split(',').some(n => n.trim() === 'select'));
+    assert.ok(own.some(([, , rule]) => /(?:^|;)\s*max-width:\s*100%/.test(rule)), lang + ': the longest country name sets the width of the list, so the page scrolls sideways at 320 px');
+  }
+});

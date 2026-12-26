@@ -1644,3 +1644,15 @@ test('every language of the site has its words in the rules of this file', () =>
     'the last-changed line of a legal page': { en: VERSIONS_EN, th: VERSIONS_TH },
   });
 });
+
+// The list on /legal against the footer's "Legal" group of the same page: the footer is written from one list in scripts/lib/legal-render.mjs, so no third one is kept here.
+test('the list on /legal names the legal pages the footer links, in both languages, and each is a page the site ships', () => {
+  for (const prefix of ['', '/th']) {
+    const html = readFileSync(join(ROOT, `web${prefix}/legal.html`), 'utf8');
+    const hrefs = s => [...s.matchAll(/<a href="(\/[^"]*)"/g)].map(m => m[1]);
+    const listed = hrefs(html.slice(html.indexOf('<main'), html.indexOf('</main>')));
+    const footer = [...html.matchAll(/<div class="fgroup">.*?<\/div>/g)].map(m => hrefs(m[0])).find(g => g.includes(`${prefix}/terms`)) ?? [];
+    assert.deepEqual(listed, footer, `web${prefix}/legal.html`);
+    for (const href of listed) assert.ok(existsSync(join(ROOT, `web${href}.html`)), href + ' is listed and not shipped');
+  }
+});
