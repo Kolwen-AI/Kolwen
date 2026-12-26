@@ -370,3 +370,13 @@ for (const name of ['npm', 'pypi']) {
     assert.equal(run(undefined, OTHER).status, 1, 'another commit');
   });
 }
+
+test('each job of the two publish workflows holds these permissions and no other, and no stored secret', () => {
+  for (const name of ['npm', 'pypi']) {
+    const text = workflow(name).slice(workflow(name).indexOf('\njobs:\n'));
+    const held = Object.fromEntries(text.split(/\n(?=  [a-z][\w-]*:\n)/).slice(1).map(j => [j.match(/^ {2}([\w-]+):/)[1],
+      [...(j.match(/\n    permissions:\n((?:      .*\n)+)/)?.[1] ?? '').matchAll(/^ {6}([\w-]+: \w+)/gm)].map(m => m[1])]));
+    assert.deepEqual(held, { build: ['contents: read'], publish: ['id-token: write'] }, name);
+    assert.deepEqual([...new Set([...workflow(name).matchAll(/secrets\.(\w+)/g)].map(m => m[1]))], ['GITHUB_TOKEN'], name + ': no stored secret');
+  }
+});
