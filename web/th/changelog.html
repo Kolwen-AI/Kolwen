@@ -92,6 +92,7 @@
   @media (prefers-color-scheme:dark){html[data-job="prose"]{--bg:#0f0d0b;--bg2:#15130f;--card:#1a1714;--line:rgba(255, 255, 255, 0.08);--txt:#ece4d9;--txt2:#a89a8c;--quiet:#a2968a;--accent:#e8833a;--accent2:#ffbb7a;--kw-color-switch-border:#8c8c8c}}
   @media print{html[data-job]{--bg:#fbfaf8;--bg2:#f1eee9;--card:#f5f2ed;--line:rgba(0, 0, 0, 0.12);--txt:#1a1a1a;--txt2:#464646;--quiet:#585858;--accent:#a65a19;--accent2:#8a4510;--kw-color-switch-border:#767676;--ink:#1a1a1a;--dim:#585858;--amber:#a65a19}}
   @media print{html :is(body,main,.legal,.legal ul,.legal ol,.draft,.card,.card ul,.pcard,.pcard ul,.row,.site-footer .fwrap){display:block}main > :where(* + *),html :is(.legal,.draft,.card,.pcard,.fwrap) > :where(* + *),html li + li{margin-top:12px}}
+  @media print{html[data-job] :is(.skip,.lswitch,.bperiod,.pcard button:disabled,.site-header nav > a:not(.hmark),.site-footer .fgroups,img.band[src="/band-home.svg"]){display:none}main .ch,main .ch a{display:block}main .ch a + a{margin-top:12px}main a:is([href^="http://"],[href^="https://"]):not([href^="https://kolwen.com/"])::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}}
   html[data-job="prose"] body{background:var(--bg)}
   html[data-job="prose"] main{font-size:var(--kw-font-size-body);max-width:calc(var(--kw-size-measure-reading) + 2 * var(--kw-space-inset-inline))}
   html[data-job="prose"] h1{font-size:var(--kw-font-size-reading-title)}
@@ -232,6 +233,8 @@
       <p class="t" lang="en">All notable changes to Kolwen are documented here. Format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>; versions follow SemVer.</p>
       <p class="t" lang="en"><strong>No product has shipped.</strong> Two packages were published as name reservations; the versions released from this repository, <code>kolwen</code> 0.0.1 on PyPI and <code>kolwen</code> 0.0.2 on npm, have entries below. Neither contains a product. The first entry below is the Unreleased section, and it stays that way until something ships.</p>
       <h2 id="unreleased" lang="en"><span id="s-1"></span>[Unreleased]</h2>
+      <h3 lang="en">Changed</h3>
+      <ul><li class="t" lang="en">A printed page leaves out the menus, the language switch, the buttons and the home page’s dark picture, and prints the address after each link that leads to another site.</li></ul>
       <h3 lang="en">Fixed</h3>
       <ul><li class="t" lang="en">A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge but for one row of footer links in WebKitGTK. Two headings of the Thai pricing page keep their tone marks in WebKitGTK, and a very long word wraps.</li><li class="t" lang="en">Thai tone marks stay apart from the vowel in WebKitGTK when a reader widens the letter spacing.</li></ul>
       <h3 lang="en">Corrections</h3>

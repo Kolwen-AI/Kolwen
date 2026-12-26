@@ -29,6 +29,11 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ## [Unreleased]
 
+### Changed
+
+- A printed page leaves out the menus, the language switch, the buttons and the home page’s dark picture, and prints the
+  address after each link that leads to another site.
+
 ### Fixed
 
 - A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge but for one row of
