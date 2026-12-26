@@ -22,7 +22,7 @@ for a product that has not shipped yet.
    not the PR.
 2. Make the change and keep the gates green (below).
 3. Say in the PR how you verified it. "It looks right" is not a verification; the command you ran
-   is.
+   is. Say too whether an outside review was made.
 4. A change to a workflow, or to a script, a tool or a settings file that a check runs, is read in
    review before its green checks are relied on. The one exception is the automatic update of Wrangler
    that `governance/change-management.md` describes.
@@ -121,7 +121,7 @@ CHANGELOG entry, annotated tag, GitHub Release for stable tags only. A first pub
 
 The series pattern allows a pre-release as a first version; Kolwen's packages do not use it. Kolwen now publishes no pre-release of a package, to PyPI or to npm: a package gets a version when it is ready to stand. One tag of that shape stands from before, `py-v0.0.1.dev1` of 5 September 2026. The npm workflow refuses a tag with a suffix; the PyPI workflow would send one to TestPyPI, and Kolwen no longer pushes one.
 
-**From this commit on, both publish workflows end red before anything is built, uploaded or published, until the open release checks are done.** A tag on an older commit runs that commit's own workflow file; such a tag still needs a signature that verifies, and an approval. What follows says how they work once the change that finishes those checks takes the stop step out.
+**A run of either publish workflow on a commit that holds the stop step ends red before anything is built, uploaded or published.** A tag on an older commit runs that commit's own workflow file, with the checks that file has; the approval of the environment stands in the way of every one. What follows says how they work once the change that finishes the open release checks takes the stop step out.
 
 **A `py-v*` tag publishes to PyPI, so a tag here is an outward act—and the workflow enforces
 that it was an intentional one.** Only a SIGNED, ANNOTATED tag passes: a lightweight tag has no
