@@ -3,11 +3,13 @@
 // The rendered half (real computed colours and line heights in both schemes) is in scripts/rendered-check.test.mjs. Node builtins only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync , readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseColor, ratio, over, luminance, isLargeText, readingContrast } from './lib/contrast.mjs';
-import { JOBS, PX_PER_REM, READING, READING_PAIRS, TOKENS, readingCss, readingMeta, tokensCss, tokenName } from './lib/layout-tokens.mjs';
+import { JOBS, PX_PER_REM, READING, READING_PAIRS, TOKENS, readingCss, readingMeta, tokensCss, tokenName, PRINT_HIDDEN, PRINT_ADDRESS_OWN } from './lib/layout-tokens.mjs';
+import { htmlTokens } from './lib/html-tokens.mjs';
+import { styleBlocksOf, stripCssComments } from './lib/rendered-text.mjs';
 import { pageJobProblems, pageTypeProblems } from './lib/type-lint.mjs';
 import { htmlPages } from './lib/web-files.mjs';
 import { needWords } from './lib/language-words.mjs';
@@ -202,4 +204,99 @@ test('every language of the site has its words in the rules of this file', () =>
   needWords({
     'the line height of a reading page': { en: TOKENS['line-height.body'], th: TOKENS['line-height.thai'] },
   });
+});
+
+// ── on paper: the controls and navigation are left out, and an outside link of the main text prints its address ──
+const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
+// Every element of a built page with its ancestors and its own text; the bodies of styles and scripts, comments and drawings are left out.
+function elements(html) {
+  const out = [], open = [];
+  let drawing = 0;
+  for (const t of htmlTokens(html)) {
+    if (t.name === 'svg') drawing += t.closing ? -1 : 1;
+    else if (drawing) continue;
+    else if (t.type === 'text') for (const a of open) a.text += t.text;
+    else if (t.type === 'tag' && t.closing) { const at = open.map(e => e.tag).lastIndexOf(t.name); if (at !== -1) open.length = at; }
+    else if (t.type === 'tag') {
+      const e = { tag: t.name, attr: k => t.attrs.get(k) ?? null, up: [...open], text: '' };
+      out.push(e);
+      if (!VOID.test(t.name)) open.push(e);
+    }
+  }
+  return out;
+}
+const has = (e, c) => (e.attr('class') ?? '').split(/\s+/).includes(c);
+// One predicate for each selector of PRINT_HIDDEN: a selector with none fails the first test.
+const HIDDEN = {
+  '.skip': e => has(e, 'skip'),
+  '.lswitch': e => has(e, 'lswitch'),
+  '.bperiod': e => has(e, 'bperiod'),
+  '.pcard button:disabled': e => e.tag === 'button' && e.attr('disabled') !== null && e.up.some(a => has(a, 'pcard')),
+  '.site-header nav > a:not(.hmark)': e => e.tag === 'a' && !has(e, 'hmark') && e.up.at(-1)?.tag === 'nav' && e.up.some(a => has(a, 'site-header')),
+  '.site-footer .fgroups': e => has(e, 'fgroups') && e.up.some(a => has(a, 'site-footer')),
+  'img.band[src="/band-home.svg"]': e => e.tag === 'img' && has(e, 'band') && e.attr('src') === '/band-home.svg',
+};
+const hiddenOnPaper = e => [e, ...e.up].some(x => PRINT_HIDDEN.some(sel => HIDDEN[sel](x)));
+const BUILT = [...readdirSync(WEB).filter(f => f.endsWith('.html')), ...readdirSync(join(WEB, 'th')).filter(f => f.endsWith('.html')).map(f => 'th/' + f)].sort();
+const built = page => elements(readFileSync(join(WEB, page), 'utf8'));
+// A control a reader cannot use on paper: a button, or anything marked disabled.
+const straysOf = els => els.filter(e => (e.tag === 'button' || e.attr('aria-disabled') !== null) && !hiddenOnPaper(e));
+
+test('every selector left out on paper stands on a built page, is hidden by the print rule, and hides no price, notice or waiting box', () => {
+  assert.deepEqual(Object.keys(HIDDEN).sort(), [...PRINT_HIDDEN].sort());
+  assert.ok(readingCss().includes('@media print{html[data-job] :is(' + PRINT_HIDDEN.join(',') + '){display:none}'), 'the print rule holds the list');
+  const all = BUILT.flatMap(built);
+  for (const sel of PRINT_HIDDEN) assert.ok(all.some(HIDDEN[sel]), sel + ' is on no page');
+  for (const page of BUILT) {
+    for (const e of built(page)) {
+      if (!PRINT_HIDDEN.some(sel => HIDDEN[sel](e))) continue;
+      assert.doesNotMatch(e.text, /[$฿]\s*\d|\d\s*(บาท|THB|USD)|\b(refund|terms apply)\b/i, page + ': a hidden element carries a price or a term');
+    }
+    for (const e of built(page)) if (['banner', 'draft', 'warn', 'disclosure', 'pending', 'price'].some(c => has(e, c))) assert.ok(!hiddenOnPaper(e), page + ': ' + e.attr('class') + ' is hidden');
+  }
+});
+
+// What a print block of a page's styles hides besides the one rule of the list.
+function otherHidden(html) {
+  const rule = 'html[data-job] :is(' + PRINT_HIDDEN.join(',') + '){display:none}';
+  const found = [];
+  for (const css of styleBlocksOf(html).map(stripCssComments)) {
+    for (const m of css.matchAll(/@media[^{};]*\bprint\b[^{};]*\{/g)) {
+      let depth = 1, i = m.index + m[0].length;
+      for (; i < css.length && depth; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
+      found.push(...(css.slice(m.index + m[0].length, i).split(rule).join('').match(/[^{}]*\{[^{}]*display\s*:\s*none[^{}]*\}/g) ?? []));
+    }
+  }
+  return found;
+}
+
+test('no other rule of a print block on a built page hides anything', () => {
+  for (const page of BUILT) assert.deepEqual(otherHidden(readFileSync(join(WEB, page), 'utf8')), [], page);
+  assert.equal(otherHidden('<style>@media print{html[data-job] :is(' + PRINT_HIDDEN.join(',') + '){display:none}.price{display: none}}</style>').length, 1);
+  assert.equal(otherHidden('<style>.price{display:none}@media screen{.price{display:none}}</style>').length, 0);
+});
+
+test('a button or a disabled control that the list does not hold is caught, on the built pages and planted', () => {
+  for (const page of BUILT) assert.deepEqual(straysOf(built(page)).map(e => e.tag + ' ' + e.text), [], page);
+  assert.equal(straysOf(elements('<main><button type="button">Buy</button></main>')).length, 1);
+  assert.equal(straysOf(elements('<main><a aria-disabled="true">Soon</a></main>')).length, 1);
+  assert.equal(straysOf(elements('<div class="pcard"><button disabled>Soon</button></div>')).length, 0);
+});
+
+test('on paper every outside link of the main text prints its address once, and no inside link does', () => {
+  const css = readingCss();
+  assert.ok(css.includes('main a:is([href^="http://"],[href^="https://"]):not([href^="' + PRINT_ADDRESS_OWN + '"])::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}'));
+  const prints = href => /^https?:\/\//.test(href) && !href.startsWith(PRINT_ADDRESS_OWN);
+  let outside = 0;
+  for (const page of BUILT) {
+    for (const e of built(page)) {
+      if (e.tag !== 'a' || !e.up.some(a => a.tag === 'main')) continue;
+      const href = e.attr('href') ?? '', text = e.text.trim();
+      const leads = /^(https?:)?\/\//.test(href) && !/^(https?:)?\/\/kolwen\.com(\/|$)/.test(href);
+      assert.equal(prints(href), leads, page + ': ' + href);
+      if (leads) { outside++; assert.ok(!hiddenOnPaper(e) && ![href, href.replace(/^https?:\/\//, ''), href.replace(/^https?:\/\/(www\.)?/, '')].includes(text), page + ': the text of ' + href + ' is already the address'); }
+      if (href.startsWith('mailto:')) assert.equal(text, href.slice(7), page + ': a mail link of the main text is written out');
+    }
+  }
+  assert.ok(outside >= 16, 'outside links found: ' + outside);
 });
