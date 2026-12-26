@@ -8,6 +8,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseColor, ratio, over, luminance, isLargeText, readingContrast } from './lib/contrast.mjs';
 import { JOBS, PX_PER_REM, READING, READING_PAIRS, TOKENS, readingCss, readingMeta, tokensCss, tokenName, PRINT_HIDDEN, PRINT_ADDRESS_OWN } from './lib/layout-tokens.mjs';
+import { htmlTokens } from './lib/html-tokens.mjs';
+import { styleBlocksOf, stripCssComments } from './lib/rendered-text.mjs';
 import { pageJobProblems, pageTypeProblems } from './lib/type-lint.mjs';
 import { htmlPages } from './lib/web-files.mjs';
 import { needWords } from './lib/language-words.mjs';
@@ -206,20 +208,20 @@ test('every language of the site has its words in the rules of this file', () =>
 
 // ── on paper: the controls and navigation are left out, and an outside link of the main text prints its address ──
 const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
-// Every element of a built page with its ancestors and its own text, styles, scripts, comments and drawings left out.
+// Every element of a built page with its ancestors and its own text; the bodies of styles and scripts, comments and drawings are left out.
 function elements(html) {
-  const clean = html.replace(/<!--[\s\S]*?-->|<(style|script|svg)\b[\s\S]*?<\/\1>/g, '');
   const out = [], open = [];
-  for (const [, close, name, attrs, text] of clean.matchAll(/<(\/?)([a-z][a-z0-9]*)((?:"[^"]*"|'[^']*'|[^'">])*)>([^<]*)/gi)) {
-    const tag = name.toLowerCase();
-    if (close) { const at = open.map(e => e.tag).lastIndexOf(tag); if (at !== -1) open.length = at; }
-    else {
-      const attr = k => new RegExp('(?:^|\\s)' + k + '(?:\\s*=\\s*"([^"]*)")?(?=\\s|/|$)', 'i').exec(attrs);
-      const e = { tag, attr: k => attr(k) && (attr(k)[1] ?? ''), up: [...open], text: '' };
+  let drawing = 0;
+  for (const t of htmlTokens(html)) {
+    if (t.name === 'svg') drawing += t.closing ? -1 : 1;
+    else if (drawing) continue;
+    else if (t.type === 'text') for (const a of open) a.text += t.text;
+    else if (t.type === 'tag' && t.closing) { const at = open.map(e => e.tag).lastIndexOf(t.name); if (at !== -1) open.length = at; }
+    else if (t.type === 'tag') {
+      const e = { tag: t.name, attr: k => t.attrs.get(k) ?? null, up: [...open], text: '' };
       out.push(e);
-      if (!VOID.test(tag)) open.push(e);
+      if (!VOID.test(t.name)) open.push(e);
     }
-    for (const a of open) a.text += text;
   }
   return out;
 }
@@ -252,6 +254,26 @@ test('every selector left out on paper stands on a built page, is hidden by the 
     }
     for (const e of built(page)) if (['banner', 'draft', 'warn', 'disclosure', 'pending', 'price'].some(c => has(e, c))) assert.ok(!hiddenOnPaper(e), page + ': ' + e.attr('class') + ' is hidden');
   }
+});
+
+// What a print block of a page's styles hides besides the one rule of the list.
+function otherHidden(html) {
+  const rule = 'html[data-job] :is(' + PRINT_HIDDEN.join(',') + '){display:none}';
+  const found = [];
+  for (const css of styleBlocksOf(html).map(stripCssComments)) {
+    for (const m of css.matchAll(/@media[^{};]*\bprint\b[^{};]*\{/g)) {
+      let depth = 1, i = m.index + m[0].length;
+      for (; i < css.length && depth; i++) depth += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0;
+      found.push(...(css.slice(m.index + m[0].length, i).split(rule).join('').match(/[^{}]*\{[^{}]*display\s*:\s*none[^{}]*\}/g) ?? []));
+    }
+  }
+  return found;
+}
+
+test('no other rule of a print block on a built page hides anything', () => {
+  for (const page of BUILT) assert.deepEqual(otherHidden(readFileSync(join(WEB, page), 'utf8')), [], page);
+  assert.equal(otherHidden('<style>@media print{html[data-job] :is(' + PRINT_HIDDEN.join(',') + '){display:none}.price{display: none}}</style>').length, 1);
+  assert.equal(otherHidden('<style>.price{display:none}@media screen{.price{display:none}}</style>').length, 0);
 });
 
 test('a button or a disabled control that the list does not hold is caught, on the built pages and planted', () => {
