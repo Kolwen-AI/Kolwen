@@ -761,6 +761,14 @@ test('the one allowed rule, :lang(th) keeping calt, passes; any other feature, s
   }
 });
 
+test('a quoted text opens no comment, and a quote or a slash may stand before a style attribute', () => {
+  assert.ok(asksForLayoutFeature("<style>a{b:'}/*'}p{font-variant:small-caps}/* */</style>"), 'a comment opener inside a quoted text');
+  assert.ok(asksForLayoutFeature('<style>a{b:url(x/*y)}p{font-variant:small-caps}/* */</style>'), 'a comment opener inside a bare url');
+  assert.ok(asksForLayoutFeature('<p class="a"style="font-variant:small-caps">x</p>'), 'a quote before style');
+  assert.ok(asksForLayoutFeature('<p/style="font-variant:small-caps">x</p>'), 'a slash before style');
+  assert.ok(!asksForLayoutFeature('<style>/* p{font-variant:small-caps} */</style>'), 'a real comment');
+});
+
 test('every built page carries the rule that keeps calt on Thai text, and the font style sheet asks for no feature', () => {
   for (const page of htmlPages(WEB)) assert.ok(hasThaiFeatureRule(readFileSync(join(WEB, page), 'utf8')), page + ' lacks the rule');
   assert.ok(!hasThaiFeatureRule('<style>@media print{:lang(th){font-feature-settings:"calt" 1}}</style>'));

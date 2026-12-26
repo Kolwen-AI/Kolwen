@@ -76,9 +76,15 @@ export const hasThaiFeatureRule = html => styleBlocks(html).some(css => withoutT
 // True when a page's CSS (a <style> block or a style attribute) switches an OpenType layout feature on or off, which the cut files may have dropped; the one
 // rule above, once in a block, is the exception. Comments are dropped and CSS escapes read before the names are looked for, in any letter case.
 const escaped = (m, hex, c) => (hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff)) : c);
-const namesFeature = css => /font-feature-settings|font-variant|font-variation-settings|font-language-override/i.test(css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\\(?:([0-9a-f]{1,6})\s?|([^\n]))/gi, escaped));
+// A comment opener inside a quoted text, a bare url or after a backslash opens no comment. The names are looked for with and without the escapes read.
+const COMMENT = /(\\[\s\S]|url\([^"')]*\)|"(?:\\[\s\S]|[^"\\\n])*"?|'(?:\\[\s\S]|[^'\\\n])*'?)|\/\*[\s\S]*?(?:\*\/|$)/gi;
+const FEATURE = /font-feature-settings|font-variant|font-variation-settings|font-language-override/i;
+const namesFeature = css => {
+  const code = css.replace(COMMENT, (m, kept) => kept ?? '');
+  return FEATURE.test(code) || FEATURE.test(code.replace(/\\(?:([0-9a-f]{1,6})\s?|([^\n]))/gi, escaped));
+};
 export const asksForLayoutFeature = html => styleBlocks(html).some(css => namesFeature(withoutThaiRule(css) ?? css))
-  || [...html.matchAll(/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)].some(m => namesFeature((m[1] ?? m[2] ?? m[3]).replace(/&#(x?)([0-9a-f]+);?/gi, (e, x, n) => String.fromCodePoint(Math.min(parseInt(n, x ? 16 : 10), 0x10ffff))).replace(/&quot;/g, '"')));
+  || [...html.matchAll(/style\s*=(?=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))/gi)].some(m => namesFeature((m[1] ?? m[2] ?? m[3]).replace(/&#(?:x([0-9a-f]+)|([0-9]+));?/gi, (e, hex, dec) => String.fromCodePoint(Math.min(parseInt(hex ?? dec, hex ? 16 : 10), 0x10ffff))).replace(/&quot;/g, '"')));
 
 // ── versioned names: /fonts/<folder>/<base>.<first 10 hex of the sha256 of the bytes>.woff2 ────────────────────────────────────
 // A font file's name carries a hash of its bytes, so the long immutable cache (web/_headers) can never serve a stale font: changed bytes are a new url.
