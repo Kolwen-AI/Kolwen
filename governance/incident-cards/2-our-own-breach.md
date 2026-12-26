@@ -6,7 +6,7 @@
 2. Replace or delete the keys. GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll. Switch off the part that still does harm. If it is the site, write down every address, then take them off (Cloudflare: the Worker > Settings > Domains & Routes).
 3. Write down the commit that is deployed. If the bad deploy is not ours, go to card 9.
 4. Cut access, but do **NOT** destroy evidence. Save the logs (GitHub: Actions > the run > the job > Download log archive). If mail we send is touched, tell the mail provider now.
-5. **Only then** put the last good version back: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback`. Then take the bad commit back on `main` (`git revert <commit>`, by pull request), or the next merge puts the bad version up again. Put back every address you took off.
+5. **Only then** put the last good version back, by its id: Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback <version-id>`. `wrangler deployments list` shows the ids; on GitHub, the check `Workers Builds: kolwen` on a commit shows that commit's id. Then put the schedule back (`wrangler triggers deploy`, in a clean checkout of the good commit). Then take the bad commit back on `main` (`git revert <commit>`, by pull request), or the next merge puts the bad version up again. Put back every address you took off.
 ### B. It is just over
 1. Save the logs (GitHub: Actions > the run > the job > Download log archive).
 2. Write down the deployed commit and the times.
