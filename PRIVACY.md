@@ -330,6 +330,20 @@ launch has to answer before this document can describe it:
     period, consent-flow copy, or DPO appointment, all of which remain unwritten per this
     section's own header until Kolwen actually ships a conversational feature.**
 
+[pending legal review] **Payments and chargebacks.** This passage describes what the purchase of credits will
+do, not what the site does today: nothing is on sale. If a payment for credits is charged back, we keep a record
+that says which pack it was, how many of its credits were bought, refunded and used, the amount recorded as owed,
+and how the dispute ended. We keep it because of the contract with you, because accounting and tax law require
+records of a sale, and to answer disputes and claims. Paddle receives it, for a dispute. No other customer does.
+We keep it for as long as accounting and tax law require for that sale, and then we delete it. Your rights over
+it are in the section "Your rights".
+
+> [รอที่ปรึกษากฎหมาย] **การชำระเงินและการเรียกเงินคืนผ่านธนาคาร** ข้อความนี้อธิบายสิ่งที่การซื้อเครดิตจะทำ ไม่ใช่สิ่งที่เว็บไซต์ทำในวันนี้ ยังไม่มีอะไรวางขาย หากการชำระค่าเครดิตถูกเรียกเงินคืนผ่านธนาคาร เราเก็บบันทึกที่ระบุว่าเป็นแพ็กใด ซื้อไปกี่เครดิต คืนเงินไปแล้วกี่เครดิต ใช้ไปแล้วกี่เครดิต ยอดที่บันทึกเป็นยอดค้าง และผลของข้อพิพาท เราเก็บบันทึกนี้เพราะสัญญากับคุณ เพราะกฎหมายบัญชีและภาษีกำหนดให้เก็บหลักฐานการขาย และเพื่อตอบข้อพิพาทและข้อเรียกร้อง Paddle ได้รับบันทึกนี้เพื่อใช้ในข้อพิพาท ลูกค้ารายอื่นไม่ได้รับ เราเก็บบันทึกนี้นานเท่าที่กฎหมายบัญชีและภาษีกำหนดสำหรับการขายครั้งนั้น แล้วจึงลบ สิทธิของคุณต่อบันทึกนี้อยู่ในหัวข้อ "Your rights"
+
+**GAP for counsel—[pending legal review]: which lawful basis carries each of these purposes, and how long
+accounting and tax law require the record of a sale to be kept; counsel names the figure before the purchase
+switch opens.**
+
 Until those are decided and written, this page describes the static site, the one script described above, and nothing else. **Do not extend it by
 inference.**
 

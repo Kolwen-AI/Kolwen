@@ -182,8 +182,8 @@ test('no passage is dropped: for each source, passages = shown as written + held
 test('the counts of the three sources today', () => {
   const i = inputs();
   const s = file => classify(file, i[{ 'TERMS.md': 'terms', 'PRIVACY.md': 'privacy', 'legal/thai-7day-clause.md': 'clause' }[file]], { holds: holds.holds }).stats;
-  assert.deepEqual(s('TERMS.md'), { passages: 107, text: 24, held: 83, draft: 0 });
-  assert.deepEqual(s('PRIVACY.md'), { passages: 98, text: 21, held: 54, draft: 23 });
+  assert.deepEqual(s('TERMS.md'), { passages: 113, text: 23, held: 90, draft: 0 });
+  assert.deepEqual(s('PRIVACY.md'), { passages: 101, text: 21, held: 57, draft: 23 });
   assert.deepEqual(s('legal/thai-7day-clause.md'), { passages: 4, text: 0, held: 4, draft: 0 });
 });
 
