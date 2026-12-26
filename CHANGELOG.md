@@ -33,97 +33,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 - The house secret scan and its tests are copied again from the organization’s canon at 47345253.
 - A printed page leaves out the menus, the language switch, the buttons and the home page’s dark picture, and prints the
-  address after each link that leads to another site.
-
-### Fixed
-
-- A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge. Two headings of the
-  Thai pricing page keep their tone marks in WebKitGTK, and a very long word wraps.
-- Thai tone marks stay apart from the vowel in WebKitGTK when a reader widens the letter spacing.
-
-### Corrections
-
-Not one of Keep a Changelog's bump-mapped section types, deliberately: this corrects the project's
-own RECORD, not its software, so mapping it to a SemVer bump would be wrong. It applies this
-file's stated rule—add a forward-pointing note, never edit the old text—to a claim made in a
-commit body rather than to a released entry.
-
-- **`PRIVACY.md` printed a measurement that was not true.** It said `grep -n 'main' wrangler.jsonc`
-  "returns nothing". The command matches a comment line that says the site deploys on a push to
-  main, so it returned a line, and did so before this sitting. The page now names the check that
-  does return nothing, `grep -nE '^[[:space:]]*"main"' wrangler.jsonc`, and states what the config
-  declares, which now includes an empty `previews` block. The claim itself, that the Worker has no
-  `main` entry point and so runs no code of ours, was true then. Since #96 the Worker has an entry point, `worker/index.mjs`, and the same check returns one line; the privacy page says so.
-
-- **Two commit messages state that this repository stores its text files with CRLF line endings.
-  They are wrong.** The commits are `220cc55` and `f632501`. The claim was already retracted in
-  `b54cf0f`'s message, but no file in this repository carried the correction, and nobody browsing
-  a repository reads commit bodies.
-- **The measured truth:** reading bytes straight out of the index—`git cat-file blob` on every
-  tracked path, counting `0x0D`—finds **41 text blobs, 13 binary, and zero CRLF pairs**. Not one
-  tracked text file contains a carriage return. `c8bf1c5`, the commit the other two set out to
-  correct, was right the first time.
-- **The `.gitattributes` added in `c8bf1c5` stands, on its own reason.** It pins a convention that
-  had never been declared, and its `/.githooks/** eol=lf` rule is what keeps the hooks executable
-  on a POSIX box—a hook checked out with CRLF fails as a bad interpreter, which is a gate that
-  is silently absent rather than loudly broken. It does not stand on "the repository was mixed",
-  because that was never true.
-
-Documentation claims that did not match the code or the record, found by an external automated
-review of the repository and corrected later. The earlier text is left in git history; this is
-the pointer to it.
-
-- **`governance/policies.md` and `docs/TRUST.md` said every published claim is machine-checked.**
-  The rule is universal, but `scripts/surface-check.mjs` covers a named list of failure classes
-  only. Both now say so. One of the classes the earlier sentence named, the absolute-local-path
-  rule, had never been able to fire; the rule is fixed and the sentence no longer overstates it.
-- **`PRIVACY.md` said nothing is sold or shared "because nothing is collected"**, in the same
-  document that discloses Cloudflare handling every request and Google Fonts receiving the visitor's
-  IP address. The statement is now scoped to Kolwen's own systems and names the three parties.
-- **`TERMS.md` stated a retention period of 90 days while `PRIVACY.md` said conversations are
-  session-only.** Both, and `docs/TRUST.md`, `docs/SUPPORT-AGENT-SPEC.md` and
-  `governance/retention-deletion.md`, now carry one bracketed `[N days]`: no period has been
-  chosen, and none is stated as fact, and on the public privacy pages that passage waits for legal review.
-- **`governance/change-management.md` said a reviewer inspects every change before it is pushed.**
-  Dependabot bumps were merged by no workflow when this was written, and the item said so; a later bullet replaces that. (An earlier change in this unreleased
-  version described a patch and minor auto-merge; the automatic merge was removed later in the same version.)
-- **`docs/DEPLOY.md` still described unmatched paths answering 200 with the home page.** They have
-  answered 404 since the 404 page shipped.
-- **`docs/REPLY-LANGUAGE.md` said its scan proves no hard-coded single-language reply template
-  exists.** It flags non-Latin text only; the limit is now stated. `docs/NEVER-A-CLONE.md` no longer
-  copies the values of `web/ic.json`, and states which half of the battery's self-test CI can run.
-- **`README.md` presented the four unreleased models in the present tense and said issues were
-  welcome only after a first release**, against a `CONTRIBUTING.md` that already invites them.
-- **Further corrections from the review of the above.** The README's opening sentence, the
-  one-line pitch, still said the discipline goes into "a model you can actually run"; it now says
-  no model has shipped. `docs/TRUST.md` said the served files are compared to what is committed
-  "after every deploy": the check runs only after a push touching `web/`, `wrangler.jsonc` or the
-  checker, and from CI it read the Worker's `workers.dev` address because `kolwen.com` refused
-  the request, so what `kolwen.com` itself serves was not compared there. The row said both then;
-  it has since changed (see the `workers_dev` bullet under Changed).
-  "Nothing is retained today" is scoped to conversation content in the four documents that carried
-  it, because the contact mailbox holds what a visitor sends it.
-- **Two Thai summaries said less than their English, in Kolwen's favour.** The cookie interim
-  position's Thai dropped one of its English promises, and the retention sentence kept "no statute
-  supplies the number" while dropping that a period must be stated, recorded and enforced. Both Thai
-  summaries, and the one for the retrieval basis, now carry every obligation their English carries.
-  The Thai has still not been read by a native legal reviewer.
-- **A correction to the correction above: the fix made the English the looser half.** Fixing the cookie interim position's Thai left its English reading wider than the Thai, and it could be read back to a different clause. The English now matches the Thai's scope; the clause stays held pending counsel. The Thai is unchanged.
-- **`PRIVACY.md` cited the owner's rulings by their register id** in its draft header, in both
-  languages, and in its gapped note. That published the numbering of a decision log that is not
-  public. It now cites the ruling by its date. The governance documents keep their ids, and their
-  index now says in one line what such an id is.
-- **One interim clause in `PRIVACY.md` was phrased as a legal conclusion** while the gap it sits under reserves that characterisation to counsel. It is now phrased as Kolwen's own undertaking, in English and Thai alike. The gap and its marker are unchanged, and on the public privacy pages the clause waits for legal review.
-- **A correction to the correction to `governance/policies.md`: its list of what the surface check
-  fails the build on was closed ("a named list of failures only") and the check outgrew it.** The
-  list named eight classes; the check has ten rules. It left out the legal-gap marker rule, which
-  had been extended to `TERMS.md` in the same batch, and a new half of the IC-label rule (a
-  required-text key left empty or undeclared). The sentence no longer claims to be the complete
-  list: it says the script's numbered rules are, summarises the classes that guard a published
-  claim, and says the script wins where the two disagree. `docs/TRUST.md` now points at the script.
-
-### Changed
-
+  address after each link in the main text that leads to another site.
 - Each publish workflow now has two jobs: one builds with read access only, and one checks the built files by hash and publishes them. The pull request label now also counts the lock file and the Python build files.
 - The contributing guide now says that a change to a workflow, or to a script, a tool or a settings file that a check runs, is read in review before its green checks are relied on, with one exception that the guide names.
 - The two publish workflows now run `npm publish` with `--ignore-scripts` and the Python install and build with `-P`; the pull request label now also counts files the checks run outside `.github/`, `.githooks/` and `scripts/`, and its job runs the copy of the script from `main`.
@@ -285,6 +195,10 @@ the pointer to it.
 
 ### Fixed
 
+- The list of legal pages on `/legal` now names the subprocessors page too, in English and in Thai.
+- A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge. Two headings of the
+  Thai pricing page keep their tone marks in WebKitGTK, and a very long word wraps.
+- Thai tone marks stay apart from the vowel in WebKitGTK when a reader widens the letter spacing.
 - Changing the language with the keyboard keeps the section you were reading, in Firefox too, and links in the main part of every page show the site's own focus ring.
 - The privacy notice says what alert mail does while the status record cannot be written: each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure. It also says that no recovery note is sent while the record is not yet bound or cannot be read.
 - The chosen billing period on the pricing page has a thick ring beside its name, so colour is no longer the only difference; the group a screen reader announces holds the two periods and nothing else.
@@ -303,6 +217,87 @@ the pointer to it.
 - The sitemap's `lastmod` dates now say when each page's content last changed, as the sitemap protocol defines it, and a check (`scripts/sitemap-lastmod.mjs`) keeps them true: a reworded sentence in a page's title, description or main text moves its date, a footer or style change does not. `changefreq` is removed from the sitemap.
 - The catalogue check now compares the review marker of each language, the words that mark a text as waiting for legal review, across the languages. Each language's own marker must stand the same number of times in every language. A misspelt marker, or the other language's marker, does not count. Before, a Thai text could lose its marker and no check named it. Every marker is in place now, and no page's text changed because of this check. A marker taken out of every language at once is not reported.
 - Switching language after scrolling up from the end of a page keeps the section you scrolled to.
+
+### Corrections
+
+Not one of Keep a Changelog's bump-mapped section types, deliberately: this corrects the project's
+own RECORD, not its software, so mapping it to a SemVer bump would be wrong. It applies this
+file's stated rule—add a forward-pointing note, never edit the old text—to a claim made in a
+commit body rather than to a released entry.
+
+- **`PRIVACY.md` printed a measurement that was not true.** It said `grep -n 'main' wrangler.jsonc`
+  "returns nothing". The command matches a comment line that says the site deploys on a push to
+  main, so it returned a line, and did so before this sitting. The page now names the check that
+  does return nothing, `grep -nE '^[[:space:]]*"main"' wrangler.jsonc`, and states what the config
+  declares, which now includes an empty `previews` block. The claim itself, that the Worker has no
+  `main` entry point and so runs no code of ours, was true then. Since #96 the Worker has an entry point, `worker/index.mjs`, and the same check returns one line; the privacy page says so.
+
+- **Two commit messages state that this repository stores its text files with CRLF line endings.
+  They are wrong.** The commits are `220cc55` and `f632501`. The claim was already retracted in
+  `b54cf0f`'s message, but no file in this repository carried the correction, and nobody browsing
+  a repository reads commit bodies.
+- **The measured truth:** reading bytes straight out of the index—`git cat-file blob` on every
+  tracked path, counting `0x0D`—finds **41 text blobs, 13 binary, and zero CRLF pairs**. Not one
+  tracked text file contains a carriage return. `c8bf1c5`, the commit the other two set out to
+  correct, was right the first time.
+- **The `.gitattributes` added in `c8bf1c5` stands, on its own reason.** It pins a convention that
+  had never been declared, and its `/.githooks/** eol=lf` rule is what keeps the hooks executable
+  on a POSIX box—a hook checked out with CRLF fails as a bad interpreter, which is a gate that
+  is silently absent rather than loudly broken. It does not stand on "the repository was mixed",
+  because that was never true.
+
+Documentation claims that did not match the code or the record, found by an external automated
+review of the repository and corrected later. The earlier text is left in git history; this is
+the pointer to it.
+
+- **`governance/policies.md` and `docs/TRUST.md` said every published claim is machine-checked.**
+  The rule is universal, but `scripts/surface-check.mjs` covers a named list of failure classes
+  only. Both now say so. One of the classes the earlier sentence named, the absolute-local-path
+  rule, had never been able to fire; the rule is fixed and the sentence no longer overstates it.
+- **`PRIVACY.md` said nothing is sold or shared "because nothing is collected"**, in the same
+  document that discloses Cloudflare handling every request and Google Fonts receiving the visitor's
+  IP address. The statement is now scoped to Kolwen's own systems and names the three parties.
+- **`TERMS.md` stated a retention period of 90 days while `PRIVACY.md` said conversations are
+  session-only.** Both, and `docs/TRUST.md`, `docs/SUPPORT-AGENT-SPEC.md` and
+  `governance/retention-deletion.md`, now carry one bracketed `[N days]`: no period has been
+  chosen, and none is stated as fact, and on the public privacy pages that passage waits for legal review.
+- **`governance/change-management.md` said a reviewer inspects every change before it is pushed.**
+  Dependabot bumps were merged by no workflow when this was written, and the item said so; a later bullet replaces that. (An earlier change in this unreleased
+  version described a patch and minor auto-merge; the automatic merge was removed later in the same version.)
+- **`docs/DEPLOY.md` still described unmatched paths answering 200 with the home page.** They have
+  answered 404 since the 404 page shipped.
+- **`docs/REPLY-LANGUAGE.md` said its scan proves no hard-coded single-language reply template
+  exists.** It flags non-Latin text only; the limit is now stated. `docs/NEVER-A-CLONE.md` no longer
+  copies the values of `web/ic.json`, and states which half of the battery's self-test CI can run.
+- **`README.md` presented the four unreleased models in the present tense and said issues were
+  welcome only after a first release**, against a `CONTRIBUTING.md` that already invites them.
+- **Further corrections from the review of the above.** The README's opening sentence, the
+  one-line pitch, still said the discipline goes into "a model you can actually run"; it now says
+  no model has shipped. `docs/TRUST.md` said the served files are compared to what is committed
+  "after every deploy": the check runs only after a push touching `web/`, `wrangler.jsonc` or the
+  checker, and from CI it read the Worker's `workers.dev` address because `kolwen.com` refused
+  the request, so what `kolwen.com` itself serves was not compared there. The row said both then;
+  it has since changed (see the `workers_dev` bullet under Changed).
+  "Nothing is retained today" is scoped to conversation content in the four documents that carried
+  it, because the contact mailbox holds what a visitor sends it.
+- **Two Thai summaries said less than their English, in Kolwen's favour.** The cookie interim
+  position's Thai dropped one of its English promises, and the retention sentence kept "no statute
+  supplies the number" while dropping that a period must be stated, recorded and enforced. Both Thai
+  summaries, and the one for the retrieval basis, now carry every obligation their English carries.
+  The Thai has still not been read by a native legal reviewer.
+- **A correction to the correction above: the fix made the English the looser half.** Fixing the cookie interim position's Thai left its English reading wider than the Thai, and it could be read back to a different clause. The English now matches the Thai's scope; the clause stays held pending counsel. The Thai is unchanged.
+- **`PRIVACY.md` cited the owner's rulings by their register id** in its draft header, in both
+  languages, and in its gapped note. That published the numbering of a decision log that is not
+  public. It now cites the ruling by its date. The governance documents keep their ids, and their
+  index now says in one line what such an id is.
+- **One interim clause in `PRIVACY.md` was phrased as a legal conclusion** while the gap it sits under reserves that characterisation to counsel. It is now phrased as Kolwen's own undertaking, in English and Thai alike. The gap and its marker are unchanged, and on the public privacy pages the clause waits for legal review.
+- **A correction to the correction to `governance/policies.md`: its list of what the surface check
+  fails the build on was closed ("a named list of failures only") and the check outgrew it.** The
+  list named eight classes; the check has ten rules. It left out the legal-gap marker rule, which
+  had been extended to `TERMS.md` in the same batch, and a new half of the IC-label rule (a
+  required-text key left empty or undeclared). The sentence no longer claims to be the complete
+  list: it says the script's numbered rules are, summarises the classes that guard a published
+  claim, and says the script wins where the two disagree. `docs/TRUST.md` now points at the script.
 
 ### Security
 
