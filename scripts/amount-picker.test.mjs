@@ -1656,3 +1656,97 @@ test('the country list is never wider than a narrow page', () => {
     assert.ok(own.some(([, , rule]) => /(?:^|;)\s*max-width:\s*100%/.test(rule)), lang + ': the longest country name sets the width of the list, so the page scrolls sideways at 320 px');
   }
 });
+
+// Every figure in money that the page itself writes is a pack's price, and every one on a screen with a total comes from its quote or is that price again.
+const moneyIn = text => (text.match(/(?:US)?[$฿€£]\s?\d[\d.,]*\d|(?:US)?[$฿€£]\s?\d|\bUSD\s?\d[\d.,]*\d|\d[\d.,]*\s?(?:ดอลลาร์|บาท|dollars?\b|cents?\b)/gi) || []).map(m => m.replace(/[^\d.]/g, '').replace(/\.$/, ''));
+test('the built page names no money but the four prices, takes no amount and has nothing chosen', () => {
+  for (const [lang, html] of [['en', builtTopup()], ['th', builtThai()]]) {
+    const main = html.match(/<main[\s\S]*<\/main>/)[0];
+    assert.deepEqual(moneyIn(shownText(main)), ['20', '50', '100', '200'], lang + ': a figure in money that is no pack\'s price');
+    const fields = htmlTokens(main).filter(t => ['input', 'textarea', 'select'].includes(t.name) && !t.closing).map(t => [t.name, t.attrs.get('type') ?? '', t.attrs.get('name'), t.attrs.has('checked')].join(' '));
+    assert.deepEqual(fields, ['select  country false', 'input text postal_code false', ...Array(4).fill('input radio amount false')], lang + ': a field for an amount of one\'s own, or a choice made for the buyer');
+  }
+});
+
+test('the review names no money but the price of the pack and the figures of its quote, in both languages', async () => {
+  for (const copy of [EN, TH]) for (const [i, minor] of ['2000', '5000', '10000', '20000'].entries()) {
+    const dom = submit(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: true })), pickerDom(minor))));
+    const price = ['20', '50', '100', '200'][i];
+    const text = allUnder(dom.doc.replaced[0].new).map(e => e.textContent).join('\n');
+    const inDraft = copy === EN ? [price, price] : [price];
+    assert.deepEqual(moneyIn(text), [price, ['22.00', '55.00', '110.00', '220.00'][i], ['2.00', '5.00', '10.00', '20.00'][i], ...inDraft], minor);
+  }
+});
+
+test('a changed quote for another pack, or one whose figures do not add up, is a refusal: its figures are never shown', async () => {
+  for (const bad of [{ amount_minor: 5000, credits: 50000, tax_minor: 500, total_minor: 5500 }, { tax_minor: 380, total_minor: 2000 }, { country: 'FR' }]) {
+    const quote = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: 'q_bad', ...bad });
+    const dom = await spiedReview(spying(async () => ({ ok: false, code: 'quote_changed', quote })));
+    const review = dom.doc.replaced[0].new;
+    const before = reviewLines(review);
+    buttonOf(review, 'topup.review.confirm').click(); await tick();
+    assert.deepEqual(reviewLines(review), before, JSON.stringify(bad));
+    assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout'], JSON.stringify(bad));
+  }
+});
+
+test('a changed quote stands on the first screen too, so Back shows the figures the buyer was last shown', async () => {
+  const newer = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: 'q_new', tax_minor: 300, total_minor: 2300 });
+  const dom = await spiedReview(spying(async () => ({ ok: false, code: 'quote_changed', quote: newer })));
+  const review = dom.doc.replaced[0].new;
+  buttonOf(review, 'topup.review.confirm').click(); await tick();
+  buttonOf(review, 'topup.review.back').click();
+  assert.deepEqual(texts(dom.total), ['Total to pay: $23.00', 'Tax included: $3.00', 'Credits you get: 20,000']);
+});
+
+test('refuses a quote with a part of a cent, although its figures add up', () => {
+  assert.equal(lib.readQuote({ ...ANSWER, tax_minor: 380.5, total_minor: 2380.5 }, ASKED), null);
+});
+
+test('Continue asks nothing more while the total is being worked out, and a code is sent without the spaces around it', async () => {
+  const waiting = await priced(run(pickerDom('2000'), { send: () => new Promise(() => {}) }));
+  submit(waiting); submit(waiting);
+  assert.equal(waiting.asked.length, 1);
+  const dom = pickerDom('2000');
+  dom.country.value = 'DE';
+  await priced(run(dom));
+  await typeCode(dom, ' 10115 ');
+  assert.equal(dom.asked.at(-1).postal_code, '10115');
+});
+
+test('the review keeps its parts in the order the design gives, its draft block named, and the page script stores nothing', async () => {
+  const review = (await reviewed(pickerScriptBody(bare()), pickerDom('2000'))).doc.replaced[0].new;
+  const name = c => (c.tag === 'button' ? c.textContent : c.className || c.attrs.role || (c.textContent === EN['topup.review.estimate'] ? 'estimate' : c.tag));
+  assert.deepEqual(review.children.map(name), ['h1', 'ul', 'draft', 'estimate', 'Confirm', 'Back', 'status', 'alert']);
+  const draft = review.children.find(c => c.className === 'draft');
+  assert.deepEqual([draft.attrs.role, draft.attrs['aria-label']], ['group', EN['topup.terms.label']]);
+  assert.doesNotMatch(bare(), /localStorage|sessionStorage|indexedDB|document\.cookie|\bcaches\b|history\.(push|replace)State/);
+});
+
+test('the fields of the first screen keep their labels and their autocomplete names, and the held line stands in the draft block', () => {
+  for (const [lang, html, copy] of [['en', builtTopup(), EN], ['th', builtThai(), TH]]) {
+    for (const [id, key, auto] of [['topup-country', 'topup.country', 'country'], ['topup-postal', 'topup.postal', 'postal-code']]) {
+      assert.ok(html.includes(`<label for="${id}">${copy[key]}</label>`), lang + ': no label for ' + id);
+      const field = htmlTokens(html).find(t => t.attrs?.get('id') === id);
+      assert.equal(field.attrs.get('autocomplete'), auto, lang + ': ' + id);
+    }
+    assert.ok(html.match(/<div class="draft"[\s\S]*?<\/div>/)[0].includes(copy['topup.terms.held']), lang + ': the held line is gone');
+  }
+});
+
+test('the countries stand under the names of the page\'s language, in that language\'s order, and none is chosen', () => {
+  for (const [lang, copy] of [['en', EN], ['th', TH]]) {
+    const dom = pickerDom(null);
+    dom.doc.documentElement = { lang };
+    runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: false })), dom);
+    const names = new Intl.DisplayNames([lang], { type: 'region' });
+    const want = lib.COUNTRIES_SOLD.map(c => [names.of(c), c]).sort((a, b) => a[0].localeCompare(b[0], lang));
+    assert.deepEqual(dom.country.children.map(o => [o.textContent, o.value]), want, lang);
+    assert.ok(dom.country.children.every(o => !o.selected), lang);
+  }
+});
+
+test('a refused place is said once in the alert region by a copy that is not seen twice', async () => {
+  const dom = await priced(run(pickerDom('2000'), { send: async () => ({ status: 400, json: async () => ({ code: 'country_not_offered' }) }) }));
+  assert.deepEqual(dom.alertBox.children.map(c => [c.className, c.textContent]), [['unseen', EN['topup.error.country-refused']]]);
+});
