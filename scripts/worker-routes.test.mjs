@@ -92,3 +92,11 @@ test('workerd starts the main module: every named export other than default is a
     assert.ok(typeof value === 'function' || (typeof value === 'object' && value !== null), `${name} is a ${typeof value}: workerd rejects a primitive named export of the main module`);
   }
 });
+
+// A mail server keeps the policy itself, by its max_age. A copy held on the way would outlive a change of the policy, so the answer says no-store.
+test('MTA-STS: no cache on the way keeps the policy, on GET and on HEAD', async () => {
+  for (const method of ['GET', 'HEAD']) {
+    const res = await worker.default.fetch(new Request(MTA_STS, { method }), { ASSETS, STATUS: kv() });
+    assert.equal(res.headers.get('cache-control'), 'no-store', method);
+  }
+});

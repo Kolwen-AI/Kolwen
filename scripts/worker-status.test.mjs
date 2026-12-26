@@ -278,3 +278,24 @@ test('the token is the 24 random bytes the platform gives, written in hex', asyn
   } finally { delete crypto.getRandomValues; }
   assert.deepEqual([asked, [...kept.keys()]], [[24], ['ab'.repeat(24)]]);
 });
+
+// What a stranger reads at /status.json is the record as JSON and nothing of the store: its type is what keeps a browser from showing it as a page, and no page of another site may read it.
+test('/status.json is JSON in UTF-8 with no permission for another origin, and a store that fails puts no word of its error in the answer', async () => {
+  const quiet = console.error; console.error = () => {};
+  try {
+    for (const get of [async () => JSON.stringify({ checked: 'x', notified: 'ok', probes: [] }), async () => null, async () => { throw new Error('kv-name-7731 at /srv/store.js:12'); }]) {
+      const res = await worker.fetch(new Request('https://kolwen.com/status.json', { headers: { origin: 'https://other.example' } }), { STATUS: { get } });
+      assert.equal(res.headers.get('content-type'), 'application/json; charset=utf-8');
+      assert.equal(res.headers.get('access-control-allow-origin'), null);
+      assert.doesNotMatch(await res.text() + JSON.stringify([...res.headers]), /7731|srv|store\.js/);
+    }
+  } finally { console.error = quiet; }
+});
+
+// THREAT_MODEL.md: "`/subscribe` answers 404 for every method while `SUBSCRIBE` is not "on"", and what an attacker can reach is that answer only.
+test('while it is off, /subscribe gives every method the same 404, which names nothing and permits no other origin', async () => {
+  for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'BREW']) {
+    const res = await worker.fetch(new Request('https://kolwen.com/subscribe', { method, headers: { origin: 'https://other.example', 'access-control-request-method': 'POST' } }), { ASSETS: { fetch: async () => new Response('from assets') } });
+    assert.deepEqual([res.status, await res.text(), res.headers.get('access-control-allow-origin')], [404, 'not found', null], method);
+  }
+});
