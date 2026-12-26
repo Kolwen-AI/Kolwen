@@ -193,11 +193,30 @@ test('pypi: a manual run goes to TestPyPI and the log gives that reason; a pushe
   });
   const manual = target('workflow_dispatch');
   assert.equal(manual.status, 0, manual.out);
-  assert.equal(manual.output, 'url=https://test.pypi.org/legacy/\n');
+  assert.equal(manual.output, 'url=https://test.pypi.org/legacy/\nchosen=testpypi\n');
   assert.match(manual.out, /workflow_dispatch of py-v9\.8\.7 -> TestPyPI: only a pushed py-vX\.Y\.Z tag goes to real PyPI/);
   const pushed = target('push');
-  assert.equal(pushed.output, 'url=\n');
+  assert.equal(pushed.output, 'url=\nchosen=pypi\n');
   assert.match(pushed.out, /py-v9\.8\.7 -> real PyPI/);
+});
+
+test('pypi: the job that publishes decides where to, from its own event and ref, and publishes to nothing it did not choose', { skip }, () => {
+  const { build, publish } = jobs('pypi');
+  assert.doesNotMatch(build, /^ {6}url:/m, 'the build job hands over no destination');
+  assert.doesNotMatch(build, /Decide publish target/, 'the build job decides no destination');
+  assert.match(publish, /^ {10}repository-url: \$\{\{ steps\.target\.outputs\.url \}\}$/m);
+  assert.match(publish, /^ {8}id: target$/m);
+  const at = publish.indexOf('Require a known destination');
+  assert.ok(at > publish.indexOf('Decide publish target') && publish.slice(at).match(/^ {6}- /gm).length === 1, 'the check is the step right before the publish');
+  assert.doesNotMatch(publish.slice(at).split(/^ {6}- /m)[0], /^ {8}(if|continue-on-error):/m, 'the check always runs, and its refusal stops the job');
+  const run = (chosen, url) => inFolder(dir => runStep(dir, 'pypi', 'Require a known destination', { CHOSEN: chosen, URL: url }));
+  const TEST_URL = 'https://test.pypi.org/legacy/';
+  for (const [chosen, url] of [['pypi', ''], ['testpypi', TEST_URL]]) assert.equal(run(chosen, url).status, 0, chosen);
+  for (const [chosen, url] of [['', ''], ['', TEST_URL], ['PyPI', ''], ['pypi ', ''], ['pypi', TEST_URL], ['testpypi', ''], ['testpypi', 'https://upload.pypi.org/legacy/'], ['pypi|', '']]) {
+    const r = run(chosen, url);
+    assert.equal(r.status, 1, JSON.stringify([chosen, url]));
+    assert.match(r.out, /refusing to publish/);
+  }
 });
 
 test('pypi: a release tag requires the package source to report the version pyproject.toml declares', { skip }, () => {
