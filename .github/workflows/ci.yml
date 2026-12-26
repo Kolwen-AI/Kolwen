@@ -210,7 +210,7 @@ jobs:
         node: [22, 24, 26]
     runs-on: ubuntu-latest
     # Bounds, stated as arithmetic: each test step is capped at 6 minutes (its file's outer bound, 360 s). Measured on a Windows 11 machine with Node 26: the three scanner
-    # steps together take 98 s (208 tests) and the five gate steps 199 s (128 tests). That is about 5 minutes of tests, and the job is allowed 20.
+    # steps together take about 98 s (210 tests by the list; the time was taken with 208) and the five gate steps 199 s (128 tests). That is about 5 minutes of tests, and the job is allowed 20.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
