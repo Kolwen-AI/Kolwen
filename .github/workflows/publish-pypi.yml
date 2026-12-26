@@ -39,7 +39,6 @@ jobs:
       commit: ${{ steps.gate.outputs.commit }}
       object: ${{ steps.gate.outputs.object }}
       sums: ${{ steps.sums.outputs.list }}
-      url: ${{ steps.target.outputs.url }}
     steps:
       # ── THE GATE: only a SIGNED ANNOTATED tag may publish. Fail-closed, every branch. ─────────
       # A publish is irreversible at its version, so "who authorised this exact tree" is
@@ -160,7 +159,7 @@ jobs:
       # cannot read (dynamic, single-quoted, absent) is a refusal, never a pass.
       # The version the package reports (__version__) must be that version too, on one line of exactly that shape.
       # Scoped to a clean py-vX.Y.Z tag, the only shape that reaches real PyPI (see the target
-      # step below); every other tag goes to TestPyPI, where a mismatch burns nothing that matters.
+      # step in the publish job); every other tag goes to TestPyPI, where a mismatch burns nothing that matters.
       # The tag comes through the environment, never interpolated into the script.
       - name: Require the tag to match the built version
         env:
@@ -199,32 +198,6 @@ jobs:
           # -P: python does not put the working folder on its import path.
           python -P -m pip install --require-hashes -r requirements-build.txt
           python -P -m build --no-isolation
-
-      # WHERE THIS PUBLISHES, decided fail-safe: ONLY a clean release tag (py-vX.Y.Z, digits
-      # only), pushed as a tag, reaches real PyPI. Everything else — a PEP 440 pre-release or .devN,
-      # a tag with a word in it, and every workflow_dispatch — goes to TestPyPI.
-      #
-      # The direction matters more than the cleverness: a wrong TestPyPI upload is harmless,
-      # a wrong PyPI upload is PERMANENT and can never be re-uploaded or reclaimed. The
-      # previous expression tested the whole ref for the letters a/b/rc, which sent
-      # py-v0.1.0.dev1 to real PyPI and every dispatch from `main` (it contains an 'a') to
-      # TestPyPI — wrong in both directions.
-      - name: Decide publish target
-        id: target
-        env:
-          # Never interpolate a ref into a shell string: that is the script-injection shape the
-          # flock's dangerous-workflow rule bans. Through the environment it is data, not code.
-          REF_TYPE: ${{ github.ref_type }}
-          REF_NAME: ${{ github.ref_name }}
-          EVENT: ${{ github.event_name }}
-        run: |
-          if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "tag" ] && printf '%s' "$REF_NAME" | grep -Eq '^py-v[0-9]+\.[0-9]+\.[0-9]+$'; then
-            echo 'url=' >> "$GITHUB_OUTPUT"
-            echo "release tag $REF_NAME -> real PyPI"
-          else
-            echo 'url=https://test.pypi.org/legacy/' >> "$GITHUB_OUTPUT"
-            echo "$EVENT of $REF_NAME -> TestPyPI: only a pushed py-vX.Y.Z tag goes to real PyPI"
-          fi
 
       # One SHA-256 line per built file, handed to the publish job beside the files themselves. Only the endings of a
       # build output are named and uploaded; anything else beside them is named in the log and stays here.
@@ -303,8 +276,46 @@ jobs:
           commit=$(printf '%s' "$tag_json" | jq -r '.object.sha') || refuse "cannot read the answer for the tag object of $TAG"
           [ "$commit" = "$BUILT" ] || refuse "the tag $TAG names another commit ($commit) than the one built ($BUILT)"
 
+      # WHERE THIS PUBLISHES, decided in the job that publishes, from this run's own event and ref, and decided fail-safe: ONLY a clean release tag (py-vX.Y.Z, digits
+      # only), pushed as a tag, reaches real PyPI. Everything else — a PEP 440 pre-release or .devN,
+      # a tag with a word in it, and every workflow_dispatch — goes to TestPyPI.
+      #
+      # The direction matters more than the cleverness: a wrong TestPyPI upload is harmless,
+      # a wrong PyPI upload is PERMANENT and can never be re-uploaded or reclaimed. The
+      # previous expression tested the whole ref for the letters a/b/rc, which sent
+      # py-v0.1.0.dev1 to real PyPI and every dispatch from `main` (it contains an 'a') to
+      # TestPyPI — wrong in both directions.
+      - name: Decide publish target
+        id: target
+        env:
+          # Never interpolate a ref into a shell string: that is the script-injection shape the
+          # flock's dangerous-workflow rule bans. Through the environment it is data, not code.
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "tag" ] && printf '%s' "$REF_NAME" | grep -Eq '^py-v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo 'url=' >> "$GITHUB_OUTPUT"
+            echo 'chosen=pypi' >> "$GITHUB_OUTPUT"
+            echo "release tag $REF_NAME -> real PyPI"
+          else
+            echo 'url=https://test.pypi.org/legacy/' >> "$GITHUB_OUTPUT"
+            echo 'chosen=testpypi' >> "$GITHUB_OUTPUT"
+            echo "$EVENT of $REF_NAME -> TestPyPI: only a pushed py-vX.Y.Z tag goes to real PyPI"
+          fi
+
+      # An empty `url` means the real PyPI, so it is used only when the step above said which of the two it chose.
+      - name: Require a known destination
+        env:
+          CHOSEN: ${{ steps.target.outputs.chosen }}
+        run: |
+          case "$CHOSEN" in
+            pypi|testpypi) ;;
+            *) echo "::error::refusing to publish: no known destination was chosen ('$CHOSEN')"; exit 1 ;;
+          esac
+
       - name: Publish
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
-          repository-url: ${{ needs.build.outputs.url }}
+          repository-url: ${{ steps.target.outputs.url }}

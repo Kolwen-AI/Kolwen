@@ -193,11 +193,27 @@ test('pypi: a manual run goes to TestPyPI and the log gives that reason; a pushe
   });
   const manual = target('workflow_dispatch');
   assert.equal(manual.status, 0, manual.out);
-  assert.equal(manual.output, 'url=https://test.pypi.org/legacy/\n');
+  assert.equal(manual.output, 'url=https://test.pypi.org/legacy/\nchosen=testpypi\n');
   assert.match(manual.out, /workflow_dispatch of py-v9\.8\.7 -> TestPyPI: only a pushed py-vX\.Y\.Z tag goes to real PyPI/);
   const pushed = target('push');
-  assert.equal(pushed.output, 'url=\n');
+  assert.equal(pushed.output, 'url=\nchosen=pypi\n');
   assert.match(pushed.out, /py-v9\.8\.7 -> real PyPI/);
+});
+
+test('pypi: the job that publishes decides where to, from its own event and ref, and publishes to nothing it did not choose', { skip }, () => {
+  const { build, publish } = jobs('pypi');
+  assert.doesNotMatch(build, /^ {6}url:|Decide publish target/m, 'the build job hands over no destination');
+  assert.match(publish, /^ {10}repository-url: \$\{\{ steps\.target\.outputs\.url \}\}$/m);
+  assert.match(publish, /^ {8}id: target$/m);
+  const at = publish.indexOf('Require a known destination');
+  assert.ok(at > publish.indexOf('Decide publish target') && publish.slice(at).match(/^ {6}- /gm).length === 1, 'the check is the step right before the publish');
+  const run = chosen => inFolder(dir => runStep(dir, 'pypi', 'Require a known destination', { CHOSEN: chosen }));
+  for (const chosen of ['pypi', 'testpypi']) assert.equal(run(chosen).status, 0, chosen);
+  for (const chosen of ['', 'PyPI', 'pypi ', 'https://test.pypi.org/legacy/']) {
+    const r = run(chosen);
+    assert.equal(r.status, 1, JSON.stringify(chosen));
+    assert.match(r.out, /refusing to publish/);
+  }
 });
 
 test('pypi: a release tag requires the package source to report the version pyproject.toml declares', { skip }, () => {
