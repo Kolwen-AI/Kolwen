@@ -147,6 +147,7 @@
     "ok": "The public pages answered as expected at the last check.",
     "failing": "At least one public page did not answer as expected at the last check.",
     "static": "The last check result is not shown.",
+    "noscript": "This page needs JavaScript to show the last check result.",
     "loading": "Asking for the last check result.",
     "unavailable": "The status could not be loaded. Try again later.",
     "probes": "Pages checked",
