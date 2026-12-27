@@ -204,3 +204,11 @@ test('every language of the site has its words in the rules of this file', () =>
     'the dated sentence beside the visitor counter': { en: COUNTER['web/privacy.html'], th: COUNTER['web/th/privacy.html'] },
   });
 });
+
+// web/_headers: "every standardized feature the page does not use". A feature that leaves the list is open again to every page and frame, so the list only grows.
+const OFF = ['accelerometer', 'autoplay', 'bluetooth', 'camera', 'display-capture', 'encrypted-media', 'fullscreen', 'geolocation', 'gyroscope', 'hid', 'idle-detection', 'magnetometer', 'microphone', 'midi', 'payment', 'picture-in-picture', 'publickey-credentials-get', 'screen-wake-lock', 'serial', 'sync-xhr', 'usb', 'web-share', 'xr-spatial-tracking'];
+test('the Permissions-Policy turns off every feature on the list, for the site itself too', () => {
+  const rules = parseHeadersFile(readFileSync(process.env.KOLWEN_HEADERS_FILE || join(WEB, '_headers'), 'utf8'));
+  const off = resolveHeaders(rules, '/').get('permissions-policy').split(',').map(p => p.trim());
+  assert.deepEqual(OFF.filter(f => !off.includes(f + '=()')), [], 'no longer turned off');
+});
