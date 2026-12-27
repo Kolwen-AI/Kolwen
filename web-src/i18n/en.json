@@ -106,7 +106,7 @@
       "refund-q": "Can I get a refund?",
       "refund-a": "See the {#refund}refund page{/refund}. Refund terms are a draft.",
       "tax-q": "What about taxes and regional prices?",
-      "tax-a": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown. Regional prices are for plans and follow later. A credit pack costs the same in US dollars in every country, before tax."
+      "tax-a": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown. Regional prices are for plans and follow later. A credit pack costs the same in US dollars in every country where we sell it, before tax."
     },
     "buy": {
       "title": "Ways to buy",
@@ -121,7 +121,7 @@
       "axis": "Plans differ on one capacity axis: token quota. Against Standard, Lite carries 0.4x, Standard 1x, Premium 5x and Exclusive 10x. No quota amount is shown yet.",
       "tax": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown.",
       "keeps": "If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
-      "regional": "Regional prices are for plans and follow later. A credit pack costs the same in US dollars in every country, before tax."
+      "regional": "Regional prices are for plans and follow later. A credit pack costs the same in US dollars in every country where we sell it, before tax."
     },
     "meta": {
       "title": "Kolwen plans and prices (US$): none can be bought yet",
