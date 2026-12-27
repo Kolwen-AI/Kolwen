@@ -234,8 +234,8 @@ function runToItsEnd(says, { lifetimeMs = 60000, commandTimeoutMs = 20000, befor
     try { await (await launchBrowser({ binary: ${JSON.stringify(binary)}, lifetimeMs: ${lifetimeMs}, commandTimeoutMs: ${commandTimeoutMs}, ci: true })).close(); } catch (e) { console.log('the start failed: ' + e.message); }`;
   let pid = 0;
   try {
-    const r = spawnSync(process.execPath, ['--input-type=module', '-e', program],
-      { encoding: 'utf8', timeout: limitMs, killSignal: 'SIGKILL', env: { ...process.env, STAND_IN: says, KOLWEN_BROWSER_PROFILE: join(dir, 'profile') } });
+    const r = spawnSync(process.execPath, ['--max-old-space-size=512', '--input-type=module', '-e', program],
+      { encoding: 'utf8', timeout: limitMs, killSignal: 'SIGKILL', env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=512', STAND_IN: says, KOLWEN_BROWSER_PROFILE: join(dir, 'profile') } });
     if (existsSync(binary + '.pid')) pid = Number(readFileSync(binary + '.pid', 'utf8'));
     const words = `${r.error ? `the run did not end by itself in ${limitMs} ms; ` : ''}stdout: ${r.stdout} stderr: ${r.stderr}`;
     return { ended: !r.error, code: r.status, out: r.stdout, err: r.stderr, alive: isAlive(pid), words };
@@ -323,7 +323,7 @@ test('the last words of the WSL script are kept however much the browser printed
       console.log('kolwen-wsl: HINTING=none');
       for (let i = 0; i < 3000; i++) console.log('x'.repeat(99)); // more than one read of a pipe holds
       console.log('kolwen-wsl: LEFT /tmp/a-made-up-folder');`, { mode: 0o755 });
-    const run = startWslBrowser({ distro: 'made-up', port: 1, lifetimeS: 5, scriptsDir: win32.join('C:', 'made-up'), env: { ...process.env, windir: 'made-up', PATH: dir + delimiter + process.env.PATH } });
+    const run = startWslBrowser({ distro: 'made-up', port: 1, lifetimeS: 5, scriptsDir: win32.join('C:', 'made-up'), env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=512', windir: 'made-up', PATH: dir + delimiter + process.env.PATH } });
     try { assert.equal(await within(new Promise(ok => run.child.once('close', () => ok('ended'))), 10000), 'ended'); } finally { run.kill(); }
     assert.equal(run.spawnError(), null);
     const lines = scriptLines(run.output());
