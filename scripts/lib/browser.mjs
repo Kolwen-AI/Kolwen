@@ -4,8 +4,8 @@
 // On Windows this check NEVER starts a Windows browser: findBrowser returns null there, and KOLWEN_BROWSER on Windows is refused unless it names the WSL route (findRoute). Node's own WebSocket
 // (global since Node 22.4) carries the protocol. Zero npm dependencies. The rendered checks (scripts/rendered-check.mjs) use it.
 //
-// EVERY CHILD IS BOUNDED. The browser is started with a V8 heap cap for each renderer (--js-flags=--max-old-space-size) and with a kill timer that stops it whatever it is doing; every protocol
-// command has its own deadline. The native route starts the browser at most twice (startNative). Each attempt has a deadline of `tries * stepMs` (30 s at the defaults), shared by its probes:
+// EVERY CHILD IS BOUNDED. The browser is started with a V8 heap cap for each renderer (--js-flags=--max-old-space-size) and with a kill timer that stops it (SIGKILL, and a line on stderr) whatever it is doing; every protocol
+// command has its own deadline, and so has the opening of the connection. The native route starts the browser at most twice (startNative). Each attempt has a deadline of `tries * stepMs` (30 s at the defaults), shared by its probes:
 // each probe gets only the time left, never more than one second. An attempt that answers nothing by its deadline while its child lives is killed: SIGTERM, then after the settle wait a
 // SIGKILL, and its exit is confirmed for a bounded time before the next start. A child still alive after that fails the start, and no second browser is started on that profile. A child that
 // exits is not retried. The browser's stderr is read, and the latest non-empty tail (the last 300 characters, control characters as spaces) ends a failed start's error line. Limit, stated: one retry hides a browser that is now and then slow to start, but not one that never starts; the stderr tail is what names the cause.
@@ -186,7 +186,8 @@ export const lockHolder = port => new Promise(done => {
 // `makeServer` is injectable so a test can hand the lock a server whose listen fails with any code (the EACCES branch needs a reserving system otherwise)
 export function lockProfile(profile, makeServer = createServer) {
   return new Promise((resolveLock, reject) => {
-    const server = makeServer(client => { client.on('error', () => {}); client.end(LOCK_GREETING + String.fromCharCode(10)); });
+    // a greeted client is hung up on: the lock is given back only when every connection has closed, and a program that never closes its side would hold it
+    const server = makeServer(client => { client.on('error', () => {}); client.end(LOCK_GREETING + String.fromCharCode(10), () => client.destroy()); });
     server.unref();
     server.once('error', async e => {
       const port = lockPortOf(profile);
@@ -271,7 +272,12 @@ function routePaused(p, web, send) {
 // get its pages from over the channel (the WSL route). `isExited()` says whether the browser process is gone.
 async function drive({ endpoint, profile, label, commandTimeoutMs, isExited, cleanup, channel }) {
   const ws = new WebSocket(endpoint);
-  await new Promise((res, rej) => { ws.addEventListener('open', res, { once: true }); ws.addEventListener('error', () => rej(new Error('the DevTools connection failed')), { once: true }); });
+  await new Promise((res, rej) => {
+    // a socket whose opening is given up is closed (left open, it holds the process), after the refusal: close() fires `error`, whose words would win
+    const timer = setTimeout(() => { rej(new Error(`the DevTools connection did not open in ${commandTimeoutMs} ms`)); ws.close(); }, commandTimeoutMs);
+    ws.addEventListener('open', () => { clearTimeout(timer); res(); }, { once: true });
+    ws.addEventListener('error', () => { clearTimeout(timer); rej(new Error('the DevTools connection failed')); }, { once: true });
+  });
   const conn = new Connection(ws, commandTimeoutMs);
   const web = { responder: null, origin: null }; // set by serve() on the channel route
   return {
@@ -408,13 +414,12 @@ export async function startNative({ spawnChild, freePort: pick = freePort, probe
     child.on('error', e => { seen.error = e; seen.exited = true; });
     if (child.stderr) { child.stderr.on('data', chunk => { seen.tail = (seen.tail + String(chunk)).slice(-STDERR_KEEP); }); child.stderr.on('error', () => { /* the tail is a diagnostic: a broken pipe ends it, never the run */ }); }
     let endpoint = null;
-    const started = Date.now();
     try {
-      while (!seen.exited && Date.now() - started < deadlineMs) {
-        const remainingMs = Math.max(0, deadlineMs - (Date.now() - started));
+      while (!seen.exited && performance.now() - t0 < deadlineMs) { // not the wall clock: one that is set back would move the deadline away
+        const remainingMs = Math.max(0, Math.ceil(deadlineMs - (performance.now() - t0))); // whole ms: AbortSignal.timeout refuses a fraction
         const version = await probeVersion(port, Math.min(PROBE_MS, remainingMs));
         if (version) { endpoint = devToolsEndpoint(version.webSocketDebuggerUrl, port); break; }
-        await wait(Math.min(stepMs, Math.max(0, deadlineMs - (Date.now() - started))));
+        await wait(Math.min(stepMs, Math.max(0, deadlineMs - (performance.now() - t0))));
       }
     } catch (e) {
       rec.ms = Math.round(performance.now() - t0);
@@ -445,8 +450,14 @@ async function launchNative(binary, { lifetimeMs, commandTimeoutMs, ci }) {
   const children = []; // every child this run started: each has its own kill timer, and the cleanup stops whichever is still alive
   const cleanup = async () => {
     for (const c of children) clearTimeout(c.killer);
-    for (const c of children) if (!c.exited) c.child.kill();
-    for (let i = 0; i < 50 && children.some(c => !c.exited); i++) await wait(100); // let the browser be gone before the profile is given up for the next run
+    for (const signal of ['SIGTERM', 'SIGKILL']) { // asked first, then forced
+      for (const c of children) if (!c.exited) c.child.kill(signal);
+      for (let i = 0; i < 50 && children.some(c => !c.exited); i++) await wait(100); // let the browser be gone before the profile is given up for the next run
+    }
+    for (const c of children) if (!c.exited) {
+      console.error(`kolwen-browser: the browser (process ${c.child.pid}) did not exit after SIGKILL and is left running`);
+      c.child.unref(); c.child.stderr?.destroy(); // this process does not wait for it any longer
+    }
     await release();
   };
   const spawnChild = port => {
@@ -458,7 +469,7 @@ async function launchNative(binary, { lifetimeMs, commandTimeoutMs, ci }) {
     // stdout is ignored; stderr is read, so the browser's own words can reach a failed start's line (startNative)
     const child = spawn(binary, args, { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true, env });
     const c = { child, exited: false, killer: null };
-    c.killer = setTimeout(() => { if (!c.exited) child.kill(); }, lifetimeMs);
+    c.killer = setTimeout(() => { if (!c.exited && child.kill('SIGKILL')) console.error(`kolwen-browser: the browser was still running at its limit of ${lifetimeMs} ms and was killed`); }, lifetimeMs);
     c.killer.unref();
     child.on('exit', () => { c.exited = true; });
     child.on('error', () => { c.exited = true; });
