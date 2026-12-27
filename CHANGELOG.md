@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The draft terms have new or changed marked passages on usage, refunds, chargebacks, ending the contract and the smallest pack. The pricing page now says US dollars, says that regional prices are for plans and names the credits you hold in the order of use; the marked refund passage on the refund page is reworded.
 - The house secret scan and its tests are copied again from the organization’s canon at 76b01c96.
 - A printed page leaves out the menus, the language switch, the buttons and the home page’s dark picture, and prints the
   address after each link in the main text that leads to another site.
