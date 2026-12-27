@@ -485,6 +485,7 @@ test('every page the sitemap lists is linked from the shared footer or the home 
   assert.deepEqual(orphans, [], 'sitemap pages no footer or home-page link reaches');
 });
 
+const NINE = ['web/index.html', 'web/pricing.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/accessibility.html', 'web/legal.html', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/changelog.html'];
 test('every built page carries the accessibility link in its footer, in its own language', () => {
   for (const f of NINE) {
     for (const [file, want] of [[f, '/accessibility'], [thFile(f), '/th/accessibility']]) {
@@ -822,7 +823,6 @@ for (const [what, f, k, fn, re] of CROSS) {
 // ── the style-src directive is found by its NAME at the start of a directive, and the EFFECTIVE directive is judged ──────────
 const cspLine = text => /^[ \t]+Content-Security-Policy:[^\r\n]*/m.exec(text)[0];
 const directive = (line, name) => line.split(';').map(d => d.trim()).find(d => d === name || d.startsWith(name + ' '));
-const NINE = ['web/index.html', 'web/pricing.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/accessibility.html', 'web/legal.html', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/changelog.html'];
 // The documents the policy governs: the nine pages and the two SVG images, whose <style> the policy admits by hash.
 const pagesOf = () => Object.fromEntries([...NINE, 'web/band-404.svg', 'web/band-home.svg'].map(f => [f, read(f)]));
 // The committed _headers with extra directives put in front of the real style-src directive (in the CSP line only: the comments mention style-src too).
