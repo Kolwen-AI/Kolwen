@@ -130,7 +130,9 @@ Tax: section 3.6.
 
 EU line, shown under the confirm button only while its switch is on. The key's value is the line itself, with no prefix. The DRAFT marker is stated here and, in the build, as a source comment, never inside the value. DRAFT, pending legal review:
 
-- **"If you are in the European Union, you can have a full refund within 14 days."**
+- **"If you live in the European Union, another state of the European Economic Area or the United Kingdom, you can have a full refund within 14 days."**
+
+While the switch is on, the line is shown for the countries of one list in the code, `EU_LINE_COUNTRIES` in `scripts/lib/amount-picker.mjs`: the 27 states of the European Union, the three other states of the European Economic Area and the United Kingdom.
 
 The line's wording passes a legal review before it ships. Nothing more about withdrawal law is stated in this document.
 
@@ -321,7 +323,7 @@ A pack's price is a whole number of dollars.
 
 ### (f) The EU refund line
 
-Decided: under the confirm button of the review page, one short DRAFT line tells buyers in the European Union that they can have a full refund within 14 days. It is a removable piece behind its own switch, the EU line switch, off by default. With that switch off, the line disappears with no page change and no other element moves.
+Decided: under the confirm button of the review page, one short DRAFT line tells buyers who live in the European Union, another state of the European Economic Area or the United Kingdom that they can have a full refund within 14 days. It is shown for the countries of the list in section 3.2. It is a removable piece behind its own switch, the EU line switch, off by default. With that switch off, the line disappears with no page change and no other element moves.
 
 The EU line's wording passes a legal review before it ships.
 

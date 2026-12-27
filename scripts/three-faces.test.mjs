@@ -57,7 +57,7 @@ const QUOTED_MARKS = {
   'topup.error.postal': 'b4b3d8e9fb',
   'topup.error.postal-refused': 'bc76f9b532',
   'topup.error.refused': 'd1e3e942a0',
-  'topup.eu.line': 'a99594dd99',
+  'topup.eu.line': 'bab53697ac',
   'topup.no-script': 'e8dcc5b6e1',
   'topup.pack': 'b20a895292',
   'topup.postal': '882efb3f2b',

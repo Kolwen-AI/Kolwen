@@ -185,7 +185,8 @@ test('the page script is an inline script with no src, one same-origin address, 
 
 
 // Red first: the unreviewed EU line text is in the page's data only while its switch is on.
-const EU_TEXT = /full refund within 14 days/;
+// The line's own words: the terms sentences on the same page give the same refund whatever the switch.
+const EU_TEXT = new RegExp(JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/en.json'), 'utf8')).topup.eu.line.replaceAll('.', '\\.'));
 test('with the EU line switch unset, the built top-up page source carries no EU line text', () => {
   const dir = copyTree();
   try {
@@ -1382,7 +1383,7 @@ test('a Tab walk that first reaches the postal code before the country is a faul
 
 
 // The signed draft sentences are held by a fingerprint, so that the exemption below cannot grow or drift.
-const TERMS_FP = { en: '3ffe94034932ca84', th: '868cc3526ffc9cd9' };
+const TERMS_FP = { en: 'a81b17b744f99eaf', th: 'ee070cd2fed78b1a' };
 const termsOf = copyLang => JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/' + copyLang + '.json'), 'utf8')).topup.terms;
 test('the draft terms sentences are the signed ones', () => {
   for (const lang of ['en', 'th']) {
