@@ -234,7 +234,7 @@
     {
       "quote": "claim, investigation or dispute",
       "where": "web-src/i18n/en.json",
-      "reading": "A legal claim. Follow the Paddle page if it reads otherwise."
+      "reading": "A legal claim."
     },
     {
       "quote": "verifiable",
