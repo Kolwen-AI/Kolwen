@@ -228,7 +228,8 @@ function review(asked, first) {
     }
     // The first screen is written only while this review's choice is still the one on it.
     // The review writes its own message and figures every time; only the first screen is held to this choice.
-    var mine = askedKey === quoteKey;
+    // The choice is read from the form: quoteKey is empty once a quote is dropped, though the choice stays.
+    var mine = askedKey === JSON.stringify(askedNow());
     if (!next) {
       // A refused hand-off drops its quote, so that Back and Continue ask the service again.
       if (mine) dropQuote();
@@ -242,7 +243,7 @@ function review(asked, first) {
     refusal.textContent = copy[moved ? "topup.total.changed" : "topup.total.same"];
     // An accepted quote already has its order: it stays on this review, and the first screen drops it, so that Back asks a new one.
     if (mine && accepted) dropQuote();
-    else if (mine) { quote = next; showTotal(figures(next, false)); }
+    else if (mine) { quoteKey = askedKey; quote = next; showTotal(figures(next, false)); }
   }
   confirm.addEventListener("click", function () {
     if (sending) return;
