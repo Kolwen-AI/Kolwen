@@ -59,7 +59,7 @@
 	},
 	// Alert mail. The binding names no destination: the recipient is the ALERT_TO secret (never in this file, the repository is public),
 	// and a send to an address that is not verified is refused by the platform (its refusal is caught in worker/index.mjs; not read on the pages).
-	// The sender list holds the binding to the one address the Worker sends from (ALERT_FROM below), so a fault in the script cannot send under another one.
+	// The sender list holds the binding to the one address the Worker sends from (ALERT_FROM below), so a fault in the script cannot send under another one; the locked Wrangler sends this list on with the binding when it uploads (read in node_modules/wrangler/wrangler-dist/cli.js, the upload's mail bindings).
 	"send_email": [
 		{ "name": "EMAIL", "allowed_sender_addresses": ["info@kolwen.com"], "remote": true }
 	],
