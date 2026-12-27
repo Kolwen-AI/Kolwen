@@ -58,5 +58,6 @@ export async function serveWeb(webDir, { headers = true } = {}) {
   });
   await new Promise((ok, no) => { server.once('error', no); server.listen(0, '127.0.0.1', ok); });
   const origin = `http://127.0.0.1:${server.address().port}`;
-  return { origin, close: () => new Promise(r => server.close(() => r())) };
+  // close() ends every connection still open: a browser may hold one it has asked nothing on, and server.close() alone would wait for it
+  return { origin, close: () => new Promise(r => { server.close(() => r()); server.closeAllConnections(); }) };
 }

@@ -12,6 +12,7 @@ import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { lockPortOf, lockProfile, startNative } from './lib/browser.mjs';
+import { serveWeb } from './lib/static-server.mjs';
 
 const LF = String.fromCharCode(10), CR = String.fromCharCode(13), ESC = String.fromCharCode(27);
 const BREAKS_AND_ESC = new RegExp('[' + CR + LF + ESC + ']');
@@ -285,4 +286,21 @@ test('the profile lock is given back while a program it has greeted stays connec
     assert.equal(greeting, 'kolwen-browser-profile-lock' + LF, 'the greeting still arrives whole');
     assert.equal(await within(release().then(() => 'given back')), 'given back');
   } finally { stranger.destroy(); }
+});
+
+test('the page server closes while a connection that has asked nothing, or half a request, is open', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'page-server-'));
+  try {
+    for (const said of ['', 'GET / HTTP/1.1' + CR + LF + 'Host: a']) {
+      const served = await serveWeb(dir);
+      const c = connect({ port: Number(new URL(served.origin).port), host: '127.0.0.1' });
+      c.on('error', () => {});
+      try {
+        await new Promise(ok => c.once('connect', ok));
+        if (said) await new Promise(ok => c.write(said, ok));
+        await new Promise(ok => setTimeout(ok, 100)); // the server has taken the connection, and read what was said
+        assert.equal(await within(served.close().then(() => 'closed')), 'closed', 'the connection said ' + JSON.stringify(said));
+      } finally { c.destroy(); }
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
