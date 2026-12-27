@@ -408,13 +408,12 @@ export async function startNative({ spawnChild, freePort: pick = freePort, probe
     child.on('error', e => { seen.error = e; seen.exited = true; });
     if (child.stderr) { child.stderr.on('data', chunk => { seen.tail = (seen.tail + String(chunk)).slice(-STDERR_KEEP); }); child.stderr.on('error', () => { /* the tail is a diagnostic: a broken pipe ends it, never the run */ }); }
     let endpoint = null;
-    const started = Date.now();
     try {
-      while (!seen.exited && Date.now() - started < deadlineMs) {
-        const remainingMs = Math.max(0, deadlineMs - (Date.now() - started));
+      while (!seen.exited && performance.now() - t0 < deadlineMs) { // not the wall clock: one that is set back would move the deadline away
+        const remainingMs = Math.max(0, Math.ceil(deadlineMs - (performance.now() - t0))); // whole ms: AbortSignal.timeout refuses a fraction
         const version = await probeVersion(port, Math.min(PROBE_MS, remainingMs));
         if (version) { endpoint = devToolsEndpoint(version.webSocketDebuggerUrl, port); break; }
-        await wait(Math.min(stepMs, Math.max(0, deadlineMs - (Date.now() - started))));
+        await wait(Math.min(stepMs, Math.max(0, deadlineMs - (performance.now() - t0))));
       }
     } catch (e) {
       rec.ms = Math.round(performance.now() - t0);

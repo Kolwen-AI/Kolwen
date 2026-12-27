@@ -76,14 +76,14 @@ test('(f) a probe that takes its whole timeout on every call ends each attempt b
   const h = harness();
   const given = [];
   // a controlled clock: each probe takes 5 ms of it, past the 3 ms deadline, so every attempt makes exactly one probe whatever the scheduler does
-  const realNow = Date.now;
+  const realNow = performance.now;
   let clock = 1000;
-  Date.now = () => clock;
+  performance.now = () => clock;
   const slowProbe = (port, timeoutMs) => { given.push(timeoutMs); clock += 5; return Promise.resolve(null); };
   try {
     await assert.rejects(startNative({ ...h.opts, probeVersion: slowProbe }));
   } finally {
-    Date.now = realNow;
+    performance.now = realNow;
   }
   assert.equal(given.length, 2, 'one probe per attempt: the first probe uses up the 3 ms deadline, so tries (3 per attempt) is not reached: ' + given.length);
   assert.ok(given.every(t => t >= 0 && t <= 3), 'every timeout is between 0 and the 3 ms deadline: ' + JSON.stringify(given));
@@ -120,13 +120,13 @@ test('(j) no probe is given a negative timeout, even when the clock moves past t
   const h = harness();
   const given = [];
   const probe = async (port, timeoutMs) => { given.push(timeoutMs); await new Promise(r => setTimeout(r, Math.max(0, timeoutMs))); return null; };
-  const realNow = Date.now;
+  const realNow = performance.now;
   let clock = 1000;
-  Date.now = () => (clock += 2);
+  performance.now = () => (clock += 2);
   try {
     await assert.rejects(startNative({ ...h.opts, probeVersion: probe }));
   } finally {
-    Date.now = realNow;
+    performance.now = realNow;
   }
   assert.ok(given.length > 0, 'the probe was called');
   assert.ok(given.every(t => t >= 0), 'no negative timeout: ' + JSON.stringify(given));
@@ -187,4 +187,13 @@ test('an invalid WebSocket address rejects with the attempt times, and the recor
   const rec = startTimings[before];
   assert.equal(rec.answered, false, 'the attempt did not answer');
   assert.ok(rec.ms > 0, 'the record holds its real time, not the default 0: ' + rec.ms);
+});
+
+test('an attempt ends at its deadline when the wall clock is set back an hour in the middle of it', async () => {
+  const h = harness();
+  const real = Date.now;
+  let probes = 0;
+  h.opts.probeVersion = async () => { if (++probes > 200) throw new Error('200 probes and still waiting: the deadline is gone'); return null; };
+  Date.now = () => real() - (probes > 1 ? 3600000 : 0);
+  try { await assert.rejects(startNative(h.opts), /answered nothing on its DevTools port/); } finally { Date.now = real; }
 });
