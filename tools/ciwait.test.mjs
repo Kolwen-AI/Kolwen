@@ -1,9 +1,11 @@
 // Tests for ciwait.mjs: the judgment of a commit's check runs. The hand-built lists are in the REST shape (name, status, conclusion); the recorded list is a
-// real check-run list from this repository, reduced to the fields the judgment reads. No network.
+// real check-run list from this repository, reduced to the fields the judgment reads. No network: the wait itself runs in a child whose fetch, pause and clocks are stand-ins.
 // Run: node --test tools/ciwait.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { reportRuns, judge } from './ciwait.mjs';
 import { githubToken } from './github-token.mjs';
 
@@ -81,4 +83,60 @@ test('cancelled, timed_out, action_required and startup_failure are each a failu
   for (const c of ['cancelled', 'timed_out', 'action_required', 'startup_failure']) {
     assert.equal(judge([run('all-green'), run('x', c)]).state, 'red', c);
   }
+});
+
+// The wait itself, run as a person runs it: the real script in a child, with a stand-in for GitHub's answer. A pause takes no time and moves the clock by its length; `wall` says what the
+// wall clock does meanwhile. A wait that has lost its end is stopped at its 50th page with exit 99, so these tests fail with a message and never hang.
+function runWait(answer, { limit = '90', status = 200, wall = 'runs' } = {}) {
+  const standIn = `import { writeSync } from 'node:fs';
+    let pages = 0, t = 0;
+    const later = globalThis.setTimeout;
+    globalThis.setTimeout = (f, ms, ...a) => later(() => { t += ms; f(...a); }, 0);
+    performance.now = () => t;
+    Date.now = () => (${JSON.stringify(wall)} === 'runs' ? t : -t);
+    globalThis.fetch = async () => {
+      if (++pages === 50) { writeSync(1, 'page 50 was asked for: the wait has lost its end'); process.exit(99); }
+      return new Response(${JSON.stringify(typeof answer === 'string' ? answer : JSON.stringify(answer))}, { status: ${status} });
+    };`;
+  const r = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(standIn), fileURLToPath(new URL('./ciwait.mjs', import.meta.url)), 'abc', limit],
+    { encoding: 'utf8', timeout: 20000, killSignal: 'SIGKILL', env: { ...process.env, GITHUB_TOKEN: 'stub' } });
+  return { code: r.status, out: r.stdout, all: r.stdout + r.stderr };
+}
+const page = (runs, total = runs.length) => ({ total_count: total, check_runs: runs });
+
+test('the wait ends at its limit while a run stays open, also when the wall clock is set back meanwhile: STILL WAITING, exit 3', () => {
+  for (const wall of ['runs', 'goes back']) {
+    const r = runWait(page(OPEN), { wall });
+    assert.equal(r.code, 3, `the wall clock ${wall}: ${r.all}`);
+    assert.match(r.out, /^STILL WAITING 1 open \(call again\)$/m);
+  }
+});
+
+test('a limit that is not a whole number of seconds is refused in words, exit 2, and is never a wait without an end', () => {
+  for (const limit of ['5m', '-1', '1e3', '']) {
+    const r = runWait(page(OPEN), { limit });
+    assert.equal(r.code, 2, `${JSON.stringify(limit)}: ${r.all}`);
+    assert.match(r.out, /^NOT READ: the time limit must be a whole number of seconds, got ".*"; no verdict$/m);
+  }
+});
+
+test('an answer that is an error, is cut off or holds no list is NOT READ with its reason, exit 2: not "no check runs yet", and not the exit code of RED', () => {
+  const cases = [[{ message: 'Bad credentials' }, 401, /HTTP 401 with no list of check runs: "Bad credentials"/], [{ message: 'Not Found' }, 404, /HTTP 404 .*"Not Found"/], ['{"total_', 200, /JSON/], ['null', 200, /HTTP 200 with no list/]];
+  for (const [answer, status, words] of cases) {
+    const r = runWait(answer, { status });
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.out, /^NOT READ: .*; no verdict$/m);
+    assert.match(r.out, words);
+  }
+});
+
+test('a list that GitHub cut at one page is never judged: NOT READ with both counts, exit 2; an empty list is not green either', () => {
+  const cut = runWait(page(GREEN, 101));
+  assert.equal(cut.code, 2, cut.all);
+  assert.match(cut.out, /^NOT READ: GitHub counts 101 check runs and its one page shows 5; no verdict$/m);
+  const uncounted = runWait({ check_runs: GREEN });
+  assert.equal(uncounted.code, 2, 'a list without its count cannot be called whole: ' + uncounted.all);
+  const none = runWait(page([]));
+  assert.equal(none.code, 3, none.all);
+  for (const r of [cut, uncounted, none]) assert.doesNotMatch(r.all, /GREEN/);
 });
