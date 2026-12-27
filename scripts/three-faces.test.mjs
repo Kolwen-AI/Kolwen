@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { flatten } from './lib/i18n-catalogue.mjs';
-import { COUNTRIES_POSTAL, COUNTRIES_SOLD, CREDITS_PER_DOLLAR, PACKS, creditsText, euLineSwitchOn, pageSwitchOn, readQuote, renderPicker } from './lib/amount-picker.mjs';
+import { COUNTRIES_POSTAL, COUNTRIES_SOLD, CREDITS_PER_DOLLAR, EU_LINE_COUNTRIES, PACKS, creditsText, euLineSwitchOn, pageSwitchOn, readQuote, renderPicker } from './lib/amount-picker.mjs';
 import { pickerScriptHtml } from './lib/picker-script.mjs';
 import { BANNER, PAGES, REFUND_ROWS, TEXT_TWINS } from './lib/legal-page-text.mjs';
 import { VETO_DAYS, validateState } from './lib/legal-state.mjs';
@@ -387,4 +387,32 @@ test('every address the site, the Terms, the Privacy notice or the security poli
   assert.ok(published.length > 1, 'no address read');
   const rows = read('governance/addresses.md').split('\n').map(l => /^\| `([^`\s]+@kolwen\.com)` \|/i.exec(l)?.[1].toLowerCase());
   assert.deepEqual(published.filter(a => !rows.includes(a)), [], 'published and without a row in governance/addresses.md');
+});
+
+test('the 14 days by where you live: the Terms, /refund, /pricing, the credit page, its line and the list name the same places, in both languages', () => {
+  const places = { en: 'the European Union, another state of the European Economic Area or the United Kingdom', th: 'สหภาพยุโรป รัฐอื่นในเขตเศรษฐกิจยุโรป หรือสหราชอาณาจักร' };
+  const sentence = { en: /[Ii]f you live in (.+?),? you can have a full refund/, th: /หากคุณอาศัยอยู่ใน(.+?) (?:ภายใน \d+ วัน )?คุณ/ };
+  const days = { en: /within (\d+) days/, th: /ภายใน (\d+) วัน/ };
+  const unless = { en: 'unless at the checkout you asked us to start at once', th: 'เว้นแต่ตอนชำระเงินคุณได้ขอให้เราเริ่ม' };
+  const bullet = { en: '**Credit you bought with money: a refund you ask for.**', th: '**เครดิตที่คุณซื้อด้วยเงิน: การคืนเงินที่คุณขอ**' };
+  const given = new Set();
+  for (const lang of LANGS) {
+    const texts = {
+      'TERMS.md': lineOf('TERMS.md', bullet[lang]),
+      'the refund page (scripts/lib/legal-page-text.mjs)': REFUND_ROWS.find(r => r[lang]?.includes(places[lang].slice(0, 12)) && sentence[lang].test(r[lang]))?.[lang],
+      [lang + ' pricing.buy.credits']: TEXT[lang]['pricing.buy.credits'],
+      [lang + ' topup.terms.s7']: TEXT[lang]['topup.terms.s7'],
+      [lang + ' topup.eu.line']: TEXT[lang]['topup.eu.line'],
+    };
+    for (const [where, text] of Object.entries(texts)) {
+      const at = found(where, text, sentence[lang]);
+      assert.equal(at[1], places[lang], `${named(where)} names other places`);
+      const after = text.slice(at.index);
+      given.add(found(where, after, days[lang])[1]);
+      // the line under the pay button is the short form: it carries no "unless" clause
+      if (!where.endsWith('topup.eu.line')) says(where, after, unless[lang]);
+    }
+  }
+  assert.deepEqual([...given], ['14'], 'one count of days in every text');
+  assert.equal(EU_LINE_COUNTRIES.join(' '), 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB', 'scripts/lib/amount-picker.mjs: the list of the line');
 });

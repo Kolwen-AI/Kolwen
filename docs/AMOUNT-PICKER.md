@@ -132,7 +132,7 @@ EU line, shown under the confirm button only while its switch is on. The key's v
 
 - **"If you live in the European Union, another state of the European Economic Area or the United Kingdom, you can have a full refund within 14 days."**
 
-While the switch is on, the line is shown for the countries of one list in the code, `EU_LINE_COUNTRIES` in `scripts/lib/amount-picker.mjs`: the 27 states of the European Union, the three other states of the European Economic Area and the United Kingdom.
+While the switch is on, the line is shown for the countries of one list in the code, `EU_LINE_COUNTRIES` in `scripts/lib/amount-picker.mjs`: the 27 states of the European Union, the three other states of the European Economic Area and the United Kingdom. The country is the one of the review's quote, so going back and choosing another shows or drops the line, and the Confirm and Back row keeps its place either way. With the switch off the page data carries neither the text nor the list. Switzerland is in none of the three groups and stays out. Places with a code of their own that belong to a state of the Union (AX, GF, GP, MQ, RE, YT, MF) are an open question and are not in the list.
 
 The line's wording passes a legal review before it ships. Nothing more about withdrawal law is stated in this document.
 

@@ -331,8 +331,10 @@ test('the served review shows the expiry line in every build', async () => {
   assert.ok(reviewLines(dom.doc.replaced[0].new).includes(EN['topup.review.expiry']), 'the expiry line is in the review');
 });
 
+const inCountry = (code, radio = '5000') => { const dom = pickerDom(radio); dom.country.value = code; return dom; };
+
 test('with the EU line switch on, the served review shows the EU line under the confirm button', async () => {
-  const dom = await reviewed(pickerScriptBody(builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), pickerDom('5000'));
+  const dom = await reviewed(pickerScriptBody(builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), inCountry('AT'));
   const review = dom.doc.replaced[0].new;
   const eu = reviewEuLines(review);
   assert.equal(eu.length, 1, 'one EU line');
@@ -342,8 +344,32 @@ test('with the EU line switch on, the served review shows the EU line under the 
 });
 
 test('with the EU line switch off, the served review has no EU line', async () => {
-  const dom = await reviewed(pickerScriptBody(builtTopup()), pickerDom('5000'));
+  const dom = await reviewed(pickerScriptBody(builtTopup()), inCountry('AT'));
   assert.equal(reviewEuLines(dom.doc.replaced[0].new).length, 0);
+});
+
+test('the EU line follows the country of the quote, through Back and another choice, and the list is the 31 the page sells to', async () => {
+  const { EU_LINE_COUNTRIES, COUNTRIES_SOLD } = lib;
+  assert.equal(EU_LINE_COUNTRIES.join(' '), 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB');
+  assert.deepEqual(EU_LINE_COUNTRIES.filter(c => !COUNTRIES_SOLD.includes(c)), [], 'a country of the list that is not sold to');
+  const body = pickerScriptBody(pickerScriptHtml({ copy: EN, euOn: true }));
+  const dom = runPicker(body, inCountry('AT'));
+  let seen = 0;
+  for (const [code, shown] of [['AT', 1], ['TH', 0], ['GB', 1], ['CH', 0], ['NO', 1], ['AX', 0]]) {
+    dom.country.value = code;
+    fire(dom, dom.country); // a change of country empties the postal code, so it is typed after
+    dom.postal.value = '10115';
+    fire(dom, dom.postal);
+    await tick();
+    submit(dom);
+    const review = dom.doc.replaced[seen].new;
+    assert.equal(reviewEuLines(review).length, shown, code);
+    const kids = review.children.map(c => c.tag);
+    assert.ok(kids.indexOf('button') >= 0 && kids.lastIndexOf('button') < kids.length - shown, code + ': the line stands after the row');
+    buttonOf(review, 'topup.review.back').click();
+    seen += 2;
+  }
+  assert.ok(!pickerScriptHtml({ copy: EN, euOn: false }).includes('"euCountries"'), 'with the switch off the page data holds no list');
 });
 
 
@@ -456,7 +482,7 @@ test('the Thai review shows the Thai amount line and expiry line, and the EU lin
   assert.ok(reviewLines(review).includes(TH['topup.total.pay'].replace('[amount]', '$55.00')), 'the Thai amount line');
   assert.ok(reviewLines(review).includes(TH['topup.review.expiry']), 'the Thai expiry line');
   assert.equal(reviewEuLines(review).length, 0, 'no EU line with the switch off');
-  const onDom = await reviewed(pickerScriptBody(builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), pickerDom('5000'));
+  const onDom = await reviewed(pickerScriptBody(builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), inCountry('AT'));
   const eu = reviewEuLines(onDom.doc.replaced[0].new);
   assert.equal(eu.length, 1, 'one Thai EU line with the switch on');
   assert.equal(eu[0].textContent, TH['topup.eu.line']);
@@ -511,8 +537,8 @@ test('the amount format comes from the catalogue: a preset label takes its curre
 // Red first: Back keeps its place in both switch states; the EU line is shown after the Confirm and Back row.
 test('Back keeps its place in the review whether or not the EU line shows, and the EU line comes after the row', async () => {
   const kidsOf = review => review.children.map(c => c.tag + (c.className ? '.' + c.className : '') + ':' + c.textContent);
-  const off = (await reviewed(pickerScriptBody(builtTopup()), pickerDom('5000'))).doc.replaced[0].new;
-  const on = (await reviewed(pickerScriptBody(builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), pickerDom('5000'))).doc.replaced[0].new;
+  const off = (await reviewed(pickerScriptBody(builtTopup()), inCountry('AT'))).doc.replaced[0].new;
+  const on = (await reviewed(pickerScriptBody(builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), inCountry('AT'))).doc.replaced[0].new;
   const backIndex = review => review.children.findIndex(c => c.attrs['data-action'] === 'back');
   assert.equal(backIndex(on), backIndex(off), 'Back is at the same index in both states: ' + kidsOf(on).join(' | '));
   assert.equal(on.children[on.children.length - 1].className, 'eu-line', 'the EU line is the last element');
@@ -790,8 +816,8 @@ const shapeOf = el => ({ tag: el.tag, className: el.className, id: el.id, attrs:
 
 test('leaves the review page whole, with no other element moved, when the EU line switch is off', async () => {
   for (const [offHtml, onHtml] of [[builtTopup(), builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })], [builtThai(), builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })]]) {
-    const off = shapeOf((await reviewed(pickerScriptBody(offHtml), pickerDom('5000'))).doc.replaced[0].new);
-    const onRaw = (await reviewed(pickerScriptBody(onHtml), pickerDom('5000'))).doc.replaced[0].new;
+    const off = shapeOf((await reviewed(pickerScriptBody(offHtml), inCountry('AT'))).doc.replaced[0].new);
+    const onRaw = (await reviewed(pickerScriptBody(onHtml), inCountry('AT'))).doc.replaced[0].new;
     assert.equal(reviewEuLines(onRaw).length, 1, 'the switch-on review carries the one EU line');
     const on = shapeOf(onRaw);
     const onMinusEu = { ...on, children: on.children.filter(c => !(c.tag === 'p' && c.className === 'eu-line')) };

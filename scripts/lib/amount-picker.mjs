@@ -100,6 +100,10 @@ export async function getQuote(asked, send = fetch) {
 
 // The provider's list of countries open to sales, without Japan, where credit is not sold.
 export const COUNTRIES_SOLD = 'AD AE AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BZ CA CC CG CH CI CK CL CM CN CO CR CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HU ID IE IL IM IN IO IQ IS IT JE JM JO KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LT LU LV MA MC MD ME MF MG MH MK MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RW SA SB SC SE SG SH SI SJ SK SL SM SN SR ST SV SX SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VG VI VN VU WF WS XK YT ZA ZM'.split(' ');
+// Where the EU line is shown: the 27 states of the European Union, then the three other states of the European Economic Area (IS LI NO),
+// then the United Kingdom (GB). Switzerland is in none of the three groups and stays out. Places with a code of their own that belong to a
+// state of the Union (AX GF GP MQ RE YT MF) are an open question and are not in it.
+export const EU_LINE_COUNTRIES = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB'.split(' ');
 // The countries where the provider uses a postal code.
 export const COUNTRIES_POSTAL = 'AU CA DE ES FR GB IN IT NL US'.split(' ');
 

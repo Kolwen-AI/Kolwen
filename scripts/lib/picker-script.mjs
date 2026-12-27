@@ -1,7 +1,7 @@
 // The picker's page script (docs/AMOUNT-PICKER.md section 4.3): one inline script that the generator hashes into the page's CSP.
 // It runs the parse rule and the stub of amount-picker.mjs, serialised from that same source, so the browser and the tests share one copy of each.
 // No src, no eval, no inline handler, and one request, to this site's quote route: the page's own form and buttons are wired with addEventListener here.
-import { PACKS, COUNTRIES_POSTAL, COUNTRIES_SOLD, COUNTRY_WAIT_MS, QUOTE_TIMEOUT_MS, centsText, creditsText, getQuote, openPayment, readQuote, startCheckout } from './amount-picker.mjs';
+import { PACKS, COUNTRIES_POSTAL, COUNTRIES_SOLD, EU_LINE_COUNTRIES, COUNTRY_WAIT_MS, QUOTE_TIMEOUT_MS, centsText, creditsText, getQuote, openPayment, readQuote, startCheckout } from './amount-picker.mjs';
 
 // JSON that cannot close the script element or break out of it: the characters that matter are written as \u escapes.
 const ESC = String.fromCharCode(92) + 'u';
@@ -13,7 +13,7 @@ export function pickerScriptHtml({ copy, euOn }) {
   // The held estimate is never in the page data either.
   const kept = Object.fromEntries(Object.entries(copy).filter(([k]) => k !== 'topup.terms.estimate'));
   const shown = euOn ? kept : Object.fromEntries(Object.entries(kept).filter(([k]) => k !== 'topup.eu.line'));
-  const config = safeJson({ copy: shown, euOn: Boolean(euOn), packs: PACKS, sold: COUNTRIES_SOLD, postal: COUNTRIES_POSTAL, quoteTimeoutMs: QUOTE_TIMEOUT_MS });
+  const config = safeJson({ copy: shown, euOn: Boolean(euOn), ...(euOn ? { euCountries: EU_LINE_COUNTRIES } : {}), packs: PACKS, sold: COUNTRIES_SOLD, postal: COUNTRIES_POSTAL, quoteTimeoutMs: QUOTE_TIMEOUT_MS });
   return `<script>
 (function () {
 "use strict";
@@ -270,12 +270,12 @@ function review(asked, first) {
   section.appendChild(draft);
   section.appendChild(el("p", copy["topup.review.estimate"]));
   section.appendChild(confirm);
-  // DRAFT, pending legal review: the EU line passes a legal review before it ships. Shown only while its switch is on.
+  // DRAFT, pending legal review: the EU line passes a legal review before it ships. Shown only while its switch is on, for a country of its list.
   section.appendChild(back);
   section.appendChild(status);
   section.appendChild(refusal);
   // the EU line comes after the Confirm and Back row, so the row keeps its place whether or not the line shows
-  if (CFG.euOn) {
+  if (CFG.euOn && CFG.euCountries.indexOf(current.country) >= 0) {
     var eu = el("p", copy["topup.eu.line"]);
     eu.className = "eu-line";
     section.appendChild(eu);
