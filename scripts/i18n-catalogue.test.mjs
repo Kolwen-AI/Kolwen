@@ -224,9 +224,9 @@ test('the keys are lowercase ASCII dot-paths, the values are strings, no key rep
   assert.ok(catalogueProblems(dup).some(p => /en\.json/.test(p) && /repeats the key brand/.test(p)), JSON.stringify(catalogueProblems(dup)));
   assert.ok(catalogueProblems(withFile('en.json', '{"home": ')).some(p => /en\.json/.test(p) && /JSON/.test(p)));
   assert.ok(catalogueProblems(edited('en', o => { o.home.hero.title = ' padded '; })).some(p => /home\.hero\.title/.test(p) && /leading or trailing/.test(p)));
-  // an empty value: shown by a slot is a problem, shown by none is fine (home.hero.sub is the English document's alone)
+  // an empty value: shown by a slot is a problem, shown by none is fine (shown by the made-up templates below)
   const m = structuredClone(CAT.messages);
-  assert.equal(m.th['home.hero.sub'], '', 'the Thai document has no sub paragraph today');
+  assert.notEqual(m.th['home.hero.sub'], '', 'the Thai document shows the sub line too');
   assert.deepEqual(usageProblems({ templates: TEMPLATES, messages: m, codeKeys: codeKeysOfAll() }), []);
   m.en['pricing.title'] = '';
   assert.ok(usageProblems({ templates: TEMPLATES, messages: m, codeKeys: codeKeysOfAll() }).some(p => /pricing\.title/.test(p) && /empty string in en/.test(p)), 'empty where the English region shows it');

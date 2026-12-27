@@ -4,8 +4,8 @@
       "reading": "โคลเวน"
     },
     "hero": {
-      "title": "A {#hl}verifiable{/hl} AI assistant—every answer will ship with its sources and a confidence level.",
-      "sub": "Answers that can’t be verified will be flagged, never hidden."
+      "title": "A {#hl}verifiable{/hl} AI assistant—answers will ship with their sources, showing which statements are in those sources and which are not.",
+      "sub": "A statement no source is found for will be marked, never hidden. Some may be missed, and a source shows where a statement comes from, not that it is right."
     },
     "origin": "Made in Thailand · {#th}สร้างในประเทศไทย{/th}",
     "disclosure": "In development · not yet available—this is Kolwen’s official page until it launches.",
@@ -16,11 +16,11 @@
     "warn": "{#b}Beware of impersonators:{/b} Kolwen has no official channels other than the ones on this page. We will never contact you first to ask for personal details or money, and we will never ask for a one-time code.",
     "meta": {
       "title": "Kolwen—verifiable AI, made in Thailand · in development",
-      "description": "Kolwen (โคลเวน) — a verifiable AI assistant made in Thailand. In development, not yet available. Answers will ship with sources and a confidence level.",
-      "og-description": "In development, not yet available. Every answer will ship with its sources and a confidence level; answers that cannot be verified will be flagged, never hidden."
+      "description": "Kolwen (โคลเวน) — a verifiable AI assistant made in Thailand. In development, not yet available. Answers will ship with their sources, so you can read what each one says.",
+      "og-description": "In development, not yet available. Answers will ship with their sources, so you can read what each one says."
     },
     "ld": {
-      "description": "A verifiable AI assistant made in Thailand. Every answer will ship with its sources and a confidence level - answers that cannot be verified will be flagged, never hidden."
+      "description": "A verifiable AI assistant made in Thailand. Answers will ship with their sources, so you can read what each one says."
     }
   },
   "pricing": {
