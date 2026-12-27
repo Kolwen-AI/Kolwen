@@ -3,7 +3,7 @@ import { MTA_STS_HOST, MTA_STS_PATH, MTA_STS_POLICY } from './mta-sts.mjs';
 // when it exists), and /subscribe answers 404 unless SUBSCRIBE is "on" (binding SUBSCRIBERS). The routes are WORKER_ROUTES (the policy path too); wrangler.jsonc's assets.run_worker_first
 // lists the same paths, so a browser's navigation to them reaches this function too (scripts/worker-routes.test.mjs holds the two lists equal).
 // scheduled runs every 15 minutes (triggers.crons in wrangler.jsonc): it probes the sitemap pages on kolwen.com, writes ONE state object to STATUS (96 a day
-// against Free's 1,000 writes; one more in a run whose mail is slow and still goes out), and mails an alert only when the result changes: all-OK to failing, and one recovery note from failing back to all-OK.
+// against Free's 1,000 writes; one more in a run whose mail is slow and still goes out; up to three more tries where the store refuses the last write), and mails an alert only when the result changes: all-OK to failing, and one recovery note from failing back to all-OK.
 // Rules kept here: a probe reads no response body; the state, the alert and the log lines hold only paths, status codes, timings, ok flags and the UTC time (never a body,
 // a header, an IP, an address or a secret); with ALERT_TO unset nothing is sent and the log line holds no address.
 // The change rule compares this run with the last result the owner was told about (notified), which moves only after a send succeeds; the 15-minute schedule bounds the rate. With STATUS unbound nothing is remembered, so a failing run alerts on every run.
@@ -20,6 +20,8 @@ const STATE_KEY = 'state';
 const MAX_AGE_MS = 3 * 15 * 60_000;
 const MAIL_WAIT_MS = 2000; // how long a run waits for a mail before it stores its result
 const WRITE_GAP_MS = 1100; // the store takes one write a second for a key
+const LAST_WRITE_RETRIES = 3; // tries after the first for the run's last write, WRITE_GAP_MS apart
+const pause = ms => new Promise(ok => setTimeout(ok, ms));
 const SKEW_MS = 60_000; // a run's clock and a request's clock may differ by this much
 // The only error class names a log line may hold: a name outside the list is the thrower's own text.
 const ERROR_CLASSES = ['Error', 'TypeError', 'SyntaxError', 'RangeError', 'TimeoutError', 'AbortError'];
@@ -101,7 +103,8 @@ async function readState(env, quiet = false) {
 async function writeState(env, results, now, notified, { quiet = false, told = false, clock } = {}) {
   if (!env.STATUS) return true;
   // newer: stored after this run began, and not ahead of the clock now; a record further ahead is a wrong clock or a hand's write, and is written over
-  const prev = await readState(env, true), at = Date.parse(prev?.checked);
+  // a stored time that is not text is no time: Date.parse would throw on an object, and the record is then written over
+  const prev = await readState(env, true), at = typeof prev?.checked === 'string' ? Date.parse(prev.checked) : NaN;
   const newer = at > now.getTime() && at - clock() <= SKEW_MS;
   if (newer && !told) return true;
   try { await env.STATUS.put(STATE_KEY, JSON.stringify(newer ? { ...prev, notified } : buildState(results, now, notified))); return true; } catch (e) { if (!quiet) console.error(`state write failed: ${errorClass(e)}`); return false; }
@@ -112,7 +115,7 @@ const toldState = prev => ({ probes: [{ ok: (prev?.notified ?? 'ok') !== 'failin
 
 // One run: probe every path, mail one alert when the result differs from the last one the owner was told about, and store the state once. `notified` moves only after a
 // send succeeds, so a failed send, or a failure seen while ALERT_TO is unset, is alerted by the next run that still finds it. Returns { sent, dark, results }.
-export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWaitMs = MAIL_WAIT_MS, clock = Date.now } = {}) {
+export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWaitMs = MAIL_WAIT_MS, clock = Date.now, sleep = pause } = {}) {
   const results = await Promise.all(PATHS.map(path => probe(path, fetchImpl)));
   // one JSON line per probe: the logs carry only these (no body, no header, no visitor request)
   for (const r of results) console.log(JSON.stringify({ probe: r.path, status: r.status, ms: r.ms, ok: r.ok, error: r.error }));
@@ -139,11 +142,18 @@ export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWa
       console.error(`alert send failed: ${errorClass(e)}`);
     }
   }
-  // one write per run; a second one only where the mail was slow and then went out, or the first failed
+  // one write per run; a second one only where the mail was slow and then went out, or the first failed. The last write, if refused, is tried again:
+  // without it the record may keep saying that the owner was not told, or that a fault still stands
   if (!wrote || sent) {
     const wait = wroteAt === undefined ? 0 : wroteAt + WRITE_GAP_MS - Date.now();
-    if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
-    await writeState(env, results, now, notified, { quiet: wrote === false, told: sent, clock });
+    if (wait > 0) await sleep(wait);
+    let stored = false;
+    for (let again = 0; !stored && again <= LAST_WRITE_RETRIES; again++) {
+      if (again) await sleep(WRITE_GAP_MS);
+      // one line for the first refusal and one if the run gives up: the tries between say nothing
+      stored = await writeState(env, results, now, notified, { quiet: again > 0 || wrote === false, told: sent, clock });
+    }
+    if (!stored) console.error(`state write given up after ${LAST_WRITE_RETRIES + 1} tries`);
   }
   return { sent, dark, results };
 }
