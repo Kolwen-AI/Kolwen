@@ -1952,8 +1952,8 @@ test('the Terms give the minimum top-up as the smallest pack, in both languages'
   const terms = readFileSync(join(ROOT, 'TERMS.md'), 'utf8').split(/\r?\n/);
   const credits = creditsText(pack.credits), dollars = pack.minor / 100;
   for (const [title, sentence] of [
-    ['**Minimum top-up.**', `The smallest pack is ${credits} credits, at a US price of USD ${dollars} before tax.`],
-    ['**ยอดเติมขั้นต่ำ**', `แพ็กที่เล็กที่สุดคือ ${credits} เครดิต ราคาในสหรัฐ ${dollars} ดอลลาร์สหรัฐ ก่อนภาษี`],
+    ['**Minimum top-up.**', `The smallest pack is ${credits} credits, at USD ${dollars} before tax.`],
+    ['**ยอดเติมขั้นต่ำ**', `แพ็กที่เล็กที่สุดคือ ${credits} เครดิต ราคา ${dollars} ดอลลาร์สหรัฐ ก่อนภาษี`],
   ]) {
     const passage = terms.filter(l => l.includes(title));
     assert.equal(passage.length, 1, `TERMS.md has no single passage headed ${title}`);
