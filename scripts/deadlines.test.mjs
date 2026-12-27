@@ -285,3 +285,41 @@ test('each kind is found in the real tree, so no check passes on nothing (non-va
     assert.ok(calls.some(c => c.kind === kind), `no ${kind} call found in the tree: that check would pass on nothing`);
   }
 });
+
+// A test that starts Node gives the child a heap cap, so one runaway child cannot take the machine: in its arguments, or through NODE_OPTIONS in its environment.
+// The cap counts in the leading flags of the argument list (Node hands what follows the script's name to the script) or as NODE_OPTIONS.
+// What this does not see: a stand-in program started by the code under test; a command held in a variable; a member call such as cp.spawnSync;
+// an import under another name; fork() of a file; a shell string, as with execSync.
+const CAPPED_ARGS = /^\w+\(\s*(?:process\.execPath|['"]node['"])\s*,\s*\[\s*(?:(['"`])-[^'"`]*\1\s*,\s*)*?['"`]--max-old-space-size=/;
+const CAPPED_ENV = /NODE_OPTIONS['"]?\s*:\s*['"`][^'"`]*--max-old-space-size=/;
+function uncappedChildren(src) {
+  const code = maskCode(src), found = [];
+  for (const m of code.matchAll(/(?<![\w.$])(?:spawnSync|spawn|execFileSync|execFile|fork)\(/g)) {
+    let depth = 1, i = m.index + m[0].length;
+    for (; i < code.length && depth; i++) depth += code[i] === '(' ? 1 : code[i] === ')' ? -1 : 0;
+    const call = src.slice(m.index, i);
+    if (/^\w+\(\s*(?:process\.execPath|['"]node['"])/.test(call) && !CAPPED_ARGS.test(call) && !CAPPED_ENV.test(call)) found.push({ line: src.slice(0, m.index).split('\n').length, call });
+  }
+  return found;
+}
+
+test('each Node child a test starts has a heap cap', () => {
+  const files = execFileSync('git', ['ls-files', '*.test.mjs'], { cwd: ROOT, encoding: 'utf8', timeout: 60000 }).split('\n').filter(Boolean);
+  assert.ok(files.length > 30, 'the test files were not listed');
+  const named = [];
+  for (const file of files) {
+    const src = readFileSync(join(ROOT, file), 'utf8');
+    for (const { line, call } of uncappedChildren(src)) {
+      // the one call whose arguments are built elsewhere: subsetChild, which carries the cap
+      if (file === 'scripts/font-coverage.test.mjs' && call === 'spawnSync(process.execPath, args, options)' && src.includes("args: ['--max-old-space-size=")) continue;
+      named.push(`${file}:${line}`);
+    }
+  }
+  assert.deepEqual(named, [], 'a Node child with no heap cap');
+  assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs'], { timeout: 1 });").length, 1);
+  assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs'], { env: { NODE_OPTIONS: '--max-old-space-size=64' } });").length, 0);
+  assert.equal(uncappedChildren("spawnSync(process.execPath, ['--input-type=module', '--max-old-space-size=64', '-e', code]);").length, 0);
+  assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs', '--max-old-space-size=64']);").length, 1, 'after the script name Node hands it to the script');
+  assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs']); // max-old-space-size").length, 1);
+  assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs' /* --max-old-space-size */]);").length, 1, 'a word in a comment');
+});

@@ -586,7 +586,7 @@ test('--check fails, naming web/changelog.html, when CHANGELOG.md changes by one
 test('the CLI child runs with HOME, USERPROFILE and the temp variables inside the folder of the test', () => {
   const dir = copyTree();
   try {
-    const probe = spawnSync(process.execPath, ['-e', 'const e = process.env; console.log(JSON.stringify([e.HOME, e.USERPROFILE, e.TEMP, e.TMP, e.TMPDIR, e.XDG_CONFIG_HOME]))'], { encoding: 'utf8', timeout: 30000, env: childEnv(dir) });
+    const probe = spawnSync(process.execPath, ['--max-old-space-size=256', '-e', 'const e = process.env; console.log(JSON.stringify([e.HOME, e.USERPROFILE, e.TEMP, e.TMP, e.TMPDIR, e.XDG_CONFIG_HOME]))'], { encoding: 'utf8', timeout: 30000, env: childEnv(dir) });
     const seen = JSON.parse(probe.stdout);
     for (const v of seen) assert.ok(v.startsWith(dir), v + ' is inside ' + dir);
     for (const [name, v] of Object.entries({ HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE })) if (v) assert.notEqual(seen[name === 'HOME' ? 0 : 1], v, name + ' is not the real one');

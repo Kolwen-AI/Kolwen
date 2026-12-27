@@ -112,7 +112,7 @@ function runWait(answer, { limit = '90', status = 200, wall = 'runs' } = {}) {
       if (++pages === 50) { writeSync(1, 'page 50 was asked for: the wait has lost its end'); process.exit(99); }
       return new Response(${JSON.stringify(typeof answer === 'string' ? answer : JSON.stringify(answer))}, { status: ${status} });
     };`;
-  const r = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(standIn), fileURLToPath(new URL('./ciwait.mjs', import.meta.url)), 'abc', limit],
+  const r = spawnSync(process.execPath, ['--max-old-space-size=256', '--import', 'data:text/javascript,' + encodeURIComponent(standIn), fileURLToPath(new URL('./ciwait.mjs', import.meta.url)), 'abc', limit],
     { encoding: 'utf8', timeout: 20000, killSignal: 'SIGKILL', env: { ...process.env, GITHUB_TOKEN: 'stub' } });
   return { code: r.status, out: r.stdout, all: r.stdout + r.stderr };
 }
@@ -164,7 +164,7 @@ test('a list that GitHub cut at one page is never judged: NOT READ with both cou
 test('alerts-read says so when a list fills its one page, and prints the plain number when it does not', () => {
   for (const [open, shown] of [[60, '50 or more \\(one page is read\\)'], [3, '3']]) {
     const standIn = `globalThis.fetch = async url => Response.json(Array.from({ length: Math.min(${open}, Number(new URL(url).searchParams.get('per_page'))) }, (_, i) => ({ number: i, security_advisory: { ghsa_id: 'made-up' } })));`;
-    const r = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(standIn), fileURLToPath(new URL('./alerts-read.mjs', import.meta.url))],
+    const r = spawnSync(process.execPath, ['--max-old-space-size=256', '--import', 'data:text/javascript,' + encodeURIComponent(standIn), fileURLToPath(new URL('./alerts-read.mjs', import.meta.url))],
       { encoding: 'utf8', timeout: 20000, killSignal: 'SIGKILL', env: { ...process.env, GITHUB_READ_TOKEN_KOLWEN_AI: 'stub' } });
     assert.equal(r.status, 0, r.stderr);
     for (const kind of ['CodeQL', 'secret', 'Dependabot']) assert.match(r.stdout, new RegExp(`^${kind} open ${shown}( |$)`, 'm'), `${open} open alerts`);
@@ -173,7 +173,7 @@ test('alerts-read says so when a list fills its one page, and prints the plain n
 
 test('alerts-read says in a sentence which list GitHub refused, and ends red', () => {
   const standIn = `globalThis.fetch = async url => Response.json({ message: 'Resource not accessible' }, { status: 403 });`;
-  const r = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(standIn), fileURLToPath(new URL('./alerts-read.mjs', import.meta.url))],
+  const r = spawnSync(process.execPath, ['--max-old-space-size=256', '--import', 'data:text/javascript,' + encodeURIComponent(standIn), fileURLToPath(new URL('./alerts-read.mjs', import.meta.url))],
     { encoding: 'utf8', timeout: 20000, killSignal: 'SIGKILL', env: { ...process.env, GITHUB_READ_TOKEN_KOLWEN_AI: 'stub' } });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   for (const kind of ['CodeQL', 'secret', 'Dependabot']) assert.match(r.stdout, new RegExp(`^${kind} open NOT READ: GitHub answered "Resource not accessible"$`, 'm'));
