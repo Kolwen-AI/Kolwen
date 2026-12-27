@@ -189,8 +189,18 @@ function review(asked, first) {
   draft.appendChild(el("p", copy["topup.terms.mark"]));
   draft.appendChild(el("p", copy["topup.terms.s2"].replace("[N]", function () { return creditsText(pack.credits); }).split("[price]").join(String(pack.minor).slice(0, -2))));
   draft.appendChild(el("p", copy["topup.terms.chargeback"]));
+  draft.appendChild(el("p", copy["topup.review.bank-charge"]));
   function fill() {
-    ul.replaceChildren.apply(ul, [named].concat(figures(current, true)).concat(copy["topup.review.expiry"]).map(function (t) { return el("li", t); }));
+    var rows = [named].concat(figures(current, true)).concat(copy["topup.review.expiry"]).map(function (t) { return el("li", t); });
+    // Outside the United States the price before tax stands beside the pack's price, under the draft mark.
+    if (current.country !== "US") {
+      var held = el("li");
+      held.className = "draft";
+      held.appendChild(el("p", copy["topup.terms.mark"]));
+      held.appendChild(el("p", copy["topup.total.before-tax"].replace("[amount]", function () { return centsText(copy["topup.amount"], current.amount_minor); })));
+      rows.splice(1, 0, held);
+    }
+    ul.replaceChildren.apply(ul, rows);
   }
   fill();
   var status = el("p");
@@ -207,8 +217,11 @@ function review(asked, first) {
     confirm.removeAttribute("aria-disabled");
     back.removeAttribute("aria-disabled");
     status.textContent = "";
-    // An accepted hand-off uses up the quote (one quote makes one order) and opens the payment, for an answer in time only.
-    if (r && r.ok && typeof r.transactionId === "string" && r.transactionId) {
+    // An accepted hand-off opens the payment only when the quote it accepted reads as this choice and has the total on the screen.
+    // Only then is the quote used up (one quote makes one order). An answer in time only.
+    var accepted = Boolean(r && r.ok && typeof r.transactionId === "string" && r.transactionId);
+    var next = r && (accepted || r.code === "quote_changed") ? readQuote(r.quote, asked) : null;
+    if (accepted && next && next.total_minor === current.total_minor) {
       if (askedKey === quoteKey) dropQuote();
       openPayment(r.transactionId);
       return;
@@ -216,7 +229,6 @@ function review(asked, first) {
     // The first screen is written only while this review's choice is still the one on it.
     // The review writes its own message and figures every time; only the first screen is held to this choice.
     var mine = askedKey === quoteKey;
-    var next = r && r.code === "quote_changed" ? readQuote(r.quote, asked) : null;
     if (!next) {
       // A refused hand-off drops its quote, so that Back and Continue ask the service again.
       if (mine) dropQuote();
@@ -248,6 +260,7 @@ function review(asked, first) {
   back.type = "button";
   back.setAttribute("data-action", "back");
   section.appendChild(h1);
+  section.appendChild(el("p", copy["topup.currency"]));
   section.appendChild(ul);
   section.appendChild(draft);
   section.appendChild(el("p", copy["topup.review.estimate"]));
