@@ -80,7 +80,7 @@
       "howto": "To get the yearly price, choose yearly billing for the plan. [pending legal review] The other conditions of the offer are not set yet."
     },
     "soon-note": "Every plan: Coming soon. No quota amount is shown yet.",
-    "tax-note": "The prices on this page are US prices, before tax. Outside the US you will see the total with tax included once regional prices are shown. If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
+    "tax-note": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown. If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
     "compare": {
       "title": "Compare plans",
       "caption": "Compare plans",
@@ -102,26 +102,26 @@
       "usage-q": "How does usage work?",
       "usage-a": "Each plan has a token quota, shown against Standard. A usage view will show how much of each usage window you have used, in percent. No quota amount is shown yet.",
       "limit-q": "What happens at the limit?",
-      "limit-a": "[pending legal review] The owner has decided this order: Kolwen uses your plan's usage allowance first, then your prepaid credits, the credit nearest its expiry date first. Credit with no expiry date is used after that, the oldest purchase first. Kolwen draws on your credits past a plan limit only if you have turned on that setting, which is off until you turn it on. This is preliminary until counsel reads the Terms.",
+      "limit-a": "[pending legal review] The owner has decided this order: Kolwen uses your plan's usage allowance first, then the credits you hold, the credit nearest its expiry date first. Credit with no expiry date is used after that, the oldest purchase first. Kolwen draws on your credits past a plan limit only if you have turned on that setting, which is off until you turn it on. This is preliminary until counsel reads the Terms.",
       "refund-q": "Can I get a refund?",
       "refund-a": "See the {#refund}refund page{/refund}. Refund terms are a draft.",
       "tax-q": "What about taxes and regional prices?",
-      "tax-a": "The prices on this page are US prices, before tax. Outside the US you will see the total with tax included once regional prices are shown. Regional prices follow."
+      "tax-a": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown. Regional prices are for plans and follow later. A credit pack costs the same in US dollars in every country where we sell it, before tax."
     },
     "buy": {
       "title": "Ways to buy",
       "shapes": "Two product shapes. Neither can be bought yet.",
       "draft": "These purchase terms are a draft and are pending legal review.",
       "subscription": "{#strong}Subscription.{/strong} Monthly or yearly, renewing until you cancel. It starts at once on your consent. [pending legal review] The refund rule for a subscription is waiting for review.",
-      "credits": "{#strong}Usage credits.{/strong} Prepaid units of Kolwen’s own metered service. They are used only at Kolwen and cannot be moved to anyone else or cashed out. [pending legal review] Credit bought with money expires 12 months after purchase, except where a law that applies to your purchase does not allow it to expire, or does not allow it to expire that soon: there it does not expire. Kolwen may also give credit no expiry date in other places. Promotional credit, which Kolwen gives without payment, expires 12 months after the day it is given. Your account shows clearly the date each purchase expires or that it has none, and the expiry date of promotional credit, and Kolwen warns you by email 30 days and 7 days before credit of either kind expires. Credit carries no dormancy fee (a fee because credit or an account is unused). The owner has decided that, within 14 days of buying credit, you can ask for a refund of the part you have not used, at the price you paid; credit you have used and promotional credit are not refunded. A refund you ask for is rounded down to the whole cent. With no 14-day limit, Kolwen also refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract without cause or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow. This is preliminary until counsel reads the Terms."
+      "credits": "{#strong}Usage credits.{/strong} Prepaid units of Kolwen’s own metered service. They are used only at Kolwen and cannot be moved to anyone else or cashed out. [pending legal review] Credit bought with money expires 12 months after purchase, except where a law that applies to your purchase does not allow it to expire, or does not allow it to expire that soon: there it does not expire. Kolwen may also give credit no expiry date in other places. Promotional credit, which Kolwen gives without payment, expires 12 months after the day it is given. Your account shows clearly the date each purchase expires or that it has none, and the expiry date of promotional credit, and Kolwen warns you by email 30 days and 7 days before credit of either kind expires. Credit carries no dormancy fee (a fee because credit or an account is unused). The owner has decided that, within 14 days of buying credit, you can ask for a refund of the part you have not used, at the price you paid; credit you have used and promotional credit are not refunded. A refund you ask for is rounded down to the whole cent. With no 14-day limit, Kolwen also refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract when you are not at fault or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow. This is preliminary until counsel reads the Terms."
     },
     "setting": {
       "title": "How prices are set",
       "formula": "{#code}price(country, tier) = tier_ratio × 0.358% × mean monthly wage{/code}, rounded.",
       "axis": "Plans differ on one capacity axis: token quota. Against Standard, Lite carries 0.4x, Standard 1x, Premium 5x and Exclusive 10x. No quota amount is shown yet.",
-      "tax": "The prices on this page are US prices, before tax. Outside the US you will see the total with tax included once regional prices are shown.",
+      "tax": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown.",
       "keeps": "If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
-      "regional": "Regional prices follow."
+      "regional": "Regional prices are for plans and follow later. A credit pack costs the same in US dollars in every country where we sell it, before tax."
     },
     "meta": {
       "title": "Kolwen plans and prices (US$): none can be bought yet",
@@ -217,7 +217,7 @@
     },
     "row6": {
       "provider": "Microsoft (Microsoft 365)",
-      "purpose": "Receiving and holding the mail sent to Kolwen's published addresses, and sending the answers a person writes.",
+      "purpose": "Receiving and holding the mail sent to Kolwen's published addresses, and sending replies. No reply goes out unless the maintainer says so.",
       "data": "[pending legal review] The sender's name and e-mail address, and whatever the message and its attachments hold. Microsoft's agreement also lets it make aggregated statistics from the use of the service and about the data it holds, as incident to providing the service, for its own business, such as billing, internal reporting and planning, without accessing or analysing the content of the mail. For personal data that the GDPR covers, it says it takes on the duties of an independent controller for that use; it does not say what it is for this use of data that only Thai law covers.",
       "where": "[pending legal review] For the services Microsoft calls Core Online Services, it stores data at rest in the geographic area that its Product Terms set for the account; which services those are, and which area applies to Kolwen, is not stated here. The agreement also lets Microsoft transfer the data to the United States or any other country where it or its sub-processors operate, and store and process it there, to provide the service, except where the agreement says otherwise.",
       "basis": "The 2021 EU Standard Contractual Clauses as Microsoft implements them for its own transfers; the UK international data transfer addendum; the EU-U.S. and Swiss-U.S. Data Privacy Frameworks and the UK Extension, to which Microsoft states it is certified. These terms apply to data that leaves the EEA, the United Kingdom or Switzerland.",
