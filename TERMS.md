@@ -359,6 +359,10 @@ number.
 
 N is the owner's and counsel's to set; this document does not choose it. See `docs/TRUST.md`.
 
+[pending legal review] **Evidence and claims.** If there is a security incident, or a legal claim or request we must answer, we may keep the conversation content that concerns it for longer than the period above. We keep it only for that matter, until the matter is closed and 30 days after. Then we delete it, unless its own period is still running. This does not reach held answers: they are always deleted as the Privacy Notice says under "Held answers".
+
+> [รอที่ปรึกษากฎหมาย] **หลักฐานและข้อเรียกร้อง** หากเกิดเหตุด้านความมั่นคงปลอดภัย หรือมีข้อเรียกร้องหรือคำขอตามกฎหมายที่เราต้องตอบ เราอาจเก็บเนื้อหาการสนทนาที่เกี่ยวข้องนานกว่าระยะเวลาข้างต้น โดยเก็บเพื่อเรื่องนั้นเท่านั้น จนกว่าเรื่องจะจบและต่ออีก 30 วัน แล้วจึงลบ เว้นแต่ระยะเวลาเก็บตามปกติของข้อมูลนั้นยังไม่ครบ ข้อนี้ไม่รวมคำตอบที่ถือรอไว้ ซึ่งลบตามที่ประกาศความเป็นส่วนตัวระบุไว้ในหัวข้อ "คำตอบที่ถือรอไว้" เสมอ
+
 ## Status of this document
 
 Nothing here is in force. There is no service to buy, no account to open, and no contract formed
