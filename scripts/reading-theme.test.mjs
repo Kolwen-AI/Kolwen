@@ -300,3 +300,12 @@ test('on paper every outside link of the main text prints its address once, and 
   }
   assert.ok(outside >= 16, 'outside links found: ' + outside);
 });
+
+test('on paper each of the five contact links of the footer prints its address', () => {
+  assert.ok(readingCss().includes('.site-footer .fcontact a::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}'), 'the rule covers every contact link, not mail links alone');
+  for (const page of BUILT) {
+    const links = built(page).filter(e => e.tag === 'a' && e.up.some(a => has(a, 'fcontact')));
+    assert.equal(links.length, 5, page);
+    for (const e of links) assert.ok(!hiddenOnPaper(e) && /^(mailto:|https:\/\/kolwen\.com\/)/.test(e.attr('href') ?? ''), page + ': ' + e.attr('href'));
+  }
+});

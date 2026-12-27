@@ -149,7 +149,7 @@ const cssVars = p => `--bg:${p.bg};--bg2:${p.bg2};--card:${p.card};--line:${p.li
 export const PRINT_HIDDEN = ['.skip', '.lswitch', '.bperiod', '.pcard button:disabled', '.site-header nav > a:not(.hmark)', '.site-footer .fgroup:not(.fcontact)', 'img.band[src="/band-home.svg"]'];
 // An outside link of the main text prints its address after it; an address under this one is inside the site.
 export const PRINT_ADDRESS_OWN = 'https://kolwen.com/';
-const printCss = () => `  @media print{html[data-job] :is(${PRINT_HIDDEN.join(',')}){display:none}.site-footer a[href^="mailto:"]::after{content:" (" attr(href) ")"}main .ch,main .ch a{display:block}main .ch a + a{margin-top:12px}main a:is([href^="http://"],[href^="https://"]):not([href^="${PRINT_ADDRESS_OWN}"])::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}}`;
+const printCss = () => `  @media print{html[data-job] :is(${PRINT_HIDDEN.join(',')}){display:none}.site-footer .fcontact a::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}main .ch,main .ch a{display:block}main .ch a + a{margin-top:12px}main a:is([href^="http://"],[href^="https://"]):not([href^="${PRINT_ADDRESS_OWN}"])::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}}`;
 export function readingCss() {
   const prose = 'html[data-job="prose"]';
   return [

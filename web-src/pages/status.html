@@ -49,9 +49,9 @@ a{color:var(--amber)}
   <h1>{{status.title}}</h1>
   <p>{{status.intro}}</p>
   <div role="status">
-  <noscript><p class="line">{{status.static}}</p></noscript>
+  <p class="line" data-state="static">{{status.static}}</p>
   <p class="line" data-state="loading" hidden>{{status.loading}}</p>
-  <p class="line" data-state="unavailable">{{status.unavailable}}</p>
+  <p class="line" data-state="unavailable" hidden>{{status.unavailable}}</p>
   <p class="line" data-state="none" hidden>{{status.none}}</p>
   <p class="line" data-state="ok" hidden>{{status.ok}} <span data-fill="checked"></span></p>
   <p class="line" data-state="failing" hidden>{{status.failing}} <span data-fill="checked"></span></p>
@@ -66,9 +66,9 @@ a{color:var(--amber)}
   <h1>{{status.title}}</h1>
   <p>{{status.intro}}</p>
   <div role="status">
-  <noscript><p class="line">{{status.static}}</p></noscript>
+  <p class="line" data-state="static">{{status.static}}</p>
   <p class="line" data-state="loading" hidden>{{status.loading}}</p>
-  <p class="line" data-state="unavailable">{{status.unavailable}}</p>
+  <p class="line" data-state="unavailable" hidden>{{status.unavailable}}</p>
   <p class="line" data-state="none" hidden>{{status.none}}</p>
   <p class="line" data-state="ok" hidden>{{status.ok}} <span data-fill="checked"></span></p>
   <p class="line" data-state="failing" hidden>{{status.failing}} <span data-fill="checked"></span></p>

@@ -48,21 +48,20 @@ test('the "no check yet" line is in each language, in its own file (one language
   assert.match(thHtml, /data-mark="fail" hidden>ไม่ผ่าน</, 'Thai row label');
 });
 
-const STATES = ['loading', 'unavailable', 'none', 'ok', 'failing'];
-for (const f of ['web/status.html', 'web/th/status.html']) test(`before the script runs the status page (${f}) says the status could not be loaded, keeps the line that says it needs the script inside noscript, and has one live region that holds every line`, () => {
+const STATES = ['static', 'loading', 'unavailable', 'none', 'ok', 'failing'];
+for (const f of ['web/status.html', 'web/th/status.html']) test(`before the script runs the status page (${f}) shows only the line that says it needs the script, inside one live region that holds every line`, () => {
   const html = read(f);
   const region = [...html.matchAll(/<div role="status">([\s\S]*?)<\/div>/g)];
   assert.equal(region.length, 1, 'one live region');
   const lines = [...region[0][1].matchAll(/<p class="line" data-state="(\w+)"( hidden)?>/g)];
   assert.deepEqual(lines.map(m => m[1]), STATES);
-  assert.deepEqual(lines.filter(m => !m[2]).map(m => m[1]), ['unavailable']);
-  assert.match(region[0][1], /<noscript><p class="line">[^<]+<\/p><\/noscript>/, 'the JavaScript line stands inside noscript');
+  assert.deepEqual(lines.filter(m => !m[2]).map(m => m[1]), ['static']);
   assert.equal([...html.matchAll(/data-state="/g)].length, STATES.length, 'no line stands outside the region');
 });
 
 // The page script in node:vm against a stub that holds the six lines; fetch and setTimeout are handed in.
 async function statusRun(fetch, slots = []) {
-  const lines = STATES.map(state => ({ state, hidden: state !== 'unavailable', getAttribute: () => state }));
+  const lines = STATES.map(state => ({ state, hidden: state !== 'static', getAttribute: () => state }));
   const timers = [];
   const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="checked"]' ? slots : []), createElement: tag => ({ tag, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }), getElementById: () => null, activeElement: null };
   vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} }, fetch, AbortController, setTimeout: (f, ms) => timers.push({ f, ms }) });
