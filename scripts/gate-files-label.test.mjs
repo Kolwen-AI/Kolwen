@@ -106,7 +106,7 @@ test('the workflow: pull_request and no wider event, two permissions, pinned act
 });
 
 test('a file the checks run outside the three folders counts, one of each kind', async () => {
-  for (const name of ['tools/x.ps1', 'worker/index.mjs', 'brand/make-brand.mjs', 'package.json', '.npmrc', 'npm/package.json', 'py/src/kolwen/__init__.py', 'package-lock.json', 'py/requirements-build.txt', 'py/pyproject.toml', 'npm/.npmrc']) {
+  for (const name of ['tools/x.ps1', 'worker/index.mjs', 'brand/make-brand.mjs', 'package.json', '.npmrc', 'npm/package.json', 'py/src/kolwen/__init__.py', 'package-lock.json', 'py/requirements-build.txt', 'py/pyproject.toml', 'npm/.npmrc', 'json.py', '.htmlvalidate.json', '.markdownlint-cli2.mjs']) {
     const r = await labelRun({ pages: [[file(name)]] });
     assert.deepEqual([r.code, r.writes.length], [0, 1], name + ': ' + r.log);
   }
@@ -131,4 +131,9 @@ test('the label is written out here, not read from the script: "touches checks",
   assert.equal(r.code, 0, r.log);
   assert.deepEqual(JSON.parse(r.writes[0].body), { labels: ['touches checks'] });
   assert.match(r.log, /^a file of the checks: "scripts\/x\.mjs"$/m);
+});
+
+test('THREAT_MODEL.md names the files at the root that the label counts', () => {
+  const row = readFileSync(join(ROOT, 'THREAT_MODEL.md'), 'utf8').match(/^\| Pull request label \|.*$/m)[0];
+  for (const name of ['`.py` file', '`.htmlvalidate.*`', '`.markdownlint*`']) assert.ok(row.includes(name), 'the row does not name ' + name);
 });

@@ -9,7 +9,7 @@ import { isMainModule } from './lib/entry-guard.mjs';
 export const LABEL = 'touches checks';
 const FOLDERS = ['.github/', '.githooks/', 'scripts/', 'tools/', 'worker/'];
 // Files the checks run outside those folders; a file that is only read is left out.
-const FILES = /^(brand\/[^/]*\.mjs|package\.json|package-lock\.json|\.npmrc|npm\/package\.json|npm\/\.npmrc|py\/requirements-build\.txt|py\/pyproject\.toml|py\/.*\.py)$/;
+const FILES = /^(brand\/[^/]*\.mjs|package\.json|package-lock\.json|\.npmrc|npm\/package\.json|npm\/\.npmrc|py\/requirements-build\.txt|py\/pyproject\.toml|py\/.*\.py|[^/]*\.py|\.htmlvalidate\.[^/]*|\.markdownlint[^/]*)$/;
 const PER_PAGE = 100;
 const FILE_LIMIT = 3000; // the API lists no more files than this for one pull request
 const DEADLINE_MS = 30_000;
