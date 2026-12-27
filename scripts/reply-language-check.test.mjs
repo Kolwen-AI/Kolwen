@@ -106,3 +106,17 @@ test('the endpoint run ends 1 when no address is set and when a request is refus
   assert.equal(refused.code, 1, refused.stdout);
   assert.equal(refused.stderr.split('\n').filter(l => l.endsWith('answered in no answer: Error')).length, 20, refused.stderr);
 });
+
+test('the scan ends 1 when a package folder holds nothing to scan, and when a file is not UTF-8 text', async t => {
+  const files = { 'worker/index.mjs': 'export default {};\n', 'npm/index.js': 'export {};\n', 'py/demo.py': 'x = 1\n' };
+  const good = await inTree(t, ['--scan'], { files });
+  assert.equal(good.code, 0, good.all);
+  const { 'worker/index.mjs': gone, ...rest } = files;
+  const missing = await inTree(t, ['--scan'], { files: rest });
+  assert.equal(missing.code, 1, missing.all);
+  assert.match(missing.all, /- worker\/: git lists no reply-emitting file there/);
+  const thai = Buffer.from('\ufeffexport const reply = "' + String.fromCharCode(0x0e02) + '";\n', 'utf16le');
+  const wide = await inTree(t, ['--scan'], { files: { ...files, 'worker/index.mjs': thai } });
+  assert.equal(wide.code, 1, wide.all);
+  assert.match(wide.all, /- worker\/index\.mjs: it is not UTF-8 text \(utf-16\)/);
+});
