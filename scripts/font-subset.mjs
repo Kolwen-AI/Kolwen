@@ -57,7 +57,9 @@ export function cutSet(file) {
 
 // One python process per file: subset, rename the family in the name records, write WOFF2. No backslash in it, so it travels as one argument.
 const PY = [
-  'import sys, json',
+  'import sys',
+  'sys.path[:] = [p for p in sys.path if p]', // -c puts the current folder first on the import path, as an empty entry
+  'import json',
   'from fontTools import subset',
   'src, out, spec = sys.argv[1], sys.argv[2], json.loads(sys.argv[3])',
   'opts = subset.Options()',

@@ -382,3 +382,11 @@ test('the line on a rule without words says where the words stand', async () => 
   const { wordProblems } = await import(pathToFileURL(join(ROOT, 'scripts/lib/language-words.mjs')).href);
   assert.match(wordProblems({ 'a rule': ['en', 'th'] }, ['en', 'th', 'qtz'])[0], /stands in scripts\/, beside the text "a rule"/);
 });
+
+test('the line on a browser rule without words names the table and its file, because the rule\'s own name stands in many files', () => {
+  const dir = surfaceCopy();
+  try {
+    stage(dir, 'web/qaa/index.html', readFileSync(join(dir, 'web/index.html'), 'utf8').replace('<html lang="en"', '<html lang="qaa"'));
+    for (const rule of ['measure', 'keys', 'focus']) assert.match(node(dir, ['scripts/rendered-check.mjs', '--only', rule]).out, /its table is CHECK_LANGUAGES in scripts\/rendered-check\.mjs/, rule);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

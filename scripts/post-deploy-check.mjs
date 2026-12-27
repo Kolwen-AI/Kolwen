@@ -14,7 +14,7 @@ import { stripEdge } from './lib/injected-strip.mjs';
 import { parseRedirectsFile, isDynamic, redirectMiss } from './lib/redirects-file.mjs';
 import { servedFiles } from './lib/web-files.mjs';
 import { fetchBounded, missPath } from './lib/served-probe.mjs';
-import { parseHeadersFile, resolveHeaders, declaredSecurityHeaders, servedHeaderMisses, robotsRailMisses, notFoundVerdict, robotsVerdict, fontCacheMisses } from './lib/headers-file.mjs';
+import { parseHeadersFile, resolveHeaders, declaredSecurityHeaders, servedHeaderMisses, zoneHeaderMisses, robotsRailMisses, notFoundVerdict, robotsVerdict, fontCacheMisses } from './lib/headers-file.mjs';
 import { cookieMisses } from './lib/cookie-misses.mjs';
 
 async function main() {
@@ -56,7 +56,7 @@ async function main() {
   let RULES;
   try { RULES = parseHeadersFile(readFileSync('web/_headers', 'utf8')); DECLARED = declaredSecurityHeaders(RULES); }
   catch (e) { console.error('post-deploy check cannot compare served headers: ' + e.message); process.exitCode = 2; return; }
-  // Per response: HTML must carry the declared headers (and, on a production host, the zone's HSTS and nosniff);
+  // Per response: HTML must carry the declared headers; every file, on a production host, the zone's HSTS and nosniff;
   // EVERY response from a production host must be free of X-Robots-Tag.
   const NOTES = new Set();
   // Origins whose robots.txt carried Cloudflare's managed block ahead of ours (accepted, and said so on a pass).
@@ -65,7 +65,7 @@ async function main() {
   const headerMisses = (origin, r, what, html) => {
     const host = new URL(origin).hostname;
     const out = robotsRailMisses(host, r.headers);
-    if (html) out.push(...servedHeaderMisses(host, r.headers, DECLARED));
+    out.push(...(html ? servedHeaderMisses(host, r.headers, DECLARED) : zoneHeaderMisses(host, r.headers)));
     return out.map(m => `${what}: ${m}`);
   };
 

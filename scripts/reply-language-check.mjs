@@ -15,6 +15,7 @@ import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { reportField } from './lib/report-field.mjs';
 import { wordProblems } from './lib/language-words.mjs';
+import { decodeText } from './lib/read-text.cjs';
 
 // ── language of a REPLY, by script range ─────────────────────────────────────
 // Deliberately script-based, not a model: a script range is deterministic, needs no network and
@@ -106,9 +107,11 @@ export function scanTree() {
   try { files = execSync('git ls-files', { encoding: 'utf8', timeout: GIT_TIMEOUT_MS }).split('\n').filter(Boolean); }
   catch (e) { findings.push('git ls-files: the tracked-file inventory did not finish (' + (e.code || e.signal || e.message) + '), so the tree was not scanned'); return { scanned: 0, findings }; }
   for (const f of files.filter(REPLY_EMITTING)) {
-    const s = readFileSync(f, 'utf8');
-    if (NON_LATIN.test(s)) findings.push(`${f}: contains non-Latin text in a reply-emitting file`);
+    const { text: s, why } = decodeText(readFileSync(f));
+    if (s === null) findings.push(`${f}: it is not UTF-8 text (${why}), so it was not scanned`);
+    else if (NON_LATIN.test(s)) findings.push(`${f}: contains non-Latin text in a reply-emitting file`);
   }
+  for (const dir of ['worker/', 'npm/', 'py/']) if (!files.some(f => f.startsWith(dir) && REPLY_EMITTING(f))) findings.push(`${dir}: git lists no reply-emitting file there, so it was not scanned`);
   // A language of the site that has no message here would never be asked in, on any path.
   findings.push(...wordProblems({ 'the language of a reply': LANGS }));
   return { scanned: files.filter(REPLY_EMITTING).length, findings };

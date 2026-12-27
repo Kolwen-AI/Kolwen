@@ -19,9 +19,9 @@ const holds = v => v !== undefined && v !== null && v !== '' && !(Object.getProt
 const known = words => (Array.isArray(words) ? words : Object.keys(words).filter(lang => holds(words[lang])));
 
 // One line for each language that a rule has no words for. `rules` is { the rule's name: its table keyed by language, or the list of the languages it knows }.
-export function wordProblems(rules, languages = languagesOf(htmlPages(WEB))) {
+export function wordProblems(rules, languages = languagesOf(htmlPages(WEB)), place = rule => `its table stands in scripts/, beside the text "${rule}"`) {
   return Object.entries(rules).flatMap(([rule, words]) => languages.filter(lang => !known(words).includes(lang)).map(reportField).map(lang =>
-    `the language "${lang}" (web/${lang}/) has no words in the rule [${rule}], which knows ${known(words).join(' and ')}, so its pages would pass unread; give the rule its words for "${lang}" (its table stands in scripts/, beside the text "${rule}")`));
+    `the language "${lang}" (web/${lang}/) has no words in the rule [${rule}], which knows ${known(words).join(' and ')}, so its pages would pass unread; give the rule its words for "${lang}" (${place(rule)})`));
 }
 
 // The same for a test: every problem in one error.
