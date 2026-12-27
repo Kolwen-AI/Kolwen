@@ -1,0 +1,265 @@
+{
+  "terms": {
+    "credit": {
+      "means": "A prepaid unit that pays for metered use of Kolwen; bought in packs or given free as promotional credit.",
+      "not": "A loan, a credit card, money, or a mention of thanks.",
+      "language": "translate",
+      "avoid": []
+    },
+    "pack": {
+      "means": "A fixed number of credits sold at one price, bought once.",
+      "not": "A plan, or a software package (npm, PyPI).",
+      "language": "translate",
+      "avoid": [
+        "bundle"
+      ]
+    },
+    "plan": {
+      "means": "One of the four subscriptions: Lite, Standard, Premium, Exclusive.",
+      "not": "An intention for the future; the text also calls future things 'planned'.",
+      "language": "translate the word, keep the four names in English",
+      "avoid": [
+        "tier"
+      ]
+    },
+    "token quota": {
+      "means": "How many tokens a plan covers, always given as a multiple of the Standard plan.",
+      "not": "Credits, which are bought apart; a sign-in token; a coin.",
+      "language": "translate 'quota'; 'token' stays or takes the local AI word",
+      "avoid": [
+        "usage allowance"
+      ]
+    },
+    "usage window": {
+      "means": "A stretch of time in which use is counted; when it ends the count starts again.",
+      "not": "A window on the screen (topup.review.estimate has one of those).",
+      "language": "translate as a period of time",
+      "avoid": []
+    },
+    "subscription": {
+      "means": "A plan paid by the month or the year that renews until it is cancelled.",
+      "not": "A newsletter; a one-time purchase of credits.",
+      "language": "translate",
+      "avoid": []
+    },
+    "token": {
+      "means": "The small piece of text an AI model reads or writes, by which use is counted.",
+      "not": "A sign-in token, a coin, a voucher.",
+      "language": "stays, or the local AI word",
+      "avoid": []
+    },
+    "model": {
+      "means": "The AI model that writes an answer.",
+      "not": "A product version, or a pricing model.",
+      "language": "translate with the local AI word",
+      "avoid": []
+    },
+    "assistant": {
+      "means": "The product: software that answers questions, with its sources.",
+      "not": "A person; a helper for people with disabilities.",
+      "language": "translate",
+      "avoid": [
+        "chatbot"
+      ]
+    },
+    "Subprocessors": {
+      "means": "The companies that process personal data for Kolwen; with a hyphen, sub-processors are the companies those companies use.",
+      "not": "A computer processor; Kolwen's own staff.",
+      "language": "translate with the word the data-protection law of that language uses",
+      "avoid": []
+    },
+    "merchant of record": {
+      "means": "The company that sells to the buyer in law, takes the payment and handles the tax: Paddle.",
+      "not": "Kolwen; a payment method; a bank.",
+      "language": "translate, English in brackets at first use",
+      "avoid": []
+    },
+    "legal review": {
+      "means": "A lawyer has still to read the text; until then it is a draft.",
+      "not": "A review by a court or by a customer.",
+      "language": "translate, the same words every time; the mark [pending legal review] has one fixed form in each language",
+      "avoid": []
+    },
+    "refund": {
+      "means": "Money paid back through Paddle to the way the buyer paid.",
+      "not": "A chargeback (the bank takes the money back) or cashing out credits.",
+      "language": "translate",
+      "avoid": []
+    },
+    "charged back": {
+      "means": "The buyer's bank or card company took the payment back.",
+      "not": "A refund, which Kolwen or Paddle gives.",
+      "language": "translate, English in brackets where the language has no word",
+      "avoid": []
+    },
+    "confidence level": {
+      "means": "How sure the assistant says it is of one answer.",
+      "not": "The reader's trust; the statistical term.",
+      "language": "translate",
+      "avoid": []
+    }
+  },
+  "keep": [
+    "Kolwen",
+    "Lite",
+    "Standard",
+    "Premium",
+    "Exclusive",
+    "English",
+    "GitHub",
+    "Hugging Face",
+    "npm",
+    "PyPI",
+    "llms.txt",
+    "Cloudflare",
+    "Supabase",
+    "Paddle",
+    "Resend",
+    "Microsoft",
+    "Anthropic"
+  ],
+  "context": {
+    "home.channels.title": "Kolwen's own addresses for contact.",
+    "pricing.title": "Subscription plans, not intentions.",
+    "pricing.plans.title": "Subscription plans, not intentions.",
+    "pricing.billing.label": "Name of the switch between paying monthly and yearly; not an invoice.",
+    "pricing.billing.monthly": "Choice in that switch: pay each month.",
+    "pricing.billing.yearly": "Choice in that switch: pay once a year.",
+    "pricing.status.later": "Small label on a plan card: this plan goes on sale after another one. Nothing unfolds.",
+    "pricing.status.first": "Small label on a plan card: this plan goes on sale before the others.",
+    "pricing.lite.cancel": "Item in a plan's list: the customer can stop the plan at any time. Not a button.",
+    "pricing.soon": "On a buy button that is switched off: it cannot be bought yet.",
+    "pricing.compare.title": "Heading over a table that sets the plans side by side; an instruction or a noun, as the language prefers.",
+    "pricing.compare.caption": "Same words, read out by a screen reader as the name of the table.",
+    "pricing.compare.feature": "Heading of the first column: what is compared. Not 'featured'.",
+    "pricing.yes": "In a table cell: the plan has this. Not an answer to a question.",
+    "pricing.faq.title": "Heading over the questions and answers.",
+    "pricing.faq.usage-q": "How use is counted against a plan; not how to operate the product.",
+    "pricing.compare.quota-row": "'Against Standard' means compared with the Standard plan; nothing is taken off it.",
+    "pricing.setting.regional": "About prices by region, which are not published yet; 'follow' means later, not 'are listed below'.",
+    "pricing.buy.shapes": "Two ways in which Kolwen is sold: a subscription and credits.",
+    "pricing.tax-note": "US prices are the prices for buyers in the United States, in US dollars. 'Live' means running now, not a broadcast.",
+    "status.title": "Whether the public pages answer; not a person's status.",
+    "status.markok": "Result of one check: the page answered as expected.",
+    "status.markfail": "Result of one check: the page did not answer as expected.",
+    "status.probes": "Heading of a list: the pages that were checked.",
+    "status.loading": "Shown for a moment while the page fetches the result.",
+    "subprocessors.title": "See the term. This is Kolwen's own list.",
+    "subprocessors.columns.provider": "Column heading: the company.",
+    "subprocessors.columns.purpose": "Column heading: what the company does for Kolwen.",
+    "subprocessors.columns.data": "Column heading: which personal data the company gets.",
+    "subprocessors.columns.from": "Column heading: the date from which the company is used. Not where it is from.",
+    "subprocessors.row7.provider": "The company, then the name of its product in brackets; both names stay.",
+    "subprocessors.row7.where": "The page states no place.",
+    "subprocessors.row7.basis": "Kolwen shows no transfer terms for this provider.",
+    "subprocessors.changes.title": "Heading of a dated list of changes to this page. Not coins.",
+    "subprocessors.row4.purpose": "Mail about the service that Kolwen sends; Kolwen sells no mail service.",
+    "legal.meta.title": "Name of the page that lists the legal documents, then the brand.",
+    "legal.title": "Heading for legal documents. Not 'permitted by law'.",
+    "legal.item.terms": "Two things: the licence to use Kolwen, and Kolwen's own policies.",
+    "accessibility.title": "How usable the site is for people with disabilities. Not opening hours or directions.",
+    "accessibility.h.commitment": "What Kolwen sets itself to do.",
+    "accessibility.h.limits": "What is known not to be covered yet. Not a usage limit.",
+    "shared.header.label": "Read by a screen reader only: the name of the site's main menu.",
+    "shared.header.home": "Read by a screen reader only: the logo links to the first page.",
+    "shared.header.pricing": "Link to the page with the plans and prices.",
+    "shared.header.language": "Read by a screen reader only: the name of the language choice.",
+    "shared.footer.label": "Read by a screen reader only: the name of the links at the bottom.",
+    "shared.footer.home": "Link to the first page. Not a house.",
+    "shared.footer.group-product": "Heading of a group of links about the product.",
+    "shared.footer.pricing": "Same link as in the header.",
+    "shared.footer.changelog": "Link to the list of changes; that page is in English in every language.",
+    "shared.footer.group-legal": "Heading of the links to legal documents.",
+    "shared.footer.terms": "The contract terms. Not periods of time and not words.",
+    "shared.footer.privacy": "Link to the privacy notice.",
+    "shared.footer.subprocessors": "Link to the page of that name.",
+    "shared.footer.refund": "Link to the page on refunds.",
+    "shared.footer.accessibility": "Link to the accessibility statement.",
+    "shared.footer.group-code": "Heading of the links to source code. Not a discount code or a code of conduct.",
+    "shared.footer.group-contact": "Heading of the links that open a mail.",
+    "shared.footer.email": "Opens a mail to the general address.",
+    "shared.footer.support": "Opens a mail to ask for help with the product. Not a donation.",
+    "shared.footer.abuse": "Opens a mail to report misuse of the service.",
+    "shared.footer.appeals": "Opens a mail to contest a decision about an account. Not a request for donations and not 'resources'.",
+    "shared.footer.security": "Opens a mail to report a security problem.",
+    "topup.title": "Buy prepaid credits. Not 'buy on credit'.",
+    "topup.heading": "Same as the page's title.",
+    "topup.legend": "The amount of credit the buyer picks.",
+    "topup.country": "Label of a field: the buyer's country.",
+    "topup.continue": "Button: go to the next step; nothing is paid yet.",
+    "topup.error.postal-refused": "The code is the ZIP or postal code typed above, not a voucher.",
+    "topup.total.tax": "The amount of tax in the total.",
+    "topup.total.tax-included": "The tax that is inside the total, not the total with tax.",
+    "topup.review.heading": "Check the order before paying. Not 'write a review'.",
+    "topup.review.estimate": "The window here is the payment form on the screen, unlike 'usage window'.",
+    "topup.review.confirm": "Button: agree to this order; the payment form opens next.",
+    "topup.review.back": "Button: return to the step before."
+  },
+  "readings": [
+    {
+      "quote": "without cause",
+      "where": "TERMS.md",
+      "reading": "Kolwen ends the contract when the customer is not at fault. It does not mean that no reason is given."
+    },
+    {
+      "quote": "the place where you are",
+      "where": "TERMS.md",
+      "reading": "The place where the person lives."
+    },
+    {
+      "quote": "What is written is how Kolwen acts",
+      "where": "TERMS.md",
+      "reading": "The steps listed right after the sentence."
+    },
+    {
+      "quote": "so the shape can be read and corrected",
+      "where": "TERMS.md",
+      "reading": "The structure of the document; the wording is part of it."
+    },
+    {
+      "quote": "Switching it on is Cloudflare's setting",
+      "where": "PRIVACY.md",
+      "reading": "Cloudflare switches it on by default for a new Worker."
+    },
+    {
+      "quote": "any attachment opened with these tools",
+      "where": "web-src/i18n/en.json",
+      "reading": "Each attachment that is opened with the tools."
+    },
+    {
+      "quote": "is not shown",
+      "where": "web-src/i18n/en.json",
+      "reading": "Kolwen has not established it. It does not say that the agreement is silent."
+    },
+    {
+      "quote": "claim, investigation or dispute",
+      "where": "web-src/i18n/en.json",
+      "reading": "A legal claim. Follow the Paddle page if it reads otherwise."
+    },
+    {
+      "quote": "verifiable",
+      "where": "web-src/i18n/en.json",
+      "reading": "The answers can be checked. It does not say that the inner workings can be."
+    },
+    {
+      "quote": "What we record about credits already used",
+      "where": "web-src/i18n/en.json",
+      "reading": "The records that Kolwen keeps."
+    },
+    {
+      "quote": "is not a cash-out",
+      "where": "TERMS.md",
+      "reading": "It does not count as a cash-out."
+    },
+    {
+      "quote": "30 days' notice",
+      "where": "TERMS.md",
+      "reading": "At least 30 days."
+    },
+    {
+      "quote": "usage allowance",
+      "where": "TERMS.md",
+      "reading": "The same thing as \"token quota\"; \"tier\" is the same thing as \"plan\"."
+    }
+  ]
+}
