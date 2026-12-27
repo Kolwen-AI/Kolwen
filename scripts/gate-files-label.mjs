@@ -1,5 +1,5 @@
 // Puts the label `touches checks` on a pull request that changes a file the checks are or run: anything
-// under .github/, .githooks/, scripts/, tools/ or worker/, brand/*.mjs, package.json, package-lock.json, .npmrc, npm/package.json, npm/.npmrc, py/requirements-build.txt, py/pyproject.toml, py/**/*.py. The label tells a reviewer; it stops no merge.
+// under .github/, .githooks/, scripts/, tools/ or worker/, brand/*.mjs, package.json, package-lock.json, .npmrc, npm/package.json, npm/.npmrc, py/requirements-build.txt, py/pyproject.toml, py/**/*.py, and at the root any .py, .htmlvalidate.* or .markdownlint* file. The label tells a reviewer; it stops no merge.
 // .github/workflows/gate-files-label.yml runs it on pull_request. It reads file names through GitHub's REST API. For a pull request from a fork the token is
 // read-only, so where there is a label to set, the write is refused and the run ends 1.
 // Reads GITHUB_TOKEN, GITHUB_REPOSITORY and PR_NUMBER. Exit 0: labelled and read back, or nothing to label. Exit 1: anything it could not do or confirm.

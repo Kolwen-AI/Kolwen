@@ -141,7 +141,10 @@ test('THREAT_MODEL.md names the files at the root that the label counts', () => 
 test('THREAT_MODEL.md counts every binding of wrangler.jsonc and every npm tool the lock pins', () => {
   const text = f => readFileSync(join(ROOT, f), 'utf8'), threat = text('THREAT_MODEL.md'), wrangler = text('wrangler.jsonc');
   const bindings = threat.match(/The Worker's bindings are ([\s\S]*?), with/)[1];
-  for (const [, name] of wrangler.matchAll(/^\t*(?:\{ )?"(?:name|binding)": "([A-Z]+)"/gm)) assert.ok(bindings.includes('`' + name + '`'), 'the binding ' + name + ' is not counted');
+  // every name the file gives, whatever its letters; the one at the top level is the Worker's own
+  const names = [...wrangler.matchAll(/^(\t*)(?:\{ )?"(name|binding)": "([^"]+)"/gm)].filter(([, tabs, key]) => !(tabs.length === 1 && key === 'name')).map(m => m[3]);
+  assert.ok(names.length > 0, 'no binding read from wrangler.jsonc');
+  for (const name of names) assert.ok(bindings.includes('`' + name + '`'), 'the binding ' + name + ' is not counted');
   const pins = threat.match(/^\| Build pins \|.*$/m)[0].split('|')[3].toLowerCase();
   for (const name of Object.keys(JSON.parse(text('package.json')).devDependencies)) assert.ok(pins.includes(name), 'Build pins: no ' + name);
 });

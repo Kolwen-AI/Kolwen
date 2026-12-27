@@ -172,7 +172,7 @@ reviews:
     - path: "docs/TRUST.md"
       instructions: |
         In docs/TRUST.md, section 4, Sub-processors, the statement on the terms of Cloudflare effective 2027-01-15 stands with no pending-review marker. The matching passage of PRIVACY.md, under Who else sees your request, carries no pending-review marker and stands on the privacy page.
-    # Restates governance/change-management.md (Today, step 4), with CONTRIBUTING.md (Proposing a change) and THREAT_MODEL.md (Dependency updates).
+    # Restates governance/change-management.md (Today, step 4), with CONTRIBUTING.md (Proposing a change) and THREAT_MODEL.md (Dependency updates); the path names each file that says who merges.
     - path: "{CONTRIBUTING.md,SECURITY.md,THREAT_MODEL.md,docs/DEPLOY.md,docs/TRUST.md,governance/access-control.md,governance/change-management.md,governance/continuity.md,governance/risk-register.md}"
       instructions: |
         governance/change-management.md sets that a reviewer inspects a change before the push, and who merges a Dependabot bump. A lone wrangler patch or minor bump merges by itself, once the required checks pass. Each other patch or minor bump is reviewed and merged by AI agents under the maintainer's rules, once the checks pass and the review leaves no finding open, and a major bump waits for the maintainer. Report a sentence in these files that says otherwise.
