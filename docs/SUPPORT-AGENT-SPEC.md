@@ -71,7 +71,7 @@ cases. The requirements below are how the support surface behaves around that pr
 
 1. **An AI first line, with a person always behind it.** The agent hands off to a person (the case's keeper, once staff exists) when the user asks for
    one, on any account action, on anything about money, when the same issue is raised a second time, and when
-   its own confidence in an answer is low. **The AI never closes a thread that holds an open account action or
+   it finds no source for the answer it would give. **The AI never closes a thread that holds an open account action or
    dispute.**
 2. **Every suspension states the rule and the conduct, and names the appeal route.** This is the "notice" step of
    the process, in the customer's hands. Whether the law or a live security investigation can justify delaying
