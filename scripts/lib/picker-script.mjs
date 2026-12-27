@@ -275,6 +275,7 @@ function review(asked, first) {
   section.appendChild(status);
   section.appendChild(refusal);
   // the EU line comes after the Confirm and Back row, so the row keeps its place whether or not the line shows
+  // the line names no exception for an immediate start because this page takes no such request and hands none on: a test holds that, and the two are switched in the same step
   if (CFG.euOn && CFG.euCountries.indexOf(current.country) >= 0) {
     var eu = el("p", copy["topup.eu.line"]);
     eu.className = "eu-line";
