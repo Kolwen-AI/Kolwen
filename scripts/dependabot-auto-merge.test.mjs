@@ -221,4 +221,8 @@ test('the front-door link check keeps developers.cloudflare.com closed on its li
   const step = readFileSync(join(ROOT, '.github/workflows/front-door-links.yml'), 'utf8');
   assert.match(step, /^\s*node scripts\/front-door-links\.mjs "\$\{files\[@\]\}"/m);
   assert.doesNotMatch(step, /--skip-host|--open|--allow/);
+  // a pull request is checked with the list of its base, which the checkout must reach, and the swap stands before the check
+  assert.match(step, /^ {10}fetch-depth: 2\b/m);
+  const swap = step.indexOf('git show HEAD^1:scripts/lib/link-hosts.mjs'), run = step.indexOf('node scripts/front-door-links.mjs "$');
+  assert.ok(swap > 0 && swap < run && step.includes("if: github.event_name == 'pull_request'"), 'the base list is taken on a pull request, before the check');
 });
