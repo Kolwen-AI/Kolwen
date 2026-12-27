@@ -31,12 +31,12 @@
   },
   "https://kolwen.com/privacy": {
     "page": "web/privacy.html",
-    "sha256": "57cd957b06107a7e75b0981e771b81270245976534e6adf96a47a99c38155a8a",
+    "sha256": "f39d18ff3626d1c9465e7c7f434359182922d2bcb13af6c09bdde6927cc5b8d9",
     "lastmod": "2026-12-27"
   },
   "https://kolwen.com/th/privacy": {
     "page": "web/th/privacy.html",
-    "sha256": "74bdbb8d867157c47d4faa052defab1cd0e1574ae839104eeed95577cd78545c",
+    "sha256": "5fe6df082727081692c2a52fba58d6dd08a2fe103aeb8515d4fd4385cfb3bc03",
     "lastmod": "2026-12-27"
   },
   "https://kolwen.com/refund": {
