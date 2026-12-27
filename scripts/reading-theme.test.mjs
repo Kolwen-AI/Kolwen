@@ -303,6 +303,8 @@ test('on paper every outside link of the main text prints its address once, and 
 
 test('on paper each of the five contact links of the footer prints its address', () => {
   assert.ok(readingCss().includes('.site-footer .fcontact a::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}'), 'the rule covers every contact link, not mail links alone');
+  assert.ok(readingCss().includes('.site-footer .fgroups,.site-footer .fcontact){display:block}'), 'on paper the contact group is a block, as every other column box');
+  assert.ok(readingCss().includes('.site-footer .fcontact a{display:block}'), 'and each of its links stands on a line of its own');
   for (const page of BUILT) {
     const links = built(page).filter(e => e.tag === 'a' && e.up.some(a => has(a, 'fcontact')));
     assert.equal(links.length, 5, page);

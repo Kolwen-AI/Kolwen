@@ -158,7 +158,7 @@ export function readingCss() {
     // On paper every page takes the light colours (the plain pages' own names --ink, --dim and --amber too): a browser leaves the ground out by default, and the text of a page that is always dark would stand nearly white on white.
     `  @media print{html[data-job]{${cssVars(READING.light)};--ink:${READING.light.txt};--dim:${READING.light.quiet};--amber:${READING.light.accent}}}`,
     // On paper the columns are blocks: some browsers cut or cover a line where a sheet ends inside a flex or grid box. The margins stand in for the gaps those boxes had.
-    '  @media print{html :is(body,main,.legal,.legal ul,.legal ol,.draft,.card,.card ul,.pcard,.pcard ul,.row,.site-footer .fwrap,.site-footer .fgroups){display:block}main > :where(* + *),html :is(.legal,.draft,.card,.pcard,.fwrap) > :where(* + *),html li + li{margin-top:12px}}',
+    '  @media print{html :is(body,main,.legal,.legal ul,.legal ol,.draft,.card,.card ul,.pcard,.pcard ul,.row,.site-footer .fwrap,.site-footer .fgroups,.site-footer .fcontact){display:block}.site-footer .fcontact a{display:block}main > :where(* + *),html :is(.legal,.draft,.card,.pcard,.fwrap) > :where(* + *),html li + li{margin-top:12px}}',
     printCss(),
     `  ${prose} body{background:var(--bg)}`,
     `  ${prose} main{font-size:var(${tokenName('font.size.body')});max-width:calc(var(${tokenName('size.measure.reading')}) + 2 * var(${tokenName('space.inset-inline')}))}`,

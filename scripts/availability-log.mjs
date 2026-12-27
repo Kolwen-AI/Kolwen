@@ -9,7 +9,7 @@
 //
 // Usage: node scripts/availability-log.mjs [--origin <url>] [--timeout <ms>]     (--help prints the usage line)
 // Exit 0 = the probe ran and observed every URL. A down page, a 5xx, a refused connection or a timeout is a RECORDED result, never a failure.
-// Exit 2 = a bad argument (an origin that is not http(s), a timeout that is not a positive whole number, an unknown flag). Nothing is probed.
+// Exit 2 = a bad argument (an origin that is not http(s), a timeout that is not a whole number from 1 to 2147483647, an unknown flag). Nothing is probed.
 // Exit 1 = the probe itself could not run, or could not append its summary (a script error, or a summary file that cannot be written).
 //
 // Limits: kolwen.com refused every attempt from a GitHub runner until 2026-10-02 (the R1 comment in scripts/post-deploy-check.mjs). A refusal from a runner is the
@@ -46,14 +46,14 @@ export function targetsFor(paths) {
 // One GET. A status is recorded whatever it is; a request that got no response is recorded with its class and no status.
 export async function probeOne(origin, path, { fetchImpl = fetch, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
   const url = origin + path;
-  const started = Date.now();
-  const t = new Date(started).toISOString();
+  const t = new Date().toISOString();
+  const started = performance.now(); // the time taken is not read off the wall clock: one that is set back meanwhile would record a negative time
   try {
     const res = await fetchImpl(url, { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs), headers: { 'user-agent': USER_AGENT, 'cache-control': 'no-cache' } });
     try { await res.body?.cancel(); } catch { /* the body is never read */ }
-    return { t, url, status: res.status, error: null, ms: Date.now() - started };
+    return { t, url, status: res.status, error: null, ms: Math.round(performance.now() - started) };
   } catch (e) {
-    return { t, url, status: null, error: classify(e), ms: Date.now() - started };
+    return { t, url, status: null, error: classify(e), ms: Math.round(performance.now() - started) };
   }
 }
 
@@ -90,7 +90,8 @@ export function parseArgs(argv) {
         if (!u || !/^https?:$/.test(u.protocol)) throw new UsageError(`--origin needs an http(s) URL, got ${JSON.stringify(v)}`);
         out.origin = u.origin;
       } else {
-        if (!/^\d+$/.test(v) || Number(v) <= 0) throw new UsageError(`--timeout needs a positive whole number of ms, got ${JSON.stringify(v)}`);
+        // 2147483647 ms is the longest a timer holds: Node fires a longer one at once, and every page would be recorded as down
+        if (!/^\d+$/.test(v) || Number(v) < 1 || Number(v) > 2147483647) throw new UsageError(`--timeout needs a whole number of ms from 1 to 2147483647, got ${JSON.stringify(v)}`);
         out.timeoutMs = Number(v);
       }
       continue;
