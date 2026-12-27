@@ -8,9 +8,10 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { startNative } from './lib/browser.mjs';
+import { lockPortOf, lockProfile, startNative } from './lib/browser.mjs';
 
 const LF = String.fromCharCode(10), CR = String.fromCharCode(13), ESC = String.fromCharCode(27);
 const BREAKS_AND_ESC = new RegExp('[' + CR + LF + ESC + ']');
@@ -266,4 +267,22 @@ test('a DevTools connection that never opens is refused by name after the time a
   assert.ok(r.ended, r.words);
   assert.match(r.out, /^the start failed: the DevTools connection did not open in 300 ms$/m, r.words);
   assert.equal(r.alive, false, 'the browser is still running: ' + r.words);
+});
+
+// What `promise` gives, or 'still waiting' after the time given, so a wait that has lost its end fails its test and never holds the file.
+async function within(promise, ms = 2000) {
+  let timer;
+  try { return await Promise.race([promise, new Promise(ok => { timer = setTimeout(() => ok('still waiting'), ms); })]); } finally { clearTimeout(timer); }
+}
+
+test('the profile lock is given back while a program it has greeted stays connected', async () => {
+  const profile = join(tmpdir(), 'browser-lock-of-a-test-' + process.pid);
+  const release = await lockProfile(profile);
+  const stranger = connect({ port: lockPortOf(profile), host: '127.0.0.1', allowHalfOpen: true });
+  stranger.on('error', () => {});
+  try {
+    const greeting = await within(new Promise(ok => stranger.once('data', d => ok(String(d)))));
+    assert.equal(greeting, 'kolwen-browser-profile-lock' + LF, 'the greeting still arrives whole');
+    assert.equal(await within(release().then(() => 'given back')), 'given back');
+  } finally { stranger.destroy(); }
 });

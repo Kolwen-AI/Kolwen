@@ -186,7 +186,8 @@ export const lockHolder = port => new Promise(done => {
 // `makeServer` is injectable so a test can hand the lock a server whose listen fails with any code (the EACCES branch needs a reserving system otherwise)
 export function lockProfile(profile, makeServer = createServer) {
   return new Promise((resolveLock, reject) => {
-    const server = makeServer(client => { client.on('error', () => {}); client.end(LOCK_GREETING + String.fromCharCode(10)); });
+    // a greeted client is hung up on: the lock is given back only when every connection has closed, and a program that never closes its side would hold it
+    const server = makeServer(client => { client.on('error', () => {}); client.end(LOCK_GREETING + String.fromCharCode(10), () => client.destroy()); });
     server.unref();
     server.once('error', async e => {
       const port = lockPortOf(profile);
