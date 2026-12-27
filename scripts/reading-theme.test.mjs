@@ -233,7 +233,7 @@ const HIDDEN = {
   '.bperiod': e => has(e, 'bperiod'),
   '.pcard button:disabled': e => e.tag === 'button' && e.attr('disabled') !== null && e.up.some(a => has(a, 'pcard')),
   '.site-header nav > a:not(.hmark)': e => e.tag === 'a' && !has(e, 'hmark') && e.up.at(-1)?.tag === 'nav' && e.up.some(a => has(a, 'site-header')),
-  '.site-footer .fgroups': e => has(e, 'fgroups') && e.up.some(a => has(a, 'site-footer')),
+  '.site-footer .fgroup:not(.fcontact)': e => has(e, 'fgroup') && !has(e, 'fcontact') && e.up.some(a => has(a, 'site-footer')),
   'img.band[src="/band-home.svg"]': e => e.tag === 'img' && has(e, 'band') && e.attr('src') === '/band-home.svg',
 };
 const hiddenOnPaper = e => [e, ...e.up].some(x => PRINT_HIDDEN.some(sel => HIDDEN[sel](x)));
@@ -299,4 +299,13 @@ test('on paper every outside link of the main text prints its address once, and 
     }
   }
   assert.ok(outside >= 16, 'outside links found: ' + outside);
+});
+
+test('on paper each of the five contact links of the footer prints its address', () => {
+  assert.ok(readingCss().includes('.site-footer .fcontact a::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}'), 'the rule covers every contact link, not mail links alone');
+  for (const page of BUILT) {
+    const links = built(page).filter(e => e.tag === 'a' && e.up.some(a => has(a, 'fcontact')));
+    assert.equal(links.length, 5, page);
+    for (const e of links) assert.ok(!hiddenOnPaper(e) && /^(mailto:|https:\/\/kolwen\.com\/)/.test(e.attr('href') ?? ''), page + ': ' + e.attr('href'));
+  }
 });

@@ -1071,7 +1071,7 @@ test('with no script a reader gets the page in the language of its file: no rule
 });
 
 // ── the footer's gaps: llms.txt under Code, the switch in the bottom bar, the contact addresses ──────────────────────────────────
-const groupOf = (block, heading) => { const m = new RegExp('<div class="fgroup"><p class="fh">' + reEscape(heading) + '</p>(.*?)</div>').exec(block); assert.ok(m, 'group ' + heading); return m[1]; };
+const groupOf = (block, heading) => { const cls = ['Contact', 'ติดต่อ'].includes(heading) ? 'fgroup fcontact' : 'fgroup'; const m = new RegExp('<div class="' + cls + '"><p class="fh">' + reEscape(heading) + '</p>(.*?)</div>').exec(block); assert.ok(m, 'group ' + heading); return m[1]; };
 
 test('llms.txt is linked under Code, in both languages, and the file exists', () => {
   for (const [lang, heading] of [['en', 'Code'], ['th', 'โค้ด']]) {
