@@ -52,7 +52,7 @@ const EXEMPT = [
     reason: 'forwards the options of subsetChild, which sets timeout; the test of the subsetter child holds that' },
   { file: 'scripts/availability-log.test.mjs', match: 'spawn(process.execPath, [`--max-old-space-size=${HEAP_MB}`', proof: "const kill = setTimeout(() => child.kill('SIGKILL'), KILL_MS);",
     reason: 'async child with a SIGKILL timer in the same function' },
-  { file: 'scripts/lib/browser.mjs', match: 'const child = spawn(binary, args', proof: 'c.killer = setTimeout(() => { if (!c.exited) child.kill(); }, lifetimeMs);',
+  { file: 'scripts/lib/browser.mjs', match: 'const child = spawn(binary, args', proof: "c.killer = setTimeout(() => { if (!c.exited && child.kill('SIGKILL')) console.error(",
     reason: 'async browser child with a kill timer in the same function (lifetimeMs)' },
   { file: 'scripts/lib/wsl-route.mjs', match: 'const child = spawn(systemWslExe(env)', proof: 'String(port), String(lifetimeS)]',
     reason: 'the distro script bounds its own life: it is passed lifetimeS and runs `timeout -k 5 "$LIFETIME"` (scripts/wsl/browser-run.sh line 64, checked 2026-11-30); the caller also kills the child' },

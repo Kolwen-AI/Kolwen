@@ -1,10 +1,15 @@
 // Tests for the native start of the browser (scripts/lib/browser.mjs, startNative): a start that answers nothing while its child lives gets one more start on a fresh port, a child
 // that exits is not retried, and the browser's own words reach a failed start's line in one line. An attempt ends at its deadline however slow the probe is, and no probe is ever given
 // a negative timeout; a child that ignores its kill is killed again and its exit confirmed before the next start; a child that never exits fails the start. The children and the probe are
-// fakes: no browser starts, nothing reaches the network. Every fake is bounded by the test's own timings, and no assertion reads the wall clock. Run: node --test scripts/browser-start.test.mjs
+// fakes: no browser starts, nothing reaches the network. Every fake is bounded by the test's own timings, and no assertion reads the wall clock. The last tests are about the end of a run: they
+// start launchBrowser in a child, on a stand-in program that behaves as badly as a browser can, with a limit from outside. Run: node --test scripts/browser-start.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { EventEmitter } from 'node:events';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { startNative } from './lib/browser.mjs';
 
 const LF = String.fromCharCode(10), CR = String.fromCharCode(13), ESC = String.fromCharCode(27);
@@ -196,4 +201,62 @@ test('an attempt ends at its deadline when the wall clock is set back an hour in
   h.opts.probeVersion = async () => { if (++probes > 200) throw new Error('200 probes and still waiting: the deadline is gone'); return null; };
   Date.now = () => real() - (probes > 1 ? 3600000 : 0);
   try { await assert.rejects(startNative(h.opts), /answered nothing on its DevTools port/); } finally { Date.now = real; }
+});
+
+// A stand-in for the browser, for the tests of a run's end. It answers /json/version. `deaf`: it ignores SIGTERM. `bad-address`: the address it gives is refused, so the start fails while it lives.
+// Otherwise it takes the DevTools connection and never answers it. It writes its process id beside itself and ends by itself after 30 s, whatever the test does.
+const STAND_IN = `#!${process.execPath}
+const says = process.env.STAND_IN, port = Number(process.argv.find(a => a.startsWith('--remote-debugging-port=')).split('=')[1]);
+if (says.includes('deaf')) process.on('SIGTERM', () => {});
+setTimeout(() => process.exit(), 30000);
+require('node:fs').writeFileSync(__filename + '.pid', String(process.pid));
+const address = says.includes('bad-address') ? 'no address' : 'ws://127.0.0.1:' + port + '/devtools/browser/abc';
+require('node:http').createServer((q, r) => r.end(JSON.stringify({ webSocketDebuggerUrl: address }))).on('upgrade', (q, sock) => sock.on('error', () => {})).listen(port, '127.0.0.1');
+`;
+const NATIVE_ONLY = { skip: process.platform === 'win32' && 'the native route is not used on Windows' };
+
+// Launches the stand-in through launchBrowser in a child, as a check does, and lets the child end by itself: `ended` is false when the limit from outside had to stop it. The pauses of 100 ms
+// between two looks at a child are cut to 20 ms. `before` is code the child runs first. `alive` says whether the stand-in was still running at the end; it is stopped here in any case.
+function runToItsEnd(says, { lifetimeMs = 60000, commandTimeoutMs = 20000, before = '', limitMs = 15000 } = {}) {
+  const dir = mkdtempSync(join(tmpdir(), 'browser-end-')), binary = join(dir, 'stand-in.cjs');
+  writeFileSync(binary, STAND_IN, { mode: 0o755 });
+  const program = `import { ChildProcess } from 'node:child_process';
+    const later = globalThis.setTimeout;
+    globalThis.setTimeout = (f, ms, ...a) => later(f, ms === 100 ? 20 : ms, ...a);
+    ${before}
+    const { launchBrowser } = await import(${JSON.stringify(new URL('./lib/browser.mjs', import.meta.url).href)});
+    try { await (await launchBrowser({ binary: ${JSON.stringify(binary)}, lifetimeMs: ${lifetimeMs}, commandTimeoutMs: ${commandTimeoutMs}, ci: true })).close(); } catch (e) { console.log('the start failed: ' + e.message); }`;
+  let pid = 0;
+  try {
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', program],
+      { encoding: 'utf8', timeout: limitMs, killSignal: 'SIGKILL', env: { ...process.env, STAND_IN: says, KOLWEN_BROWSER_PROFILE: join(dir, 'profile') } });
+    if (existsSync(binary + '.pid')) pid = Number(readFileSync(binary + '.pid', 'utf8'));
+    const words = `${r.error ? `the run did not end by itself in ${limitMs} ms; ` : ''}stdout: ${r.stdout} stderr: ${r.stderr}`;
+    return { ended: !r.error, code: r.status, out: r.stdout, err: r.stderr, alive: isAlive(pid), words };
+  } finally {
+    if (isAlive(pid)) process.kill(pid, 'SIGKILL');
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+function isAlive(pid) { try { return pid > 0 && process.kill(pid, 0); } catch { return false; } }
+
+test('a browser that ignores the polite signal is killed at the end of the run: none is left, and the run ends', NATIVE_ONLY, () => {
+  const r = runToItsEnd('deaf bad-address');
+  assert.match(r.out, /the start failed: the browser answered with the WebSocket address/, r.words);
+  assert.equal(r.alive, false, 'the browser is still running after the cleanup: ' + r.words);
+  assert.ok(r.ended, r.words);
+  assert.equal(r.err, '', 'it is gone, so nothing is said');
+});
+
+test('a browser that ignores the polite signal is stopped at its lifetime limit, and the run says so', NATIVE_ONLY, () => {
+  const r = runToItsEnd('deaf', { lifetimeMs: 1000 });
+  assert.equal(r.alive, false, 'the browser is still running after its lifetime: ' + r.words);
+  assert.ok(r.ended, r.words);
+  assert.match(r.err, /^kolwen-browser: the browser was still running at its limit of 1000 ms and was killed$/m);
+});
+
+test('a browser that even the forced kill does not end is named, and the run ends without it', NATIVE_ONLY, () => {
+  const r = runToItsEnd('deaf bad-address', { before: 'ChildProcess.prototype.kill = () => true;' });
+  assert.ok(r.ended, r.words);
+  assert.match(r.err, /^kolwen-browser: the browser \(process \d+\) did not exit after SIGKILL and is left running$/m);
 });

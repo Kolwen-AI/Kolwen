@@ -4,7 +4,7 @@
 // On Windows this check NEVER starts a Windows browser: findBrowser returns null there, and KOLWEN_BROWSER on Windows is refused unless it names the WSL route (findRoute). Node's own WebSocket
 // (global since Node 22.4) carries the protocol. Zero npm dependencies. The rendered checks (scripts/rendered-check.mjs) use it.
 //
-// EVERY CHILD IS BOUNDED. The browser is started with a V8 heap cap for each renderer (--js-flags=--max-old-space-size) and with a kill timer that stops it whatever it is doing; every protocol
+// EVERY CHILD IS BOUNDED. The browser is started with a V8 heap cap for each renderer (--js-flags=--max-old-space-size) and with a kill timer that stops it (SIGKILL, and a line on stderr) whatever it is doing; every protocol
 // command has its own deadline. The native route starts the browser at most twice (startNative). Each attempt has a deadline of `tries * stepMs` (30 s at the defaults), shared by its probes:
 // each probe gets only the time left, never more than one second. An attempt that answers nothing by its deadline while its child lives is killed: SIGTERM, then after the settle wait a
 // SIGKILL, and its exit is confirmed for a bounded time before the next start. A child still alive after that fails the start, and no second browser is started on that profile. A child that
@@ -444,8 +444,14 @@ async function launchNative(binary, { lifetimeMs, commandTimeoutMs, ci }) {
   const children = []; // every child this run started: each has its own kill timer, and the cleanup stops whichever is still alive
   const cleanup = async () => {
     for (const c of children) clearTimeout(c.killer);
-    for (const c of children) if (!c.exited) c.child.kill();
-    for (let i = 0; i < 50 && children.some(c => !c.exited); i++) await wait(100); // let the browser be gone before the profile is given up for the next run
+    for (const signal of ['SIGTERM', 'SIGKILL']) { // asked first, then forced
+      for (const c of children) if (!c.exited) c.child.kill(signal);
+      for (let i = 0; i < 50 && children.some(c => !c.exited); i++) await wait(100); // let the browser be gone before the profile is given up for the next run
+    }
+    for (const c of children) if (!c.exited) {
+      console.error(`kolwen-browser: the browser (process ${c.child.pid}) did not exit after SIGKILL and is left running`);
+      c.child.unref(); c.child.stderr?.destroy(); // this process does not wait for it any longer
+    }
     await release();
   };
   const spawnChild = port => {
@@ -457,7 +463,7 @@ async function launchNative(binary, { lifetimeMs, commandTimeoutMs, ci }) {
     // stdout is ignored; stderr is read, so the browser's own words can reach a failed start's line (startNative)
     const child = spawn(binary, args, { stdio: ['ignore', 'ignore', 'pipe'], windowsHide: true, env });
     const c = { child, exited: false, killer: null };
-    c.killer = setTimeout(() => { if (!c.exited) child.kill(); }, lifetimeMs);
+    c.killer = setTimeout(() => { if (!c.exited && child.kill('SIGKILL')) console.error(`kolwen-browser: the browser was still running at its limit of ${lifetimeMs} ms and was killed`); }, lifetimeMs);
     c.killer.unref();
     child.on('exit', () => { c.exited = true; });
     child.on('error', () => { c.exited = true; });
