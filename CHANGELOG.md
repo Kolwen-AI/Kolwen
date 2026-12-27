@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- Some wording of the privacy, pricing, refund and terms pages is plainer and names Kolwen. The privacy notice now says which log lines a refused save of the status record leaves.
 - The home page now says that answers will show which statements are in their sources and that a statement with no source found is marked, with the limit that some may be missed; its search description, share text and structured data promise the sources only.
 - The drafts on refunds of bought credit now say who can ask for a full refund, in the draft terms, the pricing page, the refund page and the text of the credit page, which stays switched off.
 - The status page’s first line now says that the last check result is not shown, which is true with scripts off and where its script failed; with scripts off a second line says that the page needs JavaScript. A printed page keeps the contact links of the footer, with their addresses.

@@ -229,7 +229,7 @@ test('the status record, the alert mail and the closed subscriber store are what
 
   const STATUS = store();
   await monitor({ STATUS, EMAIL, ALERT_TO: 'owner@example.test' }, { now, fetchImpl: async () => { throw new TypeError('no route'); } });
-  both("The status record holds only the time, each page check's result, and which result the owner was last told of.", 'บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่เจ้าของได้รับแจ้งครั้งล่าสุด');
+  both("The status record holds only the time, each page check's result, and which result Kolwen was last told of.", 'บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่ Kolwen ได้รับแจ้งครั้งล่าสุด');
   assert.deepEqual([...STATUS.m.keys()], ['state']);
   const record = JSON.parse(STATUS.m.get('state'));
   assert.deepEqual(Object.keys(record), ['checked', 'notified', 'probes']);
@@ -416,8 +416,8 @@ test('the 14 days by where you live: the Terms, /refund, /pricing, the credit pa
   const unless = { en: 'unless at the checkout you asked us to start at once', th: 'เว้นแต่ตอนชำระเงินคุณได้ขอให้เราเริ่ม' };
   const full = { en: 'a full refund', th: 'เต็มจำนวน' };
   const tax = { en: 'tax included', th: 'รวมภาษี' };
-  // the two forms that stand for "used credit is included"
-  const used = { en: ['including the credit you have used', 'even if you have used some of it'], th: ['รวมถึงเครดิตส่วนที่ใช้ไปแล้ว', 'แม้ใช้เครดิตไปบางส่วนแล้ว'] };
+  // the one form that stands for "used credit is included"
+  const used = { en: ['including the credit you have used'], th: ['รวมถึงเครดิตส่วนที่ใช้ไปแล้ว'] };
   const known = { en: 'and acknowledged that you then lose the refund of what you use', th: 'และรับทราบว่าจะไม่ได้เงินคืนสำหรับส่วนที่ใช้ไป' };
   const bullet = { en: '**Credit you bought with money: a refund you ask for.**', th: '**เครดิตที่คุณซื้อด้วยเงิน: การคืนเงินที่คุณขอ**' };
   const given = new Set();

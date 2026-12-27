@@ -25,7 +25,7 @@ different tiers on purpose.
 
 **GAP 1—[pending legal review]: whether the enterprise Terms carry this absolute sentence while a
 separate consumer document carries the opt-in, or whether one document must reconcile both, is
-counsel's question and the owner's decision.**
+counsel's question and Kolwen's decision.**
 
 ## Rights in Inputs and Outputs
 
@@ -232,7 +232,7 @@ rejecting a changed term in "Changes to these Terms". Every other change to thes
 **GAP 11—[pending legal review]: counsel confirms that the opt-in rule where the customer's home
 law requires consent, and the refund of only the charges taken after the effective date, hold under
 Thailand's Unfair Contract Terms Act B.E. 2540 and the law of the place where the customer lives, and
-words the value the owner sets for **[N months]**, including the point from which that hold is
+words the value Kolwen sets for **[N months]**, including the point from which that hold is
 counted; and whether 90 days' notice before a model version is retired is enough in every place Kolwen
 sells.**
 
@@ -260,7 +260,7 @@ preserve consumer rights either way.**
 
 ## Acceptable use and how it is enforced
 
-**The list of prohibited conduct is not written yet.** Some entries are drafted and wait for counsel; until counsel reads them, the published pages do not show them. It is an open decision for the owner and counsel,
+**The list of prohibited conduct is not written yet.** Some entries are drafted and wait for counsel; until counsel reads them, the published pages do not show them. It is not decided yet,
 and this section does not guess at it beyond those entries.
 
 [pending legal review] **Training on Outputs.** You may not use Outputs, or data derived from them, to train, fine-tune or distil an AI model, or to build a dataset for doing so, without Kolwen's prior written authorisation. To ask for it, write to permissions@kolwen.com and say which model you would train, for what purpose and on how many Outputs; Kolwen answers in writing within 10 business days. Kolwen's silence is not authorisation. This line does not limit what you do with an Output as your own work: you may use, publish and sell it, and use it as an input to features of your own product.
@@ -312,7 +312,7 @@ appeal), the case proceeds to its next step.
 [pending legal review] We may pause billing and use of an account while we check our records. This is not a finding about your conduct. When the pause ends, we add its length to your plan and to the expiry date of your credits. [pending legal review] We tell you when we pause, and why.
 
 > **[รอที่ปรึกษากฎหมาย] ขั้นตอนเมื่อ Kolwen เห็นว่าลูกค้าฝ่าฝืนกฎ**
-> รายการพฤติกรรมที่ห้ามยังไม่ได้เขียน มีบางข้อที่ร่างไว้และรอที่ปรึกษากฎหมาย จนกว่าที่ปรึกษาจะอ่าน หน้าที่เผยแพร่จะยังไม่แสดงข้อเหล่านั้น เป็นเรื่องที่เจ้าของและที่ปรึกษากฎหมายต้องตัดสิน และหัวข้อนี้ไม่เดาแทน
+> รายการพฤติกรรมที่ห้ามยังไม่ได้เขียน มีบางข้อที่ร่างไว้และรอที่ปรึกษากฎหมาย จนกว่าที่ปรึกษาจะอ่าน หน้าที่เผยแพร่จะยังไม่แสดงข้อเหล่านั้น เรื่องนี้ยังไม่ได้ตัดสิน และหัวข้อนี้ไม่เดาแทน
 > สิ่งที่เขียนไว้คือวิธีที่ Kolwen ปฏิบัติเมื่อเห็นว่าลูกค้าฝ่าฝืนกฎ ตามลำดับนี้
 > 1. แจ้งข้อกำหนดที่เห็นว่าฝ่าฝืน พร้อมสรุปพยานหลักฐาน
 > 2. ระงับบัญชี ไม่ใช่เลิกสัญญา ระหว่างที่เคสยังเปิด
@@ -357,7 +357,7 @@ number.
 > บันทึกไว้ และบังคับใช้ด้วยกลไกการลบ มาตรา 23(3) มาตรา 37(3) และมาตรา 39(4) กำหนดให้ต้องระบุ
 > บันทึก และบังคับใช้ระยะเวลาการเก็บ และไม่มีกฎหมายฉบับใดกำหนดตัวเลขไว้
 
-N is the owner's and counsel's to set; this document does not choose it. See `docs/TRUST.md`.
+N is Kolwen's and counsel's to set; this document does not choose it. See `docs/TRUST.md`.
 
 [pending legal review] **Evidence and claims.** If there is a security incident, or a legal claim or request we must answer, we may keep the conversation content that concerns it for longer than the period above. We keep it only for that matter, until the matter is closed and 30 days after. Then we delete it, unless its own period is still running. This does not reach held answers: they are always deleted as the Privacy Notice says under "Held answers".
 
