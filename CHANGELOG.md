@@ -31,7 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
-- The home page, its share text and its structured data now say that answers will show which statements are in their sources and that a statement with no source found is marked, with the limit that some may be missed.
+- The home page now says that answers will show which statements are in their sources and that a statement with no source found is marked, with the limit that some may be missed; its search description, share text and structured data promise the sources only.
 - Row 6 of the sub-processors page, about the mail, now says it in the Privacy notice’s own words: no reply goes out unless the maintainer says so.
 - The privacy notice now names the third address the Worker answers itself, and its marked passage on your rights changes: where data came from, and how soon a request is answered.
 - The draft terms have new or changed marked passages on usage, refunds, chargebacks, ending the contract and the smallest pack. The pricing page now says US dollars, says that regional prices are for plans and names the credits you hold in the order of use; the marked refund passages on the refund page and the pricing page are reworded.
