@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -276,4 +276,32 @@ test('a path or a fragment that is not valid percent-encoding is a finding, and 
   assert.deepEqual(reasons('[a](%zz.md)\n'), ['the path is not valid percent-encoding']);
   assert.deepEqual(reasons('[a](README.md#%zz)\n'), ['the fragment is not valid percent-encoding']);
   assert.deepEqual(reasons('[a](?plain=1)\n'), []);
+});
+
+// governance/continuity.md cites other files by a name in quotes, so a heading that is renamed there leaves a pointer to nothing.
+test('each name in quotes that governance/continuity.md cites from a file stands in that file', () => {
+  const plain = s => s.replace(/[*`]/g, '').replace(/\s+/g, ' ');
+  const text = readFileSync(join(ROOT, 'governance/continuity.md'), 'utf8').replace(/\s*\n\s*/g, ' ');
+  let cited = 0;
+  for (const m of text.matchAll(/`([\w/-]+\.md)`((?:(?!`[\w/-]+\.md`)[^()]){0,160})/g)) {
+    const file = [`governance/${m[1]}`, m[1], `docs/${m[1]}`].map(f => join(ROOT, f)).find(existsSync);
+    assert.ok(file, m[1] + ' is not in the tree');
+    const held = plain(readFileSync(file, 'utf8'));
+    for (const name of [...m[2].matchAll(/"([^"]{4,80})"/g)].map(q => plain(q[1]).replace(/[,.]$/, '')).concat((/section (A\d+[a-z]?)\b/.exec(m[2]) ?? []).slice(1).map(a => a + '.'))) {
+      cited++;
+      assert.ok(held.includes(name), `${m[1]} holds no "${name}"`);
+    }
+  }
+  assert.ok(cited >= 10, 'only ' + cited + ' cited names were read');
+});
+
+test('each place that gives the way back names the version, and then the command that sets the schedule again', () => {
+  for (const f of ['incident-response.md', 'incident-cards/2-our-own-breach.md']) {
+    const lines = readFileSync(join(ROOT, 'governance', f), 'utf8').split('\n').filter(l => /`wrangler rollback/.test(l));
+    assert.ok(lines.length > 0, f + ' gives no way back');
+    for (const l of lines) {
+      assert.doesNotMatch(l, /`wrangler rollback(?! <version-id>`)/, f + ': a rollback with no version');
+      assert.ok(l.indexOf('`wrangler triggers deploy`') > l.indexOf('`wrangler rollback'), f + ': the schedule is not set again after the rollback');
+    }
+  }
 });
