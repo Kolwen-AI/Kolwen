@@ -260,3 +260,10 @@ test('a browser that even the forced kill does not end is named, and the run end
   assert.ok(r.ended, r.words);
   assert.match(r.err, /^kolwen-browser: the browser \(process \d+\) did not exit after SIGKILL and is left running$/m);
 });
+
+test('a DevTools connection that never opens is refused by name after the time a command has, and the run ends', NATIVE_ONLY, () => {
+  const r = runToItsEnd('silent', { commandTimeoutMs: 300 });
+  assert.ok(r.ended, r.words);
+  assert.match(r.out, /^the start failed: the DevTools connection did not open in 300 ms$/m, r.words);
+  assert.equal(r.alive, false, 'the browser is still running: ' + r.words);
+});

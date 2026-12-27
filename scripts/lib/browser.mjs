@@ -5,7 +5,7 @@
 // (global since Node 22.4) carries the protocol. Zero npm dependencies. The rendered checks (scripts/rendered-check.mjs) use it.
 //
 // EVERY CHILD IS BOUNDED. The browser is started with a V8 heap cap for each renderer (--js-flags=--max-old-space-size) and with a kill timer that stops it (SIGKILL, and a line on stderr) whatever it is doing; every protocol
-// command has its own deadline. The native route starts the browser at most twice (startNative). Each attempt has a deadline of `tries * stepMs` (30 s at the defaults), shared by its probes:
+// command has its own deadline, and so has the opening of the connection. The native route starts the browser at most twice (startNative). Each attempt has a deadline of `tries * stepMs` (30 s at the defaults), shared by its probes:
 // each probe gets only the time left, never more than one second. An attempt that answers nothing by its deadline while its child lives is killed: SIGTERM, then after the settle wait a
 // SIGKILL, and its exit is confirmed for a bounded time before the next start. A child still alive after that fails the start, and no second browser is started on that profile. A child that
 // exits is not retried. The browser's stderr is read, and the latest non-empty tail (the last 300 characters, control characters as spaces) ends a failed start's error line. Limit, stated: one retry hides a browser that is now and then slow to start, but not one that never starts; the stderr tail is what names the cause.
@@ -271,7 +271,11 @@ function routePaused(p, web, send) {
 // get its pages from over the channel (the WSL route). `isExited()` says whether the browser process is gone.
 async function drive({ endpoint, profile, label, commandTimeoutMs, isExited, cleanup, channel }) {
   const ws = new WebSocket(endpoint);
-  await new Promise((res, rej) => { ws.addEventListener('open', res, { once: true }); ws.addEventListener('error', () => rej(new Error('the DevTools connection failed')), { once: true }); });
+  await new Promise((res, rej) => {
+    const timer = setTimeout(() => rej(new Error(`the DevTools connection did not open in ${commandTimeoutMs} ms`)), commandTimeoutMs);
+    ws.addEventListener('open', () => { clearTimeout(timer); res(); }, { once: true });
+    ws.addEventListener('error', () => { clearTimeout(timer); rej(new Error('the DevTools connection failed')); }, { once: true });
+  });
   const conn = new Connection(ws, commandTimeoutMs);
   const web = { responder: null, origin: null }; // set by serve() on the channel route
   return {
