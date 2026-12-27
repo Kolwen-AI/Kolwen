@@ -207,11 +207,14 @@ test('an attempt ends at its deadline when the wall clock is set back an hour in
 });
 
 // A stand-in for the browser, for the tests of a run's end. It answers /json/version. `deaf`: it ignores SIGTERM. `bad-address`: the address it gives is refused, so the start fails while it lives.
-// Otherwise it takes the DevTools connection and never answers it. It writes its process id beside itself and ends by itself after 30 s, whatever the test does.
+// Otherwise it takes the DevTools connection and never answers it. It writes its process id beside itself. It ends by itself: 3 s after the
+// process that started it is gone, or after 30 s.
 const STAND_IN = `#!${process.execPath}
 const says = process.env.STAND_IN, port = Number(process.argv.find(a => a.startsWith('--remote-debugging-port=')).split('=')[1]);
 if (says.includes('deaf')) process.on('SIGTERM', () => {});
 setTimeout(() => process.exit(), 30000);
+const parent = process.ppid;
+setInterval(() => { if (process.ppid !== parent) setTimeout(() => process.exit(), 3000); }, 100);
 require('node:fs').writeFileSync(__filename + '.pid', String(process.pid));
 const address = says.includes('bad-address') ? 'no address' : 'ws://127.0.0.1:' + port + '/devtools/browser/abc';
 require('node:http').createServer((q, r) => r.end(JSON.stringify({ webSocketDebuggerUrl: address }))).on('upgrade', (q, sock) => sock.on('error', () => {})).listen(port, '127.0.0.1');
@@ -219,7 +222,7 @@ require('node:http').createServer((q, r) => r.end(JSON.stringify({ webSocketDebu
 const NATIVE_ONLY = { skip: process.platform === 'win32' && 'the native route is not used on Windows' };
 
 // Launches the stand-in through launchBrowser in a child, as a check does, and lets the child end by itself: `ended` is false when the limit from outside had to stop it. The pauses of 100 ms
-// between two looks at a child are cut to 20 ms. `before` is code the child runs first. `alive` says whether the stand-in was still running at the end; it is stopped here in any case.
+// between two looks at a child are cut to 20 ms. `before` is code the child runs first. `alive` says whether the stand-in was still running at the end. Nothing here stops it: it ends by itself.
 function runToItsEnd(says, { lifetimeMs = 60000, commandTimeoutMs = 20000, before = '', limitMs = 15000 } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'browser-end-')), binary = join(dir, 'stand-in.cjs');
   writeFileSync(binary, STAND_IN, { mode: 0o755 });
@@ -237,7 +240,6 @@ function runToItsEnd(says, { lifetimeMs = 60000, commandTimeoutMs = 20000, befor
     const words = `${r.error ? `the run did not end by itself in ${limitMs} ms; ` : ''}stdout: ${r.stdout} stderr: ${r.stderr}`;
     return { ended: !r.error, code: r.status, out: r.stdout, err: r.stderr, alive: isAlive(pid), words };
   } finally {
-    if (isAlive(pid)) process.kill(pid, 'SIGKILL');
     rmSync(dir, { recursive: true, force: true });
   }
 }
@@ -261,6 +263,13 @@ test('a browser that ignores the polite signal is stopped at its lifetime limit,
 test('a browser that even the forced kill does not end is named, and the run ends without it', NATIVE_ONLY, () => {
   const r = runToItsEnd('deaf bad-address', { before: 'ChildProcess.prototype.kill = () => true;' });
   assert.ok(r.ended, r.words);
+  assert.match(r.err, /^kolwen-browser: the browser \(process \d+\) did not exit after SIGKILL and is left running$/m);
+});
+
+test('a browser that even the forced kill does not end, with a DevTools connection that never opens, is named, and the run ends', NATIVE_ONLY, () => {
+  const r = runToItsEnd('deaf silent', { commandTimeoutMs: 300, before: 'ChildProcess.prototype.kill = () => true;' });
+  assert.ok(r.ended, r.words);
+  assert.match(r.out, /^the start failed: the DevTools connection did not open in 300 ms$/m, r.words);
   assert.match(r.err, /^kolwen-browser: the browser \(process \d+\) did not exit after SIGKILL and is left running$/m);
 });
 

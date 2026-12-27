@@ -38,7 +38,7 @@ async function readRuns(sha, H) {
   const res = await fetch(`https://api.github.com/repos/Kolwen-AI/Kolwen/commits/${sha}/check-runs?per_page=100`, { headers: H, signal: AbortSignal.timeout(TIMEOUT_MS) });
   const j = await res.json(), runs = j?.check_runs;
   if (!Array.isArray(runs)) throw new Error(`GitHub answered HTTP ${res.status} with no list of check runs: ${JSON.stringify(j?.message ?? 'no message')}`);
-  if (!(j.total_count <= runs.length)) throw new Error(`GitHub counts ${j.total_count} check runs and its one page shows ${runs.length}`);
+  if (!Number.isInteger(j.total_count) || j.total_count !== runs.length) throw new Error(`GitHub counts ${j.total_count} check runs and its one page shows ${runs.length}`);
   return runs;
 }
 

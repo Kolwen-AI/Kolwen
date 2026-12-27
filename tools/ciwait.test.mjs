@@ -20,6 +20,20 @@ test('githubToken returns the process environment value without a shell', () => 
   }
 });
 
+test('githubToken refuses a value with a character that no token has, and prints none of it', () => {
+  const saved = process.env.GITHUB_TOKEN;
+  try {
+    for (const bad of ['made-up\nvalue', 'made-up value', 'made-up\u0E01value']) {
+      process.env.GITHUB_TOKEN = bad;
+      assert.throws(() => githubToken('GITHUB_TOKEN'), e => /GITHUB_TOKEN holds a character that no token has/.test(e.message) && !/made|value/.test(e.message));
+    }
+    process.env.GITHUB_TOKEN = 'stub-write-token\n';
+    assert.equal(githubToken('GITHUB_TOKEN'), 'stub-write-token');
+  } finally {
+    if (saved === undefined) delete process.env.GITHUB_TOKEN; else process.env.GITHUB_TOKEN = saved;
+  }
+});
+
 test('githubToken refuses any name other than the two house token names', () => {
   assert.throws(() => githubToken('PATH'), /unknown token name: PATH/);
   assert.throws(() => githubToken('GITHUB_READ_TOKEN'), /unknown token name: GITHUB_READ_TOKEN/);
@@ -136,6 +150,11 @@ test('a list that GitHub cut at one page is never judged: NOT READ with both cou
   assert.match(cut.out, /^NOT READ: GitHub counts 101 check runs and its one page shows 5; no verdict$/m);
   const uncounted = runWait({ check_runs: GREEN });
   assert.equal(uncounted.code, 2, 'a list without its count cannot be called whole: ' + uncounted.all);
+  for (const total of [null, false, '', 0, 4, '5']) {
+    const r = runWait(page(GREEN, total));
+    assert.equal(r.code, 2, 'a count of ' + JSON.stringify(total) + ' beside five runs: ' + r.all);
+    assert.doesNotMatch(r.all, /GREEN/);
+  }
   const none = runWait(page([]));
   assert.equal(none.code, 3, none.all);
   for (const r of [cut, uncounted, none]) assert.doesNotMatch(r.all, /GREEN/);
