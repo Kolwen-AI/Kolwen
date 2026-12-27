@@ -25,7 +25,7 @@ Two checks report on it:
   fetches every file under `web/` from the live origin and compares it to what is committed, so a
   build that reports success but publishes nothing is still caught. It also compares the security
   headers each HTML response serves against the ones `web/_headers` declares, and fails if
-  `kolwen.com` ever sends `X-Robots-Tag`. On `kolwen.com` an unmatched path must serve the
+  `kolwen.com` ever sends `X-Robots-Tag`. On `kolwen.com` and `www.kolwen.com` an unmatched path must serve the
   committed `web/404.html` with those headers, or the check fails. On any other host a 404 that is
   not that page is noted and skipped, not failed (see "The 404 page" below); the pass line then
   says the unmatched-path 404 was NOT checked on that host. **Those production asserts (the
@@ -110,7 +110,7 @@ HTML and fails the build if the two disagree. One origin is named in the policy 
 cannot carry a fixed hash: the Cloudflare Web
 Analytics beacon, admitted in `script-src` by the path prefix
 `https://static.cloudflareinsights.com/beacon.min.js/` (Cloudflare does not support version-pinning
-the beacon, so it has no integrity hash). The policy also sets `form-action 'self'`, and the same
+the beacon, so this policy names no integrity hash: the tag Cloudflare's edge adds carries one, but its version moves without this repository). The policy also sets `form-action 'self'`, and the same
 rule sets `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-origin`.
 Two images answer `Cross-Origin-Resource-Policy: cross-origin` instead, because another site may show them:
 `/apple-touch-icon.png`, the brand icon, and `/og.jpg`, the image shown beside a link to the site. Each one's own
@@ -224,7 +224,7 @@ Everything under `web/`, and nothing else. `scripts/surface-check.mjs` holds an 
 files we ship and fails if anything else is tracked there, because every path under `web/` is a
 live URL.
 
-The exceptions are the Worker's own answers, `/status.json` and `/subscribe` (which answers 404 while subscriptions are off; see `worker/index.mjs`), and `/.well-known/security.txt` (RFC 9116). Cloudflare's security.txt setting for the kolwen.com zone serves the last of these, not this repository or the Worker, so it is not under `web/`, and a local run answers that path with the 404 page, while a Workers Preview answers it with the platform's own "Not found" (see "The 404 page" above). The setting is its one source. Its fields, as read by curl on 2026-11-10 (UTC+7; 2026-11-09 UTC), are `Canonical: https://kolwen.com/.well-known/security.txt`, `Contact: mailto:security@kolwen.com`, `Expires: 2027-08-29T17:07:00Z` and `Preferred-Languages: th, en`; they are recorded here so that a move off the provider can re-create the file. A change to the setting updates this record in the same week, and `Expires` is renewed before that date.
+The exceptions are the Worker's own answers, `/status.json` and `/subscribe` (which answers 404 while subscriptions are off; see `worker/index.mjs`), and `/.well-known/security.txt` (RFC 9116). Cloudflare's security.txt setting for the kolwen.com zone serves the last of these, not this repository or the Worker, so it is not under `web/`, and a local run answers that path with the 404 page. The setting is its one source. Its fields, as read by curl on 2026-11-10 (UTC+7; 2026-11-09 UTC), are `Canonical: https://kolwen.com/.well-known/security.txt`, `Contact: mailto:security@kolwen.com`, `Expires: 2027-08-29T17:07:00Z` and `Preferred-Languages: th, en`; they are recorded here so that a move off the provider can re-create the file. A change to the setting updates this record in the same week, and `Expires` is renewed before that date.
 
 The production pages are the home page, `/pricing`, the three legal pages (`/terms`, `/privacy`, `/refund`),
 `/changelog`, `/accessibility` and `/subprocessors`, each in English and in Thai under `/th/`. They are listed in `web/sitemap.xml`
@@ -241,11 +241,22 @@ that is missing, doubled or out of order, marker pairs that overlap or nest, a s
 (a browser applies that directive to `<style>` blocks when the policy has one), or a problem in the catalogue or a template (a visible string that is not a catalogue slot, a key in one language and not the other, a language tag that is not BCP 47). `/pricing`'s buy controls are disabled "Coming soon"
 buttons, and rule 17 of the surface check refuses a live one, a Paddle script or a checkout URL on any production page; The language
 switch is a plain link to the other language's address, so no button is allowed to stand live (`SWITCH_BUTTONS` in `scripts/lib/legal-render.mjs` is empty). A control written inside a comment, a script or style body, a title or a textarea is text, not a control, so rule 17 does not count it.
-Every page declares its job on `<html>` (`data-job="prose"` takes the reading theme, `data-job="default"` keeps the default theme), its sizes come from the tokens in `scripts/lib/layout-tokens.mjs`, and the `rendered` job of CI opens each page in a headless browser to check the 320 px reflow, 200% text, the Content-Security-Policy (only a violation fails it; a Permissions-Policy message is a `NOTE` line), the reading theme, the Thai glyphs, the skip link, the header at 320 px, the keyboard order, each page's own address and alternate links (`lang-url`) and the section kept in view after the switch on the terms pages (`m5`), the section an address names (`fragment`), the billing choice on the pricing page (`billing`) and the footer and page width at large text (`large-text`): sixteen checks in all, named in the script's `ALL_CHECKS` list. `CONTRIBUTING.md` says how to run it locally.
+Every page declares its job on `<html>` (`data-job="prose"` takes the reading theme, `data-job="default"` keeps the default theme on a screen; printed, every page takes the light colours of the reading theme), its sizes come from the tokens in `scripts/lib/layout-tokens.mjs`, and the `rendered` job of CI opens each page in a headless browser to check the 320 px reflow, 200% text, the Content-Security-Policy (only a violation fails it; a Permissions-Policy message is a `NOTE` line), the reading theme, the Thai glyphs, the skip link, the header at 320 px, the keyboard order, each page's own address and alternate links (`lang-url`) and the section kept in view after the switch on the terms pages (`m5`), the section an address names (`fragment`), the billing choice on the pricing page (`billing`) and the footer and page width at large text (`large-text`): sixteen checks in all, named in the script's `ALL_CHECKS` list. `CONTRIBUTING.md` says how to run it locally.
 
 The pages are mapped in `web-src/seams.json`: each page belongs to one group, and today there is one, the company site, served by this one Worker (this `web/` and its `web/_headers` are its zone); surface-check rule 20 holds the map against the files (`CONTRIBUTING.md` says how to add a page).
 `node scripts/address-check.mjs` is run by hand, never in CI (CI holds no Cloudflare token): it still asks the zone whether every
 `@kolwen.com` address the pages publish has an enabled Email Routing rule. Microsoft 365 receives the domain's mail directly (the MX record, read 2026-12-24), so the answer does not say whether an address gets mail.
+
+### The visitor counter
+
+Cloudflare's edge adds the Web Analytics script to every HTML page it serves for `kolwen.com`, the 404 page included; it
+loads from `static.cloudflareinsights.com` (read at the live site on 25 December 2026 from an address in Thailand,
+seventeen addresses in both languages). For whom it is added is a setting that the owner holds in the Cloudflare
+dashboard and nobody else changes; on 25 December 2026 it was "Enable, excluding visitor data in the EU (EEA, GB, CH)".
+No read was made from an address in those places, so this repository does not show what a visitor there gets. Before that setting is changed, the privacy page's paragraph on the counter is read again, and changed with it.
+
+**The wall:** no page on which a person pays, signs in or talks with the assistant ever runs the counter or any third
+party's script. Such a page gets a policy of its own whose `script-src` names no other host, and the live page is read in a browser to see that it does not load before it opens.
 
 ### Redirects: `web/_redirects`
 
@@ -265,6 +276,12 @@ lawyer is the parts a page holds, on any of three routes: a counsel-pending mark
 quote it sits in), an unset placeholder such as `[N days]`, or an entry on the tracked hold list
 `scripts/lib/legal-holds.json`. The page shows each held part as a marked pending
 line (class `pending`), never as settled text, and `scripts/legal-pages.mjs` never prints a held passage's own words.
+A marked draft that the site does show is the one exception: of the privacy page's passages, one today, "Your rights", listed
+as a draft in `LANGUAGE_PAIRS` (`scripts/lib/legal-page-text.mjs`) and shown in full under its mark. On the privacy page
+these parts still wait: the passages on GitHub, the controller's line and the older held parts. The passages on
+Cloudflare's Network Data no longer do: a dated, plain report of a provider's own published terms is not a part that
+waits for counsel. The controller's two brackets are filled by the owner's own hand, as a step of the switch that brings
+the notice into force; nobody else writes a name or an address into any file.
 
 ## Known behaviour: unmatched paths return 404
 
@@ -286,4 +303,4 @@ changes the script's `fetch` handler re-reads this section and Cloudflare's curr
 
 The status record is one object in a Workers KV namespace, bound as `STATUS` in `wrangler.jsonc`. The maintainer created the namespace through the Cloudflare API; its id is public: it grants no access by itself, since reading or writing the namespace needs an API token for the account. The scheduled run writes the record, and `/status.json` serves the stored result after the first scheduled run; until then it answers that no stored check result is available yet. `STATUS` is bound before the `ALERT_TO` secret is set, because without the record every failing run is mailed. `STATUS` is bound now and `ALERT_TO` is still unset, so no alert is sent. Production's namespace is `kolwen-status` (id `5590bbcdccde496ba7e9c8ef1dd51f7b`); previews bind `STATUS` to a separate one, `kolwen-status-preview` (id `cdf17189811f4cd6a4311839c24cc019`), also created by the maintainer through the Cloudflare API, so a preview never reads or writes production's record. A preview could not write it anyway: Cloudflare's Previews resources page (<https://developers.cloudflare.com/workers/previews/resources/>, read 2026-10-30) says "Cron Triggers target production" and "the scheduler does not call a Preview's `scheduled()` handler today", and its configuration page (<https://developers.cloudflare.com/workers/previews/configuration/>) says "Previews do not inherit production settings".
 
-Subscriptions are built and switched off. `/subscribe` answers 404 while `SUBSCRIBE` is not `"on"` or the `SUBSCRIBERS` store is not bound, which is the state today. `SUBSCRIBE` stays off until the custody requirements for subscriber addresses are met and the Workers Paid plan is bought.
+Subscriptions are built and switched off. `/subscribe` answers 404 while `SUBSCRIBE` is not `"on"` or the `SUBSCRIBERS` store is not bound, which is the state today. `SUBSCRIBE` stays off until the custody requirements for subscriber addresses are met and the Workers Paid plan is bought. If the route has stood open by mistake before that day, the addresses stored meanwhile are deleted once it is closed again, and the deletion is noted in the register (`governance/incident-response.md`, A9).

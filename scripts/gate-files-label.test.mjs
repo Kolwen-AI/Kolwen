@@ -88,7 +88,8 @@ test('the workflow: pull_request and no wider event, two permissions, pinned act
   const read = name => readFileSync(join(ROOT, '.github/workflows', name), 'utf8').replace(/\r\n/g, '\n');
   const code = read('gate-files-label.yml').split('\n').filter(l => !/^\s*#/.test(l)).join('\n');
   assert.match(code, /^on:\n  pull_request:\n    branches: \[main\]\n    types: \[opened, synchronize, reopened\]\n\n/m, 'the one event');
-  assert.doesNotMatch(code, /\bref:|head\.|head_ref|\brepository:/, 'no other ref is checked out, and no branch name or head value is read into a line');
+  assert.deepEqual([...code.matchAll(/\bref:.*/g)].map(m => m[0].trim()), ['ref: ${{ github.event.pull_request.base.sha }}'], 'the one ref is the base commit');
+  assert.doesNotMatch(code, /head\.|head_ref|\brepository:/, 'no other ref is checked out, and no branch name or head value is read into a line');
   const blocks = [...code.matchAll(/^( *)permissions:\n((?:\1 {2}.*\n)+)/gm)].map(m => m[2].trim().split('\n').map(l => l.trim()));
   assert.deepEqual(blocks, [['contents: read'], ['contents: read', 'pull-requests: write']]);
   assert.equal(code.match(/permissions:/g).length, 2);
@@ -102,4 +103,32 @@ test('the workflow: pull_request and no wider event, two permissions, pinned act
   assert.doesNotMatch(code, /continue-on-error|^\s*(?:- )?if:/m, 'the job is never skipped and its failure is never hidden');
   assert.deepEqual([...code.matchAll(/\brun: (.*)$/gm)].map(m => m[1]), ['node scripts/gate-files-label.mjs']);
   assert.match(code, /^        env:\n          GITHUB_TOKEN: \$\{\{ github\.token \}\}\n          PR_NUMBER: \$\{\{ github\.event\.pull_request\.number \}\}\n        run: /m, 'the number comes from the workflow');
+});
+
+test('a file the checks run outside the three folders counts, one of each kind', async () => {
+  for (const name of ['tools/x.ps1', 'worker/index.mjs', 'brand/make-brand.mjs', 'package.json', '.npmrc', 'npm/package.json', 'py/src/kolwen/__init__.py', 'package-lock.json', 'py/requirements-build.txt', 'py/pyproject.toml', 'npm/.npmrc']) {
+    const r = await labelRun({ pages: [[file(name)]] });
+    assert.deepEqual([r.code, r.writes.length], [0, 1], name + ': ' + r.log);
+  }
+});
+
+test('a file that is only read does not count', async () => {
+  const names = ['brand/kolwen-wordmark.png', 'brand/README.md', 'npm/README.md', 'py/README.md', 'docs/package.json', 'x/.npmrc', 'brand/old/x.mjs', 'web/index.html'];
+  const r = await labelRun({ pages: [names.map(n => file(n))] });
+  assert.deepEqual([r.code, r.writes.length], [0, 0], r.log);
+});
+
+test('with no token or no repository name it ends 1 before any request, and an answer 200 that is not a list ends 1', async () => {
+  let asked = 0;
+  const fetch = async () => { asked++; return new Response('"docs"', { status: 200 }); };
+  const go = env => run({ env: { PR_NUMBER: '7', ...env }, fetch, log: () => {} });
+  assert.deepEqual([await go({ GITHUB_REPOSITORY: 'o/r' }), await go({ GITHUB_TOKEN: 't' }), asked], [1, 1, 0]);
+  assert.deepEqual([await go({ GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 't' }), asked], [1, 1]);
+});
+
+test('the label is written out here, not read from the script: "touches checks", and the log names the file that asked for it', async () => {
+  const r = await labelRun({ pages: [[file('scripts/x.mjs')]], after: ['touches checks'] });
+  assert.equal(r.code, 0, r.log);
+  assert.deepEqual(JSON.parse(r.writes[0].body), { labels: ['touches checks'] });
+  assert.match(r.log, /^a file of the checks: "scripts\/x\.mjs"$/m);
 });

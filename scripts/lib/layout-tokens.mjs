@@ -15,8 +15,8 @@
 // THE ADAPTIVE SCALE is one band: a fluid token is its small value at and below FLUID_FROM and its large value at and above FLUID_TO, and moves linearly between. The band sits just above the
 // 420px step the pages used before (their `@media (max-width:420px)` rules), so at any width but the 20px of that band a page renders exactly as it did.
 // THE SAFE AREA: a gutter is `max(<our minimum token>, env(safe-area-inset-*))`, so the insets win only on a notched screen; `viewport-fit=cover` (VIEWPORT_META) is what asks the browser for them.
-// The pair written for `padding-inline` is (start, end) = (left, right), which is right for left-to-right text, the only direction the site ships; env() insets are physical, so a right-to-left
-// language swaps the pair (a rule to write with that language).
+// The pair written for `padding-inline` is (start, end) = (left, right), which is right for left-to-right text, the only direction the site ships; env() insets are physical, so on a
+// right-to-left page a rule of its own swaps the pair (rtlCss below).
 
 export const PX_PER_REM = 16; // the browser default; used only to WRITE rem values from px numbers
 export const FLUID_FROM = 420; // CSS px of viewport width
@@ -114,7 +114,7 @@ export const tokenName = path => '--kw-' + path.replace(/\./g, '-');
 
 // ── THE READING THEME ────────────────────────────────────────────────────────────────────────────────────────────
 // A page declares its JOB with data-job on <html>: a page whose main content is prose read top to bottom (the legal pages, the changelog, and any later page that does the same job) is
-// `prose` and takes the reading theme; a page of cards, buttons or figures to choose from is `default` and keeps its own. The scope is the job, never a list of files: a new page says
+// `prose` and takes the reading theme; a page of cards, buttons or figures to choose from is `default` and keeps its own on a screen. The scope is the job, never a list of files: a new page says
 // what it is. The theme is a variant of the same colour names the pages already use (--bg, --txt ...), not a second stylesheet: a solid ground (no gradient), light or dark by the
 // visitor's prefers-color-scheme (no manual toggle), the same header, footer, fonts and accent. Dark is the colours the pages already had; light is new, and darker where a colour sits on it
 // (the accent #a65a19, the link colour #8a4510). Each scheme is measured on its own against SC 1.4.3 (4.5:1 for text, 3:1 for large text and, under SC 1.4.11, for the parts of a control and
@@ -145,11 +145,21 @@ export const READING_PAIRS = [
 ];
 
 const cssVars = p => `--bg:${p.bg};--bg2:${p.bg2};--card:${p.card};--line:${p.line};--txt:${p.txt};--txt2:${p.txt2};--quiet:${p.quiet};--accent:${p.accent};--accent2:${p.accent2};${tokenName('color.switch-border')}:${p.switchBorder}`;
+// Left out on paper: what works only on a screen (the controls and the navigation) and the home page's dark band. No price, term, notice or waiting box is in them.
+export const PRINT_HIDDEN = ['.skip', '.lswitch', '.bperiod', '.pcard button:disabled', '.site-header nav > a:not(.hmark)', '.site-footer .fgroups', 'img.band[src="/band-home.svg"]'];
+// An outside link of the main text prints its address after it; an address under this one is inside the site.
+export const PRINT_ADDRESS_OWN = 'https://kolwen.com/';
+const printCss = () => `  @media print{html[data-job] :is(${PRINT_HIDDEN.join(',')}){display:none}main .ch,main .ch a{display:block}main .ch a + a{margin-top:12px}main a:is([href^="http://"],[href^="https://"]):not([href^="${PRINT_ADDRESS_OWN}"])::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}}`;
 export function readingCss() {
   const prose = 'html[data-job="prose"]';
   return [
     `  ${prose}{color-scheme:light dark;${cssVars(READING.light)}}`,
     `  @media (prefers-color-scheme:dark){${prose}{${cssVars(READING.dark)}}}`,
+    // On paper every page takes the light colours (the plain pages' own names --ink, --dim and --amber too): a browser leaves the ground out by default, and the text of a page that is always dark would stand nearly white on white.
+    `  @media print{html[data-job]{${cssVars(READING.light)};--ink:${READING.light.txt};--dim:${READING.light.quiet};--amber:${READING.light.accent}}}`,
+    // On paper the columns are blocks: some browsers cut or cover a line where a sheet ends inside a flex or grid box. The margins stand in for the gaps those boxes had.
+    '  @media print{html :is(body,main,.legal,.legal ul,.legal ol,.draft,.card,.card ul,.pcard,.pcard ul,.row,.site-footer .fwrap){display:block}main > :where(* + *),html :is(.legal,.draft,.card,.pcard,.fwrap) > :where(* + *),html li + li{margin-top:12px}}',
+    printCss(),
     `  ${prose} body{background:var(--bg)}`,
     `  ${prose} main{font-size:var(${tokenName('font.size.body')});max-width:calc(var(${tokenName('size.measure.reading')}) + 2 * var(${tokenName('space.inset-inline')}))}`,
     `  ${prose} h1{font-size:var(${tokenName('font.size.reading-title')})}`,
@@ -165,7 +175,19 @@ export const readingMeta = () => [
   `<meta name="theme-color" content="${READING.dark.bg}" media="(prefers-color-scheme: dark)">`,
 ].join('\n');
 
-// The block as a page carries it: one :root rule, one declaration per line, then the reading theme's rules (they apply only under data-job="prose").
+// The safe-area insets name the sides of the screen: in a right-to-left page the first of a gutter's two values is the right side, so the two insets change places.
+// The skip link starts at the same edge, so its rule stands here too; its other rules are in HEADER_CSS (scripts/lib/legal-render.mjs).
+const otherSide = v => v.replace(/left|right/g, s => (s === 'left' ? 'right' : 'left'));
+const RTL_GUTTERS = ['space.gutter-inline', 'space.gutter-inline-roomy'];
+const rtlCss = () => [
+  `  [dir="rtl"]{${RTL_GUTTERS.map(path => `${tokenName(path)}:${otherSide(TOKENS[path])}`).join(';')}}`,
+  `  [dir="rtl"] .skip{inset-inline-start:max(var(${tokenName('space.inset-inline')}), env(safe-area-inset-right, 0px))}`,
+];
+// The one layout feature the site asks for. `calt` is on by default; asking keeps a browser from switching it off under letter spacing, which sinks a Thai tone
+// mark into the vowel below it (WebKitGTK does; Chromium loses the feature under spacing too, and marks on tall letters then touch). A later feature for Thai text goes into this same rule, because the property replaces its whole list.
+export const THAI_FEATURE_RULE = ':lang(th){font-feature-settings:"calt" 1}';
+const THAI_FEATURE_CSS = '  ' + THAI_FEATURE_RULE;
+// The block as a page carries it: one :root rule, one declaration per line, the rules of a right-to-left page, then the reading theme's rules (they apply only under data-job="prose").
 export function tokensCss() {
-  return ['  :root{', ...Object.entries(TOKENS).map(([path, value]) => `    ${tokenName(path)}:${value};`), '  }', readingCss()].join('\n');
+  return ['  :root{', ...Object.entries(TOKENS).map(([path, value]) => `    ${tokenName(path)}:${value};`), '  }', ...rtlCss(), readingCss(), THAI_FEATURE_CSS].join('\n');
 }

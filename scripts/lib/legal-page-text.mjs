@@ -4,6 +4,7 @@
 // a line below. Nothing below states a legal conclusion: each line is a status, a fact the repository backs, or a pending line.
 // One exception, by name: the refund page's R7-CREDIT gives the refund rules for bought credit, in words drafted for that page and not yet reviewed, under the pending marker.
 // Every pending line begins with the counsel-pending marker of its language, and render() refuses a pending row that does not.
+// LANGUAGE_PAIRS names the source passages that stand in two languages: each is shown on its own language page only, and a draft pair is shown in full under its mark.
 
 export const MARK_EN = '[pending legal review]';
 export const MARK_TH = '[รอที่ปรึกษากฎหมาย]';
@@ -71,6 +72,11 @@ export const THAI_OWED = {
 // The Thai twin is read by the same inline reader as the source, so it may carry a Markdown link to an https address, bold, italic and code; all else in it is escaped.
 export const TEXT_TWINS = [
   {
+    anchor: "`privacy@kolwen.com` reaches the maintainer. Automated tools, including tools",
+    en: "privacy@kolwen.com reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person. A message that asks for something is read by a person before it is answered: no reply goes out unless the maintainer says so.",
+    th: "`privacy@kolwen.com` ส่งถึงผู้ดูแล อีเมลที่ส่งมาที่นั่นมีเครื่องมืออัตโนมัติอ่าน รวมถึงเครื่องมือของ Anthropic และผู้ดูแลเปิดดูแบบผ่าน ๆ จึงไม่ใช่ทุกข้อความที่มีคนอ่านทั้งฉบับ ข้อความที่มีคำขอจะมีคนอ่านก่อนตอบ เพราะไม่มีการตอบกลับใดส่งออกโดยที่ผู้ดูแลไม่ได้สั่ง"
+  },
+  {
     anchor: "This does not apply to a change of",
     en: "This does not apply to a change of price, which has its own rule; that rule waits for legal review.",
     th: "ข้อนี้ไม่ใช้กับการเปลี่ยนราคา ซึ่งมีกฎของตัวเอง และกฎนั้นรอที่ปรึกษากฎหมายตรวจ",
@@ -101,6 +107,16 @@ export const TEXT_TWINS = [
     th: "เว็บไซต์ใช้ Cloudflare Web Analytics ซึ่งนับการเข้าชมโดยไม่ใช้คุกกี้และไม่เก็บข้อมูลในเบราว์เซอร์ ให้เราเห็นเฉพาะสถิติรวม เช่น หน้าที่ถูกเปิด เว็บที่พามา ประเทศของผู้เข้าชม และเบราว์เซอร์ โดยไม่ระบุตัวบุคคลใด ตัวบล็อกโฆษณาอาจบล็อกตัวนับนี้ ตัวเลขจึงอาจต่ำกว่าความจริง",
   },
   {
+    anchor: "The counter is a script that Cloudflare adds",
+    en: "The counter is a script that Cloudflare adds to our pages. Your browser loads it from static.cloudflareinsights.com, an address of Cloudflare's. As of 25 December 2026, our visitor counter is set to leave out visitors whom Cloudflare estimates, from their IP address, to be in the European Economic Area, the United Kingdom or Switzerland. According to Cloudflare's documentation, the counter script is not added to their pages and the counter processes no performance data about their visit.",
+    th: "ตัวนับเป็นสคริปต์ที่ Cloudflare เพิ่มเข้ามาในหน้าเว็บของเรา เบราว์เซอร์ของคุณโหลดสคริปต์นี้จาก `static.cloudflareinsights.com` ซึ่งเป็นที่อยู่ของ Cloudflare ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ Cloudflare ประมาณจากที่อยู่ IP ว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ตามเอกสารของ Cloudflare สคริปต์ของตัวนับไม่ถูกเพิ่มในหน้าที่ผู้เข้าชมกลุ่มนี้ได้รับ และตัวนับไม่ประมวลผลข้อมูลประสิทธิภาพจากการเข้าชมของผู้เข้าชมกลุ่มนี้",
+  },
+  {
+    anchor: "From 15 January 2027 Cloudflare also uses the",
+    en: "From 15 January 2027 Cloudflare also uses the network data it derives from requests for its own purposes (see \"Who else sees your request\").",
+    th: "ตั้งแต่ 15 มกราคม 2570 Cloudflare ยังใช้ข้อมูลเครือข่าย (“Network Data”) ที่ Cloudflare สร้างขึ้นจากคำขอ เพื่อวัตถุประสงค์ของ Cloudflare เองด้วย (ดู “Who else sees your request”)",
+  },
+  {
     anchor: "Cloudflare's network is worldwide, so your request may",
     en: "Cloudflare's network is worldwide, so your request may be processed on servers outside Thailand.",
     th: "เครือข่ายของ Cloudflare กระจายอยู่ทั่วโลก คำขอของคุณจึงอาจถูกประมวลผลบนเซิร์ฟเวอร์นอกประเทศไทย",
@@ -119,6 +135,22 @@ export const TEXT_TWINS = [
     anchor: "Kolwen's own systems—the site and its Worker—collect and",
     en: "Kolwen's own systems—the site and its Worker—collect and store nothing about a visitor, except what \"Worker logs\" above describes, so there is nothing there to sell or share. Parties outside those systems do handle data: Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address, and that mail is also read with AI tools from Anthropic; and GitHub holds what you post there, which is also read with AI tools from Anthropic. What each retains cannot be measured from this repository.",
     th: "ระบบของ Kolwen เอง คือเว็บไซต์และ Worker ไม่ได้เก็บรวบรวมหรือจัดเก็บข้อมูลเกี่ยวกับผู้เข้าชม เว้นแต่ที่อธิบายไว้ในหัวข้อ “Worker logs” ข้างต้น จึงไม่มีข้อมูลในระบบนั้นให้ขายหรือแบ่งปัน **แต่มีบุคคลภายนอกระบบดังกล่าวที่จัดการข้อมูล** ได้แก่ Cloudflare จัดการคำขอทุกรายการ Microsoft 365 เก็บอีเมลที่คุณส่งถึงที่อยู่ติดต่อ และอีเมลนั้นยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย ส่วน GitHub เก็บสิ่งที่คุณโพสต์ที่นั่น ซึ่งถูกอ่านด้วยเครื่องมือ AI ของ Anthropic เช่นกัน จากคลังรหัสนี้วัดไม่ได้ว่าแต่ละรายเก็บอะไรไว้",
+  },
+];
+
+// A passage and its Thai partner, named by their first eight words: the English one is shown on the English page only, the Thai one on the Thai page only.
+// With draft: true the anchor names the head of a block quote and stands for the whole quote; the head must carry the counsel-pending marker, and the
+// quote is shown in full as a marked draft. Without draft, neither member may carry a marker. The renderer refuses each breach.
+export const LANGUAGE_PAIRS = [
+  {
+    file: 'PRIVACY.md',
+    en: "From 15 January 2027 Cloudflare's own terms treat",
+    th: 'ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare',
+  },
+  {
+    file: 'PRIVACY.md', draft: true,
+    en: '[pending legal review] You may ask Kolwen, by',
+    th: '[รอที่ปรึกษากฎหมาย] **สิทธิของคุณ**',
   },
 ];
 

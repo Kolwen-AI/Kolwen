@@ -130,3 +130,16 @@ test('the spawned run check exits 1 on each refusal and on an empty environment,
   is({ ...good, TAG_OBJECT_NAME: '' }, 1, 'missing tag object name', /the tag object for npm-v0\.0\.2 carries no readable name/);
   is({}, 1, 'nothing set', /the tag object for undefined carries no readable name/);
 });
+
+test('each refusal gives its own reason, and a refused run never prints the line that says it matches', t => {
+  assert.equal(checkRelease('npm-v0.0.2', '{}').reason, 'package.json has no readable version string');
+  assert.match(checkRun(runOf({ ref: '' })).reason, /started on <no ref>, not on the tag/);
+  assert.match(checkRun(runOf({ commit: '' })).reason, /is not the verified commit of npm-v0\.0\.2 \(<none>\)$/);
+  const dir = mkdtempSync(join(tmpdir(), 'npm-guard-quiet-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'package.json'), pkg('0.0.2'));
+  for (const args of [['run'], ['npm-v0.0.3', join(dir, 'package.json')]]) {
+    const r = cli(args);
+    assert.deepEqual([r.status, r.stdout], [1, ''], args[0]);
+  }
+});

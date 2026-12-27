@@ -1,5 +1,6 @@
 // Tests for the subprocessor page (web/subprocessors.html, generated from web-src/pages/subprocessors.html), public: linked from the footer of every page
 // and listed in the site map, with no noindex. Read-only: nothing here writes web/ or reaches the network. Run: node --test scripts/subprocessor-page.test.mjs
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { decodeAttribute } from './lib/rendered-text.mjs';
 import { htmlTokens } from './lib/html-tokens.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => readFileSync(join(ROOT, f), 'utf8');
@@ -259,8 +261,8 @@ test('a single-quoted link to the twin address, inside the twin page\'s own swit
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the Changes part carries its three dated lines in both languages', () => {
-  for (const [file, dates] of [['web/subprocessors.html', ['25 December 2026', '24 December 2026', '31 October 2026']], ['web/th/subprocessors.html', ['25 ธันวาคม 2569', '24 ธันวาคม 2569', '31 ตุลาคม 2569']]]) {
+test('the Changes part carries its four dated lines in both languages', () => {
+  for (const [file, dates] of [['web/subprocessors.html', ['27 December 2026', '25 December 2026', '24 December 2026', '31 October 2026']], ['web/th/subprocessors.html', ['27 ธันวาคม 2569', '25 ธันวาคม 2569', '24 ธันวาคม 2569', '31 ตุลาคม 2569']]]) {
     const part = read(file).split('id="changes-title"')[1];
     for (const d of dates) assert.ok(part.includes(d), `${file} has no change line dated ${d}`);
   }
@@ -325,25 +327,42 @@ test('the Anthropic row stands in both languages with its eight cells, as the ca
     assert.deepEqual(Object.keys(row), keys, tag + ' row7 has its eight cells');
     const page = plainApostrophes(read(file));
     // each cell under its own label, in order: the row's whole list as the page writes it
-    const cell = k => '<dt><p>' + escaped(columns[k]) + '</p></dt><dd><p>' + escaped(row[k]) + '</p></dd>';
+    // the retention cell alone is a `t` paragraph, so that a pin of the surface check can reach it
+    const cell = k => '<dt><p>' + escaped(columns[k]) + '</p></dt><dd><p' + (k === 'retention' ? ' class="t"' : '') + '>' + escaped(row[k]) + '</p></dd>';
     const list = '<dl class="row">' + keys.map(cell).join('') + '</dl>';
     assert.ok(page.replace(/>\s+</g, '><').includes(plainApostrophes(list)), file + ' does not carry the row, each cell under its label');
     assert.doesNotMatch(page.split('id="changes-title"')[0], /this list has no row for Anthropic|รายการนี้ยังไม่มีแถวของ Anthropic/, file);
+    assert.doesNotMatch(row.retention, /\[pending legal review\]|\[รอที่ปรึกษากฎหมาย\]/, tag + ' retention carries no pending mark');
+    assert.doesNotMatch(page, /is not stated here yet|ยังไม่ได้ระบุในที่นี้ว่า/, file);
   }
 });
 
-test('the drafts of the controller line and the rights passage are held on both built privacy pages', () => {
+const { classify } = await import(new URL('./lib/legal-render.mjs', import.meta.url));
+const DRAFT_FP = { en: '20819de9e8042b36', th: 'c9834c6f0d7f9728' };
+test('the built privacy pages: the rights draft and the Network Data paragraph each in its own language, the controller line and the GitHub passages held', () => {
   const source = read('PRIVACY.md');
-  const drafted = [
-    'show you the personal data it holds about you', 'correct data that is wrong, out of date',
-    'ขอให้แก้ไขข้อมูลให้ถูกต้อง', 'คุณไม่จำเป็นต้องส่งสิ่งใดให้ Kolwen',
-    // the passage's last paragraph: a hold that stops short of the end shows it
-    'You may also complain to a data protection authority', 'คุณมีสิทธิร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลส่วนบุคคล',
-    "Controller: [not yet named] ", "ผู้ควบคุมข้อมูลส่วนบุคคล: [ยังไม่ได้ระบุ",
-  ];
-  for (const d of drafted) {
-    assert.ok(source.includes(d), 'PRIVACY.md does not carry the draft: ' + d);
-    for (const file of ['web/privacy.html', 'web/th/privacy.html']) assert.ok(!read(file).includes(d), file + ' shows the draft: ' + d);
+  const pages = { en: read('web/privacy.html'), th: read('web/th/privacy.html') };
+  const once = (needle, lang) => {
+    assert.ok(source.includes(needle), 'PRIVACY.md does not carry: ' + needle);
+    assert.equal(pages[lang].split(needle).length - 1, 1, lang + ' page shows once: ' + needle);
+    assert.ok(!pages[lang === 'en' ? 'th' : 'en'].includes(needle), 'the other page shows: ' + needle);
+  };
+  for (const d of ['show you the personal data it holds about you', 'You may also complain to a data protection authority', 'From 15 January 2027 Cloudflare&#39;s own terms']) {
+    if (d.includes('&#39;')) assert.equal(pages.en.split(d).length - 1, 1, d); else once(d, 'en');
+  }
+  for (const d of ['ขอให้แก้ไขข้อมูลให้ถูกต้อง', 'คุณมีสิทธิร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลส่วนบุคคล', 'ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare']) once(d, 'th');
+  assert.match(pages.en, /<div class="draft" role="group" aria-label="Draft, waiting for legal review">\s*<p>\[pending legal review\] You may ask Kolwen/);
+  assert.match(pages.th, /<div class="draft" role="group" aria-label="ฉบับร่าง รอที่ปรึกษากฎหมายตรวจสอบ">\s*<p>\[รอที่ปรึกษากฎหมาย\]/);
+  // each draft shown in public is held by a fingerprint of its words: a change is made twice, on purpose
+  const drafts = classify('PRIVACY.md', source, {}).items.filter(i => i.draft);
+  const fp = lang => createHash('sha256').update(drafts.filter(i => i.only === lang).map(i => i.text).join(' ').replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16);
+  assert.deepEqual({ en: fp('en'), th: fp('th') }, DRAFT_FP, 'the words of a draft shown in public changed: the change needs its reviewer, then the new fingerprint goes here');
+  assert.ok(pages.th.includes('ผู้ดูแลเปิดดูแบบผ่าน'), 'the Contact sentence is in Thai on the Thai page');
+  assert.ok(!pages.th.includes('reaches the maintainer. Automated tools'), 'and its English is not');
+  const held = ['The data controller is', 'ผู้ควบคุมข้อมูลส่วนบุคคลคือ', 'What reaches Kolwen through GitHub', 'สิ่งที่มาถึง Kolwen ผ่าน GitHub', 'Please do not put sensitive personal data', 'กรุณาอย่าใส่ข้อมูลส่วนบุคคลที่อ่อนไหว'];
+  for (const d of held) {
+    assert.ok(source.includes(d), 'PRIVACY.md does not carry: ' + d);
+    for (const [lang, page] of Object.entries(pages)) assert.ok(!page.includes(d), lang + ' page shows a held passage: ' + d);
   }
 });
 
@@ -351,4 +370,29 @@ test('the summary bullet on Kolwen\'s own systems stands in Thai on the Thai pri
   const page = read('web/th/privacy.html');
   assert.ok(page.includes("<li class=\"t\">ระบบของ Kolwen เอง คือเว็บไซต์และ Work"), 'the bullet is in Thai');
   assert.ok(page.includes("<strong>แต่มีบุคคลภายนอกระบบดังกล่าวที่จัดการข้อมูล</strong>"), 'the bold part is bold');
+});
+
+// WCAG 2.2 SC 3.1.2: the name of an English section quoted inside a Thai sentence is marked as English.
+test('the Thai privacy page marks each quoted English section name as English', () => {
+  const page = read('web/th/privacy.html');
+  for (const name of ['Who else sees your request', 'Worker logs']) {
+    assert.ok(page.includes('“<span lang="en">' + name + '</span>”'), name + ' is not marked');
+    assert.ok(!page.includes('“' + name + '”'), name + ' stands unmarked');
+  }
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the footer link to the subprocessors page': ['en', 'th'],
+    'the no-link scan of the dark pages': ['en', 'th'],
+    'the pages that may carry noindex': ['en', 'th'],
+    'the dated lines of the changes': ['en', 'th'],
+    'why GitHub has no row': ['en', 'th'],
+    'the heading and the sentence of the transfer column': ['en', 'th'],
+    'the Network Data sentences': NETWORK_DATA_SENTENCES,
+    'the Anthropic row': ['en', 'th'],
+    'the drafts shown on the privacy page': DRAFT_FP,
+    'the passages of the privacy page in its own language': ['en', 'th'],
+  });
 });

@@ -164,7 +164,7 @@
       "og-description": "The providers that process data for Kolwen, what each one does and where."
     },
     "title": "Subprocessors",
-    "intro": "This list covers Kolwen's service, its website and its mailboxes. These are the providers that process personal data of Kolwen's customers, of visitors to the website, and of people who write to Kolwen's mailboxes, on Kolwen's behalf: what each one does, where it processes the data, the transfer terms its own agreement offers, and the data processing agreement it is under. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic. Anthropic is listed for transparency: no agreement shows that it acts on Kolwen's behalf. Paddle is listed for transparency: it acts as its own controller for purchase data. The transfer column states what each provider's own agreement offers, not the basis Kolwen relies on for a transfer. Each row takes effect on the day that row's provider first holds a customer's data, and until then the row says so. The Microsoft row is in effect now, because it holds the mail people send to Kolwen, the Cloudflare row is in effect now for the website, and the Anthropic row is in effect now for the reading of that mail. The Cloudflare, Paddle and Microsoft rows say where those providers also use data for their own purposes. GitHub is not in the list: people who open an issue or send a report there use GitHub under its own terms. Kolwen's trust page, docs/TRUST.md in its public repository, names it.",
+    "intro": "This list covers Kolwen's service, its website and its mailboxes. These are the providers that process personal data of Kolwen's customers, of visitors to the website, and of people who write to Kolwen's mailboxes, on Kolwen's behalf: what each one does, where it processes the data, the transfer terms its own agreement offers, and the data processing agreement it is under. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic. Anthropic is listed for transparency: no agreement shows that it acts on Kolwen's behalf. Anthropic handles what these tools read under its own terms and privacy policy, not on an agreement with Kolwen. Paddle is listed for transparency: it acts as its own controller for purchase data. The transfer column states what each provider's own agreement offers, not the basis Kolwen relies on for a transfer. Each row takes effect on the day that row's provider first holds a customer's data, and until then the row says so. The Microsoft row is in effect now, because it holds the mail people send to Kolwen, the Cloudflare row is in effect now for the website, and the Anthropic row is in effect now for the reading of that mail. The Cloudflare, Paddle and Microsoft rows say where those providers also use data for their own purposes. GitHub is not in the list: people who open an issue or send a report there use GitHub under its own terms. Kolwen's trust page, docs/TRUST.md in its public repository, names it.",
     "columns": {
       "provider": "Provider",
       "purpose": "Purpose",
@@ -188,7 +188,7 @@
     "row2": {
       "provider": "Supabase",
       "purpose": "Account sign-in, and the service's database.",
-      "data": "Account identity (name and e-mail address) and password hashes.",
+      "data": "Account identity (name and e-mail address) and password hashes. [pending legal review] Planned and not in use: the records of purchases, credits and chargebacks.",
       "where": "The project's region, chosen when the account is created, from the regions Supabase lists. The project's database and sign-in are hosted in that region. Supabase's agreement says covered data may be processed anywhere Supabase or its sub-processors maintain facilities, and its regional commitment gives way where the law or the requested service requires it. Account and support data are covered data under that rule. Service telemetry goes to systems segregated from customer projects; the agreement names no region for it.",
       "basis": "EU Standard Contractual Clauses (Module Two and Module Three), with the UK and Swiss addenda, where data leaves the EEA, the United Kingdom or Switzerland.",
       "retention": "A copy may be requested within 30 days after the agreement expires; after that the data is deleted, including copies held by sub-processors. The agreement states no number of days for completing the deletion.",
@@ -231,7 +231,7 @@
       "data": "The sender's name and e-mail address, and what a message and any attachment opened with these tools contain. These tools also check the connected Microsoft 365 account on their own schedule, without a request for each message, and may reach its calendar, chats and files",
       "where": "Not stated",
       "basis": "[pending legal review] None shown",
-      "retention": "How long Anthropic keeps what these tools read is not stated here yet. [pending legal review] Information already read may also stay in the tool's saved tasks and memory.",
+      "retention": "Anthropic's help article “How long do you store my data?” (dated 1 July 2026), about its consumer plans such as Claude Free, Pro and Max, states no fixed period for a chat that is not deleted, and says a user can delete conversations at any time. It says a deleted conversation is removed from the chat history at once and from Anthropic's back-end storage systems within 30 days. Those 30 days run from a deletion; they are not a period after which a conversation is deleted. As read on 25 December 2026, the article gives longer periods for some data. For example, it says that where a chat or session is flagged as violating Anthropic's Usage Policy, its inputs and outputs are kept for up to 2 years and the related trust and safety classification scores for up to 7 years, and that data associated with a feedback submission, such as a rating or a bug report, is kept for 5 years. It also says that in all cases Anthropic may keep chats and coding sessions where the law requires it, to resolve disputes, or as needed to combat violations of its Usage Policy. Anthropic's Privacy Policy (effective 10 December 2026) says that rating an answer may store the entire related conversation. Information already read may also stay in the tool's saved tasks and memory.",
       "dpa": "No data processing agreement is shown to cover this reading: the tools run on whichever Anthropic account is in use, personal plans included, and no such agreement comes with a personal plan",
       "from": "in use now, for mail sent to a kolwen.com address."
     },
@@ -247,7 +247,8 @@
     },
     "changes": {
       "title": "Changes",
-      "latest": "25 December 2026: Anthropic was added, for the AI tools that read the mail sent to Kolwen's addresses.",
+      "drafted": "27 December 2026: the Supabase row now names records that are planned and not in use, marked as waiting for legal review.",
+      "latest": "25 December 2026: Anthropic was added, for the AI tools that read the mail sent to Kolwen's addresses; its row reports what Anthropic's help article says on how long chats are kept.",
       "earlier": "25 December 2026: the list now says that it covers the service, the website and the mailboxes; the Cloudflare row names Web Analytics and is marked as in use for the website; it said that mail is also read with AI tools from Anthropic, and that it had no row for Anthropic then.",
       "added": "24 December 2026: Microsoft was added, for the mail sent to Kolwen's addresses.",
       "line": "31 October 2026: this list was created."
@@ -262,22 +263,11 @@
     "intro": "The legal pages published today:",
     "repository": "The repository github.com/Kolwen-AI/Kolwen is Kolwen's and holds this site's source. The Terms and the Privacy notice are linked above, and the security contact is security@kolwen.com.",
     "item": {
-      "terms": {
-        "name": "Terms",
-        "text": ": the licence to use Kolwen and Kolwen's own policies."
-      },
-      "privacy": {
-        "name": "Privacy",
-        "text": ": what kolwen.com does with data today, and which parts change when the assistant ships."
-      },
-      "refund": {
-        "name": "Refunds",
-        "text": ": what can be refunded, and how to ask."
-      },
-      "accessibility": {
-        "name": "Accessibility",
-        "text": ": how the site is built and checked, and how to report a problem."
-      }
+      "terms": "{#terms}Terms{/terms}: the licence to use Kolwen and Kolwen's own policies.",
+      "privacy": "{#privacy}Privacy{/privacy}: what kolwen.com does with data today, and which parts change when the assistant ships.",
+      "subprocessors": "{#subprocessors}Subprocessors{/subprocessors}: the providers that handle personal data in Kolwen's service, website and mailboxes, what each one does and where.",
+      "refund": "{#refund}Refunds{/refund}: what can be refunded, and how to ask.",
+      "accessibility": "{#accessibility}Accessibility{/accessibility}: how the site is built and checked, and how to report a problem."
     }
   },
   "accessibility": {
@@ -360,32 +350,64 @@
     "title": "Buy credit",
     "description": "Choose how much prepaid usage credit to buy.",
     "heading": "Buy credit",
-    "legend": "Amount",
-    "other": "Other",
-    "other-label": "Other amount in whole dollars",
-    "other-hint": "Type a whole-dollar amount to choose Other.",
-    "minimum": "The minimum is $20.",
+    "legend": "Credit to buy",
+    "currency": "Prices are in US dollars.",
+    "country": "Country",
+    "country-choose": "Choose a country",
+    "postal": "ZIP or postal code",
+    "no-script": "This page needs JavaScript to work out the total and open the payment.",
     "continue": "Continue",
     "error": {
-      "minimum": "The minimum is $20.",
-      "limit": "This amount is above the purchase limit. Choose a lower amount.",
       "refused": "We could not use this amount. Choose again.",
-      "format": "Enter whole dollars, for example 50.",
-      "choose": "Choose an amount to continue."
+      "choose": "Choose an amount to continue.",
+      "country": "Choose your country.",
+      "country-refused": "We do not sell credit in this country. Choose another country.",
+      "postal": "Enter your ZIP or postal code.",
+      "postal-refused": "We do not recognise this code. Check it.",
+      "checkout": "We could not open the payment. Nothing has been charged. Try again."
     },
     "status": {
-      "sending": "Sending your choice."
+      "sending": "Opening the payment."
+    },
+    "total": {
+      "choose": "Choose your country to see the total to pay.",
+      "choose-amount": "Choose an amount to see the total to pay.",
+      "enter-postal": "Enter your ZIP or postal code to see the total to pay.",
+      "working": "Working out the total.",
+      "failed": "We could not work out the total. Nothing has been charged. Try again.",
+      "changed": "The total has changed. Check it, then confirm again.",
+      "same": "The total is the same, but your quote had expired. Confirm again.",
+      "pay": "Total to pay: [amount]",
+      "tax-included": "Tax included: [amount]",
+      "credit": "Credits you get: [amount]",
+      "before-tax": "Price before tax: [amount]",
+      "tax": "Tax: [amount]",
+      "tax-later": "Tax is added and shown before you pay."
     },
     "review": {
       "heading": "Review your purchase",
-      "pay": "Amount: [amount] (before any tax)",
-      "credit": "Credit granted: [amount]",
       "expiry": "Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which.",
+      "estimate": "The payment window shows the final total before you pay.",
       "confirm": "Confirm",
       "back": "Back"
     },
     "eu": {
       "line": "If you are in the European Union, you can have a full refund within 14 days."
+    },
+    "pack": "[credits] Kolwen credits for [price]",
+    "terms": {
+      "mark": "[pending legal review] Draft, waiting for legal review",
+      "label": "Draft, waiting for legal review",
+      "s1": "Kolwen credits are prepaid units for using Kolwen's models. A credit is not money, has no cash value and is not a deposit.",
+      "s2": "You buy credits in a pack: [N] Kolwen credits for USD [price], a one-time purchase. USD [price] is the price of the pack, not a cash value of a credit. Paddle sells the pack to you as Kolwen's reseller and merchant of record.",
+      "s3": "Credits expire 12 months after the day you buy them, except where a law that applies to your purchase does not allow them to expire, or not that soon: there they do not expire. Your account shows the expiry date of each purchase, or that it has none. We email you 30 days and 7 days before credits expire. The credits closest to expiry are used first. Expired credits do not carry over.",
+      "s4": "Credits can be used only with Kolwen. You cannot transfer them to another person or account, sell them or exchange them for cash. We pay money back only as a refund through Paddle.",
+      "s5": "To go on after your credits run out, you buy another pack. Money for credits is taken only when you buy a pack, or through automatic reload that you turned on yourself after accepting its price and terms.",
+      "s6": "You can buy another pack at any time at [top-up page]. Each pack is a separate one-time purchase with its own expiry date.",
+      "s7": "Within 14 days of buying a pack you can ask for a refund of the credits from that pack that you have not used, at the price you paid for them. Credits you have used are not refunded. After 14 days unused credits are not refunded, including when you close your account yourself, except where the law requires it, or where Kolwen closes your account, ends the contract without cause or shuts the service down, or you end it because you reject a change to the Terms other than a price change. If Kolwen closes your account for breaking the rules, the set-off rule in the Terms applies. Paddle pays refunds to the original payment method. Refunded credits are removed from your balance. Promotional credits are never refunded.",
+      "estimate": "Estimate only: about USD [x] per million input tokens and USD [y] per million output tokens for [model], worked out from the price of the [pack name] pack (USD [price] for [N] credits). You are charged in credits at the rates above, not in dollars. A credit has no cash value.",
+      "held": "[pending legal review] This part is waiting for legal review and is not shown yet.",
+      "chargeback": "If this payment is charged back, we remove the unused credits of this pack, up to the part charged back. Your other credits stay. What we record about credits already used is in the Terms, \"Refunds\", under \"If a payment is charged back\"."
     }
   }
 }

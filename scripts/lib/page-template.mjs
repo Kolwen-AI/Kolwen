@@ -256,6 +256,7 @@ export function usageProblems({ templates, messages, codeKeys = new Set(), rende
 
 // The page: the template with its directive lines removed and every slot filled. blocks: { name: () => string }, raw: { name: string }.
 export function renderTemplate(src, { messages, blocks, raw, lang: pageLang = DEFAULT_LANG }) {
+  if (/^\{\{lang /m.test(src) && !src.includes(`{{lang ${pageLang}}}`)) throw new Error(`the template has no {{lang ${pageLang}}} region, so its page in "${pageLang}" would be an empty frame`);
   const lines = [];
   let region = null;
   const msg = (key, lang) => {

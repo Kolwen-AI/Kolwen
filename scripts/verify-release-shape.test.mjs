@@ -282,3 +282,16 @@ test('verify-release-shape.test.mjs spawnIn: the child is started with --max-old
   assert.equal(res.status, 0, res.stderr);
   assert.ok(JSON.parse(res.stdout).includes('--max-old-space-size=2048'), res.stdout);
 });
+
+test('verify-release-shape.mjs: each refusal is one line, and names what it got: nothing, null or a list', () => {
+  const dir = scratch();
+  fs.writeFileSync(path.join(dir, 'release-title.txt'), 'v1.0.0 - a fix\n');
+  fs.writeFileSync(path.join(dir, 'release-body.md'), 'A fix.\n');
+  const rows = [['', /no published Release JSON on stdin/], ['null', /\(got null\)/], ['[]', /\(got a list\)/], ['{"name":null}', /\(got null\)/], ['{"name":[]}', /\(got a list\)/]];
+  for (const [stdin, words] of rows) {
+    const res = run(dir, stdin);
+    assert.equal(res.status, 1, stdin);
+    assert.match(res.stderr, words, stdin);
+    assert.equal(res.stderr.trim().split('\n').length, 1, 'one line: ' + res.stderr);
+  }
+});

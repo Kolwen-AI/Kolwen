@@ -38,8 +38,8 @@ This repository is the public face of Kolwen. What ships from it:
   at `kolwen.com`, and CI verifies the served bytes against this repo there. The Worker's own
   `workers.dev` address is turned off by `workers_dev: false` in `wrangler.jsonc`; it answered 404 when read on 2026-10-04.
 - `py/`—the `kolwen` package published to PyPI, and `.github/workflows/publish-pypi.yml`,
-  which publishes it via OIDC Trusted Publishing.
-- `npm/`—the `kolwen` package published to npm, and `.github/workflows/publish-npm.yml`, which publishes it via OIDC Trusted Publishing.
+  which publishes it via OIDC Trusted Publishing (a run on a commit that holds its stop step ends red before anything is built).
+- `npm/`—the `kolwen` package published to npm, and `.github/workflows/publish-npm.yml`, which publishes it via OIDC Trusted Publishing (the same holds for it).
 - `brand/`—`make-brand.mjs` and the committed image assets it generates. Several are served
   directly (`web/favicon.svg`, `web/apple-touch-icon.png`), and a hand-edited asset is a real
   attack: CI regenerates and byte-compares them for exactly that reason.
@@ -95,7 +95,7 @@ checkable rather than asserted:
   with write scopes narrowed to the single job that needs them.
 - **No `pull_request_target`, no `workflow_run`**, and no attacker-controllable context
   interpolated into a shell command.
-- **Secret scanning and push protection are enabled on this repository.** The house secret scan (`scripts/secret-gate.mjs`) also runs in CI and, in a clone that enabled `core.hooksPath`, before each commit and push; it catches a provider-shaped token, a private-key header and a high-entropy value that holds a letter and a digit and is not hex-only, assigned to a secret-like name such as `secret`, `token`, `password` or `api_key`, and it does not catch a credential in the user-info part of a URL or connection string (scheme://user:pass@host) unless the credential is provider-shaped, or an HTTP authentication header whose value is a scheme and a token unless that token is provider-shaped (the full rules and limits are in `scripts/lib/secret-scan.mjs` and `scripts/secret-gate.mjs`: their headers, the generic rule's name list and the binary-file rule, and the wide-text rule with its 8 MiB decode bound, past which a UTF-16 or UTF-32 file is refused by name, `wide-text-too-large-to-decode`, until its fingerprint is acknowledged). `git push --no-verify` bypasses the hooks.
+- **Secret scanning and push protection are enabled on this repository.** The house secret scan (`scripts/secret-gate.mjs`) also runs in CI and, in a clone that enabled `core.hooksPath`, before each commit and push; it catches a provider-shaped token, a private-key header and a high-entropy value that holds a letter and a digit, assigned to a secret-like name such as `secret`, `token`, `password` or `api_key`, and it does not catch a credential in the user-info part of a URL or connection string (scheme://user:pass@host) unless the credential is provider-shaped, or an HTTP authentication header whose value is a scheme and a token unless that token is provider-shaped (the full rules and limits are in `scripts/lib/secret-scan.mjs` and `scripts/secret-gate.mjs`: their headers, the generic rule's name list and the binary-file rule, and the wide-text rule with its 8 MiB decode bound, past which a UTF-16 or UTF-32 file is refused by name, `wide-text-too-large-to-decode`, until its fingerprint is acknowledged). `git push --no-verify` bypasses the hooks.
 - CodeQL, OpenSSF Scorecard and Dependabot run here. The ruleset `dependabot-auto-merge-gate` on `main`
   requires the `all-green` and `analyze (javascript)` checks, and `main-guard` blocks deletion and
   force-push. Neither gives the repository's own role a bypass (`governance/access-control.md`). No

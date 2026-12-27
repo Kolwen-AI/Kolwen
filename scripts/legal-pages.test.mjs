@@ -10,9 +10,10 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reEscape } from './lib/re-escape.mjs';
 import { READING } from './lib/layout-tokens.mjs';
-import { sectionIds, sectionIdsFor, headingText } from './lib/legal-render.mjs';
+import { sectionIds, sectionIdsFor, headingText, fileOf, urlOf } from './lib/legal-render.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 import { parseHeadersFile, resolveHeaders } from './lib/headers-file.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 // CodeRabbit 4638814826: a slug collision fails the render. A positional suffix would give a later heading a new fragment, and a heading inserted above would move an existing one.
 test('CodeRabbit 4638814826: two headings that slug alike fail the render, and a heading inserted above them is refused, so no fragment moves', () => {
@@ -167,11 +168,12 @@ test('no passage is dropped: for each source, passages = shown as written + held
   const { pages } = renderPages(inputs());
   for (const [file, src] of [['web/terms.html', SOURCES.terms], ['web/privacy.html', SOURCES.privacy]]) {
     const c = classify(src, src === SOURCES.terms ? inputs().terms : inputs().privacy, { holds: holds.holds });
-    assert.equal(c.stats.passages, c.stats.text + c.stats.held);
+    assert.equal(c.stats.passages, c.stats.text + c.stats.held + c.stats.draft);
     // each language has its own file, and each file shows the same passages
     for (const f of [file, thFile(file)]) {
       const doc = mainOf(pages[f]);
-      assert.equal(count(doc, 'class="t"'), c.stats.text, f + ' shown as written');
+      const other = f === file ? 'th' : 'en';
+      assert.equal(count(doc, 'class="t"'), c.items.filter(p => p.kind === 'passage' && !p.held && !p.draft && p.only !== other).length, f + ' shown as written');
       assert.equal(count(doc, 'class="pending"'), c.stats.held + 1, f + ' pending lines (the held passages and the one Thai-versions line)');
     }
   }
@@ -180,9 +182,9 @@ test('no passage is dropped: for each source, passages = shown as written + held
 test('the counts of the three sources today', () => {
   const i = inputs();
   const s = file => classify(file, i[{ 'TERMS.md': 'terms', 'PRIVACY.md': 'privacy', 'legal/thai-7day-clause.md': 'clause' }[file]], { holds: holds.holds }).stats;
-  assert.deepEqual(s('TERMS.md'), { passages: 106, text: 24, held: 82 });
-  assert.deepEqual(s('PRIVACY.md'), { passages: 91, text: 17, held: 74 });
-  assert.deepEqual(s('legal/thai-7day-clause.md'), { passages: 4, text: 0, held: 4 });
+  assert.deepEqual(s('TERMS.md'), { passages: 116, text: 24, held: 92, draft: 0 });
+  assert.deepEqual(s('PRIVACY.md'), { passages: 107, text: 21, held: 63, draft: 23 });
+  assert.deepEqual(s('legal/thai-7day-clause.md'), { passages: 4, text: 0, held: 4, draft: 0 });
 });
 
 test('every passage shown as written is verbatim: its text on the page equals the source text with its marks removed', () => {
@@ -190,9 +192,32 @@ test('every passage shown as written is verbatim: its text on the page equals th
     const c = classify(file, inputs()[key], { holds: holds.holds });
     const html = renderSource(file, inputs()[key], 'en', { holds: holds.holds }).html;
     const shown = [...html.matchAll(/<(?:p|li) class="t"[^>]*>([\s\S]*?)<\/(?:p|li)>/g)].map(m => textOf(m[1]));
-    const want = c.items.filter(i => i.kind === 'passage' && !i.held).map(i => escText(plain(i.text)));
+    const want = c.items.filter(i => i.kind === 'passage' && !i.held && !i.draft && i.only !== 'th').map(i => escText(plain(i.text)));
     assert.deepEqual(shown, want, file);
   }
+});
+
+test('a language pair stands each on its own page, a draft pair in full under its mark, and three wrong entries are refused', () => {
+  const md = ['A net paragraph one two three four five.', '> Thai net one two three four five six.', '', '## Rights', '', '> [pending legal review] You may ask one two three four.', '>', '> - first right', '', '> [รอที่ปรึกษากฎหมาย] **สิทธิ**', '>', '> ข้อแรก'].join('\n');
+  const pairs = [{ file: 'PRIVACY.md', en: 'A net paragraph one two three four five.', th: 'Thai net one two three four five six.' },
+    { file: 'PRIVACY.md', draft: true, en: '[pending legal review] You may ask one two', th: '[รอที่ปรึกษากฎหมาย] **สิทธิ**' }];
+  assert.deepEqual(classify('PRIVACY.md', md, { pairs }).problems, []);
+  assert.deepEqual(classify('PRIVACY.md', md, { pairs }).stats, { passages: 6, text: 2, held: 0, draft: 4 });
+  const en = renderSource('PRIVACY.md', md, 'en', { pairs }).html, th = renderSource('PRIVACY.md', md, 'th', { pairs }).html;
+  assert.ok(en.includes('<div class="draft" role="group"') && en.includes('[pending legal review] You may ask') && en.includes('first right') && !en.includes('ข้อแรก') && !en.includes('Thai net'), en);
+  assert.ok(th.includes('<div class="draft" role="group"') && th.includes('[รอที่ปรึกษากฎหมาย]') && th.includes('ข้อแรก') && th.includes('Thai net') && !th.includes('first right') && !th.includes('A net paragraph'), th);
+  const refused = p => classify('PRIVACY.md', md, { pairs: [p] }).problems.join(' ');
+  assert.match(refused({ file: 'PRIVACY.md', en: 'no such passage', th: 'Thai net one two three four five six.' }), /matches no passage/);
+  assert.match(refused({ file: 'PRIVACY.md', draft: true, en: 'A net paragraph one two three four five.', th: '[รอที่ปรึกษากฎหมาย] **สิทธิ**' }), /carries no pending mark/);
+  assert.match(refused({ file: 'PRIVACY.md', en: '[pending legal review] You may ask one two', th: 'Thai net one two three four five six.' }), /no draft carries a pending mark/);
+});
+
+test('a Thai twin that matches no passage of any source is a render problem', () => {
+  TEXT_TWINS.push({ anchor: 'no passage starts with these words at all ever', en: 'x', th: 'y' });
+  try {
+    assert.match(renderPages(inputs()).problems.join('\n'), /Thai twin matches no passage of any source: no passage starts/);
+  } finally { TEXT_TWINS.pop(); }
+  assert.doesNotMatch(renderPages(inputs()).problems.join('\n'), /Thai twin matches no passage/);
 });
 
 test('a held passage never shows its own text', () => {
@@ -330,7 +355,7 @@ test('the same inputs give the same pages', () => {
 
 // ── the CLI, against a throwaway copy of the tree ──────────────────────────────────────────────
 const FILES = ['web/band-404.svg', 'scripts/lib/sitemap-content.json', 'web/band-home.svg', 'web/accessibility.html', 'web/legal.html', 'scripts/legal-pages.mjs','scripts/lib/legal-render.mjs', 'scripts/lib/amount-picker.mjs', 'scripts/lib/picker-script.mjs', 'scripts/lib/legal-section-legacy.mjs', 'scripts/lib/layout-tokens.mjs', 'scripts/lib/legal-page-text.mjs', 'scripts/lib/legal-state.mjs', 'scripts/lib/legal-holds.json', 'TERMS.md', 'PRIVACY.md', 'legal/thai-7day-clause.md', 'legal/legal-state.json', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/pricing.html', 'CHANGELOG.md', 'web/changelog.html', 'web/index.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/_headers', 'scripts/lib/headers-file.mjs', 'scripts/lib/page-sync.mjs', 'scripts/lib/csp-hashes.mjs', 'scripts/lib/page-claims.mjs',
-  'scripts/lib/i18n-catalogue.mjs', 'scripts/lib/page-template.mjs', 'scripts/lib/html-tokens.mjs', 'scripts/lib/rendered-text.mjs', 'scripts/lib/contained-read.mjs', 'scripts/lib/web-files.mjs', 'scripts/lib/html-entities.json', 'web-src/i18n/en.json', 'web-src/i18n/th.json', 'web-src/pages/home.html', 'web-src/pages/accessibility.html', 'web-src/pages/legal.html', 'web-src/pages/pricing.html', 'web-src/pages/notfound.html', 'web-src/pages/status.html', 'web-src/pages/subprocessors.html', 'scripts/lib/controller-slot.mjs', 'legal/controller.json',
+  'scripts/lib/i18n-catalogue.mjs', 'scripts/lib/page-template.mjs', 'scripts/lib/html-tokens.mjs', 'scripts/lib/rendered-text.mjs', 'scripts/lib/contained-read.mjs', 'scripts/lib/web-files.mjs', 'scripts/lib/language-words.mjs', 'scripts/lib/report-field.mjs', 'scripts/lib/html-entities.json', 'web-src/i18n/en.json', 'web-src/i18n/th.json', 'web-src/pages/home.html', 'web-src/pages/accessibility.html', 'web-src/pages/legal.html', 'web-src/pages/pricing.html', 'web-src/pages/notfound.html', 'web-src/pages/status.html', 'web-src/pages/subprocessors.html', 'scripts/lib/controller-slot.mjs', 'legal/controller.json',
   // the Thai pages: each in its own file, the same sources and the same shared blocks
   'web/th/index.html', 'web/th/pricing.html', 'web/th/404.html', 'web/th/status.html', 'web/th/subprocessors.html', 'web/th/legal.html', 'web/th/accessibility.html', 'web/th/terms.html', 'web/th/privacy.html', 'web/th/refund.html', 'web/th/changelog.html'];
 function copyTree() {
@@ -1589,4 +1614,95 @@ test('no built page other than the six legal pages carries data-page-versions', 
   const walk = dir => readdirSync(join(VERSIONS_ROOT, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(dir + '/' + e.name) : [dir + '/' + e.name]);
   const carriers = walk('web').filter(f => /\.(html|xml|txt|json|svg)$/.test(f) && readFileSync(join(VERSIONS_ROOT, f), 'utf8').includes('data-page-versions'));
   assert.deepEqual(carriers.sort(), [...legal].sort());
+});
+
+test('a language the site does not have yet gets its own file and address, never those of the English page', () => {
+  assert.equal(fileOf('web/terms.html', 'qtz'), 'web/qtz/terms.html');
+  assert.deepEqual(['/', '/terms'].map(p => urlOf(p, 'qtz')), ['/qtz/', '/qtz/terms']);
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the section ids of a page': ['en', 'th'],
+    'no passage of a legal source is dropped': ['en', 'th'],
+    'the link to the subprocessors page': ['en', 'th'],
+    'the footer links, in order': { en: LINKS, th: THAI_LINKS },
+    'the accessibility link in the footer': ['en', 'th'],
+    'every passage of the changelog': ['en', 'th'],
+    'a passage in another script on the changelog': ['en', 'th'],
+    'the line on the language of the changelog': ['en', 'th'],
+    'the template pages: header, footer, script and document language': ['en', 'th'],
+    'no Dashboard and no Sign in': ['en', 'th'],
+    'the registration slot': ['en', 'th'],
+    'the title of a page': ['en', 'th'],
+    'llms.txt under Code': ['en', 'th'],
+    'the trademark status': ['en', 'th'],
+    'the contact addresses': ['en', 'th'],
+    'the structured data of the home page': ['en', 'th'],
+    'the alert mail sentence': ['en', 'th'],
+    'the last-changed line of a legal page': { en: VERSIONS_EN, th: VERSIONS_TH },
+  });
+});
+
+// A bullet moves when another is laid beside it, so a pointer by place goes wrong without a word changing.
+test('no sentence of the Terms points to a neighbouring bullet by its place', () => {
+  const byPlace = /\b(?:next|previous|preceding|following)\s+(?:\w+\s+){0,2}(?:bullet|paragraph|clause)s?\b|\b(?:bullets?|paragraphs?|clauses?)\s+(?:\w+\s+){0,2}(?:above|below)\b|(?:ข้อ|ย่อหน้า)(?:ถัดไป|ก่อนหน้า|ข้างต้น|ด้านล่าง|ด้านบน)/g;
+  for (const p of ['the bullet immediately below', 'the bullet just above', 'the next two bullets']) assert.notEqual(p.match(byPlace), null, p);
+  assert.equal(read('TERMS.md').match(byPlace), null);
+});
+
+// The list on /legal against the footer's "Legal" group of the same page: the footer is written from one list in scripts/lib/legal-render.mjs, so no third one is kept here.
+test('the list on /legal names the legal pages the footer links, in both languages, and each is a page the site ships', () => {
+  for (const prefix of ['', '/th']) {
+    const html = readFileSync(join(ROOT, `web${prefix}/legal.html`), 'utf8');
+    const hrefs = s => [...s.matchAll(/<a href="(\/[^"]*)"/g)].map(m => m[1]);
+    const listed = hrefs(html.slice(html.indexOf('<main'), html.indexOf('</main>')));
+    const footer = [...html.matchAll(/<div class="fgroup">.*?<\/div>/g)].map(m => hrefs(m[0])).find(g => g.includes(`${prefix}/terms`)) ?? [];
+    assert.deepEqual(listed, footer, `web${prefix}/legal.html`);
+    for (const href of listed) assert.ok(existsSync(join(ROOT, `web${href}.html`)), href + ' is listed and not shipped');
+  }
+});
+
+// Runs fn on a copy of the tree, with the named files changed first: null takes one away, a function edits it, a text replaces it.
+const inCopy = (files, fn) => { const dir = copyTree(); try { for (const [f, v] of Object.entries(files)) { if (v === null) rmSync(join(dir, f), { recursive: true }); else edit(dir, f, typeof v === 'function' ? v : () => v); } return fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); } };
+const TAIL = ' (run node scripts/legal-pages.mjs --write)';
+
+test('the CLI takes one flag, and a library or a source it cannot use is one line, exit 1, and nothing else', () => {
+  const usage = 'usage: node scripts/legal-pages.mjs [--write | --check]   (--help prints this; no other flag is accepted)\n';
+  inCopy({}, dir => {
+    for (const args of [['--check', '--write'], ['--nope']]) { const r = check(dir, ...args); assert.deepEqual([r.status, r.stdout, r.stderr], [2, '', 'unknown argument: ' + args.join(' ') + '\n' + usage]); }
+    for (const flag of ['-h', '--help']) { const r = check(dir, flag); assert.deepEqual([r.status, r.stdout, r.stderr], [0, usage, '']); }
+  });
+  for (const name of ['amount-picker', 'legal-render', 'page-sync']) for (const [text, why] of [['throw new Error("planted");\n', 'import failed'], ['throw Object.assign(new Error("planted"), { code: "EPLANTED" });\n', 'EPLANTED']]) inCopy({ ['scripts/lib/' + name + '.mjs']: text }, dir => {
+    const r = check(dir); assert.deepEqual([r.status, r.stdout, r.stderr], [1, '', 'FAIL scripts/lib/' + name + '.mjs could not be loaded (' + why + '); restore it from the repository\n'], name);
+  });
+  for (const [f, v, why] of [['TERMS.md', null, /^FAIL a source could not be read: ENOENT\n$/], ['legal/controller.json', '{', /^FAIL a source could not be read: Expected property name [^\n]*\n$/]]) inCopy({ [f]: v }, dir => {
+    const r = check(dir); assert.deepEqual([r.status, r.stdout], [1, '']); assert.match(r.stderr, why);
+  });
+});
+
+test('--write says what it did to web/_headers, and writes nothing when that file or a switched-off page is in its way', () => {
+  const page = 'web/terms.html', drift = { [page]: s => s + 'x' }, kept = (dir, r, said) => { assert.equal(r.status, 1, r.stdout + r.stderr); assert.equal(r.stderr, said); assert.ok(readFileSync(join(dir, page), 'utf8').endsWith('x')); assert.doesNotMatch(r.stdout, /^wrote /m); };
+  inCopy({ ...drift, 'web/_headers': null }, dir => kept(dir, check(dir, '--write'), 'FAIL web/_headers is missing, so its style-src hashes could not be updated\nnothing was written\n'));
+  inCopy({ ...drift, 'web/_headers': s => s.replace(/; script-src [^;\n]*/, '') }, dir => kept(dir, check(dir, '--write'), 'FAIL web/_headers its Content-Security-Policy has no script-src directive\nnothing was written\n'));
+  inCopy({ 'web/_headers': s => s.replace(/(; style-src [^;\n]*?) 'sha256-[^']*'/, '$1') }, dir => { const r = check(dir, '--write'); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /^wrote web\/_headers \(style-src: 0 replaced, 0 removed, 1 added; script-src: 0 replaced, 0 removed, 0 added\)$/m); assert.equal(check(dir).status, 0); });
+  for (const files of [['web/top-up.html'], ['web/top-up.html', 'web/th/top-up.html']]) inCopy(drift, dir => {
+    for (const f of files) mkdirSync(join(dir, f)); const r = check(dir, '--write');
+    kept(dir, r, files.map(f => 'FAIL ' + f + ': ERR_FS_EISDIR\n').join('') + (files.length === 1 ? '1 removal failed' : '2 removals failed') + '; nothing was written\n');
+  });
+});
+
+test('--check names each file that is gone once for each thing it could not compare, and a page whose blocks cannot be read', () => {
+  const said = (files, fn = () => {}) => inCopy(files, dir => { fn(dir); const r = check(dir); assert.equal(r.status, 1, r.stdout + r.stderr); return r.stdout.split('\n').filter(l => l.startsWith('FAIL ')); });
+  assert.deepEqual(said({ 'web/pricing.html': null }).filter(l => l.startsWith('FAIL web/pricing.html')), ['FAIL web/pricing.html is missing' + TAIL, 'FAIL web/pricing.html is missing, so its style block could not be compared', 'FAIL web/pricing.html is missing, so its shared blocks could not be compared']);
+  assert.deepEqual(said({ 'web/_headers': null }), ['FAIL web/_headers is missing, so its style-src hashes could not be compared']);
+  inCopy({ 'web/_headers': null }, dir => { assert.ok(check(dir).stdout.endsWith('\n1 problem(s)\n')); mkdirSync(join(dir, 'web/_headers')); const r = check(dir); assert.equal(r.status, 1); assert.match(r.stderr, /^FAIL legal-pages: EISDIR: [^\n]*\n$/); });
+  const from = 'the render of its sources, line ', at = s => said({ 'web/terms.html': t => t.replace(/<title>.*/, () => s) }).filter(l => l.includes(from)).join('\n');
+  for (const n of [140, 141]) assert.ok(at('y'.repeat(n)).endsWith('but the file has \x60' + 'y'.repeat(140) + (n > 140 ? '...' : '') + '\x60' + TAIL), String(n));
+  assert.match(said({ 'web/terms.html': t => t + '<!-- more -->' }).join('\n'), /rendered \x60\x60 but the file has \x60<!-- more -->\x60/);
+  assert.match(said({ 'web/terms.html': t => t.trimEnd() }).join('\n'), /rendered \x60\x60 but the file has \x60\(no line\)\x60/);
+  const lib = 'scripts/lib/legal-render.mjs', sync = 'scripts/lib/page-sync.mjs';
+  assert.deepEqual([...new Set(said({ [lib]: s => s.replace('return { pages, contexts, problems };', 'return { pages, problems };') }).filter(l => l.startsWith('FAIL web/index.html')))], ['FAIL web/index.html has no page context (language and address), so its shared blocks could not be rendered for comparison']);
+  assert.deepEqual(said({ [sync]: s => s.replace(/(export function inspect\([^)]*\) \{)/, '$1 throw new Error("planted");') }).filter(l => l.startsWith('FAIL web/index.html')), ['FAIL web/index.html: its shared blocks could not be compared (planted)']);
 });

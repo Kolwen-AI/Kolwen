@@ -83,14 +83,20 @@
     --kw-line-height-thai:1.65;
     --kw-color-switch-border:rgba(128, 128, 128, 0.7);
   }
+  [dir="rtl"]{--kw-space-gutter-inline:max(var(--kw-space-inset-inline), env(safe-area-inset-right, 0px)) max(var(--kw-space-inset-inline), env(safe-area-inset-left, 0px));--kw-space-gutter-inline-roomy:max(var(--kw-space-inset-roomy), env(safe-area-inset-right, 0px)) max(var(--kw-space-inset-roomy), env(safe-area-inset-left, 0px))}
+  [dir="rtl"] .skip{inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-right, 0px))}
   html[data-job="prose"]{color-scheme:light dark;--bg:#fbfaf8;--bg2:#f1eee9;--card:#f5f2ed;--line:rgba(0, 0, 0, 0.12);--txt:#1a1a1a;--txt2:#464646;--quiet:#585858;--accent:#a65a19;--accent2:#8a4510;--kw-color-switch-border:#767676}
   @media (prefers-color-scheme:dark){html[data-job="prose"]{--bg:#0f0d0b;--bg2:#15130f;--card:#1a1714;--line:rgba(255, 255, 255, 0.08);--txt:#ece4d9;--txt2:#a89a8c;--quiet:#a2968a;--accent:#e8833a;--accent2:#ffbb7a;--kw-color-switch-border:#8c8c8c}}
+  @media print{html[data-job]{--bg:#fbfaf8;--bg2:#f1eee9;--card:#f5f2ed;--line:rgba(0, 0, 0, 0.12);--txt:#1a1a1a;--txt2:#464646;--quiet:#585858;--accent:#a65a19;--accent2:#8a4510;--kw-color-switch-border:#767676;--ink:#1a1a1a;--dim:#585858;--amber:#a65a19}}
+  @media print{html :is(body,main,.legal,.legal ul,.legal ol,.draft,.card,.card ul,.pcard,.pcard ul,.row,.site-footer .fwrap){display:block}main > :where(* + *),html :is(.legal,.draft,.card,.pcard,.fwrap) > :where(* + *),html li + li{margin-top:12px}}
+  @media print{html[data-job] :is(.skip,.lswitch,.bperiod,.pcard button:disabled,.site-header nav > a:not(.hmark),.site-footer .fgroups,img.band[src="/band-home.svg"]){display:none}main .ch,main .ch a{display:block}main .ch a + a{margin-top:12px}main a:is([href^="http://"],[href^="https://"]):not([href^="https://kolwen.com/"])::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}}
   html[data-job="prose"] body{background:var(--bg)}
   html[data-job="prose"] main{font-size:var(--kw-font-size-body);max-width:calc(var(--kw-size-measure-reading) + 2 * var(--kw-space-inset-inline))}
   html[data-job="prose"] h1{font-size:var(--kw-font-size-reading-title)}
   html[data-job="prose"] .legal h2{font-size:var(--kw-font-size-reading-h2)}
   html[data-job="prose"] .legal h3{font-size:var(--kw-font-size-reading-h3)}
   html[data-job="prose"][lang="th"] main,html[data-job="prose"][lang="th"] main *{line-height:var(--kw-line-height-thai)}
+  :lang(th){font-feature-settings:"calt" 1}
 /* site-tokens-css:end */
 :root{--ink:#1a1a1a;--dim:#5b5b5b;--bg:#fbfaf8;--amber:#A65A19}
 @media (prefers-color-scheme:dark){:root{--ink:#f2f0ed;--dim:#a3a3a3;--bg:#141414;--amber:#e8833a}}
@@ -113,11 +119,12 @@ a{color:var(--amber)}
   .site-header .hmark{gap:10px;font-weight:700;font-size:var(--kw-font-size-header-name);letter-spacing:.01em;margin-right:auto}
   .site-header .hglyph,.site-footer .fglyph{flex:none;display:block;fill:var(--accent,var(--amber,#e8833a))}
   main{overflow-wrap:break-word}
+  .skip,.lswitch,.fbrand,.fh,.fine,.name,.thai,.disclosure,.ch,.bperiod,.probes{overflow-wrap:anywhere}
   .lswitch{display:inline-flex;align-items:center;gap:6px}
   .lswitch a,.lswitch [aria-current="page"]{font-size:var(--kw-font-size-header-switch);color:inherit;border:1px solid var(--kw-color-switch-border);border-radius:8px;padding:var(--kw-space-switch);min-height:var(--kw-size-header-switch);display:inline-flex;align-items:center;text-decoration:none}
   .lswitch a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
   .lswitch [aria-current="page"]{border-color:currentColor;font-weight:600}
-  .site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  :where(main a):focus-visible,.site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .skip{position:absolute;z-index:100;inset-block-start:var(--kw-space-header-top);inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-left, 0px));display:inline-flex;align-items:center;min-height:var(--kw-size-header-row);padding-inline:var(--kw-space-button);color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:var(--kw-font-size-header-link);text-decoration:none;clip-path:inset(50%)}
 .skip:focus-visible{clip-path:none;outline:2px solid currentColor;outline-offset:2px}
 /* site-header-css:end */
@@ -156,7 +163,7 @@ a{color:var(--amber)}
 <main id="main" tabindex="-1">
 
   <h1>ผู้ประมวลผลช่วง</h1>
-  <p>รายการนี้ครอบคลุมบริการ เว็บไซต์ และกล่องอีเมลของ Kolwen นี่คือผู้ให้บริการที่ประมวลผลข้อมูลส่วนบุคคลในนามของ Kolwen ทั้งของลูกค้า ของผู้เข้าชมเว็บไซต์ และของผู้ที่เขียนถึงกล่องอีเมลของ Kolwen แต่ละรายทำหน้าที่อะไร ประมวลผลข้อมูลที่ใด ข้อกำหนดการโอนข้อมูลที่ข้อตกลงของรายนั้นมีให้ และข้อตกลงการประมวลผลข้อมูลที่ใช้อยู่ อีเมลที่ส่งถึงที่อยู่ของ Kolwen ยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย Anthropic ปรากฏในรายการเพื่อความโปร่งใส ยังไม่มีข้อตกลงที่แสดงว่า Anthropic ดำเนินการในนามของ Kolwen ส่วน Paddle ปรากฏในรายการเพื่อความโปร่งใส และทำหน้าที่เป็นผู้ควบคุมข้อมูลของตนเองสำหรับข้อมูลการซื้อ คอลัมน์การโอนข้อมูลระบุสิ่งที่ข้อตกลงของผู้ให้บริการแต่ละรายมีให้ ไม่ใช่ฐานที่ Kolwen อาศัยในการโอนข้อมูล แต่ละแถวมีผลในวันที่ผู้ให้บริการของแถวนั้นเริ่มถือข้อมูลของลูกค้าเป็นครั้งแรก ก่อนถึงวันนั้น แถวจะระบุว่า จากวันที่เริ่มถือข้อมูลของลูกค้า ส่วนแถวของ Microsoft มีผลอยู่แล้วในตอนนี้ เพราะเก็บอีเมลที่ผู้คนส่งถึง Kolwen แถวของ Cloudflare มีผลอยู่แล้วในตอนนี้สำหรับเว็บไซต์ และแถวของ Anthropic มีผลอยู่แล้วในตอนนี้สำหรับการอ่านอีเมลนั้น แถวของ Cloudflare, Paddle และ Microsoft ระบุว่าผู้ให้บริการเหล่านั้นใช้ข้อมูลเพื่อวัตถุประสงค์ของตนเองด้วยในกรณีใด ส่วน GitHub ไม่อยู่ในรายการนี้ ผู้ที่เปิด issue หรือส่งรายงานที่นั่นใช้ GitHub ตามข้อกำหนดของ GitHub เอง เอกสาร docs/TRUST.md ในที่เก็บสาธารณะของ Kolwen ระบุชื่อ GitHub ไว้</p>
+  <p>รายการนี้ครอบคลุมบริการ เว็บไซต์ และกล่องอีเมลของ Kolwen นี่คือผู้ให้บริการที่ประมวลผลข้อมูลส่วนบุคคลในนามของ Kolwen ทั้งของลูกค้า ของผู้เข้าชมเว็บไซต์ และของผู้ที่เขียนถึงกล่องอีเมลของ Kolwen แต่ละรายทำหน้าที่อะไร ประมวลผลข้อมูลที่ใด ข้อกำหนดการโอนข้อมูลที่ข้อตกลงของรายนั้นมีให้ และข้อตกลงการประมวลผลข้อมูลที่ใช้อยู่ อีเมลที่ส่งถึงที่อยู่ของ Kolwen ยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย Anthropic ปรากฏในรายการเพื่อความโปร่งใส ยังไม่มีข้อตกลงที่แสดงว่า Anthropic ดำเนินการในนามของ Kolwen Anthropic จัดการสิ่งที่เครื่องมือเหล่านี้อ่านตามข้อกำหนดและนโยบายความเป็นส่วนตัวของ Anthropic เอง ไม่ใช่ตามข้อตกลงกับ Kolwen ส่วน Paddle ปรากฏในรายการเพื่อความโปร่งใส และทำหน้าที่เป็นผู้ควบคุมข้อมูลของตนเองสำหรับข้อมูลการซื้อ คอลัมน์การโอนข้อมูลระบุสิ่งที่ข้อตกลงของผู้ให้บริการแต่ละรายมีให้ ไม่ใช่ฐานที่ Kolwen อาศัยในการโอนข้อมูล แต่ละแถวมีผลในวันที่ผู้ให้บริการของแถวนั้นเริ่มถือข้อมูลของลูกค้าเป็นครั้งแรก ก่อนถึงวันนั้น แถวจะระบุว่า จากวันที่เริ่มถือข้อมูลของลูกค้า ส่วนแถวของ Microsoft มีผลอยู่แล้วในตอนนี้ เพราะเก็บอีเมลที่ผู้คนส่งถึง Kolwen แถวของ Cloudflare มีผลอยู่แล้วในตอนนี้สำหรับเว็บไซต์ และแถวของ Anthropic มีผลอยู่แล้วในตอนนี้สำหรับการอ่านอีเมลนั้น แถวของ Cloudflare, Paddle และ Microsoft ระบุว่าผู้ให้บริการเหล่านั้นใช้ข้อมูลเพื่อวัตถุประสงค์ของตนเองด้วยในกรณีใด ส่วน GitHub ไม่อยู่ในรายการนี้ ผู้ที่เปิด issue หรือส่งรายงานที่นั่นใช้ GitHub ตามข้อกำหนดของ GitHub เอง เอกสาร docs/TRUST.md ในที่เก็บสาธารณะของ Kolwen ระบุชื่อ GitHub ไว้</p>
   <dl class="row">
     <dt><p>ผู้ให้บริการ</p></dt><dd><p>Cloudflare</p></dd>
     <dt><p>วัตถุประสงค์</p></dt><dd><p>ให้บริการเว็บไซต์และบริการ ได้แก่ โฮสติ้ง Workers และพื้นที่จัดเก็บของ Workers และบันทึก และนับการเข้าชม (Web Analytics)</p></dd>
@@ -170,7 +177,7 @@ a{color:var(--amber)}
   <dl class="row">
     <dt><p>ผู้ให้บริการ</p></dt><dd><p>Supabase</p></dd>
     <dt><p>วัตถุประสงค์</p></dt><dd><p>การเข้าสู่ระบบบัญชี และฐานข้อมูลของบริการ</p></dd>
-    <dt><p>ข้อมูลส่วนบุคคล</p></dt><dd><p>ตัวตนของบัญชี (ชื่อและที่อยู่อีเมล) และค่าแฮชของรหัสผ่าน</p></dd>
+    <dt><p>ข้อมูลส่วนบุคคล</p></dt><dd><p>ตัวตนของบัญชี (ชื่อและที่อยู่อีเมล) และค่าแฮชของรหัสผ่าน [รอที่ปรึกษากฎหมาย] บันทึกการซื้อ เครดิต และการเรียกเงินคืนผ่านธนาคาร อยู่ในแผน ยังไม่ได้ใช้งาน</p></dd>
     <dt><p>สถานที่ประมวลผล</p></dt><dd><p>ภูมิภาคของโปรเจกต์ ซึ่งเลือกเมื่อสร้างบัญชี จากภูมิภาคที่ Supabase ระบุไว้ ฐานข้อมูลและการเข้าสู่ระบบของโปรเจกต์โฮสต์อยู่ในภูมิภาคนั้น ข้อตกลงของ Supabase ระบุว่าข้อมูลที่อยู่ภายใต้ข้อตกลงอาจถูกประมวลผลได้ทุกที่ที่ Supabase หรือผู้ประมวลผลช่วงมีสถานที่ตั้ง และข้อผูกพันเรื่องภูมิภาคจะไม่บังคับเมื่อกฎหมายหรือบริการที่ลูกค้าขอต้องการ ข้อมูลบัญชีและข้อมูลการสนับสนุนเป็นข้อมูลที่อยู่ภายใต้กฎนี้ การวัดผลของบริการถูกส่งไปยังระบบที่แยกจากโปรเจกต์ของลูกค้า และข้อตกลงไม่ได้ระบุภูมิภาคสำหรับข้อมูลนั้น</p></dd>
     <dt><p>ข้อกำหนดการโอนข้อมูลในข้อตกลงของผู้ให้บริการ</p></dt><dd><p>ข้อสัญญามาตรฐานของ EU (Module Two และ Module Three) พร้อมภาคผนวกสำหรับสหราชอาณาจักรและสวิตเซอร์แลนด์ ในกรณีที่ข้อมูลออกนอก EEA สหราชอาณาจักร หรือสวิตเซอร์แลนด์</p></dd>
     <dt><p>ระยะเวลาการเก็บ</p></dt><dd><p>ลูกค้าขอสำเนาได้ภายใน 30 วันหลังข้อตกลงสิ้นสุด หลังจากนั้นข้อมูลจะถูกลบ รวมถึงสำเนาที่ผู้ประมวลผลช่วงเก็บไว้ ข้อตกลงไม่ได้ระบุจำนวนวันสำหรับการลบให้เสร็จ</p></dd>
@@ -213,7 +220,7 @@ a{color:var(--amber)}
     <dt><p>ข้อมูลส่วนบุคคล</p></dt><dd><p>ชื่อและที่อยู่อีเมลของผู้ส่ง และเนื้อหาของข้อความกับไฟล์แนบที่เปิดด้วยเครื่องมือเหล่านี้ เครื่องมือเหล่านี้ยังเปิดดูบัญชี Microsoft 365 ที่เชื่อมไว้ตามรอบของตัวเอง โดยไม่มีการสั่งเป็นรายข้อความ และอาจเข้าถึงปฏิทิน แชต และไฟล์ของบัญชีนั้น</p></dd>
     <dt><p>สถานที่ประมวลผล</p></dt><dd><p>ไม่ได้ระบุ</p></dd>
     <dt><p>ข้อกำหนดการโอนข้อมูลในข้อตกลงของผู้ให้บริการ</p></dt><dd><p>[รอที่ปรึกษากฎหมาย] ยังไม่ปรากฏ</p></dd>
-    <dt><p>ระยะเวลาการเก็บ</p></dt><dd><p>ยังไม่ได้ระบุในที่นี้ว่า Anthropic เก็บสิ่งที่เครื่องมือเหล่านี้อ่านไว้นานเท่าใด [รอที่ปรึกษากฎหมาย] ข้อมูลที่อ่านแล้วอาจค้างอยู่ในงานที่บันทึกและหน่วยความจำของเครื่องมือด้วย</p></dd>
+    <dt><p>ระยะเวลาการเก็บ</p></dt><dd><p class="t">บทความช่วยเหลือของ Anthropic เรื่อง “How long do you store my data?” (ลงวันที่ 1 กรกฎาคม 2569) ซึ่งว่าด้วยแผนสำหรับผู้ใช้ทั่วไป เช่น Claude Free, Pro และ Max ไม่ได้กำหนดระยะเวลาตายตัวสำหรับบทสนทนาที่ไม่ได้ลบ และระบุว่าผู้ใช้ลบบทสนทนาได้ทุกเมื่อ บทความระบุว่าบทสนทนาที่ถูกลบจะหายจากประวัติการสนทนาทันที และถูกลบจากระบบจัดเก็บฝั่งเซิร์ฟเวอร์ของ Anthropic ภายใน 30 วัน ระยะ 30 วันนี้นับจากการลบ ไม่ใช่ระยะเวลาที่ครบแล้วบทสนทนาจะถูกลบ เมื่ออ่านในวันที่ 25 ธันวาคม 2569 บทความกำหนดระยะเวลาที่นานกว่าไว้สำหรับข้อมูลบางอย่าง ตัวอย่างเช่น บทความระบุว่าเมื่อบทสนทนาหรือเซสชันถูกติดธงว่าละเมิดนโยบายการใช้งานของ Anthropic ข้อมูลนำเข้าและผลลัพธ์ของบทสนทนาหรือเซสชันนั้นจะถูกเก็บไว้ไม่เกิน 2 ปี และคะแนนการจำแนกด้านความเชื่อถือและความปลอดภัยที่เกี่ยวข้องไม่เกิน 7 ปี ส่วนข้อมูลที่เกี่ยวกับการส่งความคิดเห็นกลับ เช่น การให้คะแนนหรือการรายงานข้อบกพร่อง จะถูกเก็บไว้ 5 ปี บทความยังระบุว่าในทุกกรณี Anthropic อาจเก็บบทสนทนาและเซสชันการเขียนโค้ดไว้เมื่อกฎหมายกำหนด เพื่อระงับข้อพิพาท หรือเท่าที่จำเป็นเพื่อรับมือกับการละเมิดนโยบายการใช้งานของตน นโยบายความเป็นส่วนตัวของ Anthropic (มีผลวันที่ 10 ธันวาคม 2569) ระบุว่าการให้คะแนนคำตอบอาจทำให้บทสนทนาที่เกี่ยวข้องถูกเก็บไว้ทั้งหมด ข้อมูลที่อ่านแล้วอาจค้างอยู่ในงานที่บันทึกและหน่วยความจำของเครื่องมือด้วย</p></dd>
     <dt><p>ข้อตกลงการประมวลผลข้อมูล</p></dt><dd><p>ยังไม่มีข้อตกลงการประมวลผลข้อมูลที่แสดงได้ว่าครอบคลุมการอ่านนี้: เครื่องมือทำงานบนบัญชี Anthropic ที่ใช้อยู่ในขณะนั้น รวมถึงแผนส่วนบุคคล ซึ่งไม่มีข้อตกลงดังกล่าว</p></dd>
     <dt><p>มีผลตั้งแต่</p></dt><dd><p>ใช้งานอยู่แล้วตอนนี้ สำหรับอีเมลที่ส่งถึงที่อยู่ kolwen.com</p></dd>
   </dl>
@@ -228,7 +235,8 @@ a{color:var(--amber)}
     <dt><p>มีผลตั้งแต่</p></dt><dd><p>จากวันที่เริ่มถือข้อมูลของลูกค้า</p></dd>
   </dl>
   <h2 id="changes-title"><span id="s-1"></span>การเปลี่ยนแปลง</h2>
-  <p>25 ธันวาคม 2569 เพิ่ม Anthropic สำหรับเครื่องมือ AI ที่อ่านอีเมลที่ส่งถึงที่อยู่ของ Kolwen</p>
+  <p>27 ธันวาคม 2569 แถวของ Supabase ระบุแล้วถึงบันทึกที่อยู่ในแผน ยังไม่ได้ใช้งาน โดยระบุว่ารอที่ปรึกษากฎหมาย</p>
+  <p>25 ธันวาคม 2569 เพิ่ม Anthropic สำหรับเครื่องมือ AI ที่อ่านอีเมลที่ส่งถึงที่อยู่ของ Kolwen โดยแถวนี้รายงานสิ่งที่บทความช่วยเหลือของ Anthropic ระบุเรื่องระยะเวลาเก็บบทสนทนา</p>
   <p>25 ธันวาคม 2569 รายการระบุแล้วว่าครอบคลุมบริการ เว็บไซต์ และกล่องอีเมล แถวของ Cloudflare ระบุชื่อ Web Analytics และระบุว่าใช้งานอยู่สำหรับเว็บไซต์ และระบุว่าอีเมลยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic โดยขณะนั้นรายการยังไม่มีแถวของ Anthropic</p>
   <p>24 ธันวาคม 2569 เพิ่ม Microsoft สำหรับอีเมลที่ส่งถึงที่อยู่ของ Kolwen</p>
   <p>31 ตุลาคม 2569 สร้างรายการนี้ขึ้น</p>
@@ -264,18 +272,18 @@ a{color:var(--amber)}
     var h = document.getElementById(hashSection() || ''), at = h && h.getBoundingClientRect().top;
     return h && at > 0 && at < window.innerHeight && at + window.scrollY > document.documentElement.scrollHeight - window.innerHeight + 1 && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 40 ? h.id : found;
   }
-  // Focusing the language link (Tab) scrolls the page to the top, where no section is above, so the last section read while nothing had the link's focus is kept. A
-  // keyboard activation (detail 0) uses it when the live read is empty; a mouse click reads the live section only, as before.
+  // Moving the focus (Tab) to the language link, or to a link before it, scrolls the page to the top, where no section is above, so the last section read while no link or control had the focus is kept. A
+  // keyboard activation (detail 0, or in Firefox detail 1 with an empty pointerType) uses it when the live read is empty; a mouse click reads the live section only, as before.
   // The section the page opened at, when its fragment names one, is known before any scroll event, so it starts the remembered value.
   function hashSection() { var h = location.hash.slice(1), el = h && document.getElementById(h); el = el && el.closest('main h2[id]'); return el ? el.id : null; }
   var links = document.querySelectorAll('a.lang-link'), kept = hashSection();
-  function languageFocused() { var a = document.activeElement; return !!a && a.classList.contains('lang-link'); }
-  window.addEventListener('scroll', function () { var s = sectionAbove(); if (s || !languageFocused()) kept = s; }, { passive: true });
+  function controlFocused() { var a = document.activeElement; return !!a && a.matches('a,button,input,.plans-wrap'); }
+  window.addEventListener('scroll', function () { var s = sectionAbove(); if (s || !controlFocused()) kept = s; }, { passive: true });
   // Every activation writes the href, so an address a keyboard switch left behind is never reused: no fragment when no section applies. A page the browser restores from
   // its back-forward cache (persisted) keeps the last href and the remembered section of the earlier visit, so both are reset to the page's own address.
   for (var i = 0; i < links.length; i++) {
     links[i].addEventListener('click', function (e) {
-      var id = sectionAbove() || (e.detail === 0 ? kept : null);
+      var id = sectionAbove() || (e.detail === 0 || e.pointerType === '' ? kept : null);
       this.href = this.href.split('#')[0] + (id ? '#' + id : '');
     });
   }
@@ -325,15 +333,23 @@ a{color:var(--amber)}
     return { ok: lang.querySelector('[data-mark="ok"]').textContent, fail: lang.querySelector('[data-mark="fail"]').textContent };
   }
 
+  // A path and a measure read from left to right in every language; the direction stands inside the cell, so the cell keeps the side of the page.
+  function ltr(cell, text) {
+    var b = document.createElement('bdi');
+    b.dir = 'ltr';
+    b.textContent = text;
+    cell.appendChild(b);
+  }
+
   function probeRow(p, labels) {
     var li = document.createElement('li');
     var path = document.createElement('span');
     path.className = 'path';
-    path.textContent = p.path;
+    ltr(path, p.path);
     var code = document.createElement('span');
     code.textContent = p.status ? String(p.status) : '-';
     var ms = document.createElement('span');
-    ms.textContent = p.ms + ' ms';
+    ltr(ms, p.ms + ' ms');
     var mark = document.createElement('span');
     mark.textContent = p.ok ? labels.ok : labels.fail;
     li.appendChild(path);
