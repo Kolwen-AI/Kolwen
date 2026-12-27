@@ -6,7 +6,7 @@ name: front-door-links
 # scripts/front-door-links.mjs, fails loud on a 404, a page that no longer answers, a redirect that drops the page a deep link names, and a
 # "publishing soon" note beside a page that is live. It asks only the hosts scripts/lib/link-hosts.mjs lists as read; a link into any other is a NOTE line,
 # not checked, and never fails the run. An image whose host times out, answers a server error, answers 408 (its own request timeout) or rate limits is a WARN line and a
-# ::warning annotation that does not fail the run; before any warning it prints one ::notice titled front-door-links-count with both counts,
+# ::warning annotation that does not fail the run; before any warning it prints one ::notice titled front-door-links-count with its counts,
 # which the org's weekly watcher reads. It is copied from the canon (TheColliery/.github, templates/published-code) by blob, with two named divergences:
 # (1) GOVERNANCE.md and ACCESSIBILITY.md are left out of the list and the paths: filters, because this repository has neither; (2) the job's
 # timeout-minutes is larger than the canon's, sized in the job's own comment.
@@ -58,9 +58,9 @@ jobs:
     runs-on: ubuntu-latest
     # testing.md: a finite clock, sized to the checker's worst case, not a typical run. Per distinct link the engine asks at most twice (the one retry on a
     # transient answer, after a 2 s pause), and each ask walks at most MAX_HOPS+1 = 6 requests at 10 s each (60 s), so 122 s for a link on an open or own host.
-    # A github.com link is never fetched as a page: each ask sends one REST API request at 10 s, so 20 s. The worst link is 122 s, the bound used here.
+    # A github.com link is never fetched as a page: an ask sends REST API requests at 10 s each, one, or up to four for a file behind a branch name with a slash, so 82 s. The worst link is 122 s, the bound used here.
     # The count is the engine's own distinct URLs over the five front doors, re-derived with: node --input-type=module -e "import { readFileSync } from 'node:fs'; import { extractLinks } from './scripts/lib/front-door-links.mjs'; const f = ['README.md','SECURITY.md','CONTRIBUTING.md','PRIVACY.md','CODE_OF_CONDUCT.md']; console.log(new Set(f.flatMap(x => extractLinks(readFileSync(x,'utf8')).map(l => l.url))).size)"
-    # It printed 12 on 2026-12-25: 12 x 122 s = 1464 s, about 24 min. 30 minutes holds that with checkout, setup and headroom for a count that grows.
+    # It printed 13 on 2026-12-27: 13 x 122 s = 1586 s, about 26 min, and one host's robots file adds 10 s. 30 minutes holds that with checkout and setup.
     # Named divergence from the canon's 15 minutes, which sized the canon's own front-door list, not this repository's. Re-size here when the count moves.
     timeout-minutes: 30
     steps:
@@ -69,9 +69,21 @@ jobs:
           # This job pushes nothing, so the workflow token has no business staying in .git/config for the
           # rest of the job, readable by every later step (SKILL-REPO-PATTERN.md, Layer 5).
           persist-credentials: false
+          fetch-depth: 2 # on a pull request the checked-out commit is its merge into the base, and the base stands one commit behind it
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: A pull request is checked with the list of its base
+        # A pull request that adds a host to the list does not open that host for itself: its new link is a NOTE line until the list is merged. A base with no list yet leaves the pull request's own.
+        if: github.event_name == 'pull_request'
+        run: |
+          git rev-parse -q --verify 'HEAD^2' > /dev/null || { echo "::error::this commit is no merge of a pull request, so the list of its base cannot be read"; exit 1; }
+          if git cat-file -e HEAD^1:scripts/lib/link-hosts.mjs 2> /dev/null; then
+            git show HEAD^1:scripts/lib/link-hosts.mjs > "$RUNNER_TEMP/link-hosts.mjs"
+            mv "$RUNNER_TEMP/link-hosts.mjs" scripts/lib/link-hosts.mjs
+          else
+            echo "::notice title=front-door-links::the base branch holds no list of hosts, so this pull request is checked with its own"
+          fi
       # The front doors that exist here, the same list the paths: filters above name. An empty list is a failure, never a green run that read nothing.
       - name: Front-door links answer at the page they name
         # The workflow's own token, read-only, for ONE use: a github.com link is answered by GitHub's REST API and never by its page, and the API allows a caller with no token only a few

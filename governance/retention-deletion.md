@@ -21,4 +21,4 @@ repository. Measured, with the commands, in `PRIVACY.md`.
   statute supplies the number, and PDPA requires that a period be stated, recorded and actually
   enforced. No conversation content is retained today, because no conversational service exists. Data that concerns a security incident or a legal claim may be kept longer, as `PRIVACY.md`, "Evidence and claims", says [pending legal review].
 - A deletion mechanism that runs, rather than a policy that says one exists.
-- A deletion-request channel with an answer time, which `PRIVACY.md` currently marks as open.
+- An answer time for a deletion request: **[N days]**, set by counsel. The channel exists (`privacy@kolwen.com`, `PRIVACY.md`, "Your rights", pending legal review), and the steps are in [`person-requests.md`](person-requests.md).

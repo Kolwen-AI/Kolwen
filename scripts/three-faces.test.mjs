@@ -1,6 +1,6 @@
 // One promise has three faces: what a customer reads (a document), what is shown while the system runs (a page, an answer, a mail) and what runs (the code, a setting).
 // Each test takes the figure from what runs, or where nothing runs from the Terms or the price shown, and asks for it in the other faces.
-// Where the site has a Thai text for a promise held here, that text is read too. The plan multiples stand in the catalogue only: moved all together, nothing here sees it.
+// Where the site has a Thai text for a promise held here, that text is read too. The plan multiples stand in the catalogue only: moved all together, nothing here sees it; the plan prices moved all together in every place pass as well.
 // Read-only: no file is written, nothing reaches the network, no mail is sent. Run: node --test scripts/three-faces.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,17 +12,20 @@ import { pickerScriptHtml } from './lib/picker-script.mjs';
 import { BANNER, PAGES, REFUND_ROWS, TEXT_TWINS } from './lib/legal-page-text.mjs';
 import { VETO_DAYS, validateState } from './lib/legal-state.mjs';
 import worker, { PATHS, composeAlert, monitor } from '../worker/index.mjs';
+import { addressesIn } from './address-check.mjs';
+import { reEscape } from './lib/re-escape.mjs';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const flatText = f => read(f).replace(/\n/g, ' ');
 const LANGS = ['en', 'th'];
 const TEXT = Object.fromEntries(LANGS.map(l => [l, flatten(JSON.parse(read(`web-src/i18n/${l}.json`)))]));
 
-// A passage that is gone fails here, so no test below passes on nothing.
-const says = (where, text, sentence) => assert.ok(typeof text === 'string' && text.includes(sentence), `${where} no longer says: ${sentence}`);
+// A passage that is gone fails here, so no test below passes on nothing. A catalogue passage is named by its file and key, so the message says what to mend.
+const named = where => where.replace(/^(en|th) (?=\S)/, 'web-src/i18n/$1.json ');
+const says = (where, text, sentence) => assert.ok(typeof text === 'string' && text.includes(sentence), `${named(where)} no longer says: ${sentence}`);
 const found = (where, text, pattern) => {
   const m = typeof text === 'string' && pattern.exec(text);
-  assert.ok(m, `${where} has no passage matching ${pattern}`);
+  assert.ok(m, `${named(where)} has no passage matching ${pattern}`);
   return m;
 };
 const lineOf = (file, start) => {
@@ -38,38 +41,43 @@ const page = start => {
 const listed = a => a.slice(0, -1).join(', ') + ' and ' + a.at(-1);
 // A shown dollar amount, whole, as an integer count of cents.
 const DOLLARS = /\$(\d[\d,]*(?:\.\d+)?)/g;
-const cents = figure => { const [d, c = ''] = figure.replace(/,/g, '').split('.'); return Number(d) * 100 + Number(c.padEnd(2, '0')); };
-// The Thai of each sentence the design document quotes, as it was last read beside its English. A change here is read again, then its mark is renewed.
-const THAI_QUOTED = {
-  'topup.country': 'c056f50a75',
-  'topup.currency': 'a31088e914',
-  'topup.error.checkout': 'c0326156d9',
-  'topup.error.country': '6e629236e6',
-  'topup.error.country-refused': '5b458a90fe',
-  'topup.error.postal': 'a15cb1e0e5',
-  'topup.error.postal-refused': '84b85ce6d8',
-  'topup.error.refused': '27be227934',
-  'topup.eu.line': '97c5657b3f',
-  'topup.no-script': '27acad07cf',
-  'topup.pack': 'aaca577e0b',
-  'topup.postal': 'abe65bd6f9',
-  'topup.review.confirm': '8a8eaab548',
-  'topup.review.estimate': '5544df6bf4',
-  'topup.review.expiry': 'ae1bd97a58',
-  'topup.status.sending': '4aadb2ddb4',
-  'topup.total.before-tax': '676a0fa688',
-  'topup.total.changed': '0391069c52',
-  'topup.total.choose': 'dd38c98e3d',
-  'topup.total.choose-amount': '9d6e63cbd6',
-  'topup.total.credit': '558d84f230',
-  'topup.total.enter-postal': '8268e613f9',
-  'topup.total.failed': '20975b9d0d',
-  'topup.total.pay': 'b50d5b3dfa',
-  'topup.total.same': '878eb01c4c',
-  'topup.total.tax': 'd9b32b8b95',
-  'topup.total.tax-included': '28a24fb20d',
-  'topup.total.tax-later': '44fe6b6628',
-  'topup.total.working': 'd5d26afbe3',
+const cents = (figure, where) => {
+  const [d, c = ''] = figure.replace(/,/g, '').split('.');
+  assert.ok(c.length <= 2, `${where}: $${figure} has more than two decimals`);
+  return Number(d) * 100 + Number(c.padEnd(2, '0'));
+};
+// Each sentence the design document quotes, one mark over its English and Thai as last read together. A change in either is read again, then its mark is renewed.
+const QUOTED_MARKS = {
+  'topup.country': 'cff310be45',
+  'topup.country-note': 'b50c95ddad',
+  'topup.currency': '0070caecec',
+  'topup.error.checkout': '857a578aae',
+  'topup.error.country': 'a2aba6fc62',
+  'topup.error.country-refused': '73966c0654',
+  'topup.error.postal': 'b4b3d8e9fb',
+  'topup.error.postal-refused': 'bc76f9b532',
+  'topup.error.refused': 'd1e3e942a0',
+  'topup.eu.line': 'a99594dd99',
+  'topup.no-script': 'e8dcc5b6e1',
+  'topup.pack': 'b20a895292',
+  'topup.postal': '882efb3f2b',
+  'topup.review.confirm': '909e5e7170',
+  'topup.review.estimate': '3c52d46065',
+  'topup.review.expiry': 'd2cbca395d',
+  'topup.status.sending': '18839841a4',
+  'topup.total.before-tax': '2a75252da9',
+  'topup.total.changed': '0939148f1a',
+  'topup.total.choose': 'ab7d10b1b7',
+  'topup.total.choose-amount': '1f70ef5dc5',
+  'topup.total.credit': '2ce0acdc4b',
+  'topup.total.enter-postal': 'dea7998cda',
+  'topup.total.failed': 'b6c7cbc9b8',
+  'topup.total.pay': 'cbdf554e5d',
+  'topup.total.same': '53a890f77e',
+  'topup.total.tax': '8f4e57ed65',
+  'topup.total.tax-included': '5e13098b99',
+  'topup.total.tax-later': '870f6434f7',
+  'topup.total.working': 'b8926832a9',
 };
 
 test('the credit page: packs, rate and currency in the design document, on the page and in what the page sends', () => {
@@ -79,6 +87,7 @@ test('the credit page: packs, rate and currency in the design document, on the p
   says('docs/AMOUNT-PICKER.md', doc, `Each pack gives ${creditsText(CREDITS_PER_DOLLAR)} Kolwen credits for a dollar (${credits[0]} to ${credits.at(-1)})`);
   says('docs/AMOUNT-PICKER.md', doc, 'The picker shows and charges USD only.');
   says('docs/AMOUNT-PICKER.md', doc, 'Currency is USD only.');
+  says('docs/AMOUNT-PICKER.md', doc, `Each reads "${credits[0]} Kolwen credits for $${dollars[0]}"`);
   const label = { en: (c, d) => `${c} Kolwen credits for $${d}`, th: (c, d) => `${c} เครดิต Kolwen ราคา $${d}` };
   for (const lang of LANGS) {
     const shown = renderPicker({ copy: TEXT[lang] });
@@ -99,12 +108,14 @@ test('the credit page: every sentence the design document quotes for the page is
     ...part('3\\.6 ', '3\\.7 ').split('\n').filter(l => l.startsWith('| ')).flatMap(l => [...l.matchAll(/"([^"]+)"/g)].map(m => m[1])),
   ];
   assert.ok(quoted.length > 30, `the quoted sentences are read (${quoted.length})`);
-  const shape = s => s.replace(/\[(?:amount|credits|price)\]|\$?\b\d[\d,]*(?:\.\d+)?/g, '#');
+  // Only prices and counts of credits are examples; a period (14 days, 12 months) stays as written.
+  const shape = s => s.replace(/\[(?:amount|credits|price)\]|\$\d[\d,]*(?:\.\d+)?|\b\d{1,3}(?:,\d{3})+\b/g, '#');
   const shown = new Set(Object.entries(TEXT.en).filter(([k]) => k.startsWith('topup.')).map(([, v]) => shape(v)));
   assert.deepEqual(quoted.filter(q => !shown.has(shape(q))), [], 'quoted in the design document and not on the page');
   const keys = Object.keys(TEXT.en).filter(k => k.startsWith('topup.') && quoted.some(q => shape(q) === shape(TEXT.en[k])));
-  const mark = k => createHash('sha256').update(TEXT.th[k] ?? '').digest('hex').slice(0, 10);
-  assert.deepEqual(keys.filter(k => THAI_QUOTED[k] !== mark(k)), [], 'the Thai of a quoted sentence changed, or has no mark yet');
+  const mark = k => createHash('sha256').update(`${TEXT.en[k]}\n${TEXT.th[k] ?? ''}`).digest('hex').slice(0, 10);
+  const moved = keys.filter(k => QUOTED_MARKS[k] !== mark(k)).map(k => `'${k}': '${mark(k)}',`);
+  assert.deepEqual(moved, [], 'web-src/i18n/en.json or th.json: a quoted sentence changed, or has no mark yet. Read the Thai beside its English, then set these lines in QUOTED_MARKS of scripts/three-faces.test.mjs');
 });
 
 test('the credit page: tax, places, the second press and the two switches are as the design document says', () => {
@@ -119,7 +130,7 @@ test('the credit page: tax, places, the second press and the two switches are as
   const name = c => new Intl.DisplayNames(['en'], { type: 'region' }).of(c);
   const postal = found('docs/AMOUNT-PICKER.md', doc, /uses one: ([^.]+)\. It changes the tax/)[1].split(/, | and /).map(s => s.replace(/^the /, ''));
   assert.deepEqual(postal.sort(), COUNTRIES_POSTAL.map(name).sort(), 'the countries that use a postal code');
-  says('docs/AMOUNT-PICKER.md', doc, 'without Japan, where nothing is offered');
+  says('docs/AMOUNT-PICKER.md', doc, 'without Japan, where credit is not sold');
   assert.ok(!COUNTRIES_SOLD.includes('JP'), 'Japan is not offered');
   says('the page script', script, `"sold":${JSON.stringify(COUNTRIES_SOLD)}`);
   says('the page script', script, `"postal":${JSON.stringify(COUNTRIES_POSTAL)}`);
@@ -135,7 +146,19 @@ test('the credit page: tax, places, the second press and the two switches are as
   assert.match(script, /confirm\.addEventListener\("click", function \(\) \{\n\s*if \(sending\) return;/, 'a second press ends at once');
   assert.match(script, /back\.addEventListener\("click", function \(\) \{\n\s*if \(sending\) return;/, 'Back waits too');
 
-  says('docs/AMOUNT-PICKER.md', doc, '| In the United States | "Price before tax: $20.00", "Tax is added and shown before you pay."');
+  const smallest = (PACKS[0].minor / 100).toFixed(2);
+  says('docs/AMOUNT-PICKER.md', doc, `| In the United States | "Price before tax: $${smallest}", "Tax is added and shown before you pay." | "Price before tax: $${smallest}",`);
+  // The example figures: a total is a pack's price plus its tax.
+  const examples = doc.split('\n').filter(l => l.includes('"Total to pay: $'));
+  assert.equal(examples.length, 3, 'docs/AMOUNT-PICKER.md has its three lines of example totals');
+  const amounts = (l, label) => [...l.matchAll(new RegExp(`"${label}: \\$([^"]*)"`, 'g'))].map(m => cents(m[1], 'docs/AMOUNT-PICKER.md'));
+  for (const l of examples) {
+    const taxes = amounts(l, 'Tax(?: included)?'), totals = amounts(l, 'Total to pay');
+    assert.ok(totals.length > 0 && taxes.length === totals.length, `docs/AMOUNT-PICKER.md: each total has its tax in: ${l}`);
+    totals.forEach((total, i) => assert.ok(PACKS.some(p => p.minor === total - taxes[i]), `docs/AMOUNT-PICKER.md: total less tax is no pack price in: ${l}`));
+    for (const before of amounts(l, 'Price before tax')) assert.ok(totals.every((total, i) => total - taxes[i] === before), `docs/AMOUNT-PICKER.md: a price before tax is not the total less tax of every example in: ${l}`);
+  }
+  says('docs/AMOUNT-PICKER.md', examples.find(l => l.startsWith('| Outside')), `"Credits you get: ${creditsText(PACKS[0].credits)}"`);
   assert.match(script, /if \(q\.country !== "US"\) return \[pay, /, 'every other country sees the total on the first screen');
 
   says('docs/AMOUNT-PICKER.md', doc, 'Both switches are off by default.');
@@ -185,6 +208,11 @@ test('the page checks: how often and how many are the clock and the list of the 
   says('the privacy page', served.en, sentence);
   says('the Thai privacy page', served.th, `ทุก ${minutes} นาที Worker ขอที่อยู่ของเรา${th}รายการ คือ${thaiEach}หน้าภาษาอังกฤษและ${thaiEach}หน้าชุดเดียวกันในภาษาไทย`);
   says('governance/logging.md', flatText('governance/logging.md'), `${en} addresses every ${minutes} minutes`);
+  // Every copy of the clock in the two records, not only the first.
+  for (const file of ['governance/continuity.md', 'governance/incident-response.md']) {
+    const given = [...flatText(file).matchAll(/every (\d+) minutes/g)].map(m => m[1]);
+    assert.ok(given.length > 0 && given.every(n => n === minutes), `${file} no longer says "every ${minutes} minutes" in each place (read: ${given})`);
+  }
 });
 
 test('the status record, the alert mail and the closed subscriber store are what the notice says', async t => {
@@ -272,14 +300,15 @@ test('the periods of the credit are one in the Terms, on the refund and pricing 
       places: ['terms:0', 'pricing.buy.credits', 'topup.terms.s3'],
     },
   };
+  const where = (place, lang) => place.startsWith('terms:') ? `TERMS.md ${terms[lang][+place.slice(6)]}` : place.startsWith('refund') ? `scripts/lib/legal-page-text.mjs REFUND_ROWS (${lang})` : `web-src/i18n/${lang}.json ${place}`;
   for (const [period, p] of Object.entries(periods)) {
     const given = new Map();
     for (const lang of LANGS) {
       for (const place of p.places) {
         const text = place.startsWith('terms:') ? lineOf('TERMS.md', terms[lang][+place.slice(6)]) : place === 'refund' ? refundRow[lang] : place === 'refund-note' ? refundNote[lang] : TEXT[lang][place];
         const figures = [...(text ?? '').matchAll(p[lang])].map(m => m.slice(1).filter(Boolean).join('/'));
-        assert.ok(figures.length > 0, `${place} (${lang}) no longer gives the ${period}`);
-        for (const f of figures) given.set(f, [...(given.get(f) ?? []), `${place} (${lang})`]);
+        assert.ok(figures.length > 0, `${where(place, lang)} no longer gives the ${period}`);
+        for (const f of figures) given.set(f, [...(given.get(f) ?? []), where(place, lang)]);
       }
     }
     assert.equal(given.size, 1, `one figure for the ${period}: ${JSON.stringify([...given])}`);
@@ -293,29 +322,32 @@ test('the plans: the multiples are one everywhere they stand, and a year costs t
   says('th pricing.plans.billing', TEXT.th['pricing.plans.billing'], 'จ่ายสิบเดือน ได้ใช้สิบสองเดือน');
   says('en pricing.yearly.explain', TEXT.en['pricing.yearly.explain'], 'Yearly costs ten times the monthly price, so two months are not charged.');
   says('th pricing.yearly.explain', TEXT.th['pricing.yearly.explain'], 'รายปีมีราคาสิบเท่าของราคารายเดือน จึงไม่คิดเงินสองเดือน');
+  // The sentence on the year, built from the monthly price; only Lite repeats the price before "twelve months".
+  const yearly = {
+    en: (plan, y, m, two, twelve) => `${plan}: ${y} a year, where two months at ${m} is ${two} and twelve months(?: at ${m})? is ${twelve}\\.(?!\\d)`,
+    th: (plan, y, m, two, twelve) => `${plan}: ${y} ต่อปี สองเดือนที่ ${m} เท่ากับ ${two} และสิบสองเดือน(?:ที่ ${m} )?เท่ากับ ${twelve}(?![\\d,.])`,
+  };
+  const shown = c => reEscape('$' + (c / 100).toLocaleString('en-US'));
+  const prices = {};
   for (const lang of LANGS) {
-    const T = TEXT[lang];
+    const T = TEXT[lang], at = k => `web-src/i18n/${lang}.json ${k}`;
     const dollars = (k) => {
-      const figures = [...found(`${lang} ${k}`, T[k], /.*/)[0].matchAll(DOLLARS)];
-      assert.equal(figures.length, 1, `${lang} ${k}: one amount`);
-      return cents(figures[0][1]);
+      const figures = [...found(at(k), T[k], /.*/)[0].matchAll(DOLLARS)];
+      assert.equal(figures.length, 1, `${at(k)}: one amount`);
+      return cents(figures[0][1], at(k));
     };
-    const explain = T['pricing.yearly.explain'].split(/(?=(?:Lite|Standard|Premium|Exclusive):)/);
     for (const plan of plans) {
       const k = `pricing.${plan.toLowerCase()}`, month = dollars(`${k}.price-monthly`), year = dollars(`${k}.price-yearly`);
-      assert.equal(year, month * 10, `${lang} ${plan}: the year is ten months`);
-      const part = explain.find(s => s.startsWith(plan + ':'));
-      assert.ok(part, `${lang}: the sentence on the year names ${plan}`);
-      const sums = [...part.matchAll(DOLLARS)].map(m => cents(m[1]));
-      // the year, then "two months at P is 2P" and "twelve months (at P) is 12P"
-      assert.equal(sums[0], year, `${lang} ${plan}: the year in the sentence`);
-      assert.ok(sums.includes(month * 2) && sums.includes(month * 12), `${lang} ${plan}: two and twelve months in the sentence (${sums})`);
+      assert.equal(year, month * 10, `${at(k + '.price-yearly')}: the year is ten times ${k}.price-monthly`);
+      (prices[plan] ??= {})[lang] = [month, year];
+      found(at('pricing.yearly.explain'), T['pricing.yearly.explain'], new RegExp(yearly[lang](plan, shown(year), shown(month), shown(month * 2), shown(month * 12))));
 
-      const multiple = found(`${lang} multiple ${plan}`, T[`pricing.multiple.${plan.toLowerCase()}`], /[\d.]+/)[0].replace('.', '\\.');
-      found(`${lang} ${k}.quota`, T[`${k}.quota`], new RegExp(`(?<![\\d.])${multiple}(?:x| เท่า)`));
-      found(`${lang} pricing.setting.axis`, T['pricing.setting.axis'], new RegExp(`${plan}(?: carries| ได้)? ${multiple}(?:x| เท่า)`));
+      const multiple = reEscape(found(at(`pricing.multiple.${plan.toLowerCase()}`), T[`pricing.multiple.${plan.toLowerCase()}`], /[\d.]+/)[0]);
+      found(at(`${k}.quota`), T[`${k}.quota`], new RegExp(`(?<![\\d.])${multiple}(?:x| เท่า)`));
+      found(at('pricing.setting.axis'), T['pricing.setting.axis'], new RegExp(`${plan}(?: carries| ได้)? ${multiple}(?:x| เท่า)`));
     }
   }
+  for (const plan of plans) assert.deepEqual(prices[plan].th, prices[plan].en, `web-src/i18n/th.json and en.json pricing.${plan.toLowerCase()}.price-monthly and price-yearly: the same prices in both languages (cents)`);
 });
 
 test('the veto days are one in legal/README.md, in the check and in what the check answers', () => {
@@ -327,21 +359,32 @@ test('the veto days are one in legal/README.md, in the check and in what the che
   assert.match(veto(VETO_DAYS + 1).join('\n'), new RegExp(`within ${VETO_DAYS} calendar days after crossedOn`));
 });
 
-test('the package versions are one in the packages, SECURITY.md and web/llms.txt', () => {
+test('the published versions are named alike in SECURITY.md and web/llms.txt, and no package is behind them', () => {
   const npm = JSON.parse(read('npm/package.json')).version;
   const pypi = found('py/pyproject.toml', read('py/pyproject.toml'), /^version = "([^"]+)"/m)[1];
   const [onPypi, onNpm] = flatText('SECURITY.md').split('On npm, the first upload');
-  says('SECURITY.md, PyPI', onPypi, `\`kolwen\` ${pypi} was published by the workflow`);
-  says('SECURITY.md, npm', onNpm, `\`kolwen\` ${npm} was published by the workflow`);
-  says('web/llms.txt', read('web/llms.txt'), `(kolwen ${pypi} on PyPI, kolwen ${npm} on npm)`);
+  // What is published is what SECURITY.md says was published. A package may be ahead of it (not published yet), never behind it.
+  // No registry is asked (no network), so a release that is done and not yet written into SECURITY.md and web/llms.txt is not seen here.
+  const order = (a, b) => { const [x, y] = [a, b].map(v => v.split('.').map(Number)); return Array.from({ length: Math.max(x.length, y.length) }, (_, i) => (x[i] || 0) - (y[i] || 0)).find(d => d) ?? 0; };
+  const newest = (where, text) => {
+    const all = [...(text ?? '').matchAll(/`kolwen` (\d+(?:\.\d+)*) was published by the workflow/g)].map(m => m[1]);
+    assert.ok(all.length > 0, `${where} no longer says which version was published`);
+    return all.sort(order).at(-1);
+  };
+  const out = { PyPI: newest('SECURITY.md, PyPI', onPypi), npm: newest('SECURITY.md, npm', onNpm) };
+  for (const [registry, file, packaged] of [['PyPI', 'py/pyproject.toml', pypi], ['npm', 'npm/package.json', npm]]) {
+    assert.match(packaged, /^\d+\.\d+\.\d+$/, `${file} has the version ${packaged}, which is not three plain numbers with points`);
+    assert.ok(order(out[registry], packaged) <= 0, `SECURITY.md says ${out[registry]} was published on ${registry}, and ${file} is only at ${packaged}`);
+  }
+  says('web/llms.txt', read('web/llms.txt'), `(kolwen ${out.PyPI} on PyPI, kolwen ${out.npm} on npm)`);
   says('py/src/kolwen/__init__.py', read('py/src/kolwen/__init__.py'), `__version__ = "${pypi}"`);
 });
 
 test('every address the site, the Terms, the Privacy notice or the security policy publishes has its row in the table of addresses', () => {
   const pages = readdirSync(new URL('../web/', import.meta.url), { recursive: true }).map(f => 'web/' + f.replaceAll('\\', '/')).filter(f => f.endsWith('.html'));
   assert.ok(pages.length > 1, 'no page read');
-  const published = new Set([...pages, 'TERMS.md', 'PRIVACY.md', 'SECURITY.md'].flatMap(f => read(f).match(/[a-z]+@kolwen\.com/g) ?? []));
-  assert.ok(published.size > 1, 'no address read');
-  const rows = read('governance/addresses.md').split('\n').map(l => /^\| `([a-z]+@kolwen\.com)` \|/.exec(l)?.[1]);
-  assert.deepEqual([...published].filter(a => !rows.includes(a)), []);
+  const published = addressesIn([...pages, 'TERMS.md', 'PRIVACY.md', 'SECURITY.md'].map(read).join('\n'));
+  assert.ok(published.length > 1, 'no address read');
+  const rows = read('governance/addresses.md').split('\n').map(l => /^\| `([^`\s]+@kolwen\.com)` \|/i.exec(l)?.[1].toLowerCase());
+  assert.deepEqual(published.filter(a => !rows.includes(a)), [], 'published and without a row in governance/addresses.md');
 });

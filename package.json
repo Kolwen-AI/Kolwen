@@ -3,7 +3,7 @@
 	"private": true,
 	"description": "Kolwen landing -- Cloudflare Worker (static assets). This manifest pins the Wrangler tool version and the html-validate HTML validator (a development tool, used by CI only); the site has no build step and no runtime dependency.",
 	"devDependencies": {
-		"html-validate": "11.25.0",
+		"html-validate": "11.29.0",
 		"wrangler": "4.176.0"
 	}
 }
