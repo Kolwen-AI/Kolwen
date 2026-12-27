@@ -42,10 +42,24 @@ function Test-GitHubMade {
   param([Parameter(Mandatory)][object]$Commit)
   ([string]$Commit.committer.login -ceq 'web-flow') -and ($true -eq $Commit.commit.verification.verified)
 }
-# Dependabot's own metadata block in a commit message: every dependency named there states update-type patch or minor.
+# A merge parent is on main when main is ahead of it or equal to it (compare main...<sha>).
+function Test-OnMainStatus {
+  param([Parameter(Mandatory)][AllowEmptyString()][string]$Status)
+  ($Status -ceq 'behind') -or ($Status -ceq 'identical')
+}
+# The file names a compare answer lists. The list stops at 300, so a full one is not taken as read.
+function Get-CompareNames {
+  param([Parameter(Mandatory)][object]$Compare, [Parameter(Mandatory)][string]$What)
+  $names = @($Compare.files | ForEach-Object { $_.filename })
+  if ($names.Count -ge 300) { throw "merge refused, $What changes 300 files or more, too many to read" }
+  $names # flat: the caller wraps it in @( )
+}
+# Dependabot's own metadata block in a commit message: one block, and every dependency named there states update-type patch or minor. Returns the names.
 function Assert-BumpBlock {
   param([Parameter(Mandatory)][AllowEmptyString()][string]$Message, [Parameter(Mandatory)][string]$Sha)
-  $m = [regex]::Match($Message.Replace("`r`n", "`n"), '(?ms)^---\nupdated-dependencies:\n(.*?)^\.\.\.$')
+  $text = $Message.Replace("`r`n", "`n")
+  if ([regex]::Matches($text, '(?m)^updated-dependencies:').Count -gt 1) { throw "merge refused, commit $Sha has more than one updated-dependencies block" }
+  $m = [regex]::Match($text, '(?ms)^---\nupdated-dependencies:\n(.*?)^\.\.\.$')
   if (-not $m.Success) { throw "merge refused, commit $Sha has no updated-dependencies block" }
   $entries = @([regex]::Split($m.Groups[1].Value, '(?m)^(?=- )') | Where-Object { $_.Trim() })
   if ($entries.Count -eq 0) { throw "merge refused, commit $Sha names no dependency" }
@@ -56,6 +70,7 @@ function Assert-BumpBlock {
     if ($types.Count -ne 1) { throw "merge refused, commit $Sha states $($types.Count) update-type lines for $($name.Groups[1].Value)" }
     $type = $types[0].Groups[1].Value
     if ($type -cne 'version-update:semver-patch' -and $type -cne 'version-update:semver-minor') { throw "merge refused, commit ${Sha}: $($name.Groups[1].Value) is $type, not a patch or minor bump" }
+    $name.Groups[1].Value
   }
 }
 function Assert-ReviewedBump {
@@ -65,7 +80,9 @@ function Assert-ReviewedBump {
     [Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Files,
     [AllowEmptyCollection()][string[]]$OnMain = @(),
     # for each merge commit, by SHA: the files it changes against its first parent (the branch before the merge)
-    [hashtable]$MergeChanged = @{}
+    [hashtable]$MergeChanged = @{},
+    # for each merge commit, by SHA: the files main brought with it (changed on main since the branch left it)
+    [hashtable]$MainBrought = @{}
   )
   $login = [string]$Pull.user.login
   if ($login -cne 'dependabot[bot]') { throw "merge refused, -ReviewedBump was given and pull request #$($Pull.number) is by '$login', not dependabot[bot]" }
@@ -73,22 +90,27 @@ function Assert-ReviewedBump {
   if ($Files.Count -eq 0 -or $Files.Count -ne [int]$Pull.changed_files) { throw "merge refused, read $($Files.Count) of $($Pull.changed_files) changed files" }
   if (@($Commits | Where-Object { [string]$_.sha -eq [string]$Pull.head.sha }).Count -ne 1) { throw "merge refused, the commit list does not hold the head $($Pull.head.sha)" }
   $bumps = 0
+  $names = @()
   foreach ($c in $Commits) {
     $parents = @($c.parents)
     if ($parents.Count -eq 2) {
       if (-not (Test-GitHubMade -Commit $c)) { throw "merge refused, merge commit $($c.sha) was not made by GitHub" }
       if ($OnMain -cnotcontains [string]$parents[1].sha) { throw "merge refused, merge commit $($c.sha) brings in $($parents[1].sha), which is not on main" }
-      # A conflict settled by hand also makes a verified merge. Main has no reason to move the bump's own files, so a merge that changes one is refused (Dependabot can rebase).
+      # A conflict settled by hand also makes a verified merge, keeping the branch's side or writing a third one. Main may have moved the bump's own files too; Dependabot can then rebase.
       if (-not $MergeChanged.ContainsKey([string]$c.sha)) { throw "merge refused, the files merge commit $($c.sha) changes were not read" }
       $moved = @($MergeChanged[[string]$c.sha] | Where-Object { @($Files.filename) -ccontains $_ })
       if ($moved.Count -gt 0) { throw "merge refused, merge commit $($c.sha) changes the bump's own file(s) against its first parent: $($moved -join ', ')" }
+      if (-not $MainBrought.ContainsKey([string]$c.sha)) { throw "merge refused, the files main brought with merge commit $($c.sha) were not read" }
+      $both = @($MainBrought[[string]$c.sha] | Where-Object { @($Files.filename) -ccontains $_ })
+      if ($both.Count -gt 0) { throw "merge refused, main also changed the bump's own file(s) before merge commit $($c.sha): $($both -join ', ') (Dependabot can rebase)" }
       continue
     }
     if ($parents.Count -ne 1 -or [string]$c.author.login -cne 'dependabot[bot]' -or -not (Test-GitHubMade -Commit $c)) { throw "merge refused, commit $($c.sha) is not by dependabot[bot]" }
-    Assert-BumpBlock -Message ([string]$c.commit.message) -Sha ([string]$c.sha)
+    $names += @(Assert-BumpBlock -Message ([string]$c.commit.message) -Sha ([string]$c.sha))
     $bumps++
   }
   if ($bumps -eq 0) { throw 'merge refused, no commit by dependabot[bot] states an update type' }
+  if (@($names | Where-Object { $_ -cne 'wrangler' }).Count -eq 0) { throw 'merge refused, a lone wrangler bump merges by itself once the required checks pass (governance/change-management.md, point 4)' }
   # What .github/dependabot.yml watches (the workflows, npm) and the hash-pinned build files of py/.
   $allowed = '^(package\.json|package-lock\.json|py/requirements[^/]*\.(in|txt)|\.github/workflows/[^/]+\.ya?ml)\z'
   foreach ($f in $Files) {

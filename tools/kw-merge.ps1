@@ -27,7 +27,7 @@ The NDJSON stream of a CodeRabbit CLI review of the committed changes of this pu
 The full 40 hex characters of the head the CLI review ran at. The record carries no head, so the caller states it; it must be exactly the pull request's head.
 
 .PARAMETER ReviewedBump
-The caller's statement that this Dependabot bump was reviewed. It passes only when the author is dependabot[bot]; every dependency named in its commit messages is a patch or minor update; every commit is Dependabot's own, or a merge of main that GitHub made (two parents, committed by web-flow, verified, the second parent on main, and no file of the bump changed against the first parent); and every changed file is package.json, package-lock.json, a requirements file of py/ or a workflow. On a pull request by a person it is refused. Every other check still runs.
+The caller's statement that this Dependabot bump was reviewed. It passes only when the author is dependabot[bot]; every dependency named in its commit messages is a patch or minor update; every commit is Dependabot's own, or a merge of main that GitHub made (two parents, committed by web-flow, verified, the second parent on main, no file of the bump changed against the first parent, and none changed by what main brought); and every changed file is package.json, package-lock.json, a requirements file of py/ or a workflow. A lone wrangler bump is refused, since it merges by itself; a pull request by a person is refused; the base must be main. Every other check still runs.
 
 .EXAMPLE
 .\tools\kw-merge.ps1 -Pr 213 -HeadPrefix 3f4e461 -Class not-risky -Title "Fix the rendered check" -MsgFile msg.md
@@ -72,16 +72,20 @@ else {
   }
   $onMain = @()
   $mergeChanged = @{}
+  $mainBrought = @{}
   foreach ($c in @($lists['commits'] | Where-Object { @($_.parents).Count -eq 2 })) {
+    $first = [string]@($c.parents)[0].sha
     $sha = [string]@($c.parents)[1].sha
     $status = [string](Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/compare/main...$($sha)?per_page=1" -Headers $hr).status
-    if ($status -ceq 'behind' -or $status -ceq 'identical') { $onMain += $sha }
-    # the files the merge changes against the branch before it; the compare list stops at 300, so a full list is not taken as read
-    $changedByMerge = @((Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/compare/$([string]@($c.parents)[0].sha)...$($c.sha)?per_page=1" -Headers $hr).files | ForEach-Object { $_.filename })
-    if ($changedByMerge.Count -ge 300) { throw "merge refused, merge commit $($c.sha) changes 300 files or more, too many to read" }
-    $mergeChanged[[string]$c.sha] = $changedByMerge
+    if (Test-OnMainStatus -Status $status) { $onMain += $sha }
+    # the files the merge changes against the branch before it, and the files main brought with it
+    $byMerge = Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/compare/$first...$($c.sha)?per_page=1" -Headers $hr
+    $mergeChanged[[string]$c.sha] = @(Get-CompareNames -Compare $byMerge -What "merge commit $($c.sha)")
+    $byMain = Invoke-RestMethod -TimeoutSec 60 -Uri "https://api.github.com/repos/Kolwen-AI/Kolwen/compare/$first...$($sha)?per_page=1" -Headers $hr
+    $mainBrought[[string]$c.sha] = @(Get-CompareNames -Compare $byMain -What "what main brought to merge commit $($c.sha)")
   }
-  Assert-ReviewedBump -Pull $p -Commits $lists['commits'] -Files $lists['files'] -OnMain $onMain -MergeChanged $mergeChanged
+  Assert-PullBaseMain -Pull $p
+  Assert-ReviewedBump -Pull $p -Commits $lists['commits'] -Files $lists['files'] -OnMain $onMain -MergeChanged $mergeChanged -MainBrought $mainBrought
 }
 Assert-HeadMatches -Prefix $HeadPrefix -Head $p.head.sha
 # the check runs in ONE request: GitHub gives no snapshot across page requests, so a head with more than 100 runs, a page that is not total_count long and a repeated run id are refused (Resolve-CheckRuns)
