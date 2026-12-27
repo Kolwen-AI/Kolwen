@@ -13,15 +13,18 @@
 //          never fails the run: an image says nothing about the repository), one `NOTE not checked: ...` line per host that was not asked, then the summary line. Under GitHub Actions
 //          (GITHUB_ACTIONS=true) each WARN line is also printed as a `::warning file=<file>,line=<line>::` workflow command, so a warning shows on the
 //          run page and the pull request of a green run; before the warnings it prints ONE `::notice title=front-door-links-count::N finding(s),
-//          M warning(s)` with both numbers always, the count the weekly watcher reads. Report a problem: the repository's issues.
+//          M warning(s), K not checked` with the three numbers always, the count the weekly watcher reads. Report a problem: the repository's issues.
 // Node builtins only at the top level (node/runtime.md section 1): the engine is imported inside the try, so a missing engine is a FAIL line, never a stack.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const USAGE = 'usage: node scripts/front-door-links.mjs [--skip-host=<host>]... <file.md> [<file.md> ...] | -h\n'
+const startOf = (url) => { const f = fileURLToPath(url), p = process.platform === 'win32' ? f.replaceAll('\\', '/') : f; return /^[\p{L}\p{M}\p{N} _.:/()+@~-]+$/u.test(p) ? `node "${p}"` : `"the full path of ${p.slice(p.lastIndexOf('/') + 1)}, started with node"`; }; // starts that file from any folder; the same line in every script that prints a start
+const SELF = startOf(import.meta.url);
+
+const USAGE = 'usage: ' + SELF + ' [--skip-host=<host>]... <file.md> [<file.md> ...] | -h\n'
   + '  checks every http(s) link of the files (fenced and inline code excluded) whose host is listed as one to ask, and fails on one that does not answer at the page it names\n'
-  + '  example: node scripts/front-door-links.mjs README.md SECURITY.md\n'
+  + '  example: ' + SELF + ' README.md SECURITY.md\n'
   + '  exit 0 every link that was asked answers, or only images warn · 1 a finding or an unreadable file · 64 usage error';
 
 const env = (k, d) => (process.env[k] === undefined ? d : Number(process.env[k])); // judged in main before it is used
@@ -113,9 +116,9 @@ async function main(argv) {
   let warned = 0;
   try {
     const r = await lib.checkFiles(texts, { timeoutMs: env('FRONT_DOOR_LINKS_TIMEOUT_MS', lib.DEFAULT_TIMEOUT_MS), retryMs: env('FRONT_DOOR_LINKS_RETRY_MS', lib.DEFAULT_RETRY_MS), skipHosts, token: process.env.GITHUB_TOKEN || '' });
-    // The count as ONE notice of its own, before any warning, both numbers always: the weekly watcher reads it from the run's annotations (a
+    // The count as ONE notice of its own, before any warning, its three numbers always: the weekly watcher reads it from the run's annotations (a
     // warning past the runner's ten per step never becomes an annotation; notices have their own ten)
-    if (process.env.GITHUB_ACTIONS === 'true') console.log(`::notice title=front-door-links-count::${fails + r.findings.length} finding(s), ${r.warnings.length} warning(s)`);
+    if (process.env.GITHUB_ACTIONS === 'true') console.log(`::notice title=front-door-links-count::${fails + r.findings.length} finding(s), ${r.warnings.length} warning(s), ${r.notChecked.length} not checked`);
     for (const x of r.findings) console.log(`FAIL ${printable(x.file)}:${x.line}: ${printable(x.url)}: ${printable(x.message)}`);
     fails += r.findings.length;
     const why = ' (an image: its host\'s answer says nothing about this repository, so it does not fail the run)';
@@ -126,10 +129,10 @@ async function main(argv) {
     }
     // One line per host, so a front door full of badges is one line; a page the REST API has no answer for is a line of its own
     const groups = new Map();
-    for (const x of r.notChecked) { const k = `${x.what}: ${x.why}`; groups.set(k, [...(groups.get(k) || []), x]); }
+    for (const x of r.notChecked) { const k = `${x.what}: ${x.why}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
     for (const [what, list] of groups) console.log(`NOTE not checked: ${printable(what)} (${list.length} link(s), the first at ${printable(list[0].file)}:${list[0].line}: ${printable(list[0].url)})`);
     warned = r.warnings.length;
-    summary = `${r.links} link(s) in ${texts.length} file(s), ${r.fetched} fetched${r.skipped.length ? `, ${r.skipped.length} skipped by host` : ''}${r.notChecked.length ? `, ${r.notChecked.length} not checked` : ''}`;
+    summary = `${r.links} link(s) in ${texts.length} of ${files.length} file(s), ${r.fetched} fetched${r.skipped.length ? `, ${r.skipped.length} skipped by host` : ''}${r.notChecked.length ? `, ${r.notChecked.length} not checked` : ''}`;
   } catch (e) {
     console.log(`FAIL front-door-links: the engine could not run (${printable(e && e.message ? e.message : e)})`);
     fails++;

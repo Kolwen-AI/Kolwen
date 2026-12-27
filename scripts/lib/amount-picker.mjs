@@ -20,6 +20,8 @@ export const TEXT_KEYS = [
   // DRAFT, waiting for a legal reading, outside the marked block: the expiry line and the estimate of the review, and the EU line below (also behind its own switch).
   'topup.review.heading', 'topup.review.expiry', 'topup.review.estimate', 'topup.review.confirm', 'topup.review.back',
   'topup.eu.line',
+  // DRAFT, waiting for a legal reading: the country field's line and the bank's charge, each under the draft mark.
+  'topup.country-note', 'topup.review.bank-charge',
   'topup.terms.mark', 'topup.terms.label', 'topup.terms.held', 'topup.terms.estimate', 'topup.terms.chargeback', 'topup.terms.s1', 'topup.terms.s2', 'topup.terms.s3', 'topup.terms.s4', 'topup.terms.s5', 'topup.terms.s6', 'topup.terms.s7',
 ];
 
@@ -96,7 +98,7 @@ export async function getQuote(asked, send = fetch) {
   }
 }
 
-// The provider's list of countries open to sales, without Japan, where nothing is offered.
+// The provider's list of countries open to sales, without Japan, where credit is not sold.
 export const COUNTRIES_SOLD = 'AD AE AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BZ CA CC CG CH CI CK CL CM CN CO CR CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HU ID IE IL IM IN IO IQ IS IT JE JM JO KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LT LU LV MA MC MD ME MF MG MH MK MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RW SA SB SC SE SG SH SI SJ SK SL SM SN SR ST SV SX SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VG VI VN VU WF WS XK YT ZA ZM'.split(' ');
 // The countries where the provider uses a postal code.
 export const COUNTRIES_POSTAL = 'AU CA DE ES FR GB IN IT NL US'.split(' ');
@@ -131,6 +133,10 @@ export function renderPicker({ chosen = null, error = null, copy } = {}) {
   <form method="dialog" novalidate>
     <label for="topup-country">${x('topup.country')}</label>
     <select id="topup-country" name="country" autocomplete="country"><option value="">${x('topup.country-choose')}</option></select>
+    <div class="draft" role="group" aria-label="${x('topup.terms.label')}">
+      <p>${x('topup.terms.mark')}</p>
+      <p>${x('topup.country-note')}</p>
+    </div>
     <div id="topup-postal-row" hidden>
       <label for="topup-postal">${x('topup.postal')}</label>
       <input id="topup-postal" name="postal_code" type="text" autocomplete="postal-code">

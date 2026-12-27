@@ -10,7 +10,7 @@ import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { runAvailability, classify } from './availability-log.mjs';
+import { runAvailability, classify, parseArgs } from './availability-log.mjs';
 import { PATHS } from '../worker/index.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -133,7 +133,7 @@ test('no request carries a body, a cookie or a query, except the cache-busted mi
 });
 
 test('a bad origin, a bad timeout or an unknown flag exits 2 with a message on stderr and no record on stdout', async () => {
-  for (const args of [['--origin', 'ftp://kolwen.com'], ['--origin', 'not a url'], ['--timeout', 'abc'], ['--timeout', '0'], ['--bogus']]) {
+  for (const args of [['--origin', 'ftp://kolwen.com'], ['--origin', 'not a url'], ['--timeout', 'abc'], ['--timeout', '0'], ['--timeout', '2147483648', '--origin', 'http://127.0.0.1:1'], ['--bogus']]) {
     const r = await runCli(args);
     assert.equal(r.status, 2, args.join(' '));
     assert.ok(r.stderr.length > 0, args.join(' '));
@@ -161,4 +161,19 @@ test('without GITHUB_STEP_SUMMARY the run writes no summary file and still exits
     const r = await runCli(['--origin', originOf(srv)]);
     assert.equal(r.status, 0, r.stderr);
   } finally { await closeSrv(srv); }
+});
+
+test('a --timeout longer than a timer holds is refused by name: Node would fire it at once, and every page would be recorded as down', () => {
+  assert.equal(parseArgs(['--timeout', '2147483647']).timeoutMs, 2147483647);
+  for (const v of ['2147483648', '4294967296']) assert.throws(() => parseArgs(['--timeout', v]), /--timeout needs a whole number of ms from 1 to 2147483647, got "\d+"/, v);
+});
+
+test('the time of a request is measured, not read off the wall clock: set back an hour while the request runs, it is still not negative', async () => {
+  const real = Date.now;
+  let back = 0;
+  Date.now = () => real() - back;
+  try {
+    const recs = await runAvailability({ origin: 'https://example.invalid', paths: ['/'], fetchImpl: async () => { back += 3600000; return new Response('x'); }, write: () => {} });
+    for (const r of recs) assert.ok(Number.isInteger(r.ms) && r.ms >= 0 && r.ms < 60000, `${r.ms} ms recorded for ${r.url}`);
+  } finally { Date.now = real; }
 });

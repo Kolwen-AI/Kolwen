@@ -372,3 +372,13 @@ test('a failure thrown as a bare text, with no class name, is logged as "error" 
   ));
   assert.deepEqual(errors, ['state read failed: error', 'alert send failed: error', 'state write failed: error']);
 });
+
+test('the mail binding lets one sender through, the one the Worker sends from', () => {
+  const config = JSON.parse(jsoncWithoutComments(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8')));
+  // Every send_email list in the file, under previews or a named environment too: neither inherits the top one, so each is checked.
+  const lists = node => (node && typeof node === 'object') ? Object.entries(node).flatMap(([k, v]) => (k === 'send_email' ? [v] : lists(v))) : [];
+  const sent = [...new Set([...readFileSync(new URL('../worker/index.mjs', import.meta.url), 'utf8').matchAll(/env\.(\w+)\.send\(/g)].map(m => m[1]))];
+  assert.equal(sent.length, 1, 'worker/index.mjs sends through one binding');
+  assert.ok(config.send_email, 'the top level has the binding');
+  for (const list of lists(config)) assert.deepEqual(list.map(b => [b.name, b.allowed_sender_addresses]), [[sent[0], [config.vars.ALERT_FROM]]]);
+});
