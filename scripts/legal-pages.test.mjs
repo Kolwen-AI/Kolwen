@@ -182,7 +182,7 @@ test('no passage is dropped: for each source, passages = shown as written + held
 test('the counts of the three sources today', () => {
   const i = inputs();
   const s = file => classify(file, i[{ 'TERMS.md': 'terms', 'PRIVACY.md': 'privacy', 'legal/thai-7day-clause.md': 'clause' }[file]], { holds: holds.holds }).stats;
-  assert.deepEqual(s('TERMS.md'), { passages: 116, text: 24, held: 92, draft: 0 });
+  assert.deepEqual(s('TERMS.md'), { passages: 120, text: 24, held: 96, draft: 0 });
   assert.deepEqual(s('PRIVACY.md'), { passages: 107, text: 21, held: 63, draft: 23 });
   assert.deepEqual(s('legal/thai-7day-clause.md'), { passages: 4, text: 0, held: 4, draft: 0 });
 });
@@ -1647,8 +1647,8 @@ test('every language of the site has its words in the rules of this file', () =>
 
 // A bullet moves when another is laid beside it, so a pointer by place goes wrong without a word changing.
 test('no sentence of the Terms points to a neighbouring bullet by its place', () => {
-  const byPlace = /\b(?:next|previous|preceding|following)\s+(?:\w+\s+){0,2}(?:bullet|paragraph|clause)s?\b|\b(?:bullets?|paragraphs?|clauses?)\s+(?:\w+\s+){0,2}(?:above|below)\b|(?:ข้อ|ย่อหน้า)(?:ถัดไป|ก่อนหน้า|ข้างต้น|ด้านล่าง|ด้านบน)/g;
-  for (const p of ['the bullet immediately below', 'the bullet just above', 'the next two bullets']) assert.notEqual(p.match(byPlace), null, p);
+  const byPlace = /\b(?:next|previous|preceding|following)\s+(?:\w+\s+){0,2}(?:bullet|paragraph|clause)s?\b|\b(?:bullets?|paragraphs?|clauses?)\s+(?:\w+\s+){0,2}(?:above|below)\b|(?:ข้อ|ย่อหน้า)(?:ที่)?(?:อยู่)?(?:ถัดไป|ก่อนหน้า|ข้างต้น|ด้านล่าง|ด้านบน)/g;
+  for (const p of ['the bullet immediately below', 'the bullet just above', 'the next two bullets', 'ข้อที่อยู่ด้านล่าง', 'ย่อหน้าที่อยู่ถัดไป']) assert.notEqual(p.match(byPlace), null, p);
   assert.equal(read('TERMS.md').match(byPlace), null);
 });
 
@@ -1705,4 +1705,22 @@ test('--check names each file that is gone once for each thing it could not comp
   const lib = 'scripts/lib/legal-render.mjs', sync = 'scripts/lib/page-sync.mjs';
   assert.deepEqual([...new Set(said({ [lib]: s => s.replace('return { pages, contexts, problems };', 'return { pages, problems };') }).filter(l => l.startsWith('FAIL web/index.html')))], ['FAIL web/index.html has no page context (language and address), so its shared blocks could not be rendered for comparison']);
   assert.deepEqual(said({ [sync]: s => s.replace(/(export function inspect\([^)]*\) \{)/, '$1 throw new Error("planted");') }).filter(l => l.startsWith('FAIL web/index.html')), ['FAIL web/index.html: its shared blocks could not be compared (planted)']);
+});
+
+// A figure that moves in one language only leaves two drafts that say different things. The bullets of Refunds are paired from the end: the English list has one more at its start.
+test('the marked bullets of Refunds hold the same figures in both languages', () => {
+  const part = read('TERMS.md').split('\n## Refunds\n')[1].split('\n## ')[0].split('\n');
+  const figures = start => part.filter(l => l.startsWith(start)).map(l => l.match(/\d+(?:,\d{3})*/g) ?? []);
+  const en = figures('- [pending legal review]'), th = figures('> - [รอที่ปรึกษากฎหมาย]');
+  assert.ok(th.length >= 9 && en.length >= th.length, `${en.length} English bullets, ${th.length} Thai ones`);
+  assert.deepEqual(th, en.slice(en.length - th.length));
+});
+
+test('PRIVACY.md says how many legal gaps it names, in both languages', () => {
+  const text = read('PRIVACY.md'), gaps = new Set([...text.matchAll(/GAP (\d+)—/g)].map(m => m[1])).size;
+  const word = { 4: ['four', 'สี่'], 5: ['five', 'ห้า'], 6: ['six', 'หก'], 7: ['seven', 'เจ็ด'] }[gaps];
+  assert.ok(word, `no word here for ${gaps} gaps`);
+  assert.match(text, new RegExp(`the ${word[0]} legal gaps`));
+  assert.match(text, new RegExp(`${word[0]} gaps total`, 'i'));
+  assert.ok(text.includes(`${word[1]}จุด`), `the Thai text does not count ${word[1]}จุด`);
 });

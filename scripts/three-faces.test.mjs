@@ -49,6 +49,7 @@ const cents = (figure, where) => {
 // Each sentence the design document quotes, one mark over its English and Thai as last read together. A change in either is read again, then its mark is renewed.
 const QUOTED_MARKS = {
   'topup.country': 'cff310be45',
+  'topup.country-note': 'b50c95ddad',
   'topup.currency': '0070caecec',
   'topup.error.checkout': '857a578aae',
   'topup.error.country': 'a2aba6fc62',
@@ -129,7 +130,7 @@ test('the credit page: tax, places, the second press and the two switches are as
   const name = c => new Intl.DisplayNames(['en'], { type: 'region' }).of(c);
   const postal = found('docs/AMOUNT-PICKER.md', doc, /uses one: ([^.]+)\. It changes the tax/)[1].split(/, | and /).map(s => s.replace(/^the /, ''));
   assert.deepEqual(postal.sort(), COUNTRIES_POSTAL.map(name).sort(), 'the countries that use a postal code');
-  says('docs/AMOUNT-PICKER.md', doc, 'without Japan, where nothing is offered');
+  says('docs/AMOUNT-PICKER.md', doc, 'without Japan, where credit is not sold');
   assert.ok(!COUNTRIES_SOLD.includes('JP'), 'Japan is not offered');
   says('the page script', script, `"sold":${JSON.stringify(COUNTRIES_SOLD)}`);
   says('the page script', script, `"postal":${JSON.stringify(COUNTRIES_POSTAL)}`);
