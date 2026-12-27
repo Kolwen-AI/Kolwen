@@ -3,7 +3,7 @@
 // Read-only: no file is written, nothing reaches the network, no mail is sent. Run: node --test scripts/three-faces.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { flatten } from './lib/i18n-catalogue.mjs';
 import { COUNTRIES_POSTAL, COUNTRIES_SOLD, CREDITS_PER_DOLLAR, PACKS, creditsText, euLineSwitchOn, pageSwitchOn, readQuote, renderPicker } from './lib/amount-picker.mjs';
 import { pickerScriptHtml } from './lib/picker-script.mjs';
@@ -271,4 +271,13 @@ test('the package versions are one in the packages, SECURITY.md and web/llms.txt
   says('SECURITY.md, npm', onNpm, `\`kolwen\` ${npm} was published by the workflow`);
   says('web/llms.txt', read('web/llms.txt'), `(kolwen ${pypi} on PyPI, kolwen ${npm} on npm)`);
   says('py/src/kolwen/__init__.py', read('py/src/kolwen/__init__.py'), `__version__ = "${pypi}"`);
+});
+
+test('every address the site, the Terms, the Privacy notice or the security policy publishes has its row in the table of addresses', () => {
+  const pages = readdirSync(new URL('../web/', import.meta.url), { recursive: true }).map(f => 'web/' + f.replaceAll('\\', '/')).filter(f => f.endsWith('.html'));
+  assert.ok(pages.length > 1, 'no page read');
+  const published = new Set([...pages, 'TERMS.md', 'PRIVACY.md', 'SECURITY.md'].flatMap(f => read(f).match(/[a-z]+@kolwen\.com/g) ?? []));
+  assert.ok(published.size > 1, 'no address read');
+  const rows = read('governance/addresses.md').split('\n').map(l => /^\| `([a-z]+@kolwen\.com)` \|/.exec(l)?.[1]);
+  assert.deepEqual([...published].filter(a => !rows.includes(a)), []);
 });
