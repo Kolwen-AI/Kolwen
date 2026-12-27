@@ -72,7 +72,7 @@ Before the page switch is turned on, each of these is done. The first is done be
 5. **The browser leg** passes: `node scripts/rendered-check.mjs --only focus`.
 6. **The draft sentences.** They have had their legal reading, and what they promise is built: the account shows the expiry date of each purchase or that it has none, the two emails before expiry are sent, and the unused credits of a charged-back pack are removed.
 7. **The privacy page** says that the page sends the pack, the country and the postal code to the billing service before a purchase, and what is kept of them.
-8. **The box and the line are never shown together.** If the payment provider's box that takes a request to begin at once is switched on, the EU line switch is switched off in the same step (section 3.2).
+8. **The box and the line are never shown together.** If the payment provider's box that takes a request to begin at once is switched on, the EU line switch is switched off in the same step (section 3.2). An older build that still shows the line must not be put back while that box is on, so a rollback looks at the line and the box together.
 
 ## 3. The component
 
