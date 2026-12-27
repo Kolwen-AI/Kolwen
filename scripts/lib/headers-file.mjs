@@ -155,6 +155,12 @@ export function servedHeaderMisses(hostname, headers, declared) {
     if (got === null) out.push(`${name} is missing (web/_headers declares one on every response)`);
     else if (got !== want) out.push(`${name} is "${got}", web/_headers declares "${want}"`);
   }
+  return [...out, ...zoneHeaderMisses(hostname, headers)];
+}
+
+// The two headers the zone puts on EVERY response of a production host: a page, and a style sheet, a text or a picture as much (nosniff does its work there).
+export function zoneHeaderMisses(hostname, headers) {
+  const out = [];
   if (PRODUCTION_HOSTS.has(hostname.toLowerCase())) {
     const hsts = headers.get('Strict-Transport-Security');
     if (hsts === null || !/max-age=\d+/i.test(hsts)) out.push('Strict-Transport-Security is missing or has no max-age (the Cloudflare zone sets it, not this repo)');

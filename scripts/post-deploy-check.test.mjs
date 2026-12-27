@@ -151,6 +151,20 @@ test('a cookie only on a static redirect is named under that redirect', async ()
   } finally { s.close(); }
 });
 
+// `nosniff` matters most on what is not a page: without it a browser may run a text file of the site as a script, or read one as a page. The zone sets it, so only this check can miss it.
+// The check is run against kolwen.com with fetch replaced before it starts, so nothing leaves the machine: a page has nosniff, `rest` is what every other file gets.
+const zoneRun = rest => new Promise(ok => {
+  const stub = `globalThis.fetch = async u => { const p = new URL(u).pathname, page = p === '/' || p.endsWith('.html') || p.startsWith('/no-such-page');
+    return new Response('x', { headers: { 'content-type': page ? 'text/html' : 'text/plain', 'strict-transport-security': 'max-age=1', ...(page ? { 'x-content-type-options': 'nosniff' } : ${JSON.stringify(rest)}) } }); };`;
+  execFile(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(stub), SCRIPT, '--wait', '1'], { cwd: ROOT, encoding: 'utf8', timeout: KILL_MS, killSignal: 'SIGKILL' }, (err, stdout, stderr) => ok(stdout + stderr));
+});
+test('on the production host a file that is not a page and comes without nosniff is a miss that names the file', async () => {
+  const [bare, whole] = await Promise.all([zoneRun({}), zoneRun({ 'x-content-type-options': 'nosniff' })]);
+  assert.match(whole, /fonts\/fonts\.css: served 1 chars/, 'the check ran and read the style sheet');
+  assert.doesNotMatch(whole, /X-Content-Type-Options/);
+  for (const file of ['fonts/fonts.css', 'robots.txt', 'favicon.svg']) assert.ok(bare.includes(`- ${file}: X-Content-Type-Options is missing`), file);
+});
+
 // What this check is for: a served file that is not the committed one is a finding that names the file, a picture by its hash and a text by its length.
 test('a served file that is not the committed one is a finding that names it: a picture by its hash, a page and a style sheet by their length', async () => {
   const { s, origin } = await serve([]);
