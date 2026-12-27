@@ -247,6 +247,7 @@
     },
     "changes": {
       "title": "Changes",
+      "drafted": "27 December 2026: the Supabase row now names records that are planned and not in use, marked as waiting for legal review.",
       "latest": "25 December 2026: Anthropic was added, for the AI tools that read the mail sent to Kolwen's addresses; its row reports what Anthropic's help article says on how long chats are kept.",
       "earlier": "25 December 2026: the list now says that it covers the service, the website and the mailboxes; the Cloudflare row names Web Analytics and is marked as in use for the website; it said that mail is also read with AI tools from Anthropic, and that it had no row for Anthropic then.",
       "added": "24 December 2026: Microsoft was added, for the mail sent to Kolwen's addresses.",
