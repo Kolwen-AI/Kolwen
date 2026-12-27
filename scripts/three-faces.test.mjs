@@ -13,6 +13,7 @@ import { BANNER, PAGES, REFUND_ROWS, TEXT_TWINS } from './lib/legal-page-text.mj
 import { VETO_DAYS, validateState } from './lib/legal-state.mjs';
 import worker, { PATHS, composeAlert, monitor } from '../worker/index.mjs';
 import { addressesIn } from './address-check.mjs';
+import { reEscape } from './lib/re-escape.mjs';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const flatText = f => read(f).replace(/\n/g, ' ');
@@ -149,12 +150,12 @@ test('the credit page: tax, places, the second press and the two switches are as
   // The example figures: a total is a pack's price plus its tax.
   const examples = doc.split('\n').filter(l => l.includes('"Total to pay: $'));
   assert.equal(examples.length, 3, 'docs/AMOUNT-PICKER.md has its three lines of example totals');
-  const amounts = (l, label) => [...l.matchAll(new RegExp(`"${label}: \\$(\\d+\\.\\d\\d)"`, 'g'))].map(m => cents(m[1], 'docs/AMOUNT-PICKER.md'));
+  const amounts = (l, label) => [...l.matchAll(new RegExp(`"${label}: \\$([^"]*)"`, 'g'))].map(m => cents(m[1], 'docs/AMOUNT-PICKER.md'));
   for (const l of examples) {
     const taxes = amounts(l, 'Tax(?: included)?'), totals = amounts(l, 'Total to pay');
     assert.ok(totals.length > 0 && taxes.length === totals.length, `docs/AMOUNT-PICKER.md: each total has its tax in: ${l}`);
     totals.forEach((total, i) => assert.ok(PACKS.some(p => p.minor === total - taxes[i]), `docs/AMOUNT-PICKER.md: total less tax is no pack price in: ${l}`));
-    for (const before of amounts(l, 'Price before tax')) assert.ok(PACKS.some(p => p.minor === before), `docs/AMOUNT-PICKER.md: a price before tax is no pack price in: ${l}`);
+    for (const before of amounts(l, 'Price before tax')) assert.ok(totals.every((total, i) => total - taxes[i] === before), `docs/AMOUNT-PICKER.md: a price before tax is not the total less tax of every example in: ${l}`);
   }
   says('docs/AMOUNT-PICKER.md', examples.find(l => l.startsWith('| Outside')), `"Credits you get: ${creditsText(PACKS[0].credits)}"`);
   assert.match(script, /if \(q\.country !== "US"\) return \[pay, /, 'every other country sees the total on the first screen');
@@ -322,10 +323,10 @@ test('the plans: the multiples are one everywhere they stand, and a year costs t
   says('th pricing.yearly.explain', TEXT.th['pricing.yearly.explain'], 'รายปีมีราคาสิบเท่าของราคารายเดือน จึงไม่คิดเงินสองเดือน');
   // The sentence on the year, built from the monthly price; only Lite repeats the price before "twelve months".
   const yearly = {
-    en: (plan, y, m, two, twelve) => `${plan}: ${y} a year, where two months at ${m} is ${two} and twelve months(?: at ${m})? is ${twelve}\\.`,
+    en: (plan, y, m, two, twelve) => `${plan}: ${y} a year, where two months at ${m} is ${two} and twelve months(?: at ${m})? is ${twelve}\\.(?!\\d)`,
     th: (plan, y, m, two, twelve) => `${plan}: ${y} ต่อปี สองเดือนที่ ${m} เท่ากับ ${two} และสิบสองเดือน(?:ที่ ${m} )?เท่ากับ ${twelve}(?![\\d,.])`,
   };
-  const shown = c => ('$' + (c / 100).toLocaleString('en-US')).replace(/[$.]/g, '\\$&');
+  const shown = c => reEscape('$' + (c / 100).toLocaleString('en-US'));
   const prices = {};
   for (const lang of LANGS) {
     const T = TEXT[lang], at = k => `web-src/i18n/${lang}.json ${k}`;
@@ -340,7 +341,7 @@ test('the plans: the multiples are one everywhere they stand, and a year costs t
       (prices[plan] ??= {})[lang] = [month, year];
       found(at('pricing.yearly.explain'), T['pricing.yearly.explain'], new RegExp(yearly[lang](plan, shown(year), shown(month), shown(month * 2), shown(month * 12))));
 
-      const multiple = found(at(`pricing.multiple.${plan.toLowerCase()}`), T[`pricing.multiple.${plan.toLowerCase()}`], /[\d.]+/)[0].replace('.', '\\.');
+      const multiple = reEscape(found(at(`pricing.multiple.${plan.toLowerCase()}`), T[`pricing.multiple.${plan.toLowerCase()}`], /[\d.]+/)[0]);
       found(at(`${k}.quota`), T[`${k}.quota`], new RegExp(`(?<![\\d.])${multiple}(?:x| เท่า)`));
       found(at('pricing.setting.axis'), T['pricing.setting.axis'], new RegExp(`${plan}(?: carries| ได้)? ${multiple}(?:x| เท่า)`));
     }
@@ -363,15 +364,16 @@ test('the published versions are named alike in SECURITY.md and web/llms.txt, an
   const [onPypi, onNpm] = flatText('SECURITY.md').split('On npm, the first upload');
   // What is published is what SECURITY.md says was published. A package may be ahead of it (not published yet), never behind it.
   // No registry is asked (no network), so a release that is done and not yet written into SECURITY.md and web/llms.txt is not seen here.
-  const order = v => v.split('.').map(n => n.padStart(6, '0')).join('.');
+  const order = (a, b) => { const [x, y] = [a, b].map(v => v.split('.').map(Number)); return Array.from({ length: Math.max(x.length, y.length) }, (_, i) => (x[i] || 0) - (y[i] || 0)).find(d => d) ?? 0; };
   const newest = (where, text) => {
     const all = [...(text ?? '').matchAll(/`kolwen` (\d+(?:\.\d+)*) was published by the workflow/g)].map(m => m[1]);
     assert.ok(all.length > 0, `${where} no longer says which version was published`);
-    return all.sort((a, b) => (order(a) < order(b) ? -1 : 1)).at(-1);
+    return all.sort(order).at(-1);
   };
   const out = { PyPI: newest('SECURITY.md, PyPI', onPypi), npm: newest('SECURITY.md, npm', onNpm) };
   for (const [registry, file, packaged] of [['PyPI', 'py/pyproject.toml', pypi], ['npm', 'npm/package.json', npm]]) {
-    assert.ok(order(out[registry]) <= order(packaged), `SECURITY.md says ${out[registry]} was published on ${registry}, and ${file} is only at ${packaged}`);
+    assert.match(packaged, /^\d+\.\d+\.\d+$/, `${file} has the version ${packaged}, which is not three plain numbers with points`);
+    assert.ok(order(out[registry], packaged) <= 0, `SECURITY.md says ${out[registry]} was published on ${registry}, and ${file} is only at ${packaged}`);
   }
   says('web/llms.txt', read('web/llms.txt'), `(kolwen ${out.PyPI} on PyPI, kolwen ${out.npm} on npm)`);
   says('py/src/kolwen/__init__.py', read('py/src/kolwen/__init__.py'), `__version__ = "${pypi}"`);
