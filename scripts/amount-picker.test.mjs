@@ -348,14 +348,14 @@ test('with the EU line switch off, the served review has no EU line', async () =
   assert.equal(reviewEuLines(dom.doc.replaced[0].new).length, 0);
 });
 
-test('the EU line follows the country of the quote, through Back and another choice, and the list is the 31 the page sells to', async () => {
+test('the EU line follows the country of the quote, through Back and another choice, and the list is the 38 the page sells to', async () => {
   const { EU_LINE_COUNTRIES, COUNTRIES_SOLD } = lib;
-  assert.equal(EU_LINE_COUNTRIES.join(' '), 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB');
+  assert.equal(EU_LINE_COUNTRIES.join(' '), 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB GF GP MQ RE YT MF AX');
   assert.deepEqual(EU_LINE_COUNTRIES.filter(c => !COUNTRIES_SOLD.includes(c)), [], 'a country of the list that is not sold to');
   const body = pickerScriptBody(pickerScriptHtml({ copy: EN, euOn: true }));
   const dom = runPicker(body, inCountry('AT'));
   let seen = 0;
-  for (const [code, shown] of [['AT', 1], ['TH', 0], ['GB', 1], ['CH', 0], ['NO', 1], ['AX', 0]]) {
+  for (const [code, shown] of [['AT', 1], ['TH', 0], ['GB', 1], ['CH', 0], ['NO', 1], ['GF', 1], ['GP', 1], ['MQ', 1], ['RE', 1], ['YT', 1], ['MF', 1], ['AX', 1], ['BL', 0]]) {
     dom.country.value = code;
     fire(dom, dom.country); // a change of country empties the postal code, so it is typed after
     dom.postal.value = '10115';
@@ -474,7 +474,9 @@ test('the Thai page shows its EU line only while the EU switch is on', () => {
   const on = builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' });
   assert.ok(on.includes(TH['topup.eu.line']), 'the switch-on Thai page holds its EU text');
   const off = builtThai({ KOLWEN_TOPUP: '1' });
-  assert.ok(!off.includes(TH['topup.eu.line']), 'the switch-off Thai page holds no EU text');
+  // the Thai line's words are also how the terms under the button open their exception, so the switch-off page is judged by the key of the page data
+  assert.ok(on.includes('"topup.eu.line":'), 'the switch-on page data holds the line');
+  assert.ok(!off.includes('"topup.eu.line":'), 'the switch-off Thai page data holds no EU text');
 });
 test('the Thai review shows the Thai amount line and expiry line, and the EU line only when its switch is on', async () => {
   const dom = await reviewed(pickerScriptBody(builtThai()), pickerDom('5000'));
@@ -2013,4 +2015,26 @@ test('the passage of the Terms that the charged-back line sends the buyer to is 
     assert.ok(names.length >= 2, `${lang}: the line names ${names.length} places`);
     for (const name of names) assert.ok(terms.includes(`\n## ${name}\n`) || terms.includes(`**${name}.**`) || terms.includes(`**${name}**`), `${lang}: TERMS.md has no passage "${name}"`);
   }
+});
+
+// The line has no "unless" clause, so it is never shown beside a box that takes the request to begin at once: the page builds none and sends none.
+test('with the EU line switch on, the page builds no box, field or setting that asks for an immediate start, and the hand-off carries none', async () => {
+  const html = builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' });
+  const fields = htmlTokens(html.match(/<main[\s\S]*<\/main>/)[0]).filter(t => ['input', 'textarea', 'select'].includes(t.name) && !t.closing).map(t => [t.name, t.attrs.get('type') ?? '', t.attrs.get('name')].join(' '));
+  assert.deepEqual(fields, ['select  country', 'input text postal_code', ...Array(4).fill('input radio amount')]);
+  const calls = [], opened = [];
+  const body = pickerScriptBody(html)
+    .replace(startCheckoutLib.toString(), 'async function (a) { spy(a); return { ok: true, transactionId: "t", quote: asked }; }')
+    .replace(/function openPayment\([^)]*\) \{[^}]*\}/, 'function openPayment() { opened([].slice.call(arguments)); }');
+  const dom = inCountry('AT');
+  dom.send = answering();
+  dom.globals = { spy: a => calls.push(Object.keys(a).sort()), opened: a => opened.push(a), asked: quoteFor({ amount_minor: 5000, currency: 'USD', country: 'AT' }) };
+  const review = (await reviewed(body, dom)).doc.replaced[0].new;
+  assert.equal(reviewEuLines(review).length, 1, 'the line is on this review');
+  assert.deepEqual(allUnder(review).filter(e => ['input', 'select', 'textarea'].includes(e.tag)).map(e => e.tag), [], 'a box or field on the review');
+  buttonOf(review, 'topup.review.confirm').click();
+  await tick();
+  assert.deepEqual(calls, [['orderId', 'quoteId']], 'the hand-off carries the order and the quote, and no setting');
+  assert.ok(opened.every(args => args.length === 1), 'the payment window is opened with the transaction and no setting');
+  assert.equal(opened.length, 1);
 });

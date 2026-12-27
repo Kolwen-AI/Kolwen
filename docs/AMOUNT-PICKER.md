@@ -48,7 +48,7 @@ Placement (decision (c)): the picker is a page of its own. No page links to it, 
 Two switches:
 
 - **Page switch.** Off: the picker page is not built, not served, and no page links to it. On: the page is built. Default: off.
-- **EU line switch.** Off: the review page is whole without the EU line, and no other element moves. On: the EU line shows under the review page's confirm button. Default: off.
+- **EU line switch.** Off: the review page is whole without the EU line, and no other element moves. On: the EU line shows under the review page's confirm button for a country of its list. Default: off.
 
 Both switches are off by default. The page switch is the environment variable `KOLWEN_TOPUP`. It is on only when set to `1`, and it is read once when the site is built. With it off, nothing for the picker is written under `web/`, and nothing links to it. The EU line switch is `KOLWEN_TOPUP_EU`, on only when set to `1`. It is read when the site is built (`scripts/lib/legal-render.mjs`) and passed to the page script. With the switch off, the EU line is not shown, and its text is left out of the page's data. Every build that is served runs with both unset. The page switch is not turned on until the pricing and terms text on credit expiry matches the review page's expiry line.
 
@@ -90,7 +90,7 @@ Before the page switch is turned on, each of these is done. The first is done be
 | Total being worked out | The place of the total says "Working out the total." The figures of an earlier choice are gone at once. | Wait, or change the choice. |
 | Total shown | The figures of section 3.6, from the quote. | Continue, or change the choice. |
 | No total | "We could not work out the total. Nothing has been charged. Try again." No figure is shown, not even an old one. | Continue asks for the quote again. The review page does not open without a quote. |
-| Review shown | The review page: the currency line, the chosen pack, the price before tax, the figures of the quote, the credits it gives, the expiry "Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which.", the draft block (the chosen pack's terms sentence, the charged-back line, the line on a charge of the buyer's bank), the estimate line, and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the choice. |
+| Review shown | The review page: the currency line, the chosen pack, the price before tax, the figures of the quote, the credits it gives, the expiry "Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which.", the draft block (the chosen pack's terms sentence, the charged-back line, the line on a charge of the buyer's bank), the estimate line, and the confirm button. The EU line shows under the confirm button only while its switch is on, for a country of its list. | Confirm, or go back to change the choice. |
 | Confirm pressed | The button stays enabled and keeps focus. The status region says "Opening the payment." A second press does nothing, and neither does Back until the answer comes or the time limit ends (section 3.7). Both buttons carry `aria-disabled="true"` for that time, so a screen reader hears their state; focus stays where it is. | Wait. |
 | Server refusing | The message for the refusal stands under the buttons, in a region that announces it. The button works again. Nothing has been charged. The end of the time limit shows the same message. | Go back: the page asks for a new quote. Confirm again sends the same order id. The page never sends again on its own. |
 | The total has changed | The new figures replace the old ones, and the page says "The total has changed. Check it, then confirm again." | Confirm the new total, or go back. |
@@ -130,9 +130,11 @@ Tax: section 3.6.
 
 EU line, shown under the confirm button only while its switch is on. The key's value is the line itself, with no prefix. The DRAFT marker is stated here and, in the build, as a source comment, never inside the value. DRAFT, pending legal review:
 
-- **"If you live in the European Union, another state of the European Economic Area or the United Kingdom, you can have a full refund within 14 days."**
+- **"If you live in the European Union, another state of the European Economic Area or the United Kingdom, you can have a full refund within 14 days of buying."**
 
-While the switch is on, the line is shown for the countries of one list in the code, `EU_LINE_COUNTRIES` in `scripts/lib/amount-picker.mjs`: the 27 states of the European Union, the three other states of the European Economic Area and the United Kingdom. The country is the one of the review's quote, so going back and choosing another shows or drops the line, and the Confirm and Back row keeps its place either way. With the switch off the page data carries neither the text nor the list. Switzerland is in none of the three groups and stays out. Places with a code of their own that belong to a state of the Union (AX, GF, GP, MQ, RE, YT, MF) are an open question and are not in the list.
+While the switch is on, the line is shown for the countries of one list in the code, `EU_LINE_COUNTRIES` in `scripts/lib/amount-picker.mjs`: the 27 states of the European Union, the three other states of the European Economic Area, the United Kingdom, and the seven places with a code of their own that belong to a state of the Union (GF, GP, MQ, RE, YT, MF, AX), 38 codes. The country is the one of the review's quote, so going back and choosing another shows or drops the line, and the Confirm and Back row keeps its place either way. With the switch off the page data carries neither the text nor the list. Switzerland is in none of the four groups and stays out; BL (Saint Barthelemy) is not read and stays out.
+
+The line carries no "unless" clause because the page takes no request to begin at once: it has no box, field or setting for it and hands none to the checkout, and the day the payment provider's own box is switched on, the one press that switches it on also switches the EU line off.
 
 The line's wording passes a legal review before it ships. Nothing more about withdrawal law is stated in this document.
 
@@ -171,7 +173,7 @@ Each item cites the WCAG 2.2 success criterion by its own number and name.
 
 The EU line is a removable piece behind its own switch, the EU line switch (section 2). It sits under the confirm button on the review page.
 
-- Switch on: the DRAFT line from section 3.2 shows under the confirm button.
+- Switch on: the DRAFT line from section 3.2 shows under the confirm button for a country of its list.
 - Switch off: the review page is whole without the line, and no other element moves.
 - The line's text is DRAFT until it passes a legal review, and it ships only after that review.
 - It is never built into the page's markup. It is a separate piece that the switch adds or leaves out.

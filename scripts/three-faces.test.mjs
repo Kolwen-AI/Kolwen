@@ -57,7 +57,7 @@ const QUOTED_MARKS = {
   'topup.error.postal': 'b4b3d8e9fb',
   'topup.error.postal-refused': 'bc76f9b532',
   'topup.error.refused': 'd1e3e942a0',
-  'topup.eu.line': 'bab53697ac',
+  'topup.eu.line': 'c5205563db',
   'topup.no-script': 'e8dcc5b6e1',
   'topup.pack': 'b20a895292',
   'topup.postal': '882efb3f2b',
@@ -394,6 +394,10 @@ test('the 14 days by where you live: the Terms, /refund, /pricing, the credit pa
   const sentence = { en: /[Ii]f you live in (.+?),? you can have a full refund/, th: /หากคุณอาศัยอยู่ใน(.+?) (?:ภายใน \d+ วัน )?คุณ/ };
   const days = { en: /within (\d+) days/, th: /ภายใน (\d+) วัน/ };
   const unless = { en: 'unless at the checkout you asked us to start at once', th: 'เว้นแต่ตอนชำระเงินคุณได้ขอให้เราเริ่ม' };
+  const full = { en: 'a full refund', th: 'เต็มจำนวน' };
+  // the two forms that stand for "used credit is included"
+  const used = { en: ['including the credit you have used', 'even if you have used some of it'], th: ['รวมถึงเครดิตส่วนที่ใช้ไปแล้ว', 'แม้ใช้เครดิตไปบางส่วนแล้ว'] };
+  const known = { en: 'and acknowledged that you then lose the refund of what you use', th: 'และรับทราบว่าจะไม่ได้เงินคืนสำหรับส่วนที่ใช้ไป' };
   const bullet = { en: '**Credit you bought with money: a refund you ask for.**', th: '**เครดิตที่คุณซื้อด้วยเงิน: การคืนเงินที่คุณขอ**' };
   const given = new Set();
   for (const lang of LANGS) {
@@ -410,9 +414,14 @@ test('the 14 days by where you live: the Terms, /refund, /pricing, the credit pa
       const after = text.slice(at.index);
       given.add(found(where, after, days[lang])[1]);
       // the line under the pay button is the short form: it carries no "unless" clause
-      if (!where.endsWith('topup.eu.line')) says(where, after, unless[lang]);
+      if (where.endsWith('topup.eu.line')) { says(where, after, full[lang]); continue; }
+      says(where, after, unless[lang]);
+      says(where, after, known[lang]);
+      const exception = after.slice(0, after.indexOf(known[lang]));
+      says(where, exception, full[lang]);
+      assert.ok(used[lang].some(w => exception.includes(w)), `${named(where)} no longer says that used credit is included`);
     }
   }
   assert.deepEqual([...given], ['14'], 'one count of days in every text');
-  assert.equal(EU_LINE_COUNTRIES.join(' '), 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB', 'scripts/lib/amount-picker.mjs: the list of the line');
+  assert.equal(EU_LINE_COUNTRIES.join(' '), 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB GF GP MQ RE YT MF AX', 'scripts/lib/amount-picker.mjs: the list of the line');
 });
