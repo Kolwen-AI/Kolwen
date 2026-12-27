@@ -3,7 +3,7 @@
 Defines the checks the merge refusal applies to a commit's check runs, a pull request's author and head, and the CodeRabbit review a risky pull request needs.
 
 .DESCRIPTION
-A library: dot-source it to define Assert-GreenRuns, Assert-HumanAuthor, Assert-HeadPrefix, Assert-HeadMatches, the check-run reader Resolve-CheckRuns, and Assert-RiskyReviewed. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot] (this tool never merges one), and for a pull request whose author login cannot be read (it fails closed). Assert-HeadPrefix throws unless the head prefix is 7 to 40 hex characters. Resolve-CheckRuns throws for a head with more than 100 check runs, a page that holds a different number of runs than total_count states, and a repeated run id. Assert-RiskyReviewed lets a risky pull request through only when the CodeRabbit check run on the head concluded success or a CodeRabbit CLI review covers the same head. No parameter bypasses these checks. This script has no -Version switch because it has no version of its own.
+A library: dot-source it to define Assert-GreenRuns, Assert-HumanAuthor, Assert-HeadPrefix, Assert-HeadMatches, the check-run reader Resolve-CheckRuns, and Assert-RiskyReviewed. Assert-GreenRuns throws, naming each failing check, unless every run is completed, the all-green check concluded success, and no run concluded failure, cancelled, timed_out, action_required or startup_failure. Assert-HumanAuthor throws for a pull request by dependabot[bot] (the default), and for a pull request whose author login cannot be read (it fails closed). Assert-ReviewedBump, asked instead under kw-merge.ps1 -ReviewedBump, lets a Dependabot pull request through only for patch or minor updates, Dependabot's own commits and GitHub-made merges of main, and the files a bump touches. Assert-HeadPrefix throws unless the head prefix is 7 to 40 hex characters. Resolve-CheckRuns throws for a head with more than 100 check runs, a page that holds a different number of runs than total_count states, and a repeated run id. Assert-RiskyReviewed lets a risky pull request through only when the CodeRabbit check run on the head concluded success or a CodeRabbit CLI review covers the same head. No parameter bypasses these checks. This script has no -Version switch because it has no version of its own.
 
 .EXAMPLE
 . .\tools\kw-check-runs.ps1; Assert-GreenRuns -Runs $runs
@@ -25,14 +25,76 @@ function Assert-GreenRuns {
   elseif ($gate[0].conclusion -ne 'success' -and $reasons -notcontains "all-green $($gate[0].conclusion)") { $reasons += "all-green $($gate[0].conclusion)" }
   if ($reasons.Count -gt 0) { throw ('merge refused, check runs on this commit: ' + ($reasons -join '; ')) }
 }
-# The author check: this tool never merges a Dependabot bump; a pull request by dependabot[bot] is refused here. The login is read from the pull
-# request object the merge script already fetched (user.login). It fails closed: a pull request whose author cannot be read is refused, never passed. No parameter bypasses it.
+# The author check: a pull request by dependabot[bot] is refused here, the default. The merge script skips this check only under -ReviewedBump, and then asks
+# Assert-ReviewedBump instead. The login is read from the pull request object the merge script already fetched (user.login). It fails closed: a pull request whose
+# author cannot be read is refused, never passed.
 function Assert-HumanAuthor {
   param([Parameter(Mandatory)][object]$Pull)
   $user = if ($null -ne $Pull) { $Pull.user } else { $null }
   $login = if ($null -ne $user) { [string]$user.login } else { '' }
   if ([string]::IsNullOrWhiteSpace($login)) { throw "merge refused, pull request #$($Pull.number) has no author login, so its author cannot be checked" }
-  if ($login -eq 'dependabot[bot]') { throw "merge refused, pull request #$($Pull.number) is by dependabot[bot]: this tool never merges a Dependabot bump" }
+  if ($login -eq 'dependabot[bot]') { throw "merge refused, pull request #$($Pull.number) is by dependabot[bot]: pass -ReviewedBump only for a patch or minor bump that was reviewed (governance/change-management.md, point 4); a major bump waits for the maintainer" }
+}
+# The reviewed bump (governance/change-management.md, point 4): a patch or minor bump that the room reviewed. Everything is judged from what GitHub answered: the pull
+# request, its whole commit list and its whole file list. OnMain holds the SHAs of merge parents that the caller found on main.
+# A commit GitHub itself made: committed by web-flow with a verified signature. The author name alone can be set by anyone.
+function Test-GitHubMade {
+  param([Parameter(Mandatory)][object]$Commit)
+  ([string]$Commit.committer.login -ceq 'web-flow') -and ($true -eq $Commit.commit.verification.verified)
+}
+# Dependabot's own metadata block in a commit message: every dependency named there states update-type patch or minor.
+function Assert-BumpBlock {
+  param([Parameter(Mandatory)][AllowEmptyString()][string]$Message, [Parameter(Mandatory)][string]$Sha)
+  $m = [regex]::Match($Message.Replace("`r`n", "`n"), '(?ms)^---\nupdated-dependencies:\n(.*?)^\.\.\.$')
+  if (-not $m.Success) { throw "merge refused, commit $Sha has no updated-dependencies block" }
+  $entries = @([regex]::Split($m.Groups[1].Value, '(?m)^(?=- )') | Where-Object { $_.Trim() })
+  if ($entries.Count -eq 0) { throw "merge refused, commit $Sha names no dependency" }
+  foreach ($e in $entries) {
+    $name = [regex]::Match($e, '(?m)^- dependency-name: (.+?)\s*$')
+    if (-not $name.Success) { throw "merge refused, commit $Sha has an entry with no dependency-name" }
+    $types = [regex]::Matches($e, '(?m)^  update-type: (.+?)\s*$')
+    if ($types.Count -ne 1) { throw "merge refused, commit $Sha states $($types.Count) update-type lines for $($name.Groups[1].Value)" }
+    $type = $types[0].Groups[1].Value
+    if ($type -cne 'version-update:semver-patch' -and $type -cne 'version-update:semver-minor') { throw "merge refused, commit ${Sha}: $($name.Groups[1].Value) is $type, not a patch or minor bump" }
+  }
+}
+function Assert-ReviewedBump {
+  param(
+    [Parameter(Mandatory)][object]$Pull,
+    [Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Commits,
+    [Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Files,
+    [AllowEmptyCollection()][string[]]$OnMain = @(),
+    # for each merge commit, by SHA: the files it changes against its first parent (the branch before the merge)
+    [hashtable]$MergeChanged = @{}
+  )
+  $login = [string]$Pull.user.login
+  if ($login -cne 'dependabot[bot]') { throw "merge refused, -ReviewedBump was given and pull request #$($Pull.number) is by '$login', not dependabot[bot]" }
+  if ($Commits.Count -eq 0 -or $Commits.Count -ne [int]$Pull.commits) { throw "merge refused, read $($Commits.Count) of $($Pull.commits) commits" }
+  if ($Files.Count -eq 0 -or $Files.Count -ne [int]$Pull.changed_files) { throw "merge refused, read $($Files.Count) of $($Pull.changed_files) changed files" }
+  if (@($Commits | Where-Object { [string]$_.sha -eq [string]$Pull.head.sha }).Count -ne 1) { throw "merge refused, the commit list does not hold the head $($Pull.head.sha)" }
+  $bumps = 0
+  foreach ($c in $Commits) {
+    $parents = @($c.parents)
+    if ($parents.Count -eq 2) {
+      if (-not (Test-GitHubMade -Commit $c)) { throw "merge refused, merge commit $($c.sha) was not made by GitHub" }
+      if ($OnMain -cnotcontains [string]$parents[1].sha) { throw "merge refused, merge commit $($c.sha) brings in $($parents[1].sha), which is not on main" }
+      # A conflict settled by hand also makes a verified merge. Main has no reason to move the bump's own files, so a merge that changes one is refused (Dependabot can rebase).
+      if (-not $MergeChanged.ContainsKey([string]$c.sha)) { throw "merge refused, the files merge commit $($c.sha) changes were not read" }
+      $moved = @($MergeChanged[[string]$c.sha] | Where-Object { @($Files.filename) -ccontains $_ })
+      if ($moved.Count -gt 0) { throw "merge refused, merge commit $($c.sha) changes the bump's own file(s) against its first parent: $($moved -join ', ')" }
+      continue
+    }
+    if ($parents.Count -ne 1 -or [string]$c.author.login -cne 'dependabot[bot]' -or -not (Test-GitHubMade -Commit $c)) { throw "merge refused, commit $($c.sha) is not by dependabot[bot]" }
+    Assert-BumpBlock -Message ([string]$c.commit.message) -Sha ([string]$c.sha)
+    $bumps++
+  }
+  if ($bumps -eq 0) { throw 'merge refused, no commit by dependabot[bot] states an update type' }
+  # What .github/dependabot.yml watches (the workflows, npm) and the hash-pinned build files of py/.
+  $allowed = '^(package\.json|package-lock\.json|py/requirements[^/]*\.(in|txt)|\.github/workflows/[^/]+\.ya?ml)\z'
+  foreach ($f in $Files) {
+    if ([string]$f.status -cne 'modified' -or [string]$f.filename -cnotmatch $allowed) { throw "merge refused, a bump may not touch $($f.filename) ($($f.status))" }
+  }
+  return "reviewed bump: $bumps commit(s) by dependabot[bot], patch or minor only, $($Files.Count) file(s)"
 }
 # The head prefix: the merge is judged on one head, and a short prefix would bind and match one head in sixteen. 7 to 40 hex characters (git's own shortest abbreviation is 7),
 # compared without regard to case; \z ends the string, so a trailing newline is not accepted the way $ would accept it. Refused by name, before any network read.
