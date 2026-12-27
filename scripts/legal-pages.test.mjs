@@ -1765,7 +1765,7 @@ test('the changelog is held to the same forms when the pages are built', () => {
 const heldOf = lines => classify(SOURCES.terms, lines.join('\n'), { pairs: [] }).items.filter(i => i.kind === 'passage').map(i => i.held);
 const MARKED = '- [pending legal review] Item.';
 test('a line right under a quote without its ">" stops the build', () => {
-  stops(['> [pending legal review] Draft one', 'more of the draft'], 2, 'right under a quote');
+  stops(['> [pending legal review] Draft one', 'more of the draft'], 2, 'write ">" before it to keep it in the quote\\. Only if it is no part of the quote, leave a blank line before it: it is then shown as finished text');
   assert.deepEqual(problemsOf(['> [pending legal review] Draft one', '>', '', 'After a blank line.']), []);
 });
 test('a second paragraph under a marked item is held with it', () => {
@@ -1775,7 +1775,7 @@ test('a quote under a marked item is held with it', () => {
   assert.deepEqual(heldOf([MARKED, '', '  > Quoted.', '', '> Another quote.']), [true, true, false]);
 });
 test('a list item under a marked item stops the build unless it is marked or listed itself', () => {
-  stops([MARKED, '  - Nested'], 2, 'under a marked item');
+  stops([MARKED, '  - Nested'], 2, 'under a marked item.*give it the pending mark to hold it\\. Only if it is no part of that item, move it out: it is then shown as finished text');
   assert.deepEqual(problemsOf([MARKED, '  - [pending legal review] Nested', '- Beside']), []);
   assert.deepEqual(problemsOf([MARKED, '  - Nested'], { holds: [{ file: SOURCES.terms, anchor: 'Nested' }] }), []);
 });

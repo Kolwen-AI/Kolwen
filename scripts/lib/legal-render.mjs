@@ -95,7 +95,7 @@ export function splitSource(md, unknown = []) {
     if (cur && cur.depth === depth) cur.text += ' ' + t;
     else {
       // Markdown reads it as a part of the quote above, so it would be shown outside the quote's mark
-      if (cur && cur.depth > depth) stop('a line right under a quote without its ">" is part of that quote; write ">" before it, or leave a blank line before it');
+      if (cur && cur.depth > depth) stop('a line right under a quote without its ">" is part of that quote; write ">" before it to keep it in the quote. Only if it is no part of the quote, leave a blank line before it: it is then shown as finished text');
       number = 0; start(t, depth, null, line);
     }
   }
@@ -135,7 +135,7 @@ export function classify(file, md, opts) {
     else if (listed.has(it.anchor) && !useList) used.add(it.anchor); // a lifted list hold still names a real passage, so it is not stale
     // a paragraph or quote under a marked item takes its hold; a list item there says for itself, by a mark or a hold entry
     it.held = !noHold && (auto || byList || (it.under === true && !it.list));
-    if (!noHold && it.under && it.list && !auto && !listed.has(it.anchor)) unknown.push({ line: it.line, what: 'a list item under a marked item is not understood, and would be shown as finished; give it the pending mark, or move it out from under that item' });
+    if (!noHold && it.under && it.list && !auto && !listed.has(it.anchor)) unknown.push({ line: it.line, what: 'a list item under a marked item is not understood, and would be shown as finished; give it the pending mark to hold it. Only if it is no part of that item, move it out: it is then shown as finished text' });
   }
   const passages = items.filter(i => i.kind === 'passage');
   const problems = unknown.map(u => `${file} line ${u.line}: ${u.what}`);
