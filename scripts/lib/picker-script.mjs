@@ -102,6 +102,8 @@ function ask(asked, mine) {
   getQuote(asked).then(function (r) {
     if (mine !== asking) return;
     pending = false;
+    // a value the browser restores sends no change event: the answer is for the choice that was asked, so it is shown only while that is still the choice
+    if (JSON.stringify(askedNow()) !== quoteKey) { refresh(false); return; }
     // A code refused for a country that uses none names no field on the screen: the total has failed.
     if (r && r.code === "postal_code_unknown" && !needsPostal()) r = null;
     if (r && r.code) {
