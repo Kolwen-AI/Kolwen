@@ -296,7 +296,7 @@ test('only --write writes, it names each URL that it moved, and a URL with no la
 test('--root is read wherever it stands among the arguments', () => {
   const root = fixture({ pages: { 'index.html': page() }, urls: [], record: {} });
   try {
-    const r = spawnSync(process.execPath, [CHECK, '--check', '--root', root], { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL' });
+    const r = spawnSync(process.execPath, ['--max-old-space-size=256', CHECK, '--check', '--root', root], { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL' });
     assert.match(r.stderr, /no <url> rows/);
   } finally { cleanup([root]); }
 });

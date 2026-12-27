@@ -312,7 +312,7 @@ test('the test entry with no workflows folder prints one plain sentence and exit
     mkdirSync(join(dir, 'scripts/lib'), { recursive: true });
     writeFileSync(join(dir, 'scripts/test.mjs'), readFileSync(join(ROOT, 'scripts/test.mjs')));
     writeFileSync(join(dir, 'scripts/lib/entry-guard.mjs'), readFileSync(join(ROOT, 'scripts/lib/entry-guard.mjs')));
-    const r = spawnSync(process.execPath, [join(dir, 'scripts/test.mjs')], { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL', cwd: dir, env: childEnv(dir) });
+    const r = spawnSync(process.execPath, ['--max-old-space-size=512', join(dir, 'scripts/test.mjs')], { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL', cwd: dir, env: childEnv(dir) });
     assert.notEqual(r.status, 0, 'exits non-zero');
     assert.match(r.stderr, /workflows/, 'names the missing folder');
     assert.doesNotMatch(r.stderr, /ENOENT|\n\s+at /, 'prints no stack');
