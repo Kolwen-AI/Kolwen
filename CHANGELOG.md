@@ -31,6 +31,8 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- Row 6 of the sub-processors page, about the mail, now says it in the Privacy notice’s own words: no reply goes out unless the maintainer says so.
+- The privacy notice now names the third address the Worker answers itself, and its marked passage on your rights changes: where data came from, and how soon a request is answered.
 - The house secret scan and its tests are copied again from the organization’s canon at 76b01c96.
 - A printed page leaves out the menus, the language switch, the buttons and the home page’s dark picture, and prints the
   address after each link in the main text that leads to another site.
