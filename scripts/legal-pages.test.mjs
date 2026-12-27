@@ -10,7 +10,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reEscape } from './lib/re-escape.mjs';
 import { READING } from './lib/layout-tokens.mjs';
-import { sectionIds, sectionIdsFor, headingText, fileOf, urlOf } from './lib/legal-render.mjs';
+import { sectionIds, sectionIdsFor, headingText, fileOf, urlOf, localizeLinks } from './lib/legal-render.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 import { parseHeadersFile, resolveHeaders } from './lib/headers-file.mjs';
 import { needWords } from './lib/language-words.mjs';
@@ -1619,6 +1619,11 @@ test('no built page other than the six legal pages carries data-page-versions', 
 test('a language the site does not have yet gets its own file and address, never those of the English page', () => {
   assert.equal(fileOf('web/terms.html', 'qtz'), 'web/qtz/terms.html');
   assert.deepEqual(['/', '/terms'].map(p => urlOf(p, 'qtz')), ['/qtz/', '/qtz/terms']);
+});
+
+test('a page in a language other than English links the pages of its own language, never the Thai ones', () => {
+  const html = '<a class="lang-link" href="/terms">English</a><a href="/">x</a><a href="/terms">x</a><a href="/top-up">x</a>';
+  for (const lang of ['th', 'qtz']) assert.equal(localizeLinks(html, lang), `<a class="lang-link" href="/terms">English</a><a href="/${lang}/">x</a><a href="/${lang}/terms">x</a><a href="/top-up">x</a>`);
 });
 
 // ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
