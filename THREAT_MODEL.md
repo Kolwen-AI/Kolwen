@@ -16,7 +16,7 @@ none has been released.
 What is deployed today is a static-assets Cloudflare Worker, configured by
 `wrangler.jsonc`, that serves the pages under `web/` at `kolwen.com`. It runs one
 small script of ours (`worker/index.mjs`): it hands every unmatched path to the pages, except `/status.json` and `/subscribe`, which it answers itself, and every
-15 minutes it probes sixteen of them. It has no database, no form, no account, no login and no payment. Its one stored record, the status record, is in a KV namespace bound as `STATUS`; it holds no visitor data, and each scheduled run writes it once, or twice, at least a second apart, when a slow mail then goes out.
+15 minutes it probes sixteen of them. It has no database, no form, no account, no login and no payment. Its one stored record, the status record, is in a KV namespace bound as `STATUS`; it holds no visitor data, and each scheduled run writes it once, or twice, at least a second apart, when a slow mail then goes out or the first write failed.
 Every page carries one inline script, the same on each, which the policy admits by its one hash. `web/index.html` also carries a JSON-LD data block, which the Content Security Policy does not govern. The policy also admits Cloudflare's Web Analytics script from `static.cloudflareinsights.com`, which Cloudflare's edge adds to the pages; it is not in this tree. The pages load their fonts from the site itself,
 under `web/fonts/`.
 

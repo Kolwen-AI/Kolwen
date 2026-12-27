@@ -282,15 +282,16 @@ const MAX_AGE_MS = 45 * 60_000;
 
 test('a stored result older than three runs, or from the future, is not shown as a result', async () => {
   const env = { STATUS: kvOf() };
-  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT) });
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT });
   assert.equal((await shown(env, AT + MAX_AGE_MS)).probes.length, PATHS.length);
   for (const at of [AT + MAX_AGE_MS + 1, AT - 120_000]) assert.deepEqual(await shown(env, at), { checked: new Date(AT).toISOString(), stale: true, probes: [], message: 'The last stored check result is not current.' });
 });
 
 test('an older run that writes last does not replace a newer result', async () => {
   const env = { STATUS: kvOf() };
-  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + 900_000) });
-  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT) });
+  const clock = () => AT + 900_000;
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + 900_000), clock });
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock });
   assert.equal(JSON.parse(env.STATUS.raw).checked, new Date(AT + 900_000).toISOString());
 });
 
@@ -298,9 +299,9 @@ test('a slow mail does not hold the result back, and a run that sends nothing wr
   let release, asked;
   const held = new Promise(r => { release = r; }), sending = new Promise(r => { asked = r; });
   const env = { STATUS: kvOf(), ALERT_TO: 'a@example.com', EMAIL: { send: async () => { asked(); await held; } } };
-  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT) });
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT });
   assert.equal(env.STATUS.puts, 1);
-  const run = monitor(env, { fetchImpl: stubFetch({ '/pricing': { status: 503 } }), now: new Date(AT + 900_000), mailWaitMs: 5 });
+  const run = monitor(env, { fetchImpl: stubFetch({ '/pricing': { status: 503 } }), now: new Date(AT + 900_000), clock: () => AT + 900_000, mailWaitMs: 5 });
   await sending;
   await new Promise(r => setTimeout(r, 100));
   const during = JSON.parse(env.STATUS.raw);
@@ -345,8 +346,8 @@ test('an error class that is on no list is logged as "error"', async () => {
 
 test('a record dated far ahead of the clock does not stop the monitor from storing', async () => {
   const env = { STATUS: kvOf() };
-  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + 86_400_000) });
-  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT) });
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + 86_400_000), clock: () => AT + 86_400_000 });
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT });
   assert.equal(JSON.parse(env.STATUS.raw).checked, new Date(AT).toISOString());
 });
 
@@ -391,9 +392,9 @@ test('the mail binding lets one sender through, the one the Worker sends from', 
 });
 
 // A run whose mail is slow stores twice. `between` runs after the first write and before the mail ends.
-const slowMail = async (env, between = async () => {}, clock = () => AT) => {
+const slowMail = async (env, between = async () => {}, clock = () => AT, mailFails = false) => {
   let release, asked;
-  const held = new Promise(r => { release = r; }), sending = new Promise(r => { asked = r; });
+  const held = new Promise((ok, no) => { release = () => (mailFails ? no(new Error('mail refused')) : ok()); }), sending = new Promise(r => { asked = r; });
   env.ALERT_TO = 'a@example.com';
   env.EMAIL = { send: async () => { asked(); await held; } };
   const run = monitor(env, { fetchImpl: stubFetch({ '/pricing': { status: 503 } }), now: new Date(AT), clock, mailWaitMs: 5 });
@@ -430,5 +431,17 @@ test('a stored time counts as newer only if it is after the run\'s start and at 
     await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + ahead), clock: () => AT + ahead });
     await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT + clock });
     assert.equal(JSON.parse(env.STATUS.raw).checked, new Date(kept ? AT + ahead : AT).toISOString(), `${ahead} ms ahead, clock +${clock}`);
+  }
+});
+
+test('an early write that failed is made again after a slow mail settles, gone out or not; one that stood is not made twice', async () => {
+  for (const [mailFails, earlyFails, puts, notified] of [[true, true, 2, 'ok'], [false, true, 2, 'failing'], [true, false, 1, 'ok']]) {
+    const env = { STATUS: kvOf() }, put = env.STATUS.put;
+    let asked = 0;
+    env.STATUS.put = async (k, v) => { asked += 1; if (earlyFails && asked === 1) throw new Error('put refused'); await put(k, v); };
+    await captureBoth(() => slowMail(env, undefined, undefined, mailFails));
+    const why = 'mail fails ' + mailFails + ', early write fails ' + earlyFails;
+    assert.equal(asked, puts, why);
+    assert.equal(JSON.parse(env.STATUS.raw).notified, notified, why);
   }
 });

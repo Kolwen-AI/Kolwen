@@ -139,8 +139,8 @@ export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWa
       console.error(`alert send failed: ${errorClass(e)}`);
     }
   }
-  // one write per run; a second one only where a slow mail went out after the first
-  if (wrote === null || sent) {
+  // one write per run; a second one only where the mail was slow and then went out, or the first failed
+  if (!wrote || sent) {
     const wait = wroteAt === undefined ? 0 : wroteAt + WRITE_GAP_MS - Date.now();
     if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
     await writeState(env, results, now, notified, { quiet: wrote === false, told: sent, clock });
