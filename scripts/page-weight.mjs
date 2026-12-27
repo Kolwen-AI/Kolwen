@@ -246,6 +246,9 @@ function main() {
   try { rows = checkTree(web); } catch (e) { console.error('FAIL ' + e.message); process.exitCode = 1; return; }
   if (rows.length === 0) { console.error('FAIL no page found in ' + web + ': an empty check is not a pass'); process.exitCode = 1; return; }
   console.log(report(rows));
+  // On GitHub the same warning is also an annotation, which the run's own page shows; a warning, so the exit code is untouched.
+  const stale = staleWarning();
+  if (stale && process.env.GITHUB_ACTIONS === 'true') console.log(`::warning title=page-weight::${stale}`);
   if (rows.some(r => r.level === 'fail')) process.exitCode = 1;
 }
 if (isMainModule(import.meta.url)) main();

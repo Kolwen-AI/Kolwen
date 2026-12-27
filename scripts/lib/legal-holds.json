@@ -73,6 +73,11 @@
     },
     {
       "file": "PRIVACY.md",
+      "anchor": "These are the questions a launch has to",
+      "reason": "awaits counsel"
+    },
+    {
+      "file": "PRIVACY.md",
       "anchor": "What a conversation sends, and to which providers.",
       "reason": "awaits counsel"
     },

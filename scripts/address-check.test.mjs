@@ -10,7 +10,12 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 // An address built from its parts: the fixtures are made up, and no literal address sits in this file.
 const at = (local, domain = 'kolwen.com') => local + String.fromCharCode(64) + domain;
-const { addressesIn, judge, catchAllNote, publishedAddresses, fetchAllRules, MAX_PAGES } = await import(new URL('./address-check.mjs', import.meta.url));
+const { addressesIn, judge, catchAllNote, publishedAddresses, fetchAllRules, MAX_PAGES, MX_NOTE } = await import(new URL('./address-check.mjs', import.meta.url));
+
+test('the note names Microsoft 365 and does not claim delivery', () => {
+  assert.match(MX_NOTE, /^NOTE .*Microsoft 365.*ROUTES/);
+  assert.ok(!/\bdelivered\b/.test(MX_NOTE), 'the note does not claim delivery');
+});
 
 const rule = (to, enabled = true, actions = [{ type: 'forward', value: [at('x', 'example.test')] }], priority = 0) => ({ enabled, priority, matchers: [{ type: 'literal', field: 'to', value: to }], actions });
 const DROP = [{ type: 'drop' }];
@@ -175,4 +180,10 @@ test('a total_count that changes between pages means the list changed during the
   // a stable total_count across pages still reads fine
   const stable = [{ result: filler(50), result_info: { per_page: 50, total_count: 51 } }, { result: filler(1), result_info: { per_page: 50, total_count: 51 } }];
   assert.equal((await fetchAllRules(async page => stable[page - 1])).length, 51);
+});
+
+test('a zone of 5,000 rules is read to its last one, and one page more is refused: both numbers are written out here', async () => {
+  const rules = [...filler(4999), rule(at('info'), true, DROP)];
+  assert.deepEqual(verdictOf([at('info')], await fetchAllRules(fakeZone(rules, noTotalPages)), null), { [at('info')]: 'DROPS' });
+  await assert.rejects(fetchAllRules(fakeZone(filler(5001), noTotalPages)), /did not end within 100 pages of 50/);
 });

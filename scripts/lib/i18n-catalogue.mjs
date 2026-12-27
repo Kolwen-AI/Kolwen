@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { MARK_EN, MARK_TH } from './legal-page-text.mjs';
 
 // The words that mark a text as waiting for review, per language, and any passage in square brackets.
-const MARKS = { en: MARK_EN, th: MARK_TH };
+export const MARKS = { en: MARK_EN, th: MARK_TH };
 const BRACKETED = /\[[^\[\]]+\]/g;
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -37,6 +37,10 @@ export const MARKUP = {
   hl: ['<span class="hl">', '</span>'],
   th: ['<span lang="th">', '</span>'],
   refund: ['<a href="/refund">', '</a>'],
+  terms: ['<a href="/terms">', '</a>'],
+  privacy: ['<a href="/privacy">', '</a>'],
+  subprocessors: ['<a href="/subprocessors">', '</a>'],
+  accessibility: ['<a href="/accessibility">', '</a>'],
   notices: ['<a href="https://github.com/Kolwen-AI/Kolwen/issues?q=is%3Aissue%20in%3Atitle%20SEV">', '</a>'],
 };
 

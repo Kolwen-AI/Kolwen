@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -154,6 +154,73 @@ test('RED: every child process this test file spawns carries its own heap cap', 
   for (const line of spawns) assert.match(line, /--max-old-space-size=\d+/, line.trim());
 });
 
+// An incident card is English, a --- line, then Thai; the non-empty lines of the two sides pair in order, and each pair holds the same number of bold
+// marks, at most 10 a side. The draft line and a label that opens a list item ("**Clock:**", "**Tell** (") are not marks.
+// Not held here: which word on a line is marked, and the capitals. Both are a reader's job.
+function cardMarkProblems(card, text) {
+  const lines = text.split(/\r?\n/);
+  const rule = lines.indexOf('---');
+  if (rule < 0 || rule !== lines.lastIndexOf('---')) return [`${card}:1: needs exactly one --- line between English and Thai`];
+  const rows = (from, to) => lines.slice(from, to).flatMap((l, i) => {
+    if (!l.trim()) return [];
+    const m = /^(\s*)(\d+\.|-) +(.*)$/.exec(l);
+    const kind = m ? (m[1] ? 'indented ' : '') + (m[2] === '-' ? 'dash' : 'number') : (/^#+/.exec(l)?.[0] ?? 'plain');
+    const body = (m ? m[3].replace(/^\*\*(?:(?:Clock|นาฬิกา|Full plan|แผนฉบับเต็ม|(?:US|สหรัฐฯ) \([^)*]+\)):|Tell|แจ้งใคร)\*\*/, '') : l.replace(/^\*\*(Draft, |ฉบับร่าง )[^*]+\*\*/, '')).replace(/`[^`]*`/g, '');
+    return [{ line: from + i + 1, kind, marks: body.match(/\*\*.+?\*\*/g)?.length ?? 0 }];
+  });
+  const en = rows(0, rule), th = rows(rule + 1);
+  if (!en.length && !th.length) return [`${card}:1: no line to pair`];
+  const problems = [];
+  for (let i = 0; i < Math.max(en.length, th.length); i++) {
+    const e = en[i], t = th[i];
+    if (!e || !t || e.kind !== t.kind) { problems.push(`${card}:${(e ?? t).line}: this line has no pair on the other side`); break; }
+    if (e.marks !== t.marks) problems.push(`${card}:${e.line}: ${e.marks} bold marks in English, ${t.marks} in Thai (line ${t.line})`);
+  }
+  for (const [name, side] of [['English', en], ['Thai', th]]) {
+    let sum = 0;
+    const over = side.find(x => (sum += x.marks) > 10);
+    if (over) problems.push(`${card}:${over.line}: more than 10 bold marks in ${name}`);
+  }
+  return problems;
+}
+
+test('the nine incident cards carry the same number of bold marks on each line in English and Thai', t => {
+  const dir = join(ROOT, 'governance', 'incident-cards');
+  const read = f => readFileSync(join(dir, f), 'utf8');
+  const cards = readdirSync(dir).filter(f => f.endsWith('.md') && f !== 'README.md').sort();
+  assert.equal(cards.length, 9, 'nine cards: ' + cards.join(', '));
+  assert.deepEqual(cards.flatMap(f => cardMarkProblems(f, read(f))), []);
+
+  // The check fires: faults planted in memory on a real card. `add` puts `count` marks at the end of the nth list line of one side.
+  const card = cards[2];
+  const add = (text, side, nth, count) => {
+    let past = 0, seen = 0;
+    return text.split(/\r?\n/).map(l => {
+      if (l === '---') { past = 1; seen = 0; return l; }
+      return /^\s*(\d+\.|-) /.test(l) && past === side && seen++ === nth ? l + ' **x**'.repeat(count) : l;
+    }).join('\n');
+  };
+  const fires = (fault, text, expected) => {
+    const found = cardMarkProblems(card, text);
+    t.diagnostic(`planted, ${fault}: ${found.join(' | ')}`);
+    assert.equal(found.length, expected.length, fault + ': ' + found.join(' | '));
+    expected.forEach((re, i) => assert.match(found[i], re, fault));
+  };
+  const real = read(card), uneven = /:\d+: \d+ bold marks in English, \d+ in Thai \(line \d+\)$/;
+  fires('a mark on one side only', add(real, 0, 0, 1), [uneven]);
+  fires('a mark on another line of the other side', add(add(real, 0, 0, 1), 1, 1, 1), [uneven, uneven]);
+  fires('eleven marks a side', add(add(real, 0, 0, 11), 1, 0, 11), [/more than 10 bold marks in English$/, /more than 10 bold marks in Thai$/]);
+  let thai = false, done = false;
+  const bare = real.split(/\r?\n/).map(l => {
+    if (l === '---') thai = true;
+    if (!thai || done || !l.includes('**') || /^(\s*(\d+\.|-) |#|\*\*ฉบับร่าง )/.test(l)) return l;
+    done = true;
+    return l.replaceAll('**', '');
+  }).join('\n');
+  fires('a plain line loses its Thai mark', bare, [uneven]);
+  fires('a mark before a bracket on one side only', real.replace(/^1\. (\S+)/m, '1. **$1** (now)'), [uneven]);
+});
+
 test('the CLI exits 1 and prints one FAIL line per broken link, and 0 on a clean tree', () => {
   const dir = mkdtempSync(join(tmpdir(), 'linkcheck-'));
   try {
@@ -173,4 +240,40 @@ test('the CLI exits 1 and prints one FAIL line per broken link, and 0 on a clean
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('the CLI exits 1 and says why where git cannot list the files, and where the checker module does not load', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'linkcheck-blind-'));
+  try {
+    const env = { ...process.env, HOME: dir, USERPROFILE: dir, TEMP: dir, TMP: dir, TMPDIR: dir, GIT_CEILING_DIRECTORIES: dirname(dir) };
+    const go = cli => spawnSync(process.execPath, ['--max-old-space-size=512', cli], { cwd: dir, env, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
+    const noGit = go(CLI);
+    assert.equal(noGit.status, 1, noGit.stdout + noGit.stderr);
+    assert.match(noGit.stdout, /^FAIL git ls-files: the tracked-file inventory did not finish \(error\), so no link was checked$/m);
+    mkdirSync(join(dir, 'scripts', 'lib'), { recursive: true });
+    for (const f of ['link-check.mjs', 'lib/entry-guard.mjs']) writeFileSync(join(dir, 'scripts', f), readFileSync(join(ROOT, 'scripts', f)));
+    writeFileSync(join(dir, 'scripts', 'lib', 'link-check.mjs'), 'export const = 1;\n');
+    const noChecker = go(join(dir, 'scripts', 'link-check.mjs'));
+    assert.equal(noChecker.status, 1, noChecker.stdout + noChecker.stderr);
+    assert.equal(noChecker.stdout, 'FAIL link-check: the checker module did not load (error)\n');
+    assert.equal(noChecker.stderr, '', 'one FAIL line, no stack trace');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a link after a closed fence is read; a fence is closed only by its own character, at least as long, with nothing after it', () => {
+  const F = '\x60\x60\x60', lines = text => checkLinks([{ path: 'README.md', text: text.join('\n') }]).findings.map(f => f.line);
+  assert.deepEqual(lines([F, 'code', F, '[bad](missing.md)']), [4], 'closed by the same three backticks');
+  assert.deepEqual(lines([F, 'code', F + '\x60', '[bad](missing.md)']), [4], 'closed by a longer run');
+  assert.deepEqual(lines([F, '~~~', '[in](missing.md)', F]), [], 'tildes do not close backticks');
+  assert.deepEqual(lines([F + '\x60', F, '[in](missing.md)', F + '\x60']), [], 'a shorter run does not close');
+  assert.deepEqual(lines([F, F + ' js', '[in](missing.md)', F]), [], 'a run with words after it does not close');
+});
+
+test('a path or a fragment that is not valid percent-encoding is a finding, and a query alone names this file', () => {
+  const reasons = text => checkLinks([{ path: 'README.md', text }]).findings.map(f => f.reason);
+  assert.deepEqual(reasons('[a](%zz.md)\n'), ['the path is not valid percent-encoding']);
+  assert.deepEqual(reasons('[a](README.md#%zz)\n'), ['the fragment is not valid percent-encoding']);
+  assert.deepEqual(reasons('[a](?plain=1)\n'), []);
 });

@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reEscape } from './lib/re-escape.mjs';
+import { classify } from './lib/legal-render.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = readFileSync(join(ROOT, '.coderabbit.yaml'), 'utf8').replace(/\r\n/g, '\n');
@@ -259,4 +260,44 @@ test('the YAML reader refuses what it was not written for', () => {
   assert.throws(() => problemsOf('reviews:\n\tprofile: x\n', TRACKED), /tab/);
   assert.throws(() => problemsOf('reviews: {profile: x}\n', TRACKED), /flow|unsupported/);
   assert.throws(() => problemsOf('a: &x 1\n', TRACKED), /anchor|unsupported/);
+});
+
+// Some instructions say whether one passage of PRIVACY.md is held or shown. That is a fact of today, read here from the marks of PRIVACY.md by the renderer's own rule.
+// LIMIT: only the three passages named below are read, by the words their sentences use; a new sentence about another passage is not seen until it is added here.
+const HOLDS = JSON.parse(readFileSync(join(ROOT, 'scripts/lib/legal-holds.json'), 'utf8')).holds;
+const PRIVACY = readFileSync(join(ROOT, 'PRIVACY.md'), 'utf8').replace(/\r\n/g, '\n');
+const NAMED = [
+  { path: 'web-src/**', clause: /passage on network data/, passage: 'own terms treat the data' },
+  { path: 'web-src/**', clause: /passage on GitHub/, passage: 'What reaches Kolwen through GitHub' },
+  { path: 'docs/TRUST.md', clause: /matching passage of PRIVACY/, passage: 'own terms treat the data' },
+  { path: '{TERMS.md,PRIVACY.md,legal/**}', clause: /passage Evidence and claims/, passage: '**Evidence and claims.**' },
+];
+function claimProblems(text, privacy) {
+  const items = classify('PRIVACY.md', privacy, { holds: HOLDS }).items.filter(i => i.kind === 'passage');
+  const out = [];
+  for (const n of NAMED) {
+    const words = parseYaml(text).reviews.path_instructions.find(i => i.path === n.path)?.instructions ?? '';
+    const said = words.split(/(?<=\.)\s+|, and (?=the passage)/).filter(s => n.clause.test(s));
+    const found = items.filter(i => i.text.includes(n.passage));
+    if (said.length !== 1 || !found.length) { out.push(`${n.path}: ${n.clause.source} read ${said.length} times, ${found.length} passages`); continue; }
+    const held = /is held for legal review|carries the marker/.test(said[0]);
+    const shown = /stands visible|carries no pending-review marker/.test(said[0]);
+    const isHeld = found.every(i => i.held);
+    if (held === shown) out.push(`${n.path}: says neither held nor shown, or both: ${said[0].slice(0, 90)}`);
+    else if (held !== isHeld) out.push(`${n.path}: says ${held ? 'held' : 'shown'} of a passage that is ${isHeld ? 'held' : 'shown'}: ${said[0].slice(0, 90)}`);
+  }
+  return out;
+}
+
+test('every passage of PRIVACY.md an instruction calls held or shown is so', () => {
+  assert.deepEqual(claimProblems(FILE, PRIVACY), []);
+});
+
+test('RED PROOF: held said of a shown passage, and shown said of a held one, are problems', () => {
+  const shownMarked = PRIVACY.replace('From 15 January 2027 Cloudflare', '[pending legal review] From 15 January 2027 Cloudflare');
+  assert.notEqual(shownMarked, PRIVACY);
+  assert.ok(claimProblems(FILE, shownMarked).some(p => /says shown of a passage that is held/.test(p)));
+  const unmarked = PRIVACY.replace('[pending legal review] **Evidence and claims.**', '**Evidence and claims.**');
+  assert.notEqual(unmarked, PRIVACY);
+  assert.ok(claimProblems(FILE, unmarked).some(p => /says held of a passage that is shown/.test(p)));
 });

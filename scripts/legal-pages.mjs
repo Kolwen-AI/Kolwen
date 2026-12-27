@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Each page is written twice, once per language: web/<page>.html (English) and web/th/<page>.html (Thai), one language per file. The site pages are listed in SITE_PAGES and the legal pages in PAGES (scripts/lib/legal-render.mjs).
 // Renders web/terms.html, web/privacy.html and web/refund.html from TERMS.md, PRIVACY.md and legal/thai-7day-clause.md, and
-// web/changelog.html from the repository's own CHANGELOG.md (every passage shown as written, no hold), and web/index.html, web/pricing.html, web/404.html and web/status.html and web/subprocessors.html (both unannounced) from their templates
+// web/changelog.html from the repository's own CHANGELOG.md (every passage shown as written, no hold), and web/index.html, web/pricing.html, web/404.html and web/status.html (unannounced) and web/subprocessors.html from their templates
 // (web-src/pages/<home|pricing|notfound|status>.html) and the language catalogue (web-src/i18n/<bcp47>.json), and checks they are the committed pages: all 22 pages (11 per language) are generated and none has a part
 // kept by hand (the house rule against hand-kept pages). It also owns the SHARED BLOCKS: the header and its CSS, the footer of each language and its CSS, the rules for a reader without script and
 // the page script (the marker pairs of SYNC_BLOCKS, the link to the font manifest first and the layout tokens second) are written once in scripts/lib/legal-render.mjs (SYNC_BLOCKS) and come into every page between fixed markers, so one
@@ -16,6 +16,8 @@
 //                                           web/pricing.html does not carry the same style block, a shared block of a site page differs from the shared one or has a marker missing,
 //                                           doubled or out of order, or pairs that overlap or nest, a style-src or script-src hash of web/_headers no longer
 //                                           matches the pages (or a style-src-elem or script-src-elem, when the policy has one, lacks one), or the hold list is unsound
+//
+// A source passage is shown as written, stands as a pending line, or (a draft pair of LANGUAGE_PAIRS) is shown in full as a marked draft; a language pair shows each member on its own page.
 //
 // WHAT IT RENDERS and what it does not: see the header of scripts/lib/legal-render.mjs (the rules for a held passage, the three
 // Markdown shapes it reads, the stated limits). The pages are a pure function of their sources (TERMS.md, PRIVACY.md, the clause file, CHANGELOG.md), the legal-state record
@@ -63,8 +65,8 @@ async function main() {
   try { lib = await import(pathToFileURL(resolve(ROOT, 'scripts/lib/legal-render.mjs')).href); }
   catch (e) { console.error('FAIL scripts/lib/legal-render.mjs could not be loaded (' + (e.code || 'import failed') + '); restore it from the repository'); process.exitCode = 1; return; }
 
-  let sync, cat, tpl, slot;
-  for (const [name, set] of [['page-sync', m => { sync = m; }], ['i18n-catalogue', m => { cat = m; }], ['page-template', m => { tpl = m; }], ['controller-slot', m => { slot = m; }]]) {
+  let sync, cat, tpl, slot, words;
+  for (const [name, set] of [['page-sync', m => { sync = m; }], ['i18n-catalogue', m => { cat = m; }], ['page-template', m => { tpl = m; }], ['controller-slot', m => { slot = m; }], ['language-words', m => { words = m; }]]) {
     try { set(await import(pathToFileURL(resolve(ROOT, `scripts/lib/${name}.mjs`)).href)); }
     catch (e) { console.error(`FAIL scripts/lib/${name}.mjs could not be loaded (` + (e.code || 'import failed') + '); restore it from the repository'); process.exitCode = 1; return; }
   }
@@ -171,7 +173,10 @@ async function main() {
     if (d) fails.push(`FAIL ${file} differs from the render of its sources, ${d} (run node scripts/legal-pages.mjs --write)`);
   }
   // The pricing page (both languages) shares the legal pages' style block, so the pages carry one CSP hash.
-  for (const f of ['web/pricing.html', 'web/th/pricing.html']) {
+  const PRICING = { en: 'web/pricing.html', th: 'web/th/pricing.html' };
+  // A language folder that these rules have nothing for would pass them unread, so it is refused. A --write is not held back: the pages of a new language are made before the rules learn it.
+  fails.push(...words.wordProblems({ 'the words that mark a text as waiting for review': cat.MARKS, 'the style block of the pricing page': PRICING }).map(p => 'FAIL ' + p));
+  for (const f of Object.values(PRICING)) {
     if (!existsSync(resolve(ROOT, f))) { fails.push(`FAIL ${f} is missing, so its style block could not be compared`); continue; }
     if (styleOf(read(f)) !== lib.STYLE) fails.push(`FAIL ${f} does not carry the same <style> block as the legal pages (the block lives in scripts/lib/legal-render.mjs as STYLE)`);
   }

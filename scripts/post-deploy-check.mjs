@@ -15,6 +15,7 @@ import { parseRedirectsFile, isDynamic, redirectMiss } from './lib/redirects-fil
 import { servedFiles } from './lib/web-files.mjs';
 import { fetchBounded, missPath } from './lib/served-probe.mjs';
 import { parseHeadersFile, resolveHeaders, declaredSecurityHeaders, servedHeaderMisses, robotsRailMisses, notFoundVerdict, robotsVerdict, fontCacheMisses } from './lib/headers-file.mjs';
+import { cookieMisses } from './lib/cookie-misses.mjs';
 
 async function main() {
   const args = process.argv.slice(2);
@@ -126,6 +127,7 @@ async function main() {
       if (r404.status !== 404) {
         misses.push(`/${miss}: served HTTP ${r404.status}, expected 404 (assets.not_found_handling is 404-page)`);
       }
+      misses.push(...cookieMisses(`/${miss} (the 404 page)`, r404.headers.getSetCookie()));
       // The 404 page is an HTML response too, and the one a mistyped URL gets: it must carry the same headers.
       // Only when it really is a 404: a 403 from an edge that refuses this client says nothing about our headers.
       // And only when the body IS web/404.html: a platform 404 is not an asset response, so no _headers rule
@@ -144,6 +146,8 @@ async function main() {
     if (existsSync('web/_redirects')) {
       for (const rule of parseRedirectsFile(readFileSync('web/_redirects', 'utf8')).filter(r => !isDynamic(r))) {
         const r = await get(origin + rule.source.replace(/^\//, ''), until, { redirect: 'manual' });
+        // a cookie on a redirect is a finding like any other file's.
+        misses.push(...cookieMisses(rule.source, r.headers.getSetCookie()));
         const miss = redirectMiss(rule, r.status, r.headers.get('location'), origin);
         if (miss) misses.push(miss);
       }
@@ -159,6 +163,8 @@ async function main() {
       if (!r.ok) throw new Error(`HTTP ${r.status} on ${f}`);
       // After the reachability throw above, so a refused client is still tried on the next origin.
       misses.push(...headerMisses(origin, r, f, /\.html$/i.test(f)));
+      // A cookie on any response is a finding: the privacy page names none. Its name is reported, never its value.
+      misses.push(...cookieMisses(f, r.headers.getSetCookie()));
       // Every other file: its Cross-Origin-Resource-Policy is what web/_headers gives its path (same-origin, or cross-origin on the two images another site may show).
       if (!/\.html$/i.test(f)) {
         const want = resolveHeaders(RULES, '/' + f).get('cross-origin-resource-policy');

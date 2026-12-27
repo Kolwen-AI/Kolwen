@@ -86,14 +86,20 @@
     --kw-line-height-thai:1.65;
     --kw-color-switch-border:rgba(128, 128, 128, 0.7);
   }
+  [dir="rtl"]{--kw-space-gutter-inline:max(var(--kw-space-inset-inline), env(safe-area-inset-right, 0px)) max(var(--kw-space-inset-inline), env(safe-area-inset-left, 0px));--kw-space-gutter-inline-roomy:max(var(--kw-space-inset-roomy), env(safe-area-inset-right, 0px)) max(var(--kw-space-inset-roomy), env(safe-area-inset-left, 0px))}
+  [dir="rtl"] .skip{inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-right, 0px))}
   html[data-job="prose"]{color-scheme:light dark;--bg:#fbfaf8;--bg2:#f1eee9;--card:#f5f2ed;--line:rgba(0, 0, 0, 0.12);--txt:#1a1a1a;--txt2:#464646;--quiet:#585858;--accent:#a65a19;--accent2:#8a4510;--kw-color-switch-border:#767676}
   @media (prefers-color-scheme:dark){html[data-job="prose"]{--bg:#0f0d0b;--bg2:#15130f;--card:#1a1714;--line:rgba(255, 255, 255, 0.08);--txt:#ece4d9;--txt2:#a89a8c;--quiet:#a2968a;--accent:#e8833a;--accent2:#ffbb7a;--kw-color-switch-border:#8c8c8c}}
+  @media print{html[data-job]{--bg:#fbfaf8;--bg2:#f1eee9;--card:#f5f2ed;--line:rgba(0, 0, 0, 0.12);--txt:#1a1a1a;--txt2:#464646;--quiet:#585858;--accent:#a65a19;--accent2:#8a4510;--kw-color-switch-border:#767676;--ink:#1a1a1a;--dim:#585858;--amber:#a65a19}}
+  @media print{html :is(body,main,.legal,.legal ul,.legal ol,.draft,.card,.card ul,.pcard,.pcard ul,.row,.site-footer .fwrap){display:block}main > :where(* + *),html :is(.legal,.draft,.card,.pcard,.fwrap) > :where(* + *),html li + li{margin-top:12px}}
+  @media print{html[data-job] :is(.skip,.lswitch,.bperiod,.pcard button:disabled,.site-header nav > a:not(.hmark),.site-footer .fgroups,img.band[src="/band-home.svg"]){display:none}main .ch,main .ch a{display:block}main .ch a + a{margin-top:12px}main a:is([href^="http://"],[href^="https://"]):not([href^="https://kolwen.com/"])::after{content:" (" attr(href) ")";direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}}
   html[data-job="prose"] body{background:var(--bg)}
   html[data-job="prose"] main{font-size:var(--kw-font-size-body);max-width:calc(var(--kw-size-measure-reading) + 2 * var(--kw-space-inset-inline))}
   html[data-job="prose"] h1{font-size:var(--kw-font-size-reading-title)}
   html[data-job="prose"] .legal h2{font-size:var(--kw-font-size-reading-h2)}
   html[data-job="prose"] .legal h3{font-size:var(--kw-font-size-reading-h3)}
   html[data-job="prose"][lang="th"] main,html[data-job="prose"][lang="th"] main *{line-height:var(--kw-line-height-thai)}
+  :lang(th){font-feature-settings:"calt" 1}
 /* site-tokens-css:end */
   :root{--bg:#0f0d0b;--bg2:#15130f;--card:#1a1714;--line:rgba(255,255,255,.08);--txt:#ece4d9;--txt2:#a89a8c;--quiet:#a2968a;--accent:#e8833a;--accent2:#ffbb7a}
   *{box-sizing:border-box;margin:0}
@@ -110,6 +116,7 @@
   .sub{color:var(--txt2);font-size:var(--kw-font-size-6);margin-top:8px}
   .card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
   .card h2,.card h3{font-size:var(--kw-font-size-3);font-weight:600;color:var(--quiet);letter-spacing:.04em;text-transform:uppercase;font-family:'KW Mono','KW Sans Thai',monospace}
+  :is(.card h2,.card h3):lang(th){letter-spacing:0}
   .card p,.card li{font-size:var(--kw-font-size-6);color:var(--txt2)}
   .card strong{color:var(--txt);font-weight:600}
   .card ul{padding-left:20px;display:flex;flex-direction:column;gap:6px}
@@ -141,7 +148,8 @@
   .legal strong{color:var(--txt);font-weight:600}
   .legal ul,.legal ol{padding-left:22px;display:flex;flex-direction:column;gap:8px}
   .legal code{font-family:'KW Mono','KW Sans Thai',monospace;font-size:var(--kw-font-size-3);color:var(--txt);overflow-wrap:anywhere}
-  .pending{color:var(--quiet) !important;font-style:italic}
+  .pending,.draft,.draft *{color:var(--quiet) !important;font-style:italic}
+  .draft{display:flex;flex-direction:column;gap:14px}
   .bill{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .bperiod{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .bperiod > input{position:absolute;opacity:0;width:1px;height:1px;margin:0;top:0;scroll-margin-block:.5rem 3rem}
@@ -173,11 +181,12 @@
   .site-header .hmark{gap:10px;font-weight:700;font-size:var(--kw-font-size-header-name);letter-spacing:.01em;margin-right:auto}
   .site-header .hglyph,.site-footer .fglyph{flex:none;display:block;fill:var(--accent,var(--amber,#e8833a))}
   main{overflow-wrap:break-word}
+  .skip,.lswitch,.fbrand,.fh,.fine,.name,.thai,.disclosure,.ch,.bperiod,.probes{overflow-wrap:anywhere}
   .lswitch{display:inline-flex;align-items:center;gap:6px}
   .lswitch a,.lswitch [aria-current="page"]{font-size:var(--kw-font-size-header-switch);color:inherit;border:1px solid var(--kw-color-switch-border);border-radius:8px;padding:var(--kw-space-switch);min-height:var(--kw-size-header-switch);display:inline-flex;align-items:center;text-decoration:none}
   .lswitch a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
   .lswitch [aria-current="page"]{border-color:currentColor;font-weight:600}
-  .site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+  :where(main a):focus-visible,.site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .skip{position:absolute;z-index:100;inset-block-start:var(--kw-space-header-top);inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-left, 0px));display:inline-flex;align-items:center;min-height:var(--kw-size-header-row);padding-inline:var(--kw-space-button);color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:var(--kw-font-size-header-link);text-decoration:none;clip-path:inset(50%)}
 .skip:focus-visible{clip-path:none;outline:2px solid currentColor;outline-offset:2px}
 /* site-header-css:end */
@@ -218,7 +227,7 @@
 <main id="main" tabindex="-1">
     <div>
       <h1>ความเป็นส่วนตัว</h1>
-      <p class="fine" data-page-versions>แก้ไขล่าสุด: 23 ธันวาคม 2569 · <a href="https://github.com/Kolwen-AI/Kolwen/commits/main/web/th/privacy.html">ฉบับก่อนหน้า</a></p>
+      <p class="fine" data-page-versions>แก้ไขล่าสุด: 27 ธันวาคม 2569 · <a href="https://github.com/Kolwen-AI/Kolwen/commits/main/web/th/privacy.html">ฉบับก่อนหน้า</a></p>
       <p class="banner" role="note">หน้านี้เป็นฉบับร่าง ยังไม่มีผลใช้บังคับ ยังไม่มีสินค้าให้ซื้อ และบางส่วนรอที่ปรึกษากฎหมายตรวจสอบ</p>
     </div>
     <div class="legal">
@@ -226,7 +235,7 @@
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <p class="t" lang="en">Kolwen has not launched. This page describes what <strong>kolwen.com</strong> does today, and says plainly which parts change on the day the assistant itself ships.</p>
       <h2 id="what-this-site-is" lang="en"><span id="s-1"></span>What this site is</h2>
-      <p class="t">หน้าคงที่ให้บริการโดย Cloudflare Worker Worker ทำงานด้วยสคริปต์ขนาดเล็กของเราหนึ่งไฟล์ (worker/index.mjs) สำหรับทุกคำขอไปยังพาธที่ไม่มีไฟล์คงที่ Worker ส่งคำขอนั้นไปยังหน้าเว็บ ดังนั้นพาธที่ไม่มีหน้าจะได้หน้า 404 ยกเว้นที่ Worker ตอบเองที่ /status.json และ /subscribe และทุก 15 นาที Worker ขอที่อยู่ของเราสิบสี่รายการ คือเจ็ดหน้าภาษาอังกฤษและเจ็ดหน้าชุดเดียวกันในภาษาไทย เพื่อตรวจว่าตอบสนองหรือไม่ ตัว Worker เองไม่บันทึก ไม่เก็บ และไม่จัดเก็บคำขอของผู้เข้าชม ไม่มีฐานข้อมูล และไม่มีการจัดเก็บข้อมูลของผู้เข้าชมฝั่งเรา บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่เจ้าของได้รับแจ้งครั้งล่าสุด ระบบเก็บผู้สมัครรับข่าวสารถูกสร้างไว้แต่ปิดอยู่ ขณะที่ปิด ไม่มีที่อยู่ใดถูกเก็บ และไม่มีอีเมลส่งถึงผู้สมัครในการสร้างนี้ เมื่อตั้งที่อยู่สำหรับการแจ้งเตือนแล้ว Worker พยายามส่งอีเมลถึงเจ้าของเมื่อผลการตรวจเปลี่ยน คือจากทุกรายการผ่านเป็นมีรายการล้มเหลว โดยระบุพาธ สถานะ HTTP หรือข้อผิดพลาดของแต่ละรายการที่ล้มเหลว (เวลาหมดหรือข้อผิดพลาดของเครือข่าย) เวลาที่ใช้ ผลประเภทเนื้อหา จำนวนรายการที่ล้มเหลว และเวลา UTC และจากล้มเหลวกลับเป็นทุกรายการผ่าน พร้อมหมายเหตุการกู้คืน เมื่อบันทึกสถานะถูกผูกไว้และอ่านได้ ความล้มเหลวที่ยังคงอยู่จะไม่ถูกส่งอีเมลซ้ำหลังเจ้าของได้รับแจ้งแล้ว และการส่งที่ล้มเหลวจะถูกลองใหม่ในรอบถัดไปที่ยังพบความล้มเหลวนั้น (ระหว่างนั้น และทุกครั้งที่อ่านบันทึกไม่ได้ ทุกการตรวจที่ล้มเหลวจะถูกส่งอีเมล และจะไม่มีอีเมลแจ้งว่ากลับมาปกติ ส่วนระหว่างที่เขียนบันทึกไม่ได้ แต่ละรอบจะถูกเทียบกับผลที่เจ้าของได้รับแจ้งล่าสุดตามที่เก็บไว้ครั้งสุดท้าย อีเมลเดิมจึงอาจถูกส่งซ้ำทุกรอบ และความล้มเหลวใหม่จะไม่ถูกส่งอีเมลขณะที่ผลที่เก็บไว้ยังระบุว่าเจ้าของได้รับแจ้งความล้มเหลวแล้ว) อีเมลทั้งสองแบบไม่มีข้อมูลของผู้เข้าชม (การส่งที่ล้มเหลวถูกบันทึกโดยประเภทข้อผิดพลาดเท่านั้น) จนกว่าจะตั้งที่อยู่ ไม่มีอีเมลใดถูกส่ง</p>
+      <p class="t">หน้าคงที่ให้บริการโดย Cloudflare Worker Worker ทำงานด้วยสคริปต์ขนาดเล็กของเราหนึ่งไฟล์ (worker/index.mjs) สำหรับทุกคำขอไปยังพาธที่ไม่มีไฟล์คงที่ Worker ส่งคำขอนั้นไปยังหน้าเว็บ ดังนั้นพาธที่ไม่มีหน้าจะได้หน้า 404 ยกเว้นที่ Worker ตอบเองที่ /status.json และ /subscribe และทุก 15 นาที Worker ขอที่อยู่ของเราสิบหกรายการ คือแปดหน้าภาษาอังกฤษและแปดหน้าชุดเดียวกันในภาษาไทย เพื่อตรวจว่าตอบสนองหรือไม่ ตัว Worker เองไม่บันทึก ไม่เก็บ และไม่จัดเก็บคำขอของผู้เข้าชม ไม่มีฐานข้อมูล และไม่มีการจัดเก็บข้อมูลของผู้เข้าชมฝั่งเรา บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่เจ้าของได้รับแจ้งครั้งล่าสุด ระบบเก็บผู้สมัครรับข่าวสารถูกสร้างไว้แต่ปิดอยู่ ขณะที่ปิด ไม่มีที่อยู่ใดถูกเก็บ และไม่มีอีเมลส่งถึงผู้สมัครในการสร้างนี้ เมื่อตั้งที่อยู่สำหรับการแจ้งเตือนแล้ว Worker พยายามส่งอีเมลถึงเจ้าของเมื่อผลการตรวจเปลี่ยน คือจากทุกรายการผ่านเป็นมีรายการล้มเหลว โดยระบุพาธ สถานะ HTTP หรือข้อผิดพลาดของแต่ละรายการที่ล้มเหลว (เวลาหมดหรือข้อผิดพลาดของเครือข่าย) เวลาที่ใช้ ผลประเภทเนื้อหา จำนวนรายการที่ล้มเหลว และเวลา UTC และจากล้มเหลวกลับเป็นทุกรายการผ่าน พร้อมหมายเหตุการกู้คืน เมื่อบันทึกสถานะถูกผูกไว้และอ่านได้ ความล้มเหลวที่ยังคงอยู่จะไม่ถูกส่งอีเมลซ้ำหลังเจ้าของได้รับแจ้งแล้ว และการส่งที่ล้มเหลวจะถูกลองใหม่ในรอบถัดไปที่ยังพบความล้มเหลวนั้น (ระหว่างนั้น และทุกครั้งที่อ่านบันทึกไม่ได้ ทุกการตรวจที่ล้มเหลวจะถูกส่งอีเมล และจะไม่มีอีเมลแจ้งว่ากลับมาปกติ ส่วนระหว่างที่เขียนบันทึกไม่ได้ แต่ละรอบจะถูกเทียบกับผลที่เจ้าของได้รับแจ้งล่าสุดตามที่เก็บไว้ครั้งสุดท้าย อีเมลเดิมจึงอาจถูกส่งซ้ำทุกรอบ และความล้มเหลวใหม่จะไม่ถูกส่งอีเมลขณะที่ผลที่เก็บไว้ยังระบุว่าเจ้าของได้รับแจ้งความล้มเหลวแล้ว) อีเมลทั้งสองแบบไม่มีข้อมูลของผู้เข้าชม (การส่งที่ล้มเหลวถูกบันทึกโดยประเภทข้อผิดพลาดเท่านั้น) จนกว่าจะตั้งที่อยู่ ไม่มีอีเมลใดถูกส่ง</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <p class="t" lang="en"><em>Measured: <code>grep -nE &#39;^[[:space:]]*&quot;main&quot;&#39; wrangler.jsonc</code> returns one line, <code>&quot;main&quot;: &quot;worker/index.mjs&quot;,</code>; the config declares a name, a compatibility date, the <code>assets</code> block, a cron trigger (<code>*/15 * * * *</code>), the <code>observability</code> block with invocation logs off and Workers Issues on, the <code>send_email</code> binding, one variable (<code>ALERT_FROM</code>), a <code>kv_namespaces</code> binding (<code>STATUS</code>, the status record), and a <code>previews</code> block whose one binding is its own <code>STATUS</code> namespace for previews. The alert recipient is a secret set outside the file, so the file holds no recipient address; its one address is the sender, the published <code>info@kolwen.com</code> in <code>ALERT_FROM</code>.</em></p>
       <h2 id="cookies" lang="en"><span id="s-2"></span>Cookies</h2>
@@ -255,19 +264,43 @@
       <p class="t" lang="en"><strong>Cloudflare</strong> serves this site, so it necessarily handles your request: your IP address, the URL you asked for, and your browser&#39;s user-agent reach their edge before any bytes reach you. That is how any hosted site works, and it is not something we can turn off while remaining online. Cloudflare no longer injects its bot-detection script into the served HTML: the zone&#39;s JavaScript Detections setting was switched off on 2026-10-07, and Bot Fight Mode is off.</p>
       <p class="t" lang="en"><em>Measured 2026-10-08: <code>curl -s https://kolwen.com/ | grep -c challenge-platform</code> prints 0.</em></p>
       <p class="t">เครือข่ายของ Cloudflare กระจายอยู่ทั่วโลก คำขอของคุณจึงอาจถูกประมวลผลบนเซิร์ฟเวอร์นอกประเทศไทย</p>
+      <p class="t">ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare สร้างขึ้นจากทราฟฟิกบนเครือข่ายของตน เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย และบันทึกคำขอ เป็นของ Cloudflare เอง (“Network Data”) และนโยบายความเป็นส่วนตัวของ Cloudflare ระบุว่าสำหรับข้อมูลนี้ Cloudflare เป็นผู้ควบคุมข้อมูลอิสระ ตั้งแต่วันดังกล่าว Cloudflare อาจตรวจสอบทราฟฟิกและบันทึกเพื่อจัดทำข้อมูลนี้ด้วย Kolwen ไม่ได้ควบคุมว่า Cloudflare ใช้ข้อมูลนี้อย่างไร</p>
       <p class="t">เว็บไซต์ใช้ Cloudflare Web Analytics ซึ่งนับการเข้าชมโดยไม่ใช้คุกกี้และไม่เก็บข้อมูลในเบราว์เซอร์ ให้เราเห็นเฉพาะสถิติรวม เช่น หน้าที่ถูกเปิด เว็บที่พามา ประเทศของผู้เข้าชม และเบราว์เซอร์ โดยไม่ระบุตัวบุคคลใด ตัวบล็อกโฆษณาอาจบล็อกตัวนับนี้ ตัวเลขจึงอาจต่ำกว่าความจริง</p>
+      <p class="t">ตัวนับเป็นสคริปต์ที่ Cloudflare เพิ่มเข้ามาในหน้าเว็บของเรา เบราว์เซอร์ของคุณโหลดสคริปต์นี้จาก <code>static.cloudflareinsights.com</code> ซึ่งเป็นที่อยู่ของ Cloudflare ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ Cloudflare ประมาณจากที่อยู่ IP ว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ตามเอกสารของ Cloudflare สคริปต์ของตัวนับไม่ถูกเพิ่มในหน้าที่ผู้เข้าชมกลุ่มนี้ได้รับ และตัวนับไม่ประมวลผลข้อมูลประสิทธิภาพจากการเข้าชมของผู้เข้าชมกลุ่มนี้</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <h2 id="age" lang="en"><span id="s-4"></span>Age</h2>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <h2 id="contact" lang="en"><span id="s-5"></span>Contact</h2>
-      <p class="t" lang="en"><code>privacy@kolwen.com</code> reaches the maintainer. Anything you send there is read by a person.</p>
-      <p class="t">อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft</p>
+      <p class="t"><code>privacy@kolwen.com</code> ส่งถึงผู้ดูแล อีเมลที่ส่งมาที่นั่นมีเครื่องมืออัตโนมัติอ่าน รวมถึงเครื่องมือของ Anthropic และผู้ดูแลเปิดดูแบบผ่าน ๆ จึงไม่ใช่ทุกข้อความที่มีคนอ่านทั้งฉบับ ข้อความที่มีคำขอจะมีคนอ่านก่อนตอบ เพราะไม่มีการตอบกลับใดส่งออกโดยที่ผู้ดูแลไม่ได้สั่ง</p>
+      <p class="t">อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft อีเมลที่ส่งถึงที่อยู่ของ Kolwen ยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย การอ่านบางส่วนทำตามรอบของเครื่องมือเอง โดยไม่มีการสั่งเป็นรายข้อความ <a href="https://kolwen.com/th/subprocessors">หน้าผู้ประมวลผลช่วงของ Kolwen</a> มีแถวของ Anthropic แล้ว</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <h2 id="your-rights" lang="en">Your rights</h2>
+      <div class="draft" role="group" aria-label="ฉบับร่าง รอที่ปรึกษากฎหมายตรวจสอบ">
+      <p>[รอที่ปรึกษากฎหมาย] <strong>สิทธิของคุณ</strong></p>
+      <p>คุณขอให้ Kolwen ดำเนินการต่อไปนี้ได้ โดยเขียนถึง <code>privacy@kolwen.com</code></p>
+      <ul><li>ขอเข้าถึงและขอรับสำเนาข้อมูลส่วนบุคคลของคุณที่ Kolwen ถืออยู่ และขอให้เปิดเผยที่มาของข้อมูลที่คุณไม่ได้ให้ความยินยอม</li><li>ขอให้แก้ไขข้อมูลให้ถูกต้อง เป็นปัจจุบัน สมบูรณ์ และไม่ก่อให้เกิดความเข้าใจผิด</li><li>ขอให้ลบ ทำลาย หรือทำให้ข้อมูลไม่สามารถระบุตัวคุณได้</li><li>ขอให้ระงับการใช้ข้อมูล</li><li>คัดค้านการเก็บรวบรวมหรือใช้ข้อมูล ในกรณีที่ Kolwen อาศัยประโยชน์โดยชอบด้วยกฎหมาย</li><li>ขอรับข้อมูลที่คุณให้ไว้ในรูปแบบที่บริการอื่นใช้ได้ หรือขอให้ส่งต่อ ในกรณีที่ Kolwen อาศัยความยินยอมหรือสัญญา</li><li>ถอนความยินยอมที่ให้ไว้ได้ทุกเมื่อ การถอนไม่กระทบสิ่งที่ทำไปแล้วก่อนหน้า</li></ul>
+      <p>สิทธิเหล่านี้มีเงื่อนไขและข้อจำกัดตามกฎหมาย หาก Kolwen ปฏิเสธคำขอ จะแจ้งเหตุผล และอาจขอข้อมูลเท่าที่จำเป็นเพื่อยืนยันว่าคำขอมาจากเจ้าของข้อมูล</p>
+      <p>คุณไม่จำเป็นต้องส่งสิ่งใดให้ Kolwen หากไม่ส่ง ก็ไม่มีเรื่องให้ตอบกลับ และไม่มีการตัดสินใจเกี่ยวกับคุณโดยอัตโนมัติเพียงอย่างเดียว</p>
+      <p>คุณมีสิทธิร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลส่วนบุคคลได้ ในประเทศไทย ร้องเรียนต่อคณะกรรมการผู้เชี่ยวชาญตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 ผ่านสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล ในสหภาพยุโรป ร้องเรียนต่อหน่วยงานกำกับของประเทศที่คุณอาศัยหรือทำงาน หรือที่คุณเห็นว่ามีการฝ่าฝืน</p>
+      </div>
       <h2 id="what-we-do-not-do" lang="en"><span id="s-6"></span>What we do not do</h2>
-      <ul><li class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</li><li class="t" lang="en">No account, no sign-up, and nothing to log in to.</li><li class="t" lang="en">Kolwen&#39;s own systems—the site and its Worker—collect and store nothing about a visitor, except what &quot;Worker logs&quot; above describes, so there is nothing there to sell or share. <strong>Two parties outside those systems do handle data, as this notice already says:</strong> Cloudflare handles every request; and Microsoft 365 holds the mail you send to the contact address. What each retains cannot be measured from this repository.</li></ul>
+      <ul><li class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</li><li class="t" lang="en">No account, no sign-up, and nothing to log in to.</li><li class="t">ระบบของ Kolwen เอง คือเว็บไซต์และ Worker ไม่ได้เก็บรวบรวมหรือจัดเก็บข้อมูลเกี่ยวกับผู้เข้าชม เว้นแต่ที่อธิบายไว้ในหัวข้อ “<span lang="en">Worker logs</span>” ข้างต้น จึงไม่มีข้อมูลในระบบนั้นให้ขายหรือแบ่งปัน <strong>แต่มีบุคคลภายนอกระบบดังกล่าวที่จัดการข้อมูล</strong> ได้แก่ Cloudflare จัดการคำขอทุกรายการ Microsoft 365 เก็บอีเมลที่คุณส่งถึงที่อยู่ติดต่อ และอีเมลนั้นยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย ส่วน GitHub เก็บสิ่งที่คุณโพสต์ที่นั่น ซึ่งถูกอ่านด้วยเครื่องมือ AI ของ Anthropic เช่นกัน จากคลังรหัสนี้วัดไม่ได้ว่าแต่ละรายเก็บอะไรไว้</li><li class="t">ตั้งแต่ 15 มกราคม 2570 Cloudflare ยังใช้ข้อมูลเครือข่าย (“Network Data”) ที่ Cloudflare สร้างขึ้นจากคำขอ เพื่อวัตถุประสงค์ของ Cloudflare เองด้วย (ดู “<span lang="en">Who else sees your request</span>”)</li></ul>
       <h2 id="when-the-assistant-ships" lang="en"><span id="s-7"></span>When the assistant ships</h2>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <ul><li class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</li><li class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</li><li class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</li><li class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</li><li class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</li></ul>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
@@ -279,6 +312,12 @@
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <ul><li class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</li><li class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</li></ul>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
+      <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <h2 id="changes" lang="en"><span id="s-8"></span>Changes</h2>
       <p class="t" lang="en">This notice is versioned with the site in git. On the site, the date at the top of this page is the day its text last changed, and the link beside it opens every earlier version of the page.</p>
@@ -294,7 +333,7 @@
 <nav class="fgroups" aria-label="ส่วนท้ายเว็บ">
 <div class="fgroup"><p class="fh">Kolwen</p><a href="/th/">หน้าแรก</a></div>
 <div class="fgroup"><p class="fh">สินค้า</p><a href="/th/pricing">ราคา</a><a href="/th/changelog">บันทึกการเปลี่ยนแปลง</a></div>
-<div class="fgroup"><p class="fh">กฎหมาย</p><a href="/th/terms">ข้อกำหนด</a><a href="/th/privacy">ความเป็นส่วนตัว</a><a href="/th/refund">การคืนเงิน</a><a href="/th/accessibility">การเข้าถึงได้</a></div>
+<div class="fgroup"><p class="fh">กฎหมาย</p><a href="/th/terms">ข้อกำหนด</a><a href="/th/privacy">ความเป็นส่วนตัว</a><a href="/th/subprocessors">ผู้ประมวลผลช่วง</a><a href="/th/refund">การคืนเงิน</a><a href="/th/accessibility">การเข้าถึงได้</a></div>
 <div class="fgroup"><p class="fh">โค้ด</p><a href="https://github.com/Kolwen-AI/Kolwen">GitHub</a><a href="https://huggingface.co/kolwen">Hugging Face</a><a href="https://www.npmjs.com/package/kolwen">npm</a><a href="/llms.txt">llms.txt</a></div>
 <div class="fgroup"><p class="fh">ติดต่อ</p><a href="mailto:info@kolwen.com">อีเมล</a><a href="mailto:support@kolwen.com">ขอความช่วยเหลือ</a><a href="mailto:abuse@kolwen.com">แจ้งการละเมิด</a><a href="mailto:appeals@kolwen.com">ยื่นอุทธรณ์</a><a href="https://kolwen.com/.well-known/security.txt">ความปลอดภัย</a></div>
 </nav>
@@ -317,18 +356,18 @@
     var h = document.getElementById(hashSection() || ''), at = h && h.getBoundingClientRect().top;
     return h && at > 0 && at < window.innerHeight && at + window.scrollY > document.documentElement.scrollHeight - window.innerHeight + 1 && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 40 ? h.id : found;
   }
-  // Focusing the language link (Tab) scrolls the page to the top, where no section is above, so the last section read while nothing had the link's focus is kept. A
-  // keyboard activation (detail 0) uses it when the live read is empty; a mouse click reads the live section only, as before.
+  // Moving the focus (Tab) to the language link, or to a link before it, scrolls the page to the top, where no section is above, so the last section read while no link or control had the focus is kept. A
+  // keyboard activation (detail 0, or in Firefox detail 1 with an empty pointerType) uses it when the live read is empty; a mouse click reads the live section only, as before.
   // The section the page opened at, when its fragment names one, is known before any scroll event, so it starts the remembered value.
   function hashSection() { var h = location.hash.slice(1), el = h && document.getElementById(h); el = el && el.closest('main h2[id]'); return el ? el.id : null; }
   var links = document.querySelectorAll('a.lang-link'), kept = hashSection();
-  function languageFocused() { var a = document.activeElement; return !!a && a.classList.contains('lang-link'); }
-  window.addEventListener('scroll', function () { var s = sectionAbove(); if (s || !languageFocused()) kept = s; }, { passive: true });
+  function controlFocused() { var a = document.activeElement; return !!a && a.matches('a,button,input,.plans-wrap'); }
+  window.addEventListener('scroll', function () { var s = sectionAbove(); if (s || !controlFocused()) kept = s; }, { passive: true });
   // Every activation writes the href, so an address a keyboard switch left behind is never reused: no fragment when no section applies. A page the browser restores from
   // its back-forward cache (persisted) keeps the last href and the remembered section of the earlier visit, so both are reset to the page's own address.
   for (var i = 0; i < links.length; i++) {
     links[i].addEventListener('click', function (e) {
-      var id = sectionAbove() || (e.detail === 0 ? kept : null);
+      var id = sectionAbove() || (e.detail === 0 || e.pointerType === '' ? kept : null);
       this.href = this.href.split('#')[0] + (id ? '#' + id : '');
     });
   }
@@ -378,15 +417,23 @@
     return { ok: lang.querySelector('[data-mark="ok"]').textContent, fail: lang.querySelector('[data-mark="fail"]').textContent };
   }
 
+  // A path and a measure read from left to right in every language; the direction stands inside the cell, so the cell keeps the side of the page.
+  function ltr(cell, text) {
+    var b = document.createElement('bdi');
+    b.dir = 'ltr';
+    b.textContent = text;
+    cell.appendChild(b);
+  }
+
   function probeRow(p, labels) {
     var li = document.createElement('li');
     var path = document.createElement('span');
     path.className = 'path';
-    path.textContent = p.path;
+    ltr(path, p.path);
     var code = document.createElement('span');
     code.textContent = p.status ? String(p.status) : '-';
     var ms = document.createElement('span');
-    ms.textContent = p.ms + ' ms';
+    ltr(ms, p.ms + ' ms');
     var mark = document.createElement('span');
     mark.textContent = p.ok ? labels.ok : labels.fail;
     li.appendChild(path);

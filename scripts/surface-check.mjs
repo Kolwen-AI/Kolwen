@@ -43,17 +43,27 @@ const isText = f => !isBinary(f);
 const PUBLISHED = f => isText(f) && f !== SELF && !f.startsWith('.github/') && !f.startsWith('scripts/');
 const SCANNABLE = f => isText(f) && f !== SELF;   // leak rules run wider than claim rules
 const read = f => readFileSync(f, 'utf8');
+// A rule that holds words for each language names itself here with its table, and a language of the site (a folder of web/ that holds a tracked page) that the table lacks is a finding: without it the
+// rule would read those pages and pass them (scripts/lib/language-words.mjs).
+let languageWords = null;
+try { languageWords = await import(pathToFileURL(resolve('scripts/lib/language-words.mjs')).href); }
+catch (e) { note('scripts/lib/language-words.mjs', 'could not be loaded, so no rule refuses a language it has no words for (' + (e.code || 'import failed') + ')'); }
+const LANGUAGES = languageWords ? languageWords.languagesOf(tracked.filter(f => f.startsWith('web/') && f.endsWith('.html')).map(f => f.slice('web/'.length))) : [];
+const needWords = (rule, words) => { if (languageWords) for (const p of languageWords.wordProblems({ [rule]: words }, LANGUAGES)) note(SELF, p); };
+const languageName = lang => new Intl.DisplayNames('en', { type: 'language' }).of(lang);
 
 // ── 1. Trademark: FILED, never registered ────────────────────────────────────
+// Thai gets a PATTERN, not one literal: several phrasings assert the same false status.
+const CALLED_REGISTERED = { en: /(.{0,24})\bregistered\b/gi, th: /จดทะเบียน(แล้ว|เรียบร้อย|สมบูรณ์)|ได้รับการจดทะเบียน/ };
+needWords('rule 1, the mark is never called registered', CALLED_REGISTERED);
 for (const f of tracked.filter(PUBLISHED)) {
   const s = read(f);
   if (s.includes('®')) note(f, 'contains the registered-trademark symbol — the mark is FILED');
   // "not yet registered" is the CORRECT claim — flag an AFFIRMATIVE assertion only.
-  for (const m of s.matchAll(/(.{0,24})\bregistered\b/gi)) {
+  for (const m of s.matchAll(CALLED_REGISTERED.en)) {
     if (!/(not|never|yet)\s*(yet\s*)?$/i.test(m[1])) note(f, 'asserts the mark is registered — it is FILED');
   }
-  // Thai gets a PATTERN, not one literal: several phrasings assert the same false status.
-  if (/จดทะเบียน(แล้ว|เรียบร้อย|สมบูรณ์)|ได้รับการจดทะเบียน/.test(s)) note(f, 'claims in Thai that the mark is already registered');
+  for (const [lang, re] of Object.entries(CALLED_REGISTERED)) if (lang !== 'en' && re.test(s)) note(f, `claims in ${languageName(lang)} that the mark is already registered`);
 }
 
 // ── 2. No trademark filing identifier on a published surface ─────────────────
@@ -244,11 +254,14 @@ if (existsSync('web/index.html')) {
   // One language per file: the English page holds no Thai block, and the Thai page (web/th/index.html) is English-free in its language attribute.
   if (/id="doc-(en|th)"/.test(s)) note('web/index.html', 'carries a language block (doc-en or doc-th); each language is its own file now, so the English page holds English only');
   // A Thai page the gate cannot read is named once, in the unreadable list above; this rule reads it inside its own try so the rules after it still run (CodeRabbit 4601272506)
-  if (existsSync('web/th/index.html')) {
-    let thIndex = null;
-    try { thIndex = read('web/th/index.html'); }
-    catch (e) { if (!unreadable.includes('web/th/index.html')) note('web/th/index.html', `could not be read (${e.code || e.message}), so the language check on it does not run`); }
-    if (thIndex !== null && !/<html lang="th"/.test(thIndex)) note('web/th/index.html', 'default document language is not Thai (<html lang="th">)');
+  const HOME_LANGUAGES = ['en', 'th'];
+  needWords('rule 5, the home page declares its language', HOME_LANGUAGES);
+  for (const lang of HOME_LANGUAGES.filter(l => l !== 'en' && existsSync(`web/${l}/index.html`))) {
+    const file = `web/${lang}/index.html`;
+    let index = null;
+    try { index = read(file); }
+    catch (e) { if (!unreadable.includes(file)) note(file, `could not be read (${e.code || e.message}), so the language check on it does not run`); }
+    if (index !== null && !index.includes(`<html lang="${lang}"`)) note(file, `default document language is not ${languageName(lang)} (<html lang="${lang}">)`);
   }
   if (!/mailto:info@kolwen\.com/.test(s)) note('web/index.html', 'the published contact channel is missing');
 }
@@ -303,7 +316,7 @@ const SHIPPED = new Set([
   'web/404.html', 'web/_headers',
   // The status page: unannounced (no link, not in the sitemap), a PRODUCTION page read by the rules that read every page. Its URL is live, so it is declared by name here.
   'web/status.html',
-  // The subprocessor page: unannounced, no link, not in the sitemap; listed like the status page.
+  // The subprocessor page: public, linked from the footers and in the sitemap.
   'web/subprocessors.html',
   // The legal page: unannounced: no link, not in the sitemap, and noindex by name in rule 16.
   'web/legal.html',
@@ -940,10 +953,13 @@ const WEB_PAGES = tracked.filter(f => f.startsWith('web/') && f.endsWith('.html'
 // of copies (a pinned passage pasted into a new entry) the pin exempts none of them and a finding names the count, so a copy cannot ride on a pin.
 // STATED LIMITS: a pin compares text, not meaning. Editing a pinned passage changes its fingerprint and fires both a new hit and a stale pin, so a person
 // re-confirms the pin; and it holds only the rendered page, not CHANGELOG.md itself (where the same words are history).
+// The list also holds a second kind: a passage that names another provider's plan, which is no claim about a plan of Kolwen's. Its cell on the subprocessors page carries class "t" so that a pin can read it.
 // A pin excuses a passage's WORDS only: a claim inside a tag, an attribute of the passage's own opener or of a nested tag, is reported.
 const HISTORY_PINS = [
   { file: 'web/changelog.html', fp: '518613b551644633', start: "The home page footer no longer says \"no trackers ...\"", count: 1, reason: 'a record of a withdrawn claim' },
   { file: 'web/changelog.html', fp: '510c767ab5d9bc0c', start: "Rule 17 of scripts/surface-check.mjs, on the web pages", count: 1, reason: 'a record of a withdrawn claim' },
+  { file: 'web/subprocessors.html', fp: 'd8c2f4195dd96eab', start: "Anthropic’s help article “How long d", count: 1, reason: "another provider's plan, named as that provider's own help article names it" },
+  { file: 'web/th/subprocessors.html', fp: 'efdbbb0fc1049105', start: "บทความช่วยเหลือของ Anthropic เรื่อง “How", count: 1, reason: "another provider's plan, named as that provider's own help article names it" },
   { file: 'web/changelog.html', fp: '5a476948bbcbd9d8', start: "Two more rules in scripts/surface-check.mjs, both about the web pages", count: 1, reason: 'a record of a withdrawn claim' },
 ];
 // The Thai changelog renders the same CHANGELOG.md passages (one language per file), so each pin also holds for web/th/changelog.html.
@@ -953,14 +969,15 @@ HISTORY_PINS.push(...HISTORY_PINS.filter(p => p.file === 'web/changelog.html').m
 const PRODUCTION_PAGES = WEB_PAGES.filter(f => !PREVIEW_EXEMPT.has(f));
 const lineOf = (s, i) => s.slice(0, i).split('\n').length;
 {
-  const CLAIMS = [/\bno\s+trackers\b/gi, /ไม่มีตัวติดตาม/g];
+  const CLAIMS = { en: /\bno\s+trackers\b/gi, th: /ไม่มีตัวติดตาม/g };
+  needWords('rule 15, no "no trackers" claim', CLAIMS);
   // NON-VACUITY per scope: the pages that carry no pin are the ones where any hit is a live claim; if none is tracked the rule read pinned text only.
   const PINNED_FILES = new Set(HISTORY_PINS.map(p => p.file));
   if (WEB_PAGES.filter(f => !PINNED_FILES.has(f)).length === 0) note('web/', 'has no tracked HTML page outside the pinned changelog, so rule 15 read only pinned text — this CHECK is now empty, not the claim proven absent');
   for (const f of pageClaims ? WEB_PAGES : []) {
     const s = read(f);
     const pinned = pageClaims.pinnedHitter(f, s, HISTORY_PINS);
-    for (const re of CLAIMS) {
+    for (const re of Object.values(CLAIMS)) {
       for (const m of s.matchAll(re)) {
         if (pinned(m.index)) continue;
         note(f, `line ${lineOf(s, m.index)}: says "${m[0].replace(/\s+/g, ' ')}", a claim the site no longer makes (it runs Cloudflare Web Analytics, as the privacy page says)`);
@@ -1002,8 +1019,8 @@ const lineOf = (s, i) => s.slice(0, i).split('\n').length;
   // absence is owed, and an unclosed meta tag on it changes nothing a visitor or a crawler sees.
   // The unread-tag finding below is safe only while rule 13's file set stays a superset of this rule's pages: rule 13 reads the markup of every page
   // this rule reads, so a page whose tags rule 13 cannot read is named there. Keep that superset when either list changes.
-  // subprocessors: unannounced until its first row takes effect; the switch that removes the noindex, adds the link and the sitemap entry is a later change
-const NOINDEX_META_OK = new Set(['web/404.html', 'web/subprocessors.html', 'web/legal.html', 'web/th/404.html', 'web/th/subprocessors.html', 'web/th/legal.html']);
+  // subprocessors: indexable and linked (its page is public), so it is not in the noindex set
+const NOINDEX_META_OK = new Set(['web/404.html', 'web/legal.html', 'web/th/404.html', 'web/th/legal.html']);
   if (WEB_PAGES.length > 0 && PRODUCTION_PAGES.length === 0) note('web/', 'has tracked HTML pages but every one is in PREVIEW_EXEMPT, so rule 16 checked nothing — this CHECK is now empty, not the noindex meta proven absent');
   for (const f of PRODUCTION_PAGES.filter(f => !NOINDEX_META_OK.has(f))) {
     if (!pageClaims) break;
@@ -1075,12 +1092,15 @@ const NOINDEX_META_OK = new Set(['web/404.html', 'web/subprocessors.html', 'web/
     return SWITCH.includes(outer) && SHARED_BLOCKS.some(b => { const i = s.indexOf(b.begin), j = s.indexOf(b.end); return i >= 0 && j > i && at > i && at < j; });
   };
   const SUBMITTY = /(?<![\w-])type\s*=\s*["']?\s*(?:submit|button|image|reset)\b/i;
-  const BUY_WORDS = /\b(?:buy|purchase|subscribe|checkout|check\s+out|order|pay|upgrade|sign\s+up)\b|ซื้อ|สมัคร|ชำระ|จ่ายเงิน/i;
+  const BUY_WORDS = { en: /\b(?:buy|purchase|subscribe|checkout|check\s+out|order|pay|upgrade|sign\s+up)\b/i, th: /ซื้อ|สมัคร|ชำระ|จ่ายเงิน/ };
+  needWords('rule 17, no link that reads as a buy control', BUY_WORDS);
   const PAY_HOST = /paddle\.com|paddle\.js|paddlejs/i;
   const PAY_URL = /paddle\.com|paddlejs|checkout|[?&]_ptxn=/i;
   const URL_ATTR = /(?<![\w-])(href|action|src|formaction|data-[\w-]+)\s*=\s*("[^"]*"|'[^']*'|[^\s"'>]+)/gi;
   let buttonsSeen = 0;
   /* FREE_ALL:begin */
+  const FREE_WORDS = { en: [/\b(?:Free|FREE)\b/g, /\bfree\s+(?:plan|tier|version)\b/gi], th: [/ฟรี/g] };
+  needWords('rule 17, no Free plan', FREE_WORDS);
   // Without the library no pin is read, so the pinned Free-plan passage on the changelog would be named: the import note is the finding, and the page scan waits for the library.
   for (const f of pageClaims ? WEB_PAGES : []) {
     const s = read(f);
@@ -1092,7 +1112,7 @@ const NOINDEX_META_OK = new Set(['web/404.html', 'web/subprocessors.html', 'web/
     visible = blankSvgs(visible);
     const seenAt = new Set(); // "Free plan" matches two patterns at one place: one finding
     const pinned = pageClaims ? pageClaims.pinnedHitter(f, s, HISTORY_PINS) : () => false;
-    for (const re of [/\b(?:Free|FREE)\b/g, /\bfree\s+(?:plan|tier|version)\b/gi, /ฟรี/g]) {
+    for (const re of Object.values(FREE_WORDS).flat()) {
       for (const m of visible.matchAll(re)) if (!seenAt.has(m.index) && !pinned(m.index)) seenAt.add(m.index), note(f, 'line ' + lineOf(s, m.index) + ': says "' + m[0].replace(/\s+/g, ' ') + '", a Free plan or a free tier; no page names a Free plan until it exists to be named');
     }
   }
@@ -1145,7 +1165,7 @@ const NOINDEX_META_OK = new Set(['web/404.html', 'web/subprocessors.html', 'web/
       for (const a of e.body.matchAll(ALT_ATTR)) label += ' ' + a[1].replace(/^["']|["']$/g, '');
       /* BUY_LABEL:end */
       const text = e.body.replace(/<[^>]*>/g, ' ') + label;
-      if (BUY_WORDS.test(text) || /(?<![\w-])role\s*=\s*["']?button\b/i.test(attrs)) note(f, 'line ' + lineAt(s, e.tag.index) + ': has a link that reads as a buy control ("' + text.replace(/\s+/g, ' ').trim().slice(0, 40) + '"); a production page sells nothing yet');
+      if (Object.values(BUY_WORDS).some(re => re.test(text)) || /(?<![\w-])role\s*=\s*["']?button\b/i.test(attrs)) note(f, 'line ' + lineAt(s, e.tag.index) + ': has a link that reads as a buy control ("' + text.replace(/\s+/g, ' ').trim().slice(0, 40) + '"); a production page sells nothing yet');
     }
     /* BUY_LINK:end */
   }
@@ -1315,10 +1335,39 @@ const NOINDEX_META_OK = new Set(['web/404.html', 'web/subprocessors.html', 'web/
   }
 }
 
+// ── 23. Sentences that wait for the opening are marked, and the marks match the list ──
+// scripts/lib/opening-list.mjs reads every tracked Markdown file for an `at-opening` mark and legal/opening-list.json for its rows. While the list's openedOn is null the
+// rule passes and the summary line says how many sentences wait; once a date is set, any mark left is a finding. NON-VACUITY: an empty list with a mark somewhere is a finding.
+// The limit: this finds marks and rows, never a sentence that should carry a mark and does not.
+let openingNote = '';
+{
+  let ol = null;
+  try { ol = await import(pathToFileURL(resolve('scripts/lib/opening-list.mjs')).href); }
+  catch (e) { note('scripts/lib/opening-list.mjs', 'could not be loaded, so rule 23 could not check the opening marks (' + (e.code || 'import failed') + ')'); }
+  if (ol) {
+    const markdown = {};
+    for (const f of tracked.filter(f => f.endsWith('.md'))) {
+      try { markdown[f] = readFileSync(f, 'utf8'); }
+      catch (e) { note(f, 'could not be read, so rule 23 does not check its opening marks (' + (e.code || e.message) + ')'); }
+    }
+    const json = {};
+    for (const f of tracked.filter(f => /^web-src\/i18n\/[^/]+\.json$/.test(f))) {
+      try { json[f] = readFileSync(f, 'utf8'); }
+      catch (e) { note(f, 'could not be read, so rule 23 does not check its language rows (' + (e.code || e.message) + ')'); }
+    }
+    let listText = null, listFailed = false;
+    try { listText = existsSync(ol.LIST_FILE) ? readFileSync(ol.LIST_FILE, 'utf8') : null; }
+    catch (e) { listFailed = true; note(ol.LIST_FILE, 'could not be read, so rule 23 does not check the opening list (' + (e.code || e.message) + ')'); }
+    const res = listFailed ? { problems: [], waiting: 0 } : ol.openingProblems({ listText, markdown, json });
+    for (const p of res.problems) note(p.file, p.msg);
+    if (res.waiting > 0) openingNote = ` · ${res.waiting} opening sentence(s) wait`;
+  }
+}
+
 // The exit code is set, never forced: process.exit() can drop writes to stdout or stderr that are still pending, and a pipe is asynchronous on POSIX, so a long findings list could be cut short there.
 if (fail.length) {
   console.error('surface check FAILED:\n' + fail.map(f => '  - ' + f).join('\n'));
   process.exitCode = 1;
 } else {
-  console.log(`surface check passed — ${tracked.length} tracked files, ${tracked.filter(SCANNABLE).length} scanned · CSP hashes recomputed for ${CSP_STATS.scripts} inline script(s) and ${CSP_STATS.styles} inline style(s)${gapNote}`);
+  console.log(`surface check passed — ${tracked.length} tracked files, ${tracked.filter(SCANNABLE).length} scanned · CSP hashes recomputed for ${CSP_STATS.scripts} inline script(s) and ${CSP_STATS.styles} inline style(s)${gapNote}${openingNote}`);
 }

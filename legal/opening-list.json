@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "openedOn": null,
+  "sentences": [
+    {
+      "id": "terms-changes-record-en",
+      "file": "TERMS.md",
+      "now": "Once the service opens, a public dated record of each change to these Terms will be kept.",
+      "atOpening": "A public dated record of each change to these Terms is kept."
+    },
+    {
+      "id": "terms-cases-register-en",
+      "file": "TERMS.md",
+      "now": "**A register of cases** will be kept once the service opens, so that the same conduct draws the same answer.",
+      "atOpening": "**A register of cases** is kept, so that the same conduct draws the same answer."
+    },
+    {
+      "id": "terms-cases-register-th",
+      "file": "TERMS.md",
+      "now": "เมื่อบริการเปิด จะเก็บทะเบียนเคส เพื่อให้พฤติกรรมเดียวกันได้คำตอบเดียวกัน",
+      "atOpening": "เก็บทะเบียนเคส เพื่อให้พฤติกรรมเดียวกันได้คำตอบเดียวกัน"
+    },
+    {
+      "id": "pricing-intro-en",
+      "file": "web-src/i18n/en.json",
+      "key": "pricing.intro",
+      "now": "How Kolwen plans will be priced. Nothing here can be bought yet.",
+      "atOpening": "How Kolwen plans are priced."
+    },
+    {
+      "id": "pricing-intro-th",
+      "file": "web-src/i18n/th.json",
+      "key": "pricing.intro",
+      "now": "วิธีที่ Kolwen จะตั้งราคาแผน ตอนนี้ยังซื้ออะไรไม่ได้",
+      "atOpening": "วิธีที่ Kolwen ตั้งราคาแผน"
+    },
+    {
+      "id": "pricing-meta-title-en",
+      "file": "web-src/i18n/en.json",
+      "key": "pricing.meta.title",
+      "now": "Kolwen plans and prices (US$): none can be bought yet",
+      "atOpening": "Kolwen plans and prices (US$)"
+    },
+    {
+      "id": "pricing-meta-description-en",
+      "file": "web-src/i18n/en.json",
+      "key": "pricing.meta.description",
+      "now": "Kolwen plans and US prices. Nothing can be bought yet: every buy button is disabled until the plans open.",
+      "atOpening": "Kolwen plans and US prices."
+    },
+    {
+      "id": "pricing-meta-og-description-en",
+      "file": "web-src/i18n/en.json",
+      "key": "pricing.meta.og-description",
+      "now": "Kolwen plans and US prices. Nothing can be bought yet: every buy button is disabled until the plans open.",
+      "atOpening": "Kolwen plans and US prices."
+    },
+    {
+      "id": "pricing-meta-title-th",
+      "file": "web-src/i18n/th.json",
+      "key": "pricing.meta.title",
+      "now": "แผนและราคาของ Kolwen (ดอลลาร์สหรัฐ) ยังซื้อไม่ได้ในตอนนี้",
+      "atOpening": "แผนและราคาของ Kolwen (ดอลลาร์สหรัฐ)"
+    },
+    {
+      "id": "pricing-meta-description-th",
+      "file": "web-src/i18n/th.json",
+      "key": "pricing.meta.description",
+      "now": "แผนและราคา (ดอลลาร์สหรัฐ) ของ Kolwen ตอนนี้ยังซื้ออะไรไม่ได้ ปุ่มซื้อทุกปุ่มปิดไว้จนกว่าแผนจะเปิด",
+      "atOpening": "แผนและราคา (ดอลลาร์สหรัฐ) ของ Kolwen"
+    },
+    {
+      "id": "pricing-meta-og-description-th",
+      "file": "web-src/i18n/th.json",
+      "key": "pricing.meta.og-description",
+      "now": "แผนและราคา (ดอลลาร์สหรัฐ) ของ Kolwen ตอนนี้ยังซื้ออะไรไม่ได้ ปุ่มซื้อทุกปุ่มปิดไว้จนกว่าแผนจะเปิด",
+      "atOpening": "แผนและราคา (ดอลลาร์สหรัฐ) ของ Kolwen"
+    },
+    {
+      "id": "pricing-shapes-en",
+      "file": "web-src/i18n/en.json",
+      "key": "pricing.buy.shapes",
+      "now": "Two product shapes. Neither can be bought yet.",
+      "atOpening": "Two product shapes."
+    },
+    {
+      "id": "pricing-shapes-th",
+      "file": "web-src/i18n/th.json",
+      "key": "pricing.buy.shapes",
+      "now": "สินค้ามีสองรูปแบบ ตอนนี้ยังซื้อไม่ได้สักแบบ",
+      "atOpening": "สินค้ามีสองรูปแบบ"
+    }
+  ]
+}

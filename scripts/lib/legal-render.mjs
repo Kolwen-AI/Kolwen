@@ -2,7 +2,12 @@
 // scripts/legal-pages.mjs and its test; the pure functions take texts and return texts, nothing here reads or writes a file).
 //
 // WHAT IT RENDERS, in one sentence: every PASSAGE of a source is either shown as written (TEXT) or replaced by one pending line (HELD),
-// and none is dropped, so for every source: passages = TEXT + HELD.
+// and none is dropped, so for every source: passages = TEXT + HELD + DRAFT.
+//
+// LANGUAGE PAIRS (LANGUAGE_PAIRS in legal-page-text.mjs): a member is shown on its own language page only and its partner on the other one. A DRAFT pair
+// is a whole block quote per language, shown in full in one <div class="draft"> although its head carries the marker; an unset placeholder or a hold-list
+// entry still holds a passage of it. An entry that matches no passage, a draft head without the marker, and a marker on a member of a plain pair are
+// render problems that fail the build.
 //
 // A PASSAGE is a paragraph, a list item, or one paragraph of a block quote. Headings and HTML comments are structure, not passages.
 // A passage is HELD when ANY of these holds:
@@ -17,7 +22,7 @@
 // the first such passage a source gains. A nested list is shown flat. Headings are shown as written, held or not. The Thai view of a page
 // shows the English TEXT passages in English (lang="en") because the sources have no full Thai text; the pending lines and the page
 // frame are Thai. The hold list is matched by anchor, so two passages that open with the same eight words are held together.
-import { MARK_EN, MARK_TH, PAGES, VERSIONS, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDING_LINES, REFUND_ROWS } from './legal-page-text.mjs';
+import { MARK_EN, MARK_TH, PAGES, VERSIONS, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDING_LINES, REFUND_ROWS, LANGUAGE_PAIRS } from './legal-page-text.mjs';
 import { activeSince } from './legal-state.mjs';
 import { CONTROLLER_FILE, validateController, fillController } from './controller-slot.mjs';
 import { t, html as tHtml, escText, escAttr, withCatalogue } from './i18n-catalogue.mjs';
@@ -71,7 +76,7 @@ export function splitSource(md) {
 // opts.holds: [{ file, anchor, reason }]; opts.active: true when the legal-state record says the Thai 7-day clause is in force, which
 // lifts the LIST hold from the clause file's own passages (their markers and placeholders still hold).
 export function classify(file, md, opts) {
-  const { holds = [], active = false, noHold = false } = opts || {};
+  const { holds = [], active = false, noHold = false, pairs = LANGUAGE_PAIRS } = opts || {};
   const listed = new Set(holds.filter(h => h.file === file).map(h => h.anchor));
   const useList = !(file === SOURCES.clause && active);
   const items = splitSource(md);
@@ -87,8 +92,22 @@ export function classify(file, md, opts) {
     it.held = !noHold && (auto || byList);
   }
   const passages = items.filter(i => i.kind === 'passage');
+  const problems = [];
+  for (const pair of pairs.filter(p => p.file === file)) {
+    for (const lang of ['en', 'th']) {
+      const head = passages.find(p => p.anchor === pair[lang]);
+      if (!head) { problems.push(`${file}: the ${lang} anchor of a language pair matches no passage: ${pair[lang]}`); continue; }
+      if (pair.draft && !(head.block > 0 && hasMarker(head.text))) { problems.push(`${file}: the head of a draft quote carries no pending mark: ${pair[lang]}`); continue; }
+      if (!pair.draft && head.byMarker) { problems.push(`${file}: a member of a language pair that is no draft carries a pending mark: ${pair[lang]}`); continue; }
+      for (const p of pair.draft ? passages.filter(x => x.block === head.block) : [head]) {
+        p.only = lang;
+        if (pair.draft && !RE_PLACEHOLDER.test(p.text) && !(useList && listed.has(p.anchor))) { p.held = false; p.draft = true; }
+      }
+    }
+  }
   const held = passages.filter(p => p.held).length;
-  return { items, stats: { passages: passages.length, text: passages.length - held, held }, used, redundant, listed };
+  const draft = passages.filter(p => p.draft).length;
+  return { items, stats: { passages: passages.length, text: passages.length - held - draft, held, draft }, used, redundant, listed, problems };
 }
 
 // Every reason the hold list is not a sound list over these sources; an empty list means sound.
@@ -141,6 +160,9 @@ function pendingFor(file, anchor, lang) {
 }
 
 // Thai inside the English changelog names its language (WCAG 2.2 SC 3.1.2).
+// The English section names a Thai sentence quotes name their language (WCAG 2.2 SC 3.1.2): this exact list, no pattern.
+const EN_SECTIONS = ['Who else sees your request', 'Worker logs'];
+const markEnglishNames = html => EN_SECTIONS.reduce((h, n) => h.replaceAll('“' + n + '”', '“<span lang="en">' + n + '</span>”'), html);
 const markThai = html => html.replace(/[\u0E00-\u0E7F]+(?: [\u0E00-\u0E7F]+)*/g, '<span lang="th">$&</span>');
 export function renderSource(file, md, lang, opts) {
   const c = classify(file, md, opts);
@@ -149,7 +171,18 @@ export function renderSource(file, md, lang, opts) {
   const flush = () => { if (list) { out.push(`<${list.kind}>${list.rows.join('')}</${list.kind}>`); list = null; } };
   const enAttr = lang === 'th' ? ' lang="en"' : '';
   const errors = [];
+  let draftBlock = null;
+  const enterDraft = block => {
+    if (block === draftBlock) return;
+    flush();
+    if (draftBlock !== null) out.push('</div>');
+    // the box is named, so that a reader who cannot see its look is told where the draft starts and ends
+    if (block !== null) out.push(`<div class="draft" role="group" aria-label="${lang === 'th' ? 'ฉบับร่าง รอที่ปรึกษากฎหมายตรวจสอบ' : 'Draft, waiting for legal review'}">`);
+    draftBlock = block;
+  };
   for (const it of c.items) {
+    if (it.only && it.only !== lang) continue;
+    enterDraft(it.draft ? it.block : null);
     if (it.kind === 'heading') {
       if (it.level === 1) continue; // the page carries its own title
       flush();
@@ -159,20 +192,22 @@ export function renderSource(file, md, lang, opts) {
     }
     let cls, body, attr = '';
     if (it.held) { cls = 'pending'; body = escText(pendingFor(file, it.anchor, lang)); }
+    else if (it.draft) { cls = ''; body = inline(it.text); }
     else {
       cls = 't';
       const twin = TEXT_TWINS.find(t => t.anchor === it.anchor);
       if (twin && plain(it.text) !== twin.en) errors.push(`the Thai twin for "${twin.anchor}" is out of step with the source passage`);
-      if (twin && lang === 'th') { body = escText(twin.th); } else { body = inline(it.text); attr = enAttr; }
+      if (twin && lang === 'th') { body = inline(twin.th); } else { body = inline(it.text); attr = it.only ? '' : enAttr; }
     }
     if (it.list) {
       if (!list || list.kind !== it.list) { flush(); list = { kind: it.list, rows: [] }; }
-      list.rows.push(`<li class="${cls}"${attr}>${body}</li>`);
-    } else { flush(); out.push(`<p class="${cls}"${attr}>${body}</p>`); }
+      list.rows.push(`<li${cls && ` class="${cls}"`}${attr}>${body}</li>`);
+    } else { flush(); out.push(`<p${cls && ` class="${cls}"`}${attr}>${body}</p>`); }
   }
+  enterDraft(null);
   flush();
   const html = out.join('\n      ');
-  return { html: file === SOURCES.changelog ? markThai(html) : html, stats: c.stats, errors };
+  return { html: file === SOURCES.changelog ? markThai(html) : lang === 'th' ? markEnglishNames(html) : html, stats: c.stats, errors };
 }
 
 function refundBody(clauseMd, termsClass, lang, opts) {
@@ -226,11 +261,12 @@ export const HEADER_CSS = [
   "  .site-header .hmark{gap:10px;font-weight:700;font-size:var(--kw-font-size-header-name);letter-spacing:.01em;margin-right:auto}",
   "  .site-header .hglyph,.site-footer .fglyph{flex:none;display:block;fill:var(--accent,var(--amber,#e8833a))}",
   "  main{overflow-wrap:break-word}",
+  "  .skip,.lswitch,.fbrand,.fh,.fine,.name,.thai,.disclosure,.ch,.bperiod,.probes{overflow-wrap:anywhere}",
   "  .lswitch{display:inline-flex;align-items:center;gap:6px}",
   "  .lswitch a,.lswitch [aria-current=\"page\"]{font-size:var(--kw-font-size-header-switch);color:inherit;border:1px solid var(--kw-color-switch-border);border-radius:8px;padding:var(--kw-space-switch);min-height:var(--kw-size-header-switch);display:inline-flex;align-items:center;text-decoration:none}",
   "  .lswitch a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}",
   "  .lswitch [aria-current=\"page\"]{border-color:currentColor;font-weight:600}",
-  "  .site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}",
+  "  :where(main a):focus-visible,.site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}",
   // The skip link: one per page, in the page's own language, written before the header. At rest it is clipped to nothing, not hidden: it stays in the tab order and in the
   // accessibility tree, and a display:none would take it out of both. On :focus-visible it appears at the header's top-left, inside the gutter, over the header, with the page's own tokens.
   ".skip{position:absolute;z-index:100;inset-block-start:var(--kw-space-header-top);inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-left, 0px));display:inline-flex;align-items:center;min-height:var(--kw-size-header-row);padding-inline:var(--kw-space-button);color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:var(--kw-font-size-header-link);text-decoration:none;clip-path:inset(50%)}",
@@ -259,7 +295,7 @@ export const markSvg = (size, cls) => `<svg class="${cls}" viewBox="0 0 100 100"
 const FOOTER_GROUPS = [
   [null, [['/', 'home']]],
   ['group-product', [['/pricing', 'pricing'], ['/changelog', 'changelog']]],
-  ['group-legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/refund', 'refund'], ['/accessibility', 'accessibility']]],
+  ['group-legal', [['/terms', 'terms'], ['/privacy', 'privacy'], ['/subprocessors', 'subprocessors'], ['/refund', 'refund'], ['/accessibility', 'accessibility']]],
   ['group-code', [['https://github.com/Kolwen-AI/Kolwen', 'github'], ['https://huggingface.co/kolwen', 'huggingface'], ['https://www.npmjs.com/package/kolwen', 'npm'], ['/llms.txt', 'llms']]],
   ['group-contact', [['mailto:info@kolwen.com', 'email'], ['mailto:support@kolwen.com', 'support'], ['mailto:abuse@kolwen.com', 'abuse'], ['mailto:appeals@kolwen.com', 'appeals'], ['https://kolwen.com/.well-known/security.txt', 'security']]],
 ];
@@ -272,12 +308,12 @@ export const REGISTRATION = null;
 export const LANGS = ['en', 'th'];
 // The switch is a plain link now: no live button is written, so rule 17 allows none.
 export const SWITCH_BUTTONS = [];
-export const urlOf = (path, lang) => (lang === 'th' ? (path === '/' ? '/th/' : '/th' + path) : path);
+export const urlOf = (path, lang) => (lang === 'en' ? path : '/' + lang + path);
 // The site's own page addresses. A Thai page writes these under /th/ (its links to each other and to the header and footer); no other address is rewritten.
 export const PAGE_PATHS = ['/', '/pricing', '/changelog', '/terms', '/privacy', '/refund', '/accessibility', '/legal', '/subprocessors', '/status'];
 const localHref = (u, lang) => (PAGE_PATHS.includes(u) ? urlOf(u, lang) : u);
 // The file of a page in one language: web/terms.html is English, web/th/terms.html is Thai.
-export const fileOf = (file, lang) => (lang === 'th' ? file.replace(/^web\//, 'web/th/') : file);
+export const fileOf = (file, lang) => (lang === 'en' ? file : file.replace(/^web\//, `web/${lang}/`));
 // A whole page's links to its own site pages, in the Thai file. Only an exact href to one of PAGE_PATHS moves.
 // The language switch's own link is left alone: it names the OTHER language's address, which the shared block already holds (its render is the page's context).
 export const localizeLinks = (html, lang) => (lang === 'en' ? html : html.replace(/<a\b[^>]*>/g, tag => (tag.includes('class="lang-link"') ? tag : tag.replace(/href="(\/[^"]*)"/g, (m, p) => (PAGE_PATHS.includes(p) ? `href="${urlOf(p, 'th')}"` : m)))));
@@ -388,6 +424,7 @@ ${fenced('site-tokens-css')}
   .sub{color:var(--txt2);font-size:var(--kw-font-size-6);margin-top:8px}
   .card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
   .card h2,.card h3{font-size:var(--kw-font-size-3);font-weight:600;color:var(--quiet);letter-spacing:.04em;text-transform:uppercase;font-family:'KW Mono','KW Sans Thai',monospace}
+  :is(.card h2,.card h3):lang(th){letter-spacing:0}
   .card p,.card li{font-size:var(--kw-font-size-6);color:var(--txt2)}
   .card strong{color:var(--txt);font-weight:600}
   .card ul{padding-left:20px;display:flex;flex-direction:column;gap:6px}
@@ -419,7 +456,8 @@ ${fenced('site-tokens-css')}
   .legal strong{color:var(--txt);font-weight:600}
   .legal ul,.legal ol{padding-left:22px;display:flex;flex-direction:column;gap:8px}
   .legal code{font-family:'KW Mono','KW Sans Thai',monospace;font-size:var(--kw-font-size-3);color:var(--txt);overflow-wrap:anywhere}
-  .pending{color:var(--quiet) !important;font-style:italic}
+  .pending,.draft,.draft *{color:var(--quiet) !important;font-style:italic}
+  .draft{display:flex;flex-direction:column;gap:14px}
   .bill{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .bperiod{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .bperiod > input{position:absolute;opacity:0;width:1px;height:1px;margin:0;top:0;scroll-margin-block:.5rem 3rem}
@@ -468,18 +506,18 @@ export const SCRIPT = `(function () {
     var h = document.getElementById(hashSection() || ''), at = h && h.getBoundingClientRect().top;
     return h && at > 0 && at < window.innerHeight && at + window.scrollY > document.documentElement.scrollHeight - window.innerHeight + 1 && window.scrollY >= document.documentElement.scrollHeight - window.innerHeight - 40 ? h.id : found;
   }
-  // Focusing the language link (Tab) scrolls the page to the top, where no section is above, so the last section read while nothing had the link's focus is kept. A
-  // keyboard activation (detail 0) uses it when the live read is empty; a mouse click reads the live section only, as before.
+  // Moving the focus (Tab) to the language link, or to a link before it, scrolls the page to the top, where no section is above, so the last section read while no link or control had the focus is kept. A
+  // keyboard activation (detail 0, or in Firefox detail 1 with an empty pointerType) uses it when the live read is empty; a mouse click reads the live section only, as before.
   // The section the page opened at, when its fragment names one, is known before any scroll event, so it starts the remembered value.
   function hashSection() { var h = location.hash.slice(1), el = h && document.getElementById(h); el = el && el.closest('main h2[id]'); return el ? el.id : null; }
   var links = document.querySelectorAll('a.lang-link'), kept = hashSection();
-  function languageFocused() { var a = document.activeElement; return !!a && a.classList.contains('lang-link'); }
-  window.addEventListener('scroll', function () { var s = sectionAbove(); if (s || !languageFocused()) kept = s; }, { passive: true });
+  function controlFocused() { var a = document.activeElement; return !!a && a.matches('a,button,input,.plans-wrap'); }
+  window.addEventListener('scroll', function () { var s = sectionAbove(); if (s || !controlFocused()) kept = s; }, { passive: true });
   // Every activation writes the href, so an address a keyboard switch left behind is never reused: no fragment when no section applies. A page the browser restores from
   // its back-forward cache (persisted) keeps the last href and the remembered section of the earlier visit, so both are reset to the page's own address.
   for (var i = 0; i < links.length; i++) {
     links[i].addEventListener('click', function (e) {
-      var id = sectionAbove() || (e.detail === 0 ? kept : null);
+      var id = sectionAbove() || (e.detail === 0 || e.pointerType === '' ? kept : null);
       this.href = this.href.split('#')[0] + (id ? '#' + id : '');
     });
   }
@@ -529,15 +567,23 @@ export const SCRIPT = `(function () {
     return { ok: lang.querySelector('[data-mark="ok"]').textContent, fail: lang.querySelector('[data-mark="fail"]').textContent };
   }
 
+  // A path and a measure read from left to right in every language; the direction stands inside the cell, so the cell keeps the side of the page.
+  function ltr(cell, text) {
+    var b = document.createElement('bdi');
+    b.dir = 'ltr';
+    b.textContent = text;
+    cell.appendChild(b);
+  }
+
   function probeRow(p, labels) {
     var li = document.createElement('li');
     var path = document.createElement('span');
     path.className = 'path';
-    path.textContent = p.path;
+    ltr(path, p.path);
     var code = document.createElement('span');
     code.textContent = p.status ? String(p.status) : '-';
     var ms = document.createElement('span');
-    ms.textContent = p.ms + ' ms';
+    ltr(ms, p.ms + ' ms');
     var mark = document.createElement('span');
     mark.textContent = p.ok ? labels.ok : labels.fail;
     li.appendChild(path);
@@ -661,14 +707,14 @@ ${pageNoteHtml(lang)}`;
 // ── 5c. The four site pages, from their templates and the language catalogue ──────────────────────────────────
 // Home, pricing, the 404 page and the status page are templates (web-src/pages/<group>.html) whose slots are filled from web-src/i18n/<tag>.json, and the shared blocks come in whole as
 // {{block:name}}, so these pages are all generated and none has a part that is kept by hand (the house rule against hand-kept pages). The group is the top-level key of the catalogue that the page reads (with `shared`): a page that
-// moves to another domain keeps its strings. The status page is unannounced (no link, not in the sitemap; it carries no noindex, which surface-check rule 16 refuses on a production page). The subprocessor page is unannounced the same way; it carries the one noindex that rule 16 exempts by name; its reading of /status.json is part of the shared inline page script, which runs it only on a page with [data-status].
+// moves to another domain keeps its strings. The status page is unannounced (no link, not in the sitemap; it carries no noindex, which surface-check rule 16 refuses on a production page). Its reading of /status.json is part of the shared inline page script, which runs it only on a page with [data-status]. The subprocessor page is public: linked from every footer, in the sitemap, with no noindex.
 // `path` is the English address of the page (the Thai file's address is /th/ followed by it); null for the 404 page, which has no address of its own.
 const BASE_SITE_PAGES = [
   { group: 'home', template: 'web-src/pages/home.html', file: 'web/index.html', path: '/' },
   { group: 'pricing', template: 'web-src/pages/pricing.html', file: 'web/pricing.html', path: '/pricing' },
   { group: 'notfound', template: 'web-src/pages/notfound.html', file: 'web/404.html', path: null },
   { group: 'status', template: 'web-src/pages/status.html', file: 'web/status.html', path: '/status' },
-  // The subprocessor page: prose, unannounced; its noindex is exempted by name in surface-check rule 16.
+  // The subprocessor page: prose, linked from the legal group of every footer and in the sitemap; it carries no noindex.
   { group: 'subprocessors', template: 'web-src/pages/subprocessors.html', file: 'web/subprocessors.html', path: '/subprocessors' },
   { group: 'legal', template: 'web-src/pages/legal.html', file: 'web/legal.html', path: '/legal' },
   { group: 'accessibility', template: 'web-src/pages/accessibility.html', file: 'web/accessibility.html', path: '/accessibility' },
@@ -731,6 +777,10 @@ export function renderPages(inputs) {
     [SOURCES.clause]: classify(SOURCES.clause, clauseText, opts),
   };
   problems.push(...holdProblems(holds.holds, perFile));
+  // A Thai twin that no passage of any source starts with would never be shown, and nothing else would say so.
+  const anchors = new Set([terms, privacy, clauseText, changelog].flatMap(md => splitSource(md || '').filter(i => i.kind === 'passage').map(i => anchorOf(i.text))));
+  for (const t of TEXT_TWINS) if (!anchors.has(t.anchor)) problems.push(`a Thai twin matches no passage of any source: ${t.anchor}`);
+  for (const c of Object.values(perFile)) problems.push(...c.problems);
   for (const p of PENDING_LINES) if (!(perFile[p.file] && perFile[p.file].items.some(i => i.kind === 'passage' && i.held && i.anchor === p.anchor))) problems.push(`the specific pending line for "${p.anchor}" matches no held passage of ${p.file}`);
 
   // Each legal page is two files: the English one and the Thai one. Each carries only its language's document, its header, its footer and its address.
@@ -752,7 +802,7 @@ export function renderPages(inputs) {
     return lines.en.stats;
   };
 
-  const say = (page, src, s, extra) => report.push(`${page}: ${src} ${s.passages} passages = ${s.text} shown as written + ${s.held} pending lines${extra || ''}`);
+  const say = (page, src, s, extra) => report.push(`${page}: ${src} ${s.passages} passages = ${s.text} shown as written + ${s.held} pending lines${s.draft ? ` + ${s.draft} shown as a marked draft` : ''}${extra || ''}`);
   for (const [key, srcKey, mdText] of [['terms', 'terms', terms], ['privacy', 'privacy', privacy]]) {
     const file = SOURCES[srcKey];
     const en = renderSource(file, mdText, 'en', opts), th = renderSource(file, mdText, 'th', opts);

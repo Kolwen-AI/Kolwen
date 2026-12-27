@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks that every @kolwen.com address the built pages publish has an ENABLED Email Routing rule in the Cloudflare zone, and exits 1 naming any that
-// has none (the zone's catch-all drops what no rule matches, so an address without a rule is a published address that bounces).
+// has none. It reads Cloudflare's rules only: the domain's MX record names Microsoft 365, so neither a pass nor a fail says whether an address receives mail (MX_NOTE).
 //
 //   node scripts/address-check.mjs            read web/*.html and web/llms.txt, ask the zone, print one verdict line per address
 //   node scripts/address-check.mjs --help     this text
@@ -113,6 +113,9 @@ async function get(path, token, what) {
   return r.json();
 }
 
+// Printed before any verdict. The MX record names Microsoft 365, so a ROUTES line is about Cloudflare's rules only.
+export const MX_NOTE = 'NOTE mail for this domain is received by Microsoft 365 (its MX record); ROUTES below says what Email Routing does with an address, not that mail arrives';
+
 async function main() {
   const args = process.argv.slice(2);
   if (args.includes('-h') || args.includes('--help')) { console.log(USAGE); return; }
@@ -130,6 +133,7 @@ async function main() {
     catchAll = (await get(`/zones/${zone.id}/email/routing/rules/catch_all`, token, 'the catch-all rule')).result || null;
   } catch (e) { console.error('FAIL ' + (e && e.message ? e.message : 'the zone could not be read')); process.exitCode = 1; return; }
   const verdicts = judge(addresses, rules);
+  console.log(MX_NOTE);
   for (const v of verdicts) console.log(`${v.ok ? 'PASS' : 'FAIL'} ${v.address} ${v.verdict}`);
   const bad = verdicts.filter(v => !v.ok);
   console.log(`${verdicts.length} address(es) checked, ${bad.length} without a route of their own (the zone's catch-all ${catchAllNote(catchAll)}; it never counts)`);

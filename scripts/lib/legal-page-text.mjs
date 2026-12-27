@@ -4,6 +4,7 @@
 // a line below. Nothing below states a legal conclusion: each line is a status, a fact the repository backs, or a pending line.
 // One exception, by name: the refund page's R7-CREDIT gives the refund rules for bought credit, in words drafted for that page and not yet reviewed, under the pending marker.
 // Every pending line begins with the counsel-pending marker of its language, and render() refuses a pending row that does not.
+// LANGUAGE_PAIRS names the source passages that stand in two languages: each is shown on its own language page only, and a draft pair is shown in full under its mark.
 
 export const MARK_EN = '[pending legal review]';
 export const MARK_TH = '[รอที่ปรึกษากฎหมาย]';
@@ -68,7 +69,13 @@ export const THAI_OWED = {
 };
 
 // A TEXT passage whose Thai twin is supplied here. The English must equal the source passage (checked at render, so a source edit cannot drift from it).
+// The Thai twin is read by the same inline reader as the source, so it may carry a Markdown link to an https address, bold, italic and code; all else in it is escaped.
 export const TEXT_TWINS = [
+  {
+    anchor: "`privacy@kolwen.com` reaches the maintainer. Automated tools, including tools",
+    en: "privacy@kolwen.com reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person. A message that asks for something is read by a person before it is answered: no reply goes out unless the maintainer says so.",
+    th: "`privacy@kolwen.com` ส่งถึงผู้ดูแล อีเมลที่ส่งมาที่นั่นมีเครื่องมืออัตโนมัติอ่าน รวมถึงเครื่องมือของ Anthropic และผู้ดูแลเปิดดูแบบผ่าน ๆ จึงไม่ใช่ทุกข้อความที่มีคนอ่านทั้งฉบับ ข้อความที่มีคำขอจะมีคนอ่านก่อนตอบ เพราะไม่มีการตอบกลับใดส่งออกโดยที่ผู้ดูแลไม่ได้สั่ง"
+  },
   {
     anchor: "This does not apply to a change of",
     en: "This does not apply to a change of price, which has its own rule; that rule waits for legal review.",
@@ -91,13 +98,23 @@ export const TEXT_TWINS = [
   },
   {
     anchor: "Static pages, served by a Cloudflare Worker. **The",
-    en: "Static pages, served by a Cloudflare Worker. The Worker runs one small script of ours (worker/index.mjs). It hands every request for a path with no static file to the pages, so a missing page gets the 404 page, except that it answers /status.json and /subscribe itself, and every 15 minutes it requests fourteen of our own addresses, the seven pages in English and the same seven in Thai, to check that they answer. It does not log, keep or store a visitor's request itself, and there is no database and no storage of visitor data on our side. The status record holds only the time, each page check's result, and which result the owner was last told of. A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build. Once an alert address is set, the Worker tries to mail the owner when the result of its checks changes: from all passing to a failure, with each failed check's path, HTTP status or error (a timeout or a network error), timing and content-type result, the number of failed checks and the UTC time; and from failing back to all passing, with a recovery note. Once the status record is bound and can be read, a failure that goes on is not mailed again once the owner has been told, and a send that fails is tried again by the next run that still finds the failure (until then, and whenever the record cannot be read, every failing check run is mailed, and no recovery note is sent; while the record cannot be written, each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure), and no visitor data is in either mail (a send that fails is logged by its error class only). Until an address is set, nothing is sent.",
-    th: "หน้าคงที่ให้บริการโดย Cloudflare Worker Worker ทำงานด้วยสคริปต์ขนาดเล็กของเราหนึ่งไฟล์ (worker/index.mjs) สำหรับทุกคำขอไปยังพาธที่ไม่มีไฟล์คงที่ Worker ส่งคำขอนั้นไปยังหน้าเว็บ ดังนั้นพาธที่ไม่มีหน้าจะได้หน้า 404 ยกเว้นที่ Worker ตอบเองที่ /status.json และ /subscribe และทุก 15 นาที Worker ขอที่อยู่ของเราสิบสี่รายการ คือเจ็ดหน้าภาษาอังกฤษและเจ็ดหน้าชุดเดียวกันในภาษาไทย เพื่อตรวจว่าตอบสนองหรือไม่ ตัว Worker เองไม่บันทึก ไม่เก็บ และไม่จัดเก็บคำขอของผู้เข้าชม ไม่มีฐานข้อมูล และไม่มีการจัดเก็บข้อมูลของผู้เข้าชมฝั่งเรา บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่เจ้าของได้รับแจ้งครั้งล่าสุด ระบบเก็บผู้สมัครรับข่าวสารถูกสร้างไว้แต่ปิดอยู่ ขณะที่ปิด ไม่มีที่อยู่ใดถูกเก็บ และไม่มีอีเมลส่งถึงผู้สมัครในการสร้างนี้ เมื่อตั้งที่อยู่สำหรับการแจ้งเตือนแล้ว Worker พยายามส่งอีเมลถึงเจ้าของเมื่อผลการตรวจเปลี่ยน คือจากทุกรายการผ่านเป็นมีรายการล้มเหลว โดยระบุพาธ สถานะ HTTP หรือข้อผิดพลาดของแต่ละรายการที่ล้มเหลว (เวลาหมดหรือข้อผิดพลาดของเครือข่าย) เวลาที่ใช้ ผลประเภทเนื้อหา จำนวนรายการที่ล้มเหลว และเวลา UTC และจากล้มเหลวกลับเป็นทุกรายการผ่าน พร้อมหมายเหตุการกู้คืน เมื่อบันทึกสถานะถูกผูกไว้และอ่านได้ ความล้มเหลวที่ยังคงอยู่จะไม่ถูกส่งอีเมลซ้ำหลังเจ้าของได้รับแจ้งแล้ว และการส่งที่ล้มเหลวจะถูกลองใหม่ในรอบถัดไปที่ยังพบความล้มเหลวนั้น (ระหว่างนั้น และทุกครั้งที่อ่านบันทึกไม่ได้ ทุกการตรวจที่ล้มเหลวจะถูกส่งอีเมล และจะไม่มีอีเมลแจ้งว่ากลับมาปกติ ส่วนระหว่างที่เขียนบันทึกไม่ได้ แต่ละรอบจะถูกเทียบกับผลที่เจ้าของได้รับแจ้งล่าสุดตามที่เก็บไว้ครั้งสุดท้าย อีเมลเดิมจึงอาจถูกส่งซ้ำทุกรอบ และความล้มเหลวใหม่จะไม่ถูกส่งอีเมลขณะที่ผลที่เก็บไว้ยังระบุว่าเจ้าของได้รับแจ้งความล้มเหลวแล้ว) อีเมลทั้งสองแบบไม่มีข้อมูลของผู้เข้าชม (การส่งที่ล้มเหลวถูกบันทึกโดยประเภทข้อผิดพลาดเท่านั้น) จนกว่าจะตั้งที่อยู่ ไม่มีอีเมลใดถูกส่ง",
+    en: "Static pages, served by a Cloudflare Worker. The Worker runs one small script of ours (worker/index.mjs). It hands every request for a path with no static file to the pages, so a missing page gets the 404 page, except that it answers /status.json and /subscribe itself, and every 15 minutes it requests sixteen of our own addresses, the eight pages in English and the same eight in Thai, to check that they answer. It does not log, keep or store a visitor's request itself, and there is no database and no storage of visitor data on our side. The status record holds only the time, each page check's result, and which result the owner was last told of. A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build. Once an alert address is set, the Worker tries to mail the owner when the result of its checks changes: from all passing to a failure, with each failed check's path, HTTP status or error (a timeout or a network error), timing and content-type result, the number of failed checks and the UTC time; and from failing back to all passing, with a recovery note. Once the status record is bound and can be read, a failure that goes on is not mailed again once the owner has been told, and a send that fails is tried again by the next run that still finds the failure (until then, and whenever the record cannot be read, every failing check run is mailed, and no recovery note is sent; while the record cannot be written, each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure), and no visitor data is in either mail (a send that fails is logged by its error class only). Until an address is set, nothing is sent.",
+    th: "หน้าคงที่ให้บริการโดย Cloudflare Worker Worker ทำงานด้วยสคริปต์ขนาดเล็กของเราหนึ่งไฟล์ (worker/index.mjs) สำหรับทุกคำขอไปยังพาธที่ไม่มีไฟล์คงที่ Worker ส่งคำขอนั้นไปยังหน้าเว็บ ดังนั้นพาธที่ไม่มีหน้าจะได้หน้า 404 ยกเว้นที่ Worker ตอบเองที่ /status.json และ /subscribe และทุก 15 นาที Worker ขอที่อยู่ของเราสิบหกรายการ คือแปดหน้าภาษาอังกฤษและแปดหน้าชุดเดียวกันในภาษาไทย เพื่อตรวจว่าตอบสนองหรือไม่ ตัว Worker เองไม่บันทึก ไม่เก็บ และไม่จัดเก็บคำขอของผู้เข้าชม ไม่มีฐานข้อมูล และไม่มีการจัดเก็บข้อมูลของผู้เข้าชมฝั่งเรา บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่เจ้าของได้รับแจ้งครั้งล่าสุด ระบบเก็บผู้สมัครรับข่าวสารถูกสร้างไว้แต่ปิดอยู่ ขณะที่ปิด ไม่มีที่อยู่ใดถูกเก็บ และไม่มีอีเมลส่งถึงผู้สมัครในการสร้างนี้ เมื่อตั้งที่อยู่สำหรับการแจ้งเตือนแล้ว Worker พยายามส่งอีเมลถึงเจ้าของเมื่อผลการตรวจเปลี่ยน คือจากทุกรายการผ่านเป็นมีรายการล้มเหลว โดยระบุพาธ สถานะ HTTP หรือข้อผิดพลาดของแต่ละรายการที่ล้มเหลว (เวลาหมดหรือข้อผิดพลาดของเครือข่าย) เวลาที่ใช้ ผลประเภทเนื้อหา จำนวนรายการที่ล้มเหลว และเวลา UTC และจากล้มเหลวกลับเป็นทุกรายการผ่าน พร้อมหมายเหตุการกู้คืน เมื่อบันทึกสถานะถูกผูกไว้และอ่านได้ ความล้มเหลวที่ยังคงอยู่จะไม่ถูกส่งอีเมลซ้ำหลังเจ้าของได้รับแจ้งแล้ว และการส่งที่ล้มเหลวจะถูกลองใหม่ในรอบถัดไปที่ยังพบความล้มเหลวนั้น (ระหว่างนั้น และทุกครั้งที่อ่านบันทึกไม่ได้ ทุกการตรวจที่ล้มเหลวจะถูกส่งอีเมล และจะไม่มีอีเมลแจ้งว่ากลับมาปกติ ส่วนระหว่างที่เขียนบันทึกไม่ได้ แต่ละรอบจะถูกเทียบกับผลที่เจ้าของได้รับแจ้งล่าสุดตามที่เก็บไว้ครั้งสุดท้าย อีเมลเดิมจึงอาจถูกส่งซ้ำทุกรอบ และความล้มเหลวใหม่จะไม่ถูกส่งอีเมลขณะที่ผลที่เก็บไว้ยังระบุว่าเจ้าของได้รับแจ้งความล้มเหลวแล้ว) อีเมลทั้งสองแบบไม่มีข้อมูลของผู้เข้าชม (การส่งที่ล้มเหลวถูกบันทึกโดยประเภทข้อผิดพลาดเท่านั้น) จนกว่าจะตั้งที่อยู่ ไม่มีอีเมลใดถูกส่ง",
   },
   {
     anchor: "**Analytics.** The site uses Cloudflare Web Analytics, which",
     en: "Analytics. The site uses Cloudflare Web Analytics, which counts visits without cookies and without browser storage. It gives us aggregate statistics only, such as which page was viewed, the referring site, the visitor's country and the browser. No one is identified by them. A visitor's ad-blocker can block the counter, so the counts run low.",
     th: "เว็บไซต์ใช้ Cloudflare Web Analytics ซึ่งนับการเข้าชมโดยไม่ใช้คุกกี้และไม่เก็บข้อมูลในเบราว์เซอร์ ให้เราเห็นเฉพาะสถิติรวม เช่น หน้าที่ถูกเปิด เว็บที่พามา ประเทศของผู้เข้าชม และเบราว์เซอร์ โดยไม่ระบุตัวบุคคลใด ตัวบล็อกโฆษณาอาจบล็อกตัวนับนี้ ตัวเลขจึงอาจต่ำกว่าความจริง",
+  },
+  {
+    anchor: "The counter is a script that Cloudflare adds",
+    en: "The counter is a script that Cloudflare adds to our pages. Your browser loads it from static.cloudflareinsights.com, an address of Cloudflare's. As of 25 December 2026, our visitor counter is set to leave out visitors whom Cloudflare estimates, from their IP address, to be in the European Economic Area, the United Kingdom or Switzerland. According to Cloudflare's documentation, the counter script is not added to their pages and the counter processes no performance data about their visit.",
+    th: "ตัวนับเป็นสคริปต์ที่ Cloudflare เพิ่มเข้ามาในหน้าเว็บของเรา เบราว์เซอร์ของคุณโหลดสคริปต์นี้จาก `static.cloudflareinsights.com` ซึ่งเป็นที่อยู่ของ Cloudflare ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ Cloudflare ประมาณจากที่อยู่ IP ว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ตามเอกสารของ Cloudflare สคริปต์ของตัวนับไม่ถูกเพิ่มในหน้าที่ผู้เข้าชมกลุ่มนี้ได้รับ และตัวนับไม่ประมวลผลข้อมูลประสิทธิภาพจากการเข้าชมของผู้เข้าชมกลุ่มนี้",
+  },
+  {
+    anchor: "From 15 January 2027 Cloudflare also uses the",
+    en: "From 15 January 2027 Cloudflare also uses the network data it derives from requests for its own purposes (see \"Who else sees your request\").",
+    th: "ตั้งแต่ 15 มกราคม 2570 Cloudflare ยังใช้ข้อมูลเครือข่าย (“Network Data”) ที่ Cloudflare สร้างขึ้นจากคำขอ เพื่อวัตถุประสงค์ของ Cloudflare เองด้วย (ดู “Who else sees your request”)",
   },
   {
     anchor: "Cloudflare's network is worldwide, so your request may",
@@ -111,8 +128,29 @@ export const TEXT_TWINS = [
   },
   {
     anchor: "Mail sent to a kolwen.com address is received",
-    en: "Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service.",
-    th: "อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft",
+    en: "Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic. Some of that reading runs on its own schedule, without a request for each message. Kolwen's subprocessors page has a row for Anthropic.",
+    th: "อีเมลที่ส่งถึงที่อยู่ @kolwen.com จะถูกรับและเก็บไว้ใน Microsoft 365 ซึ่งเป็นบริการอีเมลของ Microsoft อีเมลที่ส่งถึงที่อยู่ของ Kolwen ยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย การอ่านบางส่วนทำตามรอบของเครื่องมือเอง โดยไม่มีการสั่งเป็นรายข้อความ [หน้าผู้ประมวลผลช่วงของ Kolwen](https://kolwen.com/th/subprocessors) มีแถวของ Anthropic แล้ว",
+  },
+  {
+    anchor: "Kolwen's own systems—the site and its Worker—collect and",
+    en: "Kolwen's own systems—the site and its Worker—collect and store nothing about a visitor, except what \"Worker logs\" above describes, so there is nothing there to sell or share. Parties outside those systems do handle data: Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address, and that mail is also read with AI tools from Anthropic; and GitHub holds what you post there, which is also read with AI tools from Anthropic. What each retains cannot be measured from this repository.",
+    th: "ระบบของ Kolwen เอง คือเว็บไซต์และ Worker ไม่ได้เก็บรวบรวมหรือจัดเก็บข้อมูลเกี่ยวกับผู้เข้าชม เว้นแต่ที่อธิบายไว้ในหัวข้อ “Worker logs” ข้างต้น จึงไม่มีข้อมูลในระบบนั้นให้ขายหรือแบ่งปัน **แต่มีบุคคลภายนอกระบบดังกล่าวที่จัดการข้อมูล** ได้แก่ Cloudflare จัดการคำขอทุกรายการ Microsoft 365 เก็บอีเมลที่คุณส่งถึงที่อยู่ติดต่อ และอีเมลนั้นยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย ส่วน GitHub เก็บสิ่งที่คุณโพสต์ที่นั่น ซึ่งถูกอ่านด้วยเครื่องมือ AI ของ Anthropic เช่นกัน จากคลังรหัสนี้วัดไม่ได้ว่าแต่ละรายเก็บอะไรไว้",
+  },
+];
+
+// A passage and its Thai partner, named by their first eight words: the English one is shown on the English page only, the Thai one on the Thai page only.
+// With draft: true the anchor names the head of a block quote and stands for the whole quote; the head must carry the counsel-pending marker, and the
+// quote is shown in full as a marked draft. Without draft, neither member may carry a marker. The renderer refuses each breach.
+export const LANGUAGE_PAIRS = [
+  {
+    file: 'PRIVACY.md',
+    en: "From 15 January 2027 Cloudflare's own terms treat",
+    th: 'ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare',
+  },
+  {
+    file: 'PRIVACY.md', draft: true,
+    en: '[pending legal review] You may ask Kolwen, by',
+    th: '[รอที่ปรึกษากฎหมาย] **สิทธิของคุณ**',
   },
 ];
 

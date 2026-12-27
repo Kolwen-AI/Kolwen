@@ -12,6 +12,7 @@ import { reEscape } from './lib/re-escape.mjs';
 import { htmlPages } from './lib/web-files.mjs';
 import { renderedChars } from './lib/rendered-text.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'web');
@@ -246,4 +247,11 @@ test('no font-family in the manifest, a page or the page stylesheet source names
     for (const m of text.matchAll(/\bfont\s*:\s*([^;}]*)/gi)) { scanned++; assert.ok(!/plex/i.test(m[1]), `${name}: font shorthand names the reserved name: ${m[1]}`); }
     assert.ok(scanned > 0, `${name}: no font-family or font shorthand was found, so nothing was checked`);
   }
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'no page says the fonts come from Google': ['en', 'th'],
+  });
 });

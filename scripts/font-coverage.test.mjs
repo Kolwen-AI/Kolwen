@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { decodeEntities, decodeAttribute, textOf, stripCssComments, cssContentOf, scriptStringsOf, renderedChars } from './lib/rendered-text.mjs';
 import { woff2Cmap, woff2Names } from './lib/woff2-cmap.mjs';
 import { htmlPages } from './lib/web-files.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 // Many doubled-slash spellings of one font address are one file on the disk: each must give one glyph-set entry, not one entry with its own copy of the needs.
 test('many spellings of one font address give one glyph-set entry, with the needs of that one address', () => {
@@ -32,7 +33,7 @@ console.log('N ' + m.size + ' ' + needs + ' ' + empty);`;
     assert.equal(r.stdout.trim(), 'N 1 14 1', 'one address, ten rendered needs plus the four Thai shaping characters (the range covers Thai), and one entry with no rendered text: ' + (r.stderr || '').slice(0, 200));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
-import { glyphSets, coverageGaps, facesOf, fileUrlsOf, asksForLayoutFeature, THAI_SHAPING, hashOf } from './lib/font-coverage.mjs';
+import { glyphSets, coverageGaps, facesOf, fileUrlsOf, asksForLayoutFeature, hasThaiFeatureRule, THAI_SHAPING, hashOf } from './lib/font-coverage.mjs';
 import { cutSet, BASELINE } from './font-subset.mjs';
 import * as fontSubset from './font-subset.mjs';
 import * as fontCoverage from './lib/font-coverage.mjs';
@@ -722,11 +723,57 @@ test('the cut files carry the new family name and no "Plex" in the name records 
   }
 });
 
-test('the pages ask for no OpenType layout feature, so the features the cut dropped are unreachable; a page that asks for one is caught', () => {
+test('the pages ask for no OpenType layout feature but the one rule that keeps calt on Thai text, so the features the cut dropped are unreachable; a page that asks for one is caught', () => {
   for (const page of htmlPages(WEB)) assert.ok(!asksForLayoutFeature(readFileSync(join(WEB, page), 'utf8')), page + ' asks for a layout feature');
   assert.ok(asksForLayoutFeature('<style>h1{font-variant-numeric:slashed-zero}</style>'));
   assert.ok(asksForLayoutFeature("<p style=\"font-feature-settings:'zero'\">x</p>"));
   assert.ok(!asksForLayoutFeature('<style>h1{font-weight:600}</style>'));
+});
+
+test('the one allowed rule, :lang(th) keeping calt, passes; any other feature, selector, place or spelling of it is caught', () => {
+  const RULE = ':lang(th){font-feature-settings:"calt" 1}';
+  const page = css => '<style>\n  :root{--a:"{"}\n  /* } */\n' + css + '\n</style>';
+  assert.ok(!asksForLayoutFeature(page(RULE)), 'the rule as it is written');
+  assert.ok(!asksForLayoutFeature(page(RULE + 'p{color:red}')));
+  const refused = {
+    'another feature': ':lang(th){font-feature-settings:"liga" 1}',
+    'calt off': ':lang(th){font-feature-settings:"calt" 0}',
+    'a second feature in the rule': ':lang(th){font-feature-settings:"calt" 1,"zero" 1}',
+    'a second declaration in the rule': ':lang(th){font-feature-settings:"calt" 1;font-variant:small-caps}',
+    'important': ':lang(th){font-feature-settings:"calt" 1!important}',
+    'another selector': 'body{font-feature-settings:"calt" 1}',
+    'a longer selector list': 'h1,\n:lang(th){font-feature-settings:"calt" 1}',
+    'a descendant selector': 'main :lang(th){font-feature-settings:"calt" 1}',
+    'inside @media': '@media print{' + RULE + '}',
+    'inside @media, after a rule': '@media print{p{color:red}' + RULE + '}',
+    'inside a comment opened before it': '/* ' + RULE + ' */ p{font-variant:small-caps}',
+    'twice': RULE + RULE,
+    'upper case': 'p{FONT-FEATURE-SETTINGS:"zero"}',
+    'extra spaces': ':lang(th) { font-feature-settings : "calt" 1 }',
+    'a comment inside': ':lang(th){font-feature-settings:"calt"/**/1}',
+    'an escaped name': 'p{font-f\\65 ature-settings:"zero"}',
+    'font-variant-ligatures': ':lang(th){font-variant-ligatures:contextual}',
+    'a font-face descriptor': '@font-face{font-family:x;font-feature-settings:"calt" 1}',
+  };
+  for (const [why, css] of Object.entries(refused)) assert.ok(asksForLayoutFeature(page(css)), why);
+  for (const attr of ['style=\'font-feature-settings:"calt" 1\'', 'STYLE="font-variant:small-caps"', 'style=font-variant:small-caps', 'style="font-feature-settings:&quot;calt&quot; 1"', 'style="font&#45;variant:small-caps"']) {
+    assert.ok(asksForLayoutFeature('<p lang="th" ' + attr + '>x</p>'), attr);
+  }
+});
+
+test('a quoted text opens no comment, and a quote or a slash may stand before a style attribute', () => {
+  assert.ok(asksForLayoutFeature("<style>a{b:'}/*'}p{font-variant:small-caps}/* */</style>"), 'a comment opener inside a quoted text');
+  assert.ok(asksForLayoutFeature('<style>a{b:url(x/*y)}p{font-variant:small-caps}/* */</style>'), 'a comment opener inside a bare url');
+  assert.ok(asksForLayoutFeature('<style>a{b:url(x\\)/*)}p{font-variant:small-caps}/* */</style>'), 'an escaped closing bracket in a bare url');
+  assert.ok(asksForLayoutFeature('<p class="a"style="font-variant:small-caps">x</p>'), 'a quote before style');
+  assert.ok(asksForLayoutFeature('<p/style="font-variant:small-caps">x</p>'), 'a slash before style');
+  assert.ok(!asksForLayoutFeature('<style>/* p{font-variant:small-caps} */</style>'), 'a real comment');
+});
+
+test('every built page carries the rule that keeps calt on Thai text, and the font style sheet asks for no feature', () => {
+  for (const page of htmlPages(WEB)) assert.ok(hasThaiFeatureRule(readFileSync(join(WEB, page), 'utf8')), page + ' lacks the rule');
+  assert.ok(!hasThaiFeatureRule('<style>@media print{:lang(th){font-feature-settings:"calt" 1}}</style>'));
+  assert.ok(!asksForLayoutFeature('<style>' + readFileSync(join(WEB, 'fonts/fonts.css'), 'utf8') + '</style>'));
 });
 
 // ── the cut keeps a baseline beyond what the pages render today, so one new letter does not force a re-cut ────────────────────────────────────────────────
@@ -749,4 +796,11 @@ test('the cut files carry every code point of the cut set (the baseline reached 
     const cmap = woff2Cmap(readFileSync(join(WEB, f.url)));
     assert.deepEqual(cutSet(f).filter(c => !cmap.has(c)), [], f.url + ' lacks a baseline or derived code point');
   }
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the characters a script needs beyond the text': { en: 'none: Latin text needs no more than its letters', th: THAI_SHAPING },
+  });
 });

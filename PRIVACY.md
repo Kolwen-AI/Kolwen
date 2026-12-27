@@ -2,7 +2,7 @@
 
 > **Published as a DRAFT with legal gaps by the owner's order of 2026-09-05.** The
 > `[pending legal review]` / `[รอที่ปรึกษากฎหมาย]` markers below are the clauses awaiting counsel:
-> the four legal gaps, and the statements about cookies, trackers, analytics and age checks marked the
+> the five legal gaps, and the statements about cookies, trackers, analytics and age checks marked the
 > same way (the cookie and tracker ones because the home page's no-trackers claim was withdrawn).
 > **Not yet reviewed by a lawyer.** Every statement about this site's own behaviour was MEASURED
 > on 2026-09-04 and carries the command that produced it; every statement that could not be
@@ -11,7 +11,7 @@
 > why the unanswered parts are marked rather than filled in.
 >
 > **เผยแพร่เป็นฉบับร่างที่ยังมีช่องว่างทางกฎหมาย ตามคำสั่งเจ้าของ 2026-09-05** —
-> เครื่องหมาย `[รอที่ปรึกษากฎหมาย]` / `[pending legal review]` คือข้อที่ยังรอทนายความ ได้แก่ช่องว่างทางกฎหมายสี่จุด
+> เครื่องหมาย `[รอที่ปรึกษากฎหมาย]` / `[pending legal review]` คือข้อที่ยังรอทนายความ ได้แก่ช่องว่างทางกฎหมายห้าจุด
 > และข้อความอื่น ๆ เกี่ยวกับคุกกี้ ตัวติดตาม การวิเคราะห์ และการตรวจอายุ ที่ทำเครื่องหมายแบบเดียวกัน
 > (ส่วนของคุกกี้และตัวติดตามเพราะหน้าแรกถอนข้อความว่าไม่มีตัวติดตามแล้ว) **ยังไม่ผ่านการตรวจโดยทนายความ**
 > **GAPPED 2026-09-06 (LWK-146, owner ruling of 2026-09-05): every clause below that is a legal
@@ -19,7 +19,7 @@
 > DPO/representative status determination, or any other class the lawyer must confirm—is now marked
 > `[pending legal review]` at the exact spot, replacing an asserted sentence. Facts this
 > repository can already back (what the site does today, the contact) stay asserted,
-> unchanged. Four gaps total; the numbered list with the exact question for the lawyer is at
+> unchanged. Five gaps total; the numbered list with the exact question for the lawyer is at
 > an internal gaps list held for counsel.**
 
 Kolwen has not launched. This page describes what **kolwen.com** does today, and says plainly
@@ -27,7 +27,7 @@ which parts change on the day the assistant itself ships.
 
 ## What this site is
 
-Static pages, served by a Cloudflare Worker. **The Worker runs one small script of ours** (`worker/index.mjs`). It hands every request for a path with no static file to the pages, so a missing page gets the 404 page, except that it answers `/status.json` and `/subscribe` itself, and every 15 minutes it requests fourteen of our own addresses, the seven pages in English and the same seven in Thai, to check that they answer. It does not log, keep or store a visitor's request itself, and there is no database and no storage of visitor data on our side. The status record holds only the time, each page check's result, and which result the owner was last told of. A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build. Once an alert address is set, the Worker tries to mail the owner when the result of its checks changes: from all passing to a failure, with each failed check's path, HTTP status or error (a timeout or a network error), timing and content-type result, the number of failed checks and the UTC time; and from failing back to all passing, with a recovery note. Once the status record is bound and can be read, a failure that goes on is not mailed again once the owner has been told, and a send that fails is tried again by the next run that still finds the failure (until then, and whenever the record cannot be read, every failing check run is mailed, and no recovery note is sent; while the record cannot be written, each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure), and no visitor data is in either mail (a send that fails is logged by its error class only). Until an address is set, nothing is sent.
+Static pages, served by a Cloudflare Worker. **The Worker runs one small script of ours** (`worker/index.mjs`). It hands every request for a path with no static file to the pages, so a missing page gets the 404 page, except that it answers `/status.json` and `/subscribe` itself, and every 15 minutes it requests sixteen of our own addresses, the eight pages in English and the same eight in Thai, to check that they answer. It does not log, keep or store a visitor's request itself, and there is no database and no storage of visitor data on our side. The status record holds only the time, each page check's result, and which result the owner was last told of. A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build. Once an alert address is set, the Worker tries to mail the owner when the result of its checks changes: from all passing to a failure, with each failed check's path, HTTP status or error (a timeout or a network error), timing and content-type result, the number of failed checks and the UTC time; and from failing back to all passing, with a recovery note. Once the status record is bound and can be read, a failure that goes on is not mailed again once the owner has been told, and a send that fails is tried again by the next run that still finds the failure (until then, and whenever the record cannot be read, every failing check run is mailed, and no recovery note is sent; while the record cannot be written, each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure), and no visitor data is in either mail (a send that fails is logged by its error class only). Until an address is set, nothing is sent.
 
 [pending legal review] One exception sits at Cloudflare: if the Worker fails, or logs one of its own failures, while answering a visitor's request, Cloudflare's error monitor, Workers Issues, can keep that request's details for seven days (see "Worker logs").
 
@@ -130,10 +130,16 @@ Detections setting was switched off on 2026-10-07, and Bot Fight Mode is off.
 
 Cloudflare's network is worldwide, so your request may be processed on servers outside Thailand.
 
+From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. From that day Cloudflare may also inspect traffic and logs to make that data. Kolwen does not control what Cloudflare does with it.
+> ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare สร้างขึ้นจากทราฟฟิกบนเครือข่ายของตน เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย และบันทึกคำขอ เป็นของ Cloudflare เอง (“Network Data”) และนโยบายความเป็นส่วนตัวของ Cloudflare ระบุว่าสำหรับข้อมูลนี้ Cloudflare เป็นผู้ควบคุมข้อมูลอิสระ ตั้งแต่วันดังกล่าว Cloudflare อาจตรวจสอบทราฟฟิกและบันทึกเพื่อจัดทำข้อมูลนี้ด้วย Kolwen ไม่ได้ควบคุมว่า Cloudflare ใช้ข้อมูลนี้อย่างไร
+
 **Analytics.** The site uses Cloudflare Web Analytics, which counts visits
 without cookies and without browser storage. It gives us aggregate statistics only, such as which page was
 viewed, the referring site, the visitor's country and the browser. No one is identified by them. A visitor's ad-blocker can block the counter, so the counts run
 low.
+
+The counter is a script that Cloudflare adds to our pages. Your browser loads it from
+`static.cloudflareinsights.com`, an address of Cloudflare's. As of 25 December 2026, our visitor counter is set to leave out visitors whom Cloudflare estimates, from their IP address, to be in the European Economic Area, the United Kingdom or Switzerland. According to Cloudflare's documentation, the counter script is not added to their pages and the counter processes no performance data about their visit.
 
 ⚠️ **[pending legal review] What Cloudflare retains, and for how long, is a provider-side setting that leaves no
 trace in this repository. It cannot be measured from here, and it is not stated as fact.** Returned as an
@@ -141,27 +147,79 @@ owner question.
 
 ## Age
 
-[pending legal review] Kolwen is for people who are at least 18, or the age at which the law where they live
-lets them consent, whichever is higher. At sign-up we ask for a neutral confirmation of that, and we do not
-ask for or keep an image of any identity document. If signals in how an account is used show that its holder
-is under that age, we disable the account and refund the unused part. Should a case ever need a stronger
-check, it is done by a verification provider that tells us only pass or fail, and we never hold the ID
-image.
+[pending legal review] Kolwen is for people who are at least 18, and old enough to make the contract with Kolwen on their own under the law of the place where they live. For a person who lives in Thailand, that is 20. That is the age to make the contract. Whether a younger person can consent to the use of their personal data is a different question, which data protection law answers with its own rules; this notice does not treat the one age as the other. At sign-up we ask for a neutral confirmation of that, and we do not ask for or keep an image of any identity document. If signals in how an account is used show that its holder is under that age, we disable the account and refund the unused part. Should a case ever need a stronger check, it is done by a verification provider that tells us only pass or fail, and we never hold the ID image.
 
-> [รอที่ปรึกษากฎหมาย] Kolwen สำหรับผู้ที่มีอายุอย่างน้อย 18 ปี หรืออายุที่กฎหมายถิ่นที่อยู่ให้ความยินยอมได้ แล้วแต่อย่างใดสูงกว่า
+> [รอที่ปรึกษากฎหมาย] Kolwen สำหรับผู้ที่มีอายุอย่างน้อย 18 ปี และมีอายุถึงเกณฑ์ที่ทำสัญญากับ Kolwen ได้ด้วยตนเองตามกฎหมายของที่ที่ผู้นั้นอาศัยอยู่ หากอาศัยอยู่ในประเทศไทย เกณฑ์นั้นคือ 20 ปี
+> อายุข้างต้นเป็นเกณฑ์สำหรับทำสัญญา ส่วนผู้ที่อายุน้อยกว่านั้นจะให้ความยินยอมเรื่องข้อมูลส่วนบุคคลได้หรือไม่เป็นอีกคำถามหนึ่ง ซึ่งกฎหมายคุ้มครองข้อมูลส่วนบุคคลกำหนดหลักเกณฑ์ไว้ต่างหาก ประกาศนี้ไม่ถือว่าอายุสองเกณฑ์นี้เป็นเกณฑ์เดียวกัน
 > ตอนสมัครเราขอเพียงการยืนยันกลาง ๆ และไม่ขอหรือเก็บภาพเอกสารระบุตัวตนใด ๆ
 > หากสัญญาณจากการใช้งานบ่งว่าเจ้าของบัญชีอายุต่ำกว่าเกณฑ์ เราจะปิดบัญชีและคืนเงินส่วนที่ยังไม่ได้ใช้
 > หากกรณีใดต้องตรวจเข้มขึ้น ผู้ให้บริการตรวจสอบจะแจ้งเราเพียงผ่านหรือไม่ผ่าน และเราไม่เก็บภาพบัตรไว้
 
 ## Contact
 
-`privacy@kolwen.com` reaches the maintainer. Anything you send there is read by a person.
+`privacy@kolwen.com` reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person. A message that asks for something is read by a person before it is answered: no reply goes out unless the maintainer says so.
 
-Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service.
+Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft's e-mail service. Mail sent to Kolwen's addresses is also read with AI tools from Anthropic. Some of that reading runs on its own schedule, without a request for each message. [Kolwen's subprocessors page](https://kolwen.com/subprocessors) has a row for Anthropic.
+
+> [pending legal review] What reaches Kolwen through GitHub is what a person posts there from their own account: an issue, which anyone can read, or a private report (`SECURITY.md`). GitHub holds it under its own terms with that person, and Kolwen reads it to answer it. What is posted there is also read with AI tools from Anthropic. No fixed number of days can be set; a public post or a private report is expected to stay for as long as the repository on GitHub exists. You may ask for earlier deletion. The basis is Kolwen's legitimate interest in answering the person, in repairing what was reported, and in being able to show why a change was made.
+>
+> If you ask, we delete the public issue or comment you posted. Copies others have already made are not removed by this. We cannot delete a private vulnerability report ourselves. If you ask, we edit your personal data out of its text as far as GitHub's screen allows, and we close the report. We also ask GitHub to remove it; whether and when it does is GitHub's decision. We tell you what we did, and what GitHub answered if it has answered. Earlier versions of the text may still be kept.
+>
+> The person who posted, and anyone a post is about, may object at any time to Kolwen keeping or using it on this basis, by writing to `privacy@kolwen.com`.
+>
+> Please do not put sensitive personal data in a post, such as health, religious belief, political opinion or a criminal record. Where a post holds such data, Kolwen hides or removes it, as far as GitHub allows.
+
+> [รอที่ปรึกษากฎหมาย] สิ่งที่มาถึง Kolwen ผ่าน GitHub คือสิ่งที่บุคคลนั้นโพสต์ที่นั่นจากบัญชีของตนเอง ได้แก่ issue ซึ่งใครก็อ่านได้ หรือรายงานส่วนตัว (`SECURITY.md`) GitHub เก็บสิ่งนั้นไว้ตามข้อกำหนดของตนกับบุคคลนั้น และ Kolwen อ่านเพื่อตอบกลับ สิ่งที่โพสต์ที่นั่นยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย ระยะเวลาเป็นจำนวนวันกำหนดไม่ได้ คาดว่าโพสต์สาธารณะหรือรายงานแบบส่วนตัวจะคงอยู่ตราบเท่าที่คลังบน GitHub ยังมีอยู่ คุณขอให้ลบก่อนหน้านั้นได้ ฐานทางกฎหมายคือประโยชน์โดยชอบด้วยกฎหมายของ Kolwen ในการตอบผู้ที่ติดต่อมา ในการซ่อมสิ่งที่ได้รับแจ้ง และในการแสดงได้ว่าเปลี่ยนแปลงสิ่งใดเพราะเหตุใด
+>
+> หากคุณขอ เราจะลบ issue หรือความคิดเห็นสาธารณะที่คุณโพสต์ การลบนี้ไม่ลบสำเนาที่ผู้อื่นทำไว้แล้ว เราลบรายงานช่องโหว่แบบส่วนตัวเองไม่ได้ หากคุณขอ เราจะแก้ข้อความในรายงานเพื่อนำข้อมูลส่วนบุคคลของคุณออกเท่าที่หน้าจอของ GitHub เปิดให้ทำได้ แล้วปิดรายงาน และเราจะขอให้ GitHub นำรายงานออก การนำออกหรือไม่และเมื่อใดเป็นการตัดสินใจของ GitHub เราจะแจ้งคุณว่าเราได้ทำอะไร และ GitHub ตอบว่าอย่างไรหากมีคำตอบ ข้อความเดิมก่อนแก้อาจยังถูกเก็บไว้
+>
+> ผู้โพสต์ และบุคคลที่ถูกกล่าวถึงในโพสต์ มีสิทธิคัดค้านการที่ Kolwen เก็บหรือใช้สิ่งนั้นโดยอาศัยฐานนี้ได้ทุกเมื่อ โดยเขียนถึง `privacy@kolwen.com`
+>
+> กรุณาอย่าใส่ข้อมูลส่วนบุคคลที่อ่อนไหวในโพสต์ เช่น ข้อมูลสุขภาพ ความเชื่อทางศาสนา ความคิดเห็นทางการเมือง หรือประวัติอาชญากรรม หากโพสต์ใดมีข้อมูลเช่นนั้น Kolwen จะซ่อนหรือลบเท่าที่ GitHub เปิดให้ทำได้
 
 ⚠️ **What the mailbox retains, and for how long, is account configuration outside this repository.** Not measurable here; returned rather than described.
 
 > ⚠️ **กล่องจดหมายเก็บอะไรไว้และเก็บนานเท่าไร เป็นการตั้งค่าบัญชีที่อยู่นอกที่เก็บนี้** วัดจากที่นี่ไม่ได้ จึงส่งเรื่องกลับแทนการบรรยาย
+
+The data controller is [legal name: to be filled in], operating under the name Kolwen. Place of contact: [address: to be filled in]. To write to it: `privacy@kolwen.com`. [pending legal review]
+
+> ผู้ควบคุมข้อมูลส่วนบุคคลคือ [ชื่อตามกฎหมาย: รอกรอก] ดำเนินงานภายใต้ชื่อ Kolwen สถานที่ติดต่อ: [ที่อยู่: รอกรอก] เขียนถึงได้ที่ `privacy@kolwen.com` [รอที่ปรึกษากฎหมาย]
+
+## Your rights
+
+> [pending legal review] You may ask Kolwen, by writing to `privacy@kolwen.com`, to:
+>
+> - show you the personal data it holds about you, give you a copy, and say where it got data you did not agree to give;
+> - correct data that is wrong, out of date, incomplete or misleading;
+> - delete or destroy data, or make it no longer identify you;
+> - restrict its use;
+> - stop collecting or using it, where Kolwen relies on its legitimate interests (you may object);
+> - give you data you provided in a form another service can use, or send it on, where Kolwen relies on your consent or a contract;
+> - withdraw a consent you gave, at any time; this does not undo what was done before.
+>
+> The law sets conditions and limits on these rights. If Kolwen refuses a request, it says why. It may ask for what is needed to confirm that the request comes from the person concerned.
+>
+> You do not have to send Kolwen anything; if you send nothing, there is nothing to answer. No decision about you is made by automated means alone.
+>
+> You may also complain to a data protection authority: in Thailand, to the expert committee under the Personal Data Protection Act B.E. 2562, through the Office of the Personal Data Protection Committee; in the European Union, to the supervisory authority of the country where you live or work, or where you think the law was broken.
+
+> [รอที่ปรึกษากฎหมาย] **สิทธิของคุณ**
+>
+> คุณขอให้ Kolwen ดำเนินการต่อไปนี้ได้ โดยเขียนถึง `privacy@kolwen.com`
+>
+> - ขอเข้าถึงและขอรับสำเนาข้อมูลส่วนบุคคลของคุณที่ Kolwen ถืออยู่ และขอให้เปิดเผยที่มาของข้อมูลที่คุณไม่ได้ให้ความยินยอม
+> - ขอให้แก้ไขข้อมูลให้ถูกต้อง เป็นปัจจุบัน สมบูรณ์ และไม่ก่อให้เกิดความเข้าใจผิด
+> - ขอให้ลบ ทำลาย หรือทำให้ข้อมูลไม่สามารถระบุตัวคุณได้
+> - ขอให้ระงับการใช้ข้อมูล
+> - คัดค้านการเก็บรวบรวมหรือใช้ข้อมูล ในกรณีที่ Kolwen อาศัยประโยชน์โดยชอบด้วยกฎหมาย
+> - ขอรับข้อมูลที่คุณให้ไว้ในรูปแบบที่บริการอื่นใช้ได้ หรือขอให้ส่งต่อ ในกรณีที่ Kolwen อาศัยความยินยอมหรือสัญญา
+> - ถอนความยินยอมที่ให้ไว้ได้ทุกเมื่อ การถอนไม่กระทบสิ่งที่ทำไปแล้วก่อนหน้า
+>
+> สิทธิเหล่านี้มีเงื่อนไขและข้อจำกัดตามกฎหมาย หาก Kolwen ปฏิเสธคำขอ จะแจ้งเหตุผล และอาจขอข้อมูลเท่าที่จำเป็นเพื่อยืนยันว่าคำขอมาจากเจ้าของข้อมูล
+>
+> คุณไม่จำเป็นต้องส่งสิ่งใดให้ Kolwen หากไม่ส่ง ก็ไม่มีเรื่องให้ตอบกลับ และไม่มีการตัดสินใจเกี่ยวกับคุณโดยอัตโนมัติเพียงอย่างเดียว
+>
+> คุณมีสิทธิร้องเรียนต่อหน่วยงานคุ้มครองข้อมูลส่วนบุคคลได้ ในประเทศไทย ร้องเรียนต่อคณะกรรมการผู้เชี่ยวชาญตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 ผ่านสำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล ในสหภาพยุโรป ร้องเรียนต่อหน่วยงานกำกับของประเทศที่คุณอาศัยหรือทำงาน หรือที่คุณเห็นว่ามีการฝ่าฝืน
 
 ## What we do not do
 
@@ -169,13 +227,19 @@ Mail sent to a kolwen.com address is received and held by Microsoft 365, Microso
   Web Analytics described above.
 - No account, no sign-up, and nothing to log in to.
 - Kolwen's own systems—the site and its Worker—collect and store nothing about a visitor, except what "Worker logs" above describes, so there is nothing
-  there to sell or share. **Two parties outside those systems do handle data, as this notice
-  already says:** Cloudflare handles every request; and Microsoft 365 holds the mail you send to the contact address. What each
+  there to sell or share. **Parties outside those systems do handle data:** Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address, and that mail is also read with AI tools from Anthropic; and GitHub holds what you post there, which is also read with AI tools from Anthropic. What each
   retains cannot be measured from this repository.
+- From 15 January 2027 Cloudflare also uses the network data it derives from requests for its own purposes (see "Who else sees your request").
 
 ## When the assistant ships
 
-⚠️ **Everything in this section is unwritten and must not be guessed.** These are the questions a
+⚠️ **Everything in this section is unwritten and must not be guessed.**
+
+[pending legal review] One part of this section is written, as a draft: "Payments and chargebacks", at its end. The rest is unwritten.
+
+> [รอที่ปรึกษากฎหมาย] หัวข้อนี้มีส่วนที่เขียนแล้วหนึ่งส่วนในฐานะฉบับร่าง คือ "การชำระเงินและการเรียกเงินคืนผ่านธนาคาร" ซึ่งอยู่ท้ายหัวข้อ ส่วนที่เหลือยังไม่ได้เขียน
+
+These are the questions a
 launch has to answer before this document can describe it:
 
 - What a conversation sends, and to which providers.
@@ -268,8 +332,23 @@ launch has to answer before this document can describe it:
     period, consent-flow copy, or DPO appointment, all of which remain unwritten per this
     section's own header until Kolwen actually ships a conversational feature.**
 
+[pending legal review] **Payments and chargebacks.** This passage describes what the purchase of credits will do, not what the site does today: nothing is on sale. If a payment for credits is charged back, we keep a record that says which pack it was, how many of its credits were bought, refunded and used, the amount recorded as owed, and how the dispute ended. We use it to apply "If a payment is charged back" and "What Kolwen may set off from a refund it owes you" in the Terms, to restore credits, to give Paddle the evidence a dispute needs, to answer a legal claim or a lawful request, and to keep the accounts and tax records the law requires. Paddle receives it, for a dispute. A court or a public authority receives it where a legal claim or a lawful request calls for it. Our legal and accounting advisers see it where their work calls for it. Companies that store or run our records for us handle it on our behalf. We show it to no other customer. We keep it for as long as accounting and tax law require for that sale, and then we delete it. Your rights over it are in the section "Your rights".
+
+> [รอที่ปรึกษากฎหมาย] **การชำระเงินและการเรียกเงินคืนผ่านธนาคาร** ข้อความนี้อธิบายสิ่งที่การซื้อเครดิตจะทำ ไม่ใช่สิ่งที่เว็บไซต์ทำในวันนี้ ยังไม่มีอะไรวางขาย หากการชำระค่าเครดิตถูกเรียกเงินคืนผ่านธนาคาร เราเก็บบันทึกที่ระบุว่าเป็นแพ็กใด ซื้อไปกี่เครดิต คืนเงินไปแล้วกี่เครดิต ใช้ไปแล้วกี่เครดิต ยอดที่บันทึกเป็นยอดค้าง และผลของข้อพิพาท เราใช้บันทึกนี้เพื่อทำตามข้อ "หากมีการเรียกเงินคืนผ่านธนาคาร" และข้อ "สิ่งที่ Kolwen หักออกจากเงินคืนที่ต้องจ่ายให้คุณได้" ในข้อกำหนด เพื่อคืนเครดิต เพื่อส่งหลักฐานที่ Paddle ต้องใช้ในข้อพิพาท เพื่อตอบข้อเรียกร้องทางกฎหมายหรือคำขอที่ชอบด้วยกฎหมาย และเพื่อจัดทำบัญชีและภาษีตามที่กฎหมายกำหนด Paddle ได้รับบันทึกนี้เพื่อใช้ในข้อพิพาท ศาลหรือหน่วยงานของรัฐได้รับเมื่อข้อเรียกร้องทางกฎหมายหรือคำขอที่ชอบด้วยกฎหมายต้องใช้ ที่ปรึกษากฎหมายและที่ปรึกษาบัญชีของเราเห็นเมื่องานของเขาต้องใช้ บริษัทที่เก็บหรือดำเนินระบบบันทึกให้เราจัดการบันทึกนี้ในนามของเรา เราไม่แสดงบันทึกนี้แก่ลูกค้ารายอื่น เราเก็บบันทึกนี้นานเท่าที่กฎหมายบัญชีและภาษีกำหนดสำหรับการขายครั้งนั้น แล้วจึงลบ สิทธิของคุณต่อบันทึกนี้อยู่ในหัวข้อ "Your rights"
+
+**GAP 5—[pending legal review]: which lawful basis carries each of these purposes, and how long
+accounting and tax law require the record of a sale to be kept; counsel names the figure before the purchase
+switch opens.**
+
 Until those are decided and written, this page describes the static site, the one script described above, and nothing else. **Do not extend it by
 inference.**
+
+[pending legal review] Until those are decided and written, this page describes the static site, the one script described above and, as a draft, the record kept if a payment is charged back, and nothing else. **Do not extend it by inference.**
+
+> [รอที่ปรึกษากฎหมาย] จนกว่าเรื่องเหล่านั้นจะตัดสินและเขียนแล้ว หน้านี้อธิบายเว็บไซต์แบบคงที่ สคริปต์หนึ่งตัวที่กล่าวไว้ข้างต้น และบันทึกที่เก็บเมื่อมีการเรียกเงินคืนผ่านธนาคาร (ในฐานะฉบับร่าง) เท่านั้น ห้ามอนุมานเกินจากนี้
+
+**Note—[pending legal review]: the closing sentence and its marked replacement are swapped only after
+counsel has reviewed the payments passage.**
 
 ## Changes
 

@@ -20,7 +20,7 @@ const SELLER_TYPES = ['natural-person', 'company'];
 const SHAPE = { incorporated: ['on'], directMarketingRegistered: ['on'], revenueThreshold: ['crossedOn', 'vetoedOn'] };
 const TOP_KEYS = ['schema', 'sellerType', ...Object.keys(SHAPE)];
 
-const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
+const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().slice(0, 10) === v;
 const dayNumber = v => Date.parse(v + 'T00:00:00Z') / (24 * 3600 * 1000);
 const sameKeys = (o, keys) => o && typeof o === 'object' && !Array.isArray(o) && Object.keys(o).sort().join() === [...keys].sort().join();
 

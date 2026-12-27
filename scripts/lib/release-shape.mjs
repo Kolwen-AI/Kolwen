@@ -106,8 +106,17 @@ export function extractChangelogEntry(changelogText, tagVersion, { previousStabl
     throw new ChangelogShapeError(`${pkg ? `first [${pkg}] entry` : 'top entry'} is [${found}] but the pushed tag is ${tagOf(pkg, tagVersion)} -- the CHANGELOG entry must match the tag it is cut for`);
   }
   const version = tagVersion;
+  // A day in no calendar (30 February, month 13) is refused by name, not printed as the page's date.
+  const day = new Date(date + 'T00:00:00Z');
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== date) {
+    throw new ChangelogShapeError(`the [${label}] heading's date ${date} is not a real calendar date`);
+  }
 
   const rest = lines.slice(headingIdx + 1);
+  // The entry this one follows, of the same package, is dated no later than this one: the old year typed on a new entry is refused. Dates are compared as written, never against the clock.
+  const sameRe = pkg ? new RegExp(`^##\\s*\\[${pkg} \\d+\\.\\d+\\.\\d+\\]\\s*-\\s*(\\d{4}-\\d{2}-\\d{2})`) : /^##\s*\[\d+\.\d+\.\d+\]\s*-\s*(\d{4}-\d{2}-\d{2})/;
+  const below = rest.map(l => l.match(sameRe)).find(Boolean)?.[1];
+  if (below && date < below) throw new ChangelogShapeError(`the [${label}] heading's date ${date} is earlier than ${below}, the date of the entry it follows`);
   if (previousStable) {
     const stableRe = pkg ? new RegExp(`^##\\s*\\[${pkg} (\\d+\\.\\d+\\.\\d+)\\]`) : /^##\s*\[(\d+\.\d+\.\d+)\]/;
     const nextStable = rest.map((l) => l.match(stableRe)).find(Boolean)?.[1];

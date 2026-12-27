@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { htmlTokens } from './lib/html-tokens.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -142,5 +143,13 @@ test('witness: a notice inside an element the visitor cannot see (hidden) does n
 test('witness: a Thai element that is never closed is refused, even when a Thai notice sits after </main>', () => {
   withCopy(d => edit(d, 'web/th/index.html', s => { const i = s.indexOf('<main'); return s.slice(0, i) + '<main id="main" tabindex="-1"><p>ภาษาไทย</p></div><p>ยังไม่เปิดให้ใช้งาน</p></body></html>'; }), d => {
     assert.ok(problems(d).some(p => p.startsWith('th:') && p.includes('web/th/index.html carries no th notice')), JSON.stringify(problems(d)));
+  });
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the notice that the product is not available': NOTICE,
+    'the sentence that says where the notice stands': CLAIM,
   });
 });

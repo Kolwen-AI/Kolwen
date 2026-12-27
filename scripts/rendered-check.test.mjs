@@ -20,6 +20,7 @@ import * as wslLib from './lib/wsl-route.mjs';
 import { stripComments, readsOwnPath, startsItself } from './lib/entry-scan.mjs'; // toWslPath, decodeWslText, findWslRoute
 import { makeResponder } from './lib/static-server.mjs';
 import { reportField } from './lib/report-field.mjs';
+import { needWords } from './lib/language-words.mjs';
 import { renderedChecks, urlPathOf } from './rendered-check.mjs';
 import * as checkLib from './rendered-check.mjs'; // classifyLogs
 import { htmlPages } from './lib/web-files.mjs';
@@ -1107,7 +1108,7 @@ test('the WSL route starts only the System32 wsl.exe: KOLWEN_WSL_EXE no longer e
 // Every script that starts itself when it is run has the same guard, from scripts/lib/entry-guard.mjs: run through a
 // junction or a symlink it does what a direct run does, and an import runs nothing. The scripts run in a bare copy of scripts/ (no web/, no git), where each one ends in its own failure line and a
 // code other than 0: so a silent 0 is the guard's doing and nothing else. A script is added to this list when it starts itself, or the first test below fails.
-const SELF_RUNNING = ['address-check', 'availability-log', 'decap-battery', 'font-subset', 'link-check', 'npm-release-guard', 'page-weight', 'rendered-check', 'reply-language-check', 'sitemap-lastmod', 'test'];
+const SELF_RUNNING = ['address-check', 'availability-log', 'decap-battery', 'font-subset', 'gate-files-label', 'link-check', 'npm-release-guard', 'page-weight', 'rendered-check', 'reply-language-check', 'sitemap-lastmod', 'test'];
 // The canon's copies, byte for byte: TheColliery/.github owns them, including their entry guard (release-notes.mjs has one; verify-release-shape.mjs calls main() unguarded, a canon fix tracked in #158), so the self-start checks below skip exactly these and no other script.
 // front-door-links.mjs is a canon copy that starts itself, so it sits here and not in SELF_RUNNING: the found list is computed over the own scripts only.
 const CANON_COPIES = ['release-notes.mjs', 'verify-release-shape.mjs', 'lib/release-shape.mjs', 'front-door-links.mjs'];
@@ -1635,37 +1636,14 @@ async function arrowOutcome(values, landed) {
   let idx = values.indexOf(landed);
   const visited = [values[idx]];
   for (let k = 0; k < walk.presses; k++) { idx = (idx + 1) % values.length; visited.push(values[idx]); }
-  if (walk.finalPress) idx = (idx + 1) % values.length;
-  return { visited, checked: values[idx] };
+  return { visited };
 }
 
-test('the arrow walk from the first radio visits every radio once, and leaves a preset checked when Other is last', async () => {
-  const values = ['20', '50', '100', 'other'];
-  const { visited, checked } = await arrowOutcome(values, '20');
-  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
-  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
-});
-
-test('the arrow walk from a pre-checked preset visits every radio once, and leaves a preset checked', async () => {
-  const values = ['20', '50', '100', 'other'];
-  const { visited, checked } = await arrowOutcome(values, '50');
-  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
-  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
-});
-
-test('the arrow walk from Other itself visits every radio once, and leaves a preset checked', async () => {
-  const values = ['20', '50', '100', 'other'];
-  const { visited, checked } = await arrowOutcome(values, 'other');
-  assert.deepEqual([...visited].sort(), [...values].sort(), 'every radio is visited, and none twice');
-  assert.notEqual(checked, 'other', 'the radio left checked is a preset');
-});
-
-test('the arrow walk leaves a preset checked when Other sits in the middle, from a preset on either side of it', async () => {
-  const values = ['20', 'other', '50', '100'];
-  for (const landed of ['20', '50']) {
-    const { visited, checked } = await arrowOutcome(values, landed);
+test('the arrow walk from any radio visits every radio once', async () => {
+  const values = ['2000', '5000', '10000', '20000'];
+  for (const landed of values) {
+    const { visited } = await arrowOutcome(values, landed);
     assert.deepEqual([...visited].sort(), [...values].sort(), `from ${landed}: every radio is visited, and none twice`);
-    assert.notEqual(checked, 'other', `from ${landed}: the radio left checked is a preset`);
   }
 });
 
@@ -1719,22 +1697,17 @@ test('builtFolder writes one stderr line naming the folder when its removal fail
 });
 
 // The typing judges of the focus leg: the pure judge of each typing row of section 6 of the amount picker design, by the row's own name.
-import { judgeTyping34, judgeRadios41 } from './rendered-check.mjs';
-const GOOD_34 = { focusIsField: true, selectionStart: 2, selectionEnd: 2, caretAfter: 2, value: '159', expectedValue: '159', otherChecked: true };
-test('keeps focus and the caret in the amount field when typing selects Other', () => {
-  assert.deepEqual(judgeTyping34(GOOD_34), [], 'the state a correct page leaves passes');
-  assert.match(judgeTyping34({ ...GOOD_34, selectionStart: 3, selectionEnd: 3 }).join(), /caret at 3-3, expected 2/, 'a caret at the end of the text fails');
-  assert.match(judgeTyping34({ ...GOOD_34, focusIsField: false }).join(), /focus left the amount field/, 'focus that left the field fails');
-  assert.match(judgeTyping34({ ...GOOD_34, otherChecked: false }).join(), /Other is not checked/, 'Other not checked fails');
+import { judgeTyping, newLiveText } from './rendered-check.mjs';
+const GOOD = { focusIsField: true, selectionStart: 2, selectionEnd: 2, caretAfter: 2, value: '159', expectedValue: '159' };
+test('keeps focus, the caret and the typed text in the postal code field', () => {
+  assert.deepEqual(judgeTyping(GOOD), [], 'the state a correct page leaves passes');
+  assert.match(judgeTyping({ ...GOOD, selectionStart: 3, selectionEnd: 3 }).join(), /caret at 3-3, expected 2/, 'a caret at the end of the text fails');
+  assert.match(judgeTyping({ ...GOOD, focusIsField: false }).join(), /focus left the postal code field/, 'focus that left the field fails');
+  assert.match(judgeTyping({ ...GOOD, value: '15' }).join(), /value "15", expected "159"/, 'a rewritten text fails');
 });
-const RADIOS_OK = [{ value: '2000', role: 'radio', checked: false }, { value: '5000', role: 'radio', checked: false }, { value: '10000', role: 'radio', checked: false }, { value: '20000', role: 'radio', checked: false }, { value: 'other', role: 'radio', checked: true }];
-test('exposes Other as checked and every preset as not checked in the accessibility tree when typing selects Other', () => {
-  assert.deepEqual(judgeRadios41(RADIOS_OK, 5), [], 'the state a correct page exposes passes');
-  assert.match(judgeRadios41(RADIOS_OK.slice(0, 4), 5).join(), /read 4 radios of 5/, 'a radio not read fails, it is never a pass');
-  assert.match(judgeRadios41([], 0).join(), /exactly one radio is Other/, 'an empty group fails: no radio is Other');
-  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: true } : r)), 5).join(), /preset 5000 is checked/, 'a preset still checked fails');
-  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === 'other' ? { ...r, checked: false } : r)), 5).join(), /Other is not checked/, 'Other not checked fails');
-  assert.match(judgeRadios41(RADIOS_OK.map(r => (r.value === '5000' ? { ...r, checked: undefined } : r)), 5).join(), /1 radio\(s\) not read/, 'a radio without a checked state fails');
+test('a live region may empty or keep its text across a key press, and gains none', () => {
+  assert.deepEqual(newLiveText(['a', 'b'], ['', 'b']), []);
+  assert.deepEqual(newLiveText(['a', ''], ['a', 'c']), ['c']);
 });
 
 // A plant that breaks the billing group or its mark must turn the check red (finding set); a change that leaves the group right must not (finding null).
@@ -1807,4 +1780,217 @@ test('a throw in one per-page check is that page\'s finding for that check, and 
     assert.deepEqual(threw.map(f => f.page), ['index.html'], `${c}: one throw finding, on the page whose load threw: ` + JSON.stringify(both.failures));
   }
   assert.deepEqual(both.failures.filter(f => f.check === 'reflow').map(f => f.page).sort(), ['index.html', 'th/index.html'], 'the reflow findings on both pages are still reported');
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the reading theme as the browser draws it': ['en', 'th'],
+    'the reading ladder': ['en', 'th'],
+    'the faces that draw the text': ['en', 'th'],
+  });
+});
+
+// Tests of the run without a browser: a stand-in whose page answers each question by a function, and whose keys, clicks and mouse presses call go(at, how).
+const standIn = (answer, { go = () => {}, cookies = [], stray = [], serve = () => {}, send = () => ({}) } = {}) => ({
+  profile: 'stand-in', defaultCookies: async () => stray, serve: async (dir, opts) => { serve(opts, dir); return { origin: 'http://127.0.0.1:1', close: async () => {} }; },
+  newPage: async () => {
+    const at = { path: '/', hash: '', width: 0, scheme: '', asked: [] };
+    return {
+      logs: [], resourceFailures: [], cookies: async () => cookies, close: async () => {},
+      setViewport: async w => { at.width = w; }, setColorScheme: async s => { at.scheme = s; },
+      goto: async url => { if (url === 'about:blank') return; const u = new URL(url); Object.assign(at, { path: u.pathname, hash: u.hash, landed: u.hash, asked: [], moved: '', waits: 0 }); },
+      send: async (method, params) => { if (method === 'Input.dispatchKeyEvent' && params.type === 'keyDown') go(at, params.key); if (params?.type === 'mouseReleased') go(at, 'mouse'); return send(method, params, at); },
+      evaluate: async q => {
+        if (q === 'document.documentElement.lang') return at.path.startsWith('/th') ? 'th' : 'en';
+        if (q === 'location.pathname') return at.path;
+        if (q === 'location.hash') return at.hash;
+        if (q === 'document.readyState') return ++at.waits < 3 ? 'loading' : 'complete';
+        at.asked.push(q.slice(0, 4000));
+        if (q === "document.querySelector('a.lang-link').click()") return go(at, 'click');
+        if (q === 'history.back()') return go(at, 'back');
+        return answer(q, at);
+      },
+    };
+  },
+});
+// A folder of small pages, each with the given text.
+const smallWeb = pages => { const dir = mkdtempSync(join(tmpdir(), 'kolwen-small-web-')); copies.push(dir); for (const [f, text] of Object.entries(pages)) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), text); } return dir; };
+
+test('the head links, the faces and the measure are judged by the words and numbers written here', () => {
+  const { langUrlProblems, glyphVerdict } = checkLib, alt = (hreflang, pathname) => ({ hreflang, pathname });
+  const good = { canonical: '/pricing', alternates: [alt('en', '/pricing'), alt('th', '/th/pricing'), alt('x-default', '/pricing')], locale: 'en_US' };
+  assert.deepEqual(langUrlProblems(good, '/pricing', 'en', 'pricing.html'), []);
+  assert.deepEqual(langUrlProblems({ ...good, canonical: '/', locale: 'th_TH', alternates: [alt('en', '/pricing'), alt('th', '/pricing'), alt('x-default', '/pricing')] }, '/pricing', 'en', 'pricing.html'),
+    ['its canonical link is /, not its own address /pricing', 'the th alternate link points at /pricing, not /th/pricing', 'og:locale is th_TH, not en_US']);
+  assert.deepEqual(langUrlProblems({ ...good, locale: 'th_TH' }, '/th/404', 'th', 'th/404.html'), ['the 404 page carries a canonical link (/pricing); it has no address of its own', 'the 404 page carries 3 alternate link(s); it has none']);
+  const face = (familyName, more) => ({ familyName, isCustomFont: true, glyphCount: 3, ...more });
+  for (const name of ['KW Sans Thai', 'KW Sans Thai SmBld']) assert.equal(glyphVerdict([face(name)]), null, name);
+  assert.equal(glyphVerdict([face('KW Mono')]), 'no KW Sans Thai face draws it (the faces: KW Mono)');
+  assert.equal(glyphVerdict([face('KW Sans Thai'), face('KW Sans Thailand')]), 'a face the site does not ship draws it (KW Sans Thailand)');
+  assert.equal(glyphVerdict([face('', { isCustomFont: false })]), 'a face the site does not ship draws it (unnamed)');
+});
+
+test('the language switch: each landing, Back and pageshow is measured on its own page, and each wrong end is one finding in its own words', async t => {
+  t.mock.method(globalThis, 'setTimeout', f => setImmediate(f)); // the waits of the run are not waited for
+  const web = smallWeb(Object.fromEntries(['terms', 'th/terms', 'pricing', 'th/pricing'].map(p => [p + '.html', '<title>x</title>']))), OWN = { '#limits-on-keys': '#subscriptions-and-credits', '#s-9': '#subscriptions-and-credits', '#s-18': '#status-of-this-document', '#refunds': '#retention' };
+  const swap = path => (path.startsWith('/th') ? path.slice(3) : '/th' + path);
+  const run2 = async (how = {}) => {
+    const o = { there: 'retention', hash: at => (/scrollBy/.test(at.moved) ? '#' + o.there : OWN[at.landed] ?? at.landed), mouse: '', restored: true, head: { id: 'retention', vh: 800, max: 1600 }, after: at => (at.waits < 3 ? null : at.width === 1280 ? -2 : 400), href: at => swap(at.path), kept: at => swap(at.path), stuck: [], ...how }, sets = [];
+    const got = await renderedChecks({ webDir: web, checks: ['fragment', 'm5'], browser: standIn((q, at) => {
+      if (/scrollBy|scrollTo\(\{|paddingBottom/.test(q)) { at.moved = q; return; }
+      if (q.includes('window.scrollY, max')) return { scrollY: 10.4, max: 900.6, target: 20.2, vh: 800 };
+      if (q.includes("new Event('scroll')")) return o.there;
+      if (q.includes('hs[hs.length - 1]')) return o.head;
+      if (q.includes('getBoundingClientRect().top : null')) return o.after(at);
+      if (q === 'window.__k181') return o.restored ? 'before' : undefined;
+      if (q.includes(".setAttribute('href'")) { sets.push([at.path, String.fromCharCode(...q.match(/fromCharCode\(([\d, ]+)\)/)[1].split(',').map(Number))]); return; }
+      if (q.includes('a.click()')) return o.kept(at);
+      if (q.includes(".getAttribute('href')")) return o.href(at);
+      if (q.includes('r.left + r.width / 2')) return { x: 1, y: 1 };
+    }, { serve: opts => { o.served = opts; }, go: (at, k) => { if (o.stuck.includes(k)) return; at.hash = k === 'Enter' ? o.hash(at) : k === 'back' ? at.landed : o.mouse; at.path = swap(at.path); } }) });
+    return { ...got, sets, served: o.served, said: (page, check = 'fragment') => got.failures.filter(f => f.page === page && f.check === check).map(f => f.detail) };
+  };
+  const good = await run2(); assert.deepEqual(good.failures, []); assert.deepEqual(good.served, { headers: true });
+  const count = (page, step) => good.measured.filter(m => m.page === page && (m.step ?? m.check) === step).length;
+  for (const [page, want] of [['terms.html', [8, 0, 0, 0, 2]], ['th/terms.html', [8, 0, 0, 0, 2]], ['pricing.html', [0, 2, 2, 2, 0]], ['th/pricing.html', [0, 2, 2, 2, 0]]]) assert.deepEqual(['old link', 'fragment', 'back', 'pageshow', 'm5'].map(s => count(page, s)), want, page);
+  assert.deepEqual(good.sets, [['/pricing', '/th/pricing#compare-title'], ['/pricing', '/th/pricing#compare-title'], ['/th/pricing', '/pricing#compare-title'], ['/th/pricing', '/pricing#compare-title']], 'a page the browser restored is not touched; the pageshow step writes the other address');
+  assert.ok(good.measured.filter(m => m.step === 'back').every(m => m.restored === true));
+  const fresh = await run2({ restored: false }); assert.deepEqual(fresh.failures, []); assert.equal(fresh.sets.length, 8, 'a page that was not restored gets the link the switch wrote');
+  // every end is wrong
+  const lost = await run2({ hash: () => '', mouse: '#compare-title', after: () => null, href: at => swap(at.path) + '#compare-title' }), opens = (from, how, want) => 'from /terms#' + from + how + ', the language switch (focus, then Enter) opens no fragment, not #' + want;
+  assert.deepEqual(lost.said('terms.html'), [opens('limits-on-keys', '', 'subscriptions-and-credits'), opens('s-9', '', 'subscriptions-and-credits'), opens('status-of-this-document', '', 'status-of-this-document'), opens('s-18', '', 'status-of-this-document'), opens('status-of-this-document', ', after the page grew 5 px', 'status-of-this-document'), opens('refunds', ', after a scroll', 'retention'), opens('status-of-this-document', ', after a scroll', 'retention'), opens('status-of-this-document', ', after a scroll', 'retention')]);
+  assert.deepEqual(lost.said('terms.html', 'm5'), [1280, 390].map(w => 'at ' + w + ' px the section retention is not on the page the other-language link opens'));
+  const each = f => [1280, 390].map(w => 'at ' + w + ' px' + f);
+  assert.deepEqual(lost.said('pricing.html'), [...each(', from /pricing#compare-title, the language switch (focus, then Enter) opens no fragment, not #compare-title; before the switch the page was at 10 of 901 px, and the target sat 20 px from the top of the 800 px window'),
+    ...each(', a keyboard switch from /pricing#compare-title, Back, then a pointer switch at the top opens #compare-title (the section the first switch remembered), not the top of the page'), ...each(', a persisted pageshow left the fragment in the language link: /th/pricing#compare-title')]);
+  // the reader went up, and the switch still opens the section of the landing; the link keeps its fragment after a second pageshow
+  const stale = await run2({ there: 'status-of-this-document', kept: at => swap(at.path) + '#x' });
+  assert.deepEqual(stale.said('terms.html').map(d => d.slice(0, 60)), Array(2).fill('from /terms#status-of-this-document, after a scroll, the lan'));
+  assert.deepEqual(stale.said('pricing.html'), each(', after a persisted pageshow a keyboard activation at the top still carries the remembered section: /th/pricing#x'));
+  assert.deepEqual((await run2({ href: () => null })).said('pricing.html'), each(', a persisted pageshow left the fragment in the language link: null'));
+  assert.deepEqual((await run2({ kept: () => null })).said('pricing.html'), each(', after a persisted pageshow a keyboard activation at the top still carries the remembered section: null'));
+  // nothing opens
+  const still = await run2({ stuck: ['Enter', 'click'] }), dead = ' did not open /th/pricing';
+  assert.deepEqual([...new Set(still.said('terms.html').map(d => d.replace(/^from \S+ /, '')))], ['the other-language link did not open /th/terms (the address is /terms)']);
+  assert.deepEqual(still.said('terms.html', 'm5'), Array(2).fill('the other-language link did not open /th/terms (the address is /terms)'));
+  assert.deepEqual(still.said('pricing.html'), [...each(': the other-language link' + dead + ' (the address is /pricing)'), ...each(', after Back: the keyboard switch' + dead)]);
+  assert.deepEqual((await run2({ stuck: ['back'] })).said('pricing.html'), each(', after Back: Back did not return to /pricing'));
+  assert.deepEqual((await run2({ stuck: ['mouse'] })).said('pricing.html'), each(', after Back: the pointer switch at the top' + dead));
+  assert.deepEqual((await run2({ href: () => { throw new Error('boom'); } })).said('pricing.html'), each(', pageshow: the check threw, so its readings are missing: boom'));
+  assert.deepEqual((await run2({ head: { id: null, vh: 800, max: 1600 } })).said('terms.html', 'm5'), [1280, 390].map(w => 'no section heading is above the top of the window at ' + w + ' px, scrolled to the middle of a 1600 px page, so the measurement has no section to follow'));
+});
+
+test('the floors of the reading checks: the last value that passes is no finding, the next one is, and a check that read too little says so', async () => {
+  const web = smallWeb({ 'terms.html': '<title>x</title>', 'th/terms.html': '<title>x</title>' }), checks = ['theme', 'contrast', 'measure', 'lineheight', 'zoom', 'glyphs'], site = { familyName: 'KW Sans Thai', isCustomFont: true, glyphCount: 3 };
+  const row = ratio => ({ tag: 'p', cls: '', ratio }), jar = (domains, names) => domains.flatMap(domain => names.map(name => ({ domain, name })));
+  const look = async (o, more = {}) => (await renderedChecks({ webDir: web, checks, headers: false, browser: standIn((q, at) => {
+    const th = at.path.startsWith('/th');
+    if (q.includes('function measureTheme')) return { job: 'prose', image: 'none', color: o.ground ?? (at.scheme === 'light' ? 'rgb(251, 250, 248)' : 'rgb(15, 13, 11)'), scheme: o.scheme ?? 'light dark' };
+    if (q.includes('function measureContrast')) return { read: o.read, worst: 7, fails: o.faint ?? [], failCount: o.count ?? 0 };
+    if (q.includes('function measureLines')) return { lines: o.lines[th ? 1 : 0], max: o.max };
+    if (q.includes('function measureLineHeights')) return o.rows[th ? 1 : 0].map(row);
+    if (q.includes('function measureZoom')) return { read: o.zoom, issues: [] };
+    if (q.includes('function tagThaiElements')) return th ? o.thai : [];
+  }, { ...more, send: (method, p, at) => (method === 'CSS.getPlatformFontsForNode' && o.fonts ? o.fonts() : { 'DOM.getDocument': { root: { nodeId: 1 } }, 'DOM.querySelectorAll': { nodeIds: at.path.startsWith('/th') ? o.thai.map((x, i) => i) : [] }, 'DOM.getAttributes': { attributes: ['data-glyph-probe', String(p?.nodeId)] }, 'CSS.getPlatformFontsForNode': { fonts: [site] } }[method]) }) })).failures;
+  const edge = { read: 5, lines: [5, 2], max: 80, rows: [[1.5 - 0.005, 9, 9, 9, 9], [1.65 - 0.005, 1.65 + 0.005, 1.65, 1.65, 1.65]], zoom: 1, thai: [{ tag: 'p', sample: 'x' }] };
+  const twelve = Array.from({ length: 12 }, (x, i) => 'c' + String(i).padStart(2, '0')), hosts = Array.from({ length: 8 }, (x, i) => 'h' + i + '.test');
+  assert.deepEqual(await look(edge), []);
+  const said = async (o, more) => (await look({ ...edge, ...o }, more)).map(f => f.page.replace(/\.html|terms/g, '') + f.lang + ' ' + f.check + ': ' + f.detail);
+  const less = await said({ read: 4, lines: [4, 1], max: 81, rows: [[2, 2, 2, 2], [1.65, 1.65, 1.65, 1.65]], zoom: 0, thai: [], ground: 'rgb(1, 2, 3)', scheme: 'light' });
+  const both = f => [...f('en', '#fbfaf8', '#0f0d0b'), ...f('th/th', '#fbfaf8', '#0f0d0b')];
+  assert.deepEqual(less.filter(l => / theme: /.test(l)), both((p, l, d) => [p + ' theme: in the light scheme the ground is rgb(1, 2, 3), expected ' + l, p + ' theme: color-scheme is "light", expected light and dark', p + ' theme: in the dark scheme the ground is rgb(1, 2, 3), expected ' + d, p + ' theme: color-scheme is "light", expected light and dark']));
+  assert.deepEqual(less.filter(l => !/ theme: /.test(l)), [...both(p => [p + ' contrast: only 4 text elements were read, so the contrast check measured too little', p + ' measure: only ' + (p === 'en' ? 4 : 1) + ' lines were read', ...(p === 'en' ? ['en measure: a rendered line holds 81 characters; the reading measure is at most 80 (SC 1.4.8, as a target)'] : []),
+    p + ' lineheight: only 4 text elements were read', p + ' contrast: only 4 text elements were read, so the contrast check measured too little', p + ' zoom: no text element was read, so the zoom check measured nothing']), 'th/th glyphs: no Thai text element was read, so the glyphs check measured nothing']);
+  assert.deepEqual(await said({ fonts: () => { throw new Error('node is gone'); } }), ['th/th glyphs: element "": the browser could not read its faces: node is gone']);
+  for (const [count, more] of [[1, ''], [3, ' (and 2 more)']]) assert.deepEqual((await said({ faint: ['faint'], count })).filter(l => l.startsWith('en ')), ['light', 'dark'].map(c => 'en contrast: under the floor in the ' + c + ' scheme: faint' + more));
+  // only the two pricing pages are asked for their billing group; this browser answers nothing, so each of them is one finding
+  const priced = await renderedChecks({ webDir: smallWeb(Object.fromEntries(['pricing', 'th/pricing', 'terms', 'th/terms'].map(p => [p + '.html', '<title>x</title>']))), checks: ['billing'], headers: false, browser: standIn(() => undefined) });
+  assert.deepEqual(priced.failures.map(f => f.check + ' ' + f.page).sort(), ['billing pricing.html', 'billing th/pricing.html']);
+  // the cookie line: twelve names and eight domains are written out, one more is three dots
+  const line = async (domains, names) => (await said({}, { stray: jar(domains, names) }))[0];
+  assert.equal(await line(['h0.test'], twelve), '(browser profile)- cookies: 12 cookie(s) outside the served 127.0.0.1 origin in the default context of the browser profile stand-in: h0.test (' + twelve.join(', ') + ')');
+  assert.match(await line(['h0.test'], [...twelve, 'c12']), / \(c00, .*c11, \.\.\.\)$/);
+  assert.match(await line(hosts, ['a']), /h7\.test \(a\)$/); assert.match(await line([...hosts, 'h8.test'], ['a']), /h7\.test \(a\); \.\.\.$/);
+});
+
+test('the command line without a browser: --help says one thing and measures nothing, and a language with no limits is refused for the checks that were asked', () => {
+  const home = smallWeb({ 'web/index.html': '<title>x</title>', 'web/qaa/index.html': '<title>x</title>' }), env = { ...process.env, HOME: home, USERPROFILE: home, TEMP: home, TMP: home, TMPDIR: home, XDG_CONFIG_HOME: home, CI: '', [BROWSER_ENV]: join(home, 'no-such-browser') };
+  const go = (...args) => spawnSync(process.execPath, ['--max-old-space-size=256', join(ROOT, 'scripts/rendered-check.mjs'), ...args], { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL', env });
+  const help = go('--help'); assert.deepEqual([help.status, help.stderr], [0, '']); assert.match(help.stdout, /^usage: node scripts\/rendered-check\.mjs /); assert.doesNotMatch(help.stdout, /NOT RUN HERE/);
+  const asked = go('--web', join(home, 'web'), '--only', 'reflow,measure'); assert.deepEqual([asked.status, asked.stdout], [1, ''], asked.stderr);
+  const rows = asked.stderr.trim().split('\n'); assert.equal(rows.length, 1, asked.stderr); assert.match(rows[0], /^FAIL rendered-check: .*measure/);
+  assert.equal(go('--web', join(home, 'web'), '--only', 'reflow').status, EXIT_NOT_RUN_HERE, 'a check that holds nothing for a language goes on to the browser');
+});
+
+test('the focus leg walks the picker and its review by key, and names each stop that is missing, out of order, unseen or too small, and each typing row that fails', async t => {
+  t.mock.method(globalThis, 'setTimeout', f => setImmediate(f));
+  const look = (focusVisible, outlineStyle) => ({ focusVisible, outlineStyle, outlineWidth: '3px', outlineColor: 'rgb(0, 0, 255)', boxShadow: 'none', opacity: 1 }), size = { x: 0, y: 0, w: 48, h: 48 };
+  const stop = (o, more) => ({ id: '', tag: 'button', type: '', value: '', text: '', action: '', near: false, box: size, focused: look(true, 'solid'), unfocused: look(false, 'none'), ...o, ...more }), radio = v => stop({ tag: 'input', type: 'radio', value: v });
+  const PACKS = ['500', '1000', '2000'], COUNTRY = stop({ id: 'topup-country', tag: 'select' }), POSTAL = stop({ id: 'topup-postal', tag: 'input' }), GO = stop({ type: 'submit', text: 'Continue' }), CONFIRM = stop({ near: true, text: 'Confirm' }), BACK = stop({ action: 'back', near: true, text: 'Back' });
+  const PICKER = [null, stop({ tag: 'a', text: 'Skip' }), radio('1000'), radio('1000'), COUNTRY, POSTAL, GO], REVIEW = [null, stop({ tag: 'a', text: 'Mail' }), stop({ text: 'Other' }), CONFIRM, CONFIRM, BACK];
+  const leg = async (how = {}) => {
+    const o = { picker: PICKER, review: REVIEW, arrows: true, leaves: false, errorOn: 'continue', gone: true, live: ['', 'old'], ...how }, dir = mkdtempSync(join(tmpdir(), 'kolwen-leg-')); let served, st;
+    const fresh = () => ({ n: -1, list: o.picker, now: null, text: '', caret: 0, error: false, place: false });
+    const own = await import('./lib/temp-copy.mjs'), copy = own.makeOwnFolder(tmpdir(), 'kolwen-leg-');
+    const browser = standIn((q, at) => {
+      if (at.asked.length === 1) st = fresh();
+      if (q.includes('function legRadioValues')) return PACKS;
+      if (q.includes('function legSetPlace')) { st.place = true; return; }
+      if (q.includes('function legFocusProbe')) return st.now;
+      if (q.includes('function legTargetsProbe')) return { boxes: [st.now.box, { x: 10, y: 0, w: 48, h: 48 }], active: 0 };
+      if (q.includes('.focus()')) { st.caret = st.text.length; return; }
+      if (q.includes('setSelectionRange')) { st.caret = 1; return; }
+      if (q.includes('topup-continue')) { st.error = o.errorOn === 'continue'; return; }
+      if (q.includes('postal-error')) return st.error;
+      if (q.includes('aria-live')) return st.typed ? o.live2 ?? ['', ''] : o.live;
+      if (q.includes('focusIsField')) return { focusIsField: !o.leaves, selectionStart: st.caret, selectionEnd: st.caret, value: st.text };
+    }, { serve: opts => { served = opts; }, go: (at, key) => {
+      if (key === 'Tab') { st.n++; st.now = st.list[st.n] ?? null; }
+      else if (key === 'ArrowDown') { if (o.arrows) st.now = radio(PACKS[(PACKS.indexOf(st.now.value) + 1) % 3]); }
+      else if (key === 'Enter') { st.list = st.place ? o.review : []; st.n = -1; st.now = null; }
+      else { st.text = st.text.slice(0, st.caret) + key + st.text.slice(st.caret); st.caret++; st.typed = true; if (o.gone) st.error = false; if (o.errorOn === 'typing') st.error = true; }
+    } });
+    const got = await checkLib.runChecks({ webDir: dir, browser, checks: ['focus'], headers: true, root: '.', focusOptions: { makeCopy: () => ({ dir: copy, web: copy }) } });
+    rmSync(dir, { recursive: true, force: true }); return { said: got.failures.filter(f => f.lang === 'en').map(f => f.page + ' ' + f.check + ': ' + f.detail), all: got.failures, served };
+  };
+  const out = []; t.mock.method(console, 'log', l => out.push(l));
+  const good = await leg(); assert.deepEqual(good.all, []); assert.deepEqual(good.served, { headers: true });
+  const seen = (lang, stage, control) => 'FOCUS ' + JSON.stringify({ lang, stage, control, focusVisible: true, targetOk: true }), typed = JSON.stringify({ focusIsField: true, selectionStart: 2, selectionEnd: 2, value: '159', caretAfter: 2, expectedValue: '159' });
+  assert.deepEqual(out, ['en', 'th'].flatMap(l => [...['Skip', 'pack 1000', 'pack 2000', 'pack 500', 'country', 'postal code', 'Continue'].map(c => seen(l, 'picker', c)), ...['Confirm', 'Back'].map(c => seen(l, 'review', c)),
+    'FOCUS typing ' + l + ' keeps focus and the caret in the postal code field while typing ' + typed, 'FOCUS typing ' + l + ' shows no error before Continue while the customer types the postal code {"value":"159"}',
+    'FOCUS typing ' + l + ' keeps focus and the caret in the postal code field when typing removes an error ' + typed, 'FOCUS typing ' + l + ' adds no text to a live region when typing removes an error {"regions":2}', 'COUNT focus ' + l + ' 9 controls judged']));
+  const every = [], said = async how => { const r = await leg(how); every.push(...r.all.map(f => f.detail)); return r.said; }, F0 = '/top-up.html focus: FAIL focus en ', without = (list, ...gone) => list.filter(x => !gone.includes(x));
+  for (const [k, list, name] of [['picker', PICKER, 'country'], ['picker', PICKER, 'postal code'], ['review', REVIEW, 'Confirm'], ['review', REVIEW, 'Back']]) assert.deepEqual(await said({ [k]: without(list, { country: COUNTRY, 'postal code': POSTAL, Confirm: CONFIRM, Back: BACK }[name]) }), [F0 + k + ' ' + name + ': not reached by Tab'], name);
+  assert.deepEqual(await said({ picker: [radio('500'), POSTAL, COUNTRY, GO] }), [F0 + 'picker postal code: reached by Tab before country']);
+  assert.deepEqual(await said({ picker: [radio('500'), COUNTRY, POSTAL, stop({ text: 'Continue', id: 'topup-go' })] }), [F0 + 'picker Continue: not reached by Tab'], 'a button that says Continue opens the review');
+  assert.deepEqual(await said({ picker: [POSTAL, radio('500'), COUNTRY, GO] }), [F0 + 'picker postal code: reached by Tab before country']); assert.deepEqual(await said({ review: [BACK, CONFIRM] }), []);
+  assert.deepEqual(await said({ picker: [radio('999'), COUNTRY, POSTAL, GO] }), [F0 + 'page: the leg threw, so its readings are missing: arrowWalk: 999 is not a radio of the group']);
+  assert.deepEqual(await said({ picker: [stop({ tag: 'a', box: { x: 0, y: 0, w: 9, h: 9 } }), radio('1000'), COUNTRY, POSTAL, GO] }), [F0 + 'picker a: target under 24 CSS px and no spacing exception']);
+  assert.deepEqual(await said({ arrows: false }), ['500', '2000'].map(v => F0 + 'picker pack ' + v + ': not reached by the arrow keys'));
+  assert.deepEqual(await said({ picker: [radio('1000'), stop(COUNTRY, { focused: look(true, 'none') }), stop(POSTAL, { box: { x: 0, y: 0, w: 9, h: 9 } }), GO] }), [F0 + 'picker country: no visible focus', F0 + 'picker postal code: target under 24 CSS px and no spacing exception']);
+  assert.deepEqual(await said({ picker: [radio('1000'), COUNTRY, stop(POSTAL, { box: { x: 200, y: 0, w: 9, h: 9 } }), GO] }), [], 'a small control with room around it passes, and is not its own neighbour');
+  assert.deepEqual((await said({ leaves: true })).map(l => l.slice(F0.length)), ['while typing', 'when typing removes an error'].map(w => 'typing: keeps focus and the caret in the postal code field ' + w + ': focus left the postal code field'));
+  const keeps = 'typing: keeps focus and the caret in the postal code field when typing removes an error: ';
+  assert.deepEqual((await said({ errorOn: 'typing' })).map(l => l.slice(F0.length)), ['typing: shows no error before Continue while the customer types the postal code: an error is on show', keeps + 'no error was on show before the typing; the error was still on show after a character']);
+  assert.deepEqual((await said({ gone: false })).map(l => l.slice(F0.length)), [keeps + 'the error was still on show after a character']);
+  assert.deepEqual((await said({ live2: ['new', 'old'] })).map(l => l.slice(F0.length)), ['typing: adds no text to a live region when typing removes an error: added ["new"]']);
+  assert.deepEqual(every.filter(l => !out.includes(l)), [], 'each finding is printed as well');
+});
+
+test('the focus leg serves a copy built from the tracked files with the switch on, and says why when git, the copy or the build fails', async t => {
+  t.mock.method(console, 'log', () => {});
+  const build = "import { mkdirSync, writeFileSync } from 'node:fs'; if (process.env.KOLWEN_TOPUP !== '1' || 'KOLWEN_TOPUP_EU' in process.env || process.argv[2] !== '--write') process.exit(4); mkdirSync('web/new'); writeFileSync('web/new/built.txt', '');\n";
+  const leg = async (change, { git = true, script = build } = {}) => {
+    const root = smallWeb({ 'web/a.txt': 'a', 'web/gone.txt': 'g', 'scripts/legal-pages.mjs': script }), env = { ...process.env, HOME: root, GIT_CEILING_DIRECTORIES: dirname(root), GIT_CONFIG_GLOBAL: join(root, 'none') }; let served = null;
+    if (git) for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(spawnSync('git', args, { cwd: root, env, timeout: 60000 }).status, 0);
+    writeFileSync(join(root, 'web/not-tracked.txt'), 'n'); change?.(root);
+    const browser = { ...standIn(() => null, { serve: (_, dir) => { served = readdirSync(dir).sort(); } }), newPage: async () => { throw new Error('no page here'); } };
+    const got = await checkLib.runChecks({ webDir: join(root, 'web'), browser, checks: ['focus'], headers: true, root }); return { served, said: got.failures.map(f => f.page + ': ' + f.detail) };
+  };
+  const threw = ['en', 'th'].map(l => (l === 'en' ? '/top-up.html' : '/th/top-up.html') + ': FAIL focus ' + l + ' page: the leg threw, so its readings are missing: no page here'), stopped = 'focus leg: the focus leg did not run: ';
+  assert.deepEqual(await leg(root => rmSync(join(root, 'web/gone.txt'))), { served: ['a.txt', 'new'], said: threw });
+  assert.deepEqual(await leg(null, { git: false }), { served: null, said: [stopped + 'git ls-files failed for the switch-on copy'] });
+  assert.deepEqual(await leg(null, { script: 'process.exit(3);\n' }), { served: null, said: [stopped + 'the switch-on build failed: exit 3'] });
+  const odd = await leg(root => { rmSync(join(root, 'web/a.txt')); mkdirSync(join(root, 'web/a.txt')); }); assert.equal(odd.served, null); assert.equal(odd.said.length, 1); assert.match(odd.said[0], /^focus leg: the focus leg did not run: Recursive option not enabled/);
 });

@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { robotsVerdict } from './lib/headers-file.mjs';
+import { robotsVerdict, EDGE_REFUSED_BY_DESIGN } from './lib/headers-file.mjs';
 
 // The site's own robots policy, web/robots.txt, read as text and parsed into groups: a group is its User-agent lines and the rules under them.
 const POLICY = readFileSync(new URL('../web/robots.txt', import.meta.url), 'utf8');
@@ -47,8 +47,17 @@ test('every training crawler on the list is refused the whole site', () => {
   for (const agent of TRAINING) assert.equal(blocked(agent), true, agent + ' is refused');
 });
 
-test('this file alone refuses neither Baiduspider nor PetalBot; the edge block may, and the deploy check says so', () => {
-  for (const agent of ['Baiduspider', 'PetalBot']) assert.equal(blocked(agent), false, agent + ' is not refused');
+// The two search engines of the saved Cloudflare list. The file refuses them itself, so the refusal does not depend on the edge.
+const REFUSED_SEARCH = ['Baiduspider', 'PetalBot'];
+
+test('the file itself holds one group for Baiduspider and one for PetalBot, and each shuts every path', () => {
+  // The whole group is compared: an Allow beside the Disallow would open a path again (RFC 9309 section 2.2.2).
+  for (const agent of REFUSED_SEARCH) assert.deepEqual(groupsFor(agent), [{ agents: [agent.toLowerCase()], rules: [['disallow', '/']] }], agent + ' has a group of its own that refuses the whole site');
+});
+
+test('neither Baiduspider nor PetalBot is left to the edge: the list does not name them', () => {
+  const listed = EDGE_REFUSED_BY_DESIGN.map(a => a.toLowerCase());
+  for (const agent of REFUSED_SEARCH) assert.equal(listed.includes(agent.toLowerCase()), false, agent + ' is on EDGE_REFUSED_BY_DESIGN');
 });
 
 test('every other visitor is allowed the whole site, and the sitemap is named', () => {
@@ -132,9 +141,16 @@ test('a managed block that refuses an agent our file allows, and the list does n
   assert.equal(v.ok, false, 'accepted: ' + JSON.stringify(v));
 });
 
-test('a managed block that refuses Baiduspider or PetalBot is accepted, because the list names them', () => {
-  assert.deepEqual(robotsVerdict(EDGE_REFUSING('Baiduspider') + OURS, OURS), { ok: true, edge: true });
-  assert.deepEqual(robotsVerdict(EDGE_REFUSING('PetalBot') + OURS, OURS), { ok: true, edge: true });
+test('a managed block that refuses Baiduspider or PetalBot is accepted ahead of the committed file with an empty list, because the file refuses them too', () => {
+  for (const agent of REFUSED_SEARCH) assert.deepEqual(robotsVerdict(EDGE_REFUSING(agent) + POLICY, POLICY, []), { ok: true, edge: true }, agent);
+});
+
+test('a managed block that refuses Baiduspider or PetalBot is refused ahead of a file that allows them, because the list does not name them', () => {
+  for (const agent of REFUSED_SEARCH) assert.deepEqual(robotsVerdict(EDGE_REFUSING(agent) + OURS, OURS), { ok: false, edge: true, contradicts: [agent.toLowerCase()] }, agent);
+});
+
+test('a managed block that refuses an agent our file allows is accepted when the list names that agent', () => {
+  assert.deepEqual(robotsVerdict(EDGE_REFUSING('ExampleBot') + OURS, OURS, ['ExampleBot']), { ok: true, edge: true });
 });
 
 test('an empty list refuses a managed block that refuses an agent our file allows, even a named one', () => {

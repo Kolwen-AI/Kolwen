@@ -5,6 +5,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseHeadersFile, declarations, parsePolicy, patternMatches, resolveHeaders, CROSS_ORIGIN_PATHS } from './lib/headers-file.mjs';
+import { needWords } from './lib/language-words.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 // KOLWEN_WEB_DIR, when set, is the web/ folder the shipped list is read from: a test-only way to hold a scratch copy to the same assertions.
@@ -131,4 +132,83 @@ test('no noindex rule matches kolwen.com, www.kolwen.com, or sets noindex on a p
 
 test('the workers.dev preview rule is gone with the workers.dev previews, so no noindex rule names a workers.dev host', () => {
   assert.deepEqual(noindexRules().map(r => r.pattern).filter(p => /workers\.dev/.test(p)), []);
+});
+
+// THE WALL: a page on which a person pays, signs in or talks with the assistant carries no third party's script. Every page under web/ stands on one of two
+// lists. OWN_POLICY is for such a page: its served script-src names no host. A page on neither list fails, so a new page is placed by a person.
+const READ_ONLY = ['404.html', 'accessibility.html', 'changelog.html', 'index.html', 'legal.html', 'pricing.html', 'privacy.html', 'refund.html', 'status.html', 'subprocessors.html', 'terms.html',
+  'th/404.html', 'th/accessibility.html', 'th/changelog.html', 'th/index.html', 'th/legal.html', 'th/pricing.html', 'th/privacy.html', 'th/refund.html', 'th/status.html', 'th/subprocessors.html', 'th/terms.html'];
+const OWN_POLICY = [];
+function wallProblems(pages, ownPolicy, rules) {
+  const out = [];
+  for (const p of pages) {
+    if (!ownPolicy.includes(p)) {
+      if (!READ_ONLY.includes(p)) out.push(`${p} is on neither list: THE WALL, a page where a person pays, signs in or talks goes on OWN_POLICY`);
+      continue;
+    }
+    const address = '/' + p.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
+    const csp = resolveHeaders(rules, address).get('content-security-policy') || '';
+    // script-src-elem, where a policy has one, is what rules the script elements
+    const scripts = csp.split(';').map(d => d.trim().toLowerCase().split(/\s+/)).filter(d => d[0] === 'script-src' || d[0] === 'script-src-elem');
+    const bad = v => !/^'.*'$/.test(v) || v === "'unsafe-inline'" || v === "'strict-dynamic'";
+    if (!scripts.some(d => d[0] === 'script-src') || scripts.some(d => d.slice(1).some(bad))) out.push(`${p}: THE WALL, its served script-src must exist and name no host`);
+  }
+  return out;
+}
+test('the wall: every page under web/ is read-only or has a policy that names no script host', () => {
+  const pages = readdirSync(new URL('../web/', import.meta.url), { recursive: true }).map(f => String(f).replaceAll('\\', '/')).filter(f => f.endsWith('.html'));
+  const rules = parseHeadersFile(readFileSync(new URL('../web/_headers', import.meta.url), 'utf8'));
+  assert.deepEqual(wallProblems(pages, OWN_POLICY, rules), []);
+  assert.match(wallProblems([...pages, 'pay.html'], OWN_POLICY, rules).join(), /pay\.html is on neither list: THE WALL/);
+  const planted = parseHeadersFile("/pay\n  Content-Security-Policy: script-src 'self' https://static.cloudflareinsights.com\n");
+  assert.match(wallProblems(['pay.html'], ['pay.html'], planted).join(), /name no host/);
+  assert.deepEqual(wallProblems(['pay.html'], ['pay.html'], parseHeadersFile("/pay\n  Content-Security-Policy: script-src 'self'\n")), []);
+  for (const policy of ["script-src 'self'; script-src-elem 'self' https://evil.example", "script-src 'self' 'unsafe-inline'", "script-src 'self' 'strict-dynamic'",
+    "script-src 'self'; script-src-elem 'unsafe-inline'", "script-src 'self'; script-src-elem 'strict-dynamic'"]) {
+    assert.match(wallProblems(['pay.html'], ['pay.html'], parseHeadersFile("/pay\n  Content-Security-Policy: " + policy + "\n")).join(), /THE WALL/, policy);
+  }
+});
+
+// Read alone, "your browser loads it" would be untrue for the visitors the counter's setting leaves out, so the dated sentence stands directly after it.
+const COUNTER = {
+  'web/privacy.html': ["<code>static.cloudflareinsights.com</code>, an address of Cloudflare&#39;s.", "As of 25 December 2026, our visitor counter is set to leave out visitors whom Cloudflare estimates, from their IP address, to be in the European Economic Area, the United Kingdom or Switzerland. According to Cloudflare&#39;s documentation, the counter script is not added to their pages and the counter processes no performance data about their visit."],
+  'web/th/privacy.html': ["<code>static.cloudflareinsights.com</code> ซึ่งเป็นที่อยู่ของ Cloudflare", "ณ วันที่ 25 ธันวาคม 2569 ตัวนับผู้เข้าชมของเราตั้งให้เว้นผู้เข้าชมที่ Cloudflare ประมาณจากที่อยู่ IP ว่าอยู่ในเขตเศรษฐกิจยุโรป สหราชอาณาจักร หรือสวิตเซอร์แลนด์ ตามเอกสารของ Cloudflare สคริปต์ของตัวนับไม่ถูกเพิ่มในหน้าที่ผู้เข้าชมกลุ่มนี้ได้รับ และตัวนับไม่ประมวลผลข้อมูลประสิทธิภาพจากการเข้าชมของผู้เข้าชมกลุ่มนี้"],
+};
+// every mention of the host, in every paragraph, and at least one
+const datedFollows = (page, [host, dated]) => {
+  const rest = page.split('</p>').flatMap(p => p.split(host).slice(1));
+  return rest.length > 0 && rest.every(r => r.trimStart().startsWith(dated));
+};
+test('the counter: on both privacy pages the dated sentence follows the one naming the counter host, in one paragraph', () => {
+  for (const [file, pair] of Object.entries(COUNTER)) {
+    const page = readFileSync(join(ROOT, file), 'utf8');
+    const [host, dated] = pair;
+    assert.ok(datedFollows(page, pair), file);
+    const gone = page.replace(dated, '');
+    for (const [what, planted] of [
+      ['the dated sentence taken out', gone],
+      ['the dated sentence moved before the first', gone.replace(host, dated + ' ' + host)],
+      ['the dated sentence in the next paragraph', page.replace(' ' + dated, '</p><p class="t">' + dated)],
+      ['the first alone, the dated sentence in another paragraph', gone.replace('</main>', '<p class="t">' + dated + '</p></main>')],
+      ['the host named again, alone, in a second paragraph', page.replace('</main>', '<p class="t">' + host + '</p></main>')],
+    ]) {
+      assert.notEqual(planted, page, file + ': nothing planted, ' + what);
+      assert.ok(!datedFollows(planted, pair), file + ': not caught, ' + what);
+    }
+  }
+});
+
+// ── the languages these rules have words for (scripts/lib/language-words.mjs) ──
+test('every language of the site has its words in the rules of this file', () => {
+  needWords({
+    'the dated sentence beside the visitor counter': { en: COUNTER['web/privacy.html'], th: COUNTER['web/th/privacy.html'] },
+  });
+});
+
+// web/_headers: "every standardized feature the page does not use". A feature that leaves the list is open again to every page and frame, so the list only grows.
+const OFF = ['accelerometer', 'autoplay', 'bluetooth', 'camera', 'display-capture', 'encrypted-media', 'fullscreen', 'geolocation', 'gyroscope', 'hid', 'idle-detection', 'magnetometer', 'microphone', 'midi', 'payment', 'picture-in-picture', 'publickey-credentials-get', 'screen-wake-lock', 'serial', 'sync-xhr', 'usb', 'web-share', 'xr-spatial-tracking'];
+test('the Permissions-Policy turns off every feature on the list, for the site itself too', () => {
+  const rules = parseHeadersFile(readFileSync(process.env.KOLWEN_HEADERS_FILE || join(WEB, '_headers'), 'utf8'));
+  const off = resolveHeaders(rules, '/').get('permissions-policy').split(',').map(p => p.trim());
+  assert.deepEqual(OFF.filter(f => !off.includes(f + '=()')), [], 'no longer turned off');
 });
