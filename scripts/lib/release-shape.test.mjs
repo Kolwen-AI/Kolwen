@@ -386,3 +386,11 @@ test('an entry dated before the entry of its package it follows is refused by na
   assert.equal(extractChangelogEntry(DATED('2027-01-02'), '0.0.3', { pkg: 'npm' }).date, '2027-01-02');
   assert.equal(extractChangelogEntry(DATED('2026-11-03'), '0.0.3', { pkg: 'npm' }).date, '2026-11-03', 'two releases on one day');
 });
+
+test('the summary is refused at both ends of the C1 range, U+0080 and U+009F, and a version that is not X.Y.Z never decides Latest', () => {
+  for (const code of [0x80, 0x9f]) {
+    const text = '## [1.0.0] - 2026-09-21\n\nA fix' + String.fromCharCode(code) + ' here.\n\n### Added\n- x\n';
+    assert.throws(() => extractChangelogEntry(text, '1.0.0'), new RegExp('control character \\(code point ' + code + '\\)'));
+  }
+  assert.throws(() => makeLatestFlag('1.0', 'v0.9.0'), ReleaseRefError);
+});

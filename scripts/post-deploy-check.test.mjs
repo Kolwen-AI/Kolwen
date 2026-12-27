@@ -150,3 +150,14 @@ test('a cookie only on a static redirect is named under that redirect', async ()
     assert.ok(r.out.includes(`${rule.source}: sets the cookie "onredirect"`), 'the redirect line is printed');
   } finally { s.close(); }
 });
+
+// What this check is for: a served file that is not the committed one is a finding that names the file, a picture by its hash and a text by its length.
+test('a served file that is not the committed one is a finding that names it: a picture by its hash, a page and a style sheet by their length', async () => {
+  const { s, origin } = await serve([]);
+  try {
+    const r = await runCheck(origin);
+    assert.equal(r.code, 1);
+    assert.match(r.out, /- favicon-32\.png: served sha [0-9a-f]{16}, committed [0-9a-f]{16}/);
+    for (const file of ['pricing.html', 'fonts/fonts.css']) assert.match(r.out, new RegExp('- ' + file + ': served 1 chars, committed [0-9]+'));
+  } finally { s.close(); }
+});

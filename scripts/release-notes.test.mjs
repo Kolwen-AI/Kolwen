@@ -731,3 +731,56 @@ test('release-notes.mjs: a bare launch-form tag in a repository whose current La
   assert.match(stable.stderr, /the current Latest release is tagged "core-v2.0.0", not a bare vX.Y.Z -- refusing to guess whether v1.2.0 should take Latest/, stable.stderr);
   assert.equal(fs.existsSync(path.join(stableDir, 'release-title.txt')), false);
 });
+
+test('release-notes.mjs --check: a malformed entry, no repository name and a title past the ceiling each end 1 in one line, and it never says that the title fits', () => {
+  const dir = scratchWithLib();
+  const refused = (changelog, args, words) => {
+    fs.writeFileSync(path.join(dir, 'CHANGELOG.md'), changelog);
+    const res = run(dir, {}, ['--check', ...args]);
+    assert.deepEqual([res.status, res.stdout, res.stderr.trim().split('\n').length], [1, '', 1], res.stdout + res.stderr);
+    assert.match(res.stderr, words);
+  };
+  refused('## [1.2.0] - 2026-09-22\n\n### Added\n- x\n', ['--repo', 'r'], /^release-notes --check: the \[1\.2\.0\] entry has no one-line summary/);
+  refused(TWO, ['--repo', ''], /cannot tell the repository name/);
+  refused('## [1.2.0] - 2026-09-22\n\n' + 'W'.repeat(300) + '\n\n### Added\n- x\n', ['--repo', 'r'], /^release-notes --check: /);
+});
+
+test('release-notes.mjs: a refusal is one line with no stack, and an output that cannot be written never ends 0', () => {
+  const dir = scratchWithLib();
+  fs.writeFileSync(path.join(dir, 'CHANGELOG.md'), TWO);
+  fs.writeFileSync(path.join(dir, 'other.md'), TWO);
+  const line = (env, words) => {
+    const res = run(dir, env);
+    assert.deepEqual([res.status, res.stderr.trim().split('\n').length], [1, 1], res.stderr);
+    assert.match(res.stderr, words);
+  };
+  line({ RELEASE_TAG: 'main' }, /^release-notes: RELEASE_TAG "main" is not a bare/);
+  line({ GITHUB_REF_NAME: 'main' }, /^release-notes: GITHUB_REF_NAME "main" is not a bare/);
+  line({ RELEASE_TAG: 'v9.9.9', CHANGELOG_FALLBACK: 'other.md' }, /^release-notes: neither the tag's own CHANGELOG\.md nor/);
+  line({ RELEASE_TAG: 'v1.2.0', LATEST_TAG: 'core-v1.0.0' }, /^release-notes: the current Latest release is tagged "core-v1\.0\.0"/);
+  fs.mkdirSync(path.join(dir, 'release-title.txt'));
+  const stuck = run(dir, { RELEASE_TAG: 'v1.2.0' });
+  assert.notEqual(stuck.status, 0, 'the title was not written: ' + stuck.stdout + stuck.stderr);
+});
+
+test('release-notes.mjs: a folder in the place of CHANGELOG.md is refused by its kind, 8 MiB is read and one byte more is refused by its size', () => {
+  const dir = scratchWithLib(), file = path.join(dir, 'CHANGELOG.md');
+  fs.mkdirSync(file);
+  assert.match(run(dir, { RELEASE_TAG: 'v1.2.0' }).stderr, /could not read CHANGELOG\.md: CHANGELOG\.md is not a regular file/);
+  fs.rmdirSync(file);
+  fs.writeFileSync(file, TWO + '\n'.repeat(8388608 - TWO.length));
+  const full = run(dir, { RELEASE_TAG: 'v1.2.0' });
+  assert.equal(full.status, 0, full.stderr);
+  fs.appendFileSync(file, '\n');
+  assert.match(run(dir, { RELEASE_TAG: 'v1.2.0' }).stderr, /is 8388609 bytes, past the byte bound of 8388608: refused before it is read/);
+});
+
+test('release-notes.mjs: the log names no current Latest as "none", and a long title is an annotation under Actions only', () => {
+  const dir = scratchWithLib();
+  fs.writeFileSync(path.join(dir, 'CHANGELOG.md'), '## [1.2.0] - 2026-09-22\n\n' + 'W'.repeat(300) + '\n\n### Added\n- x\n');
+  const env = { RELEASE_TAG: 'v1.2.0', GITHUB_REPOSITORY: 'o/r' };
+  const plain = run(dir, env), actions = run(dir, { ...env, GITHUB_ACTIONS: 'true' });
+  assert.match(plain.stdout, /\(current Latest: none\)/);
+  assert.match(plain.stdout, /^release-notes: WARNING /m);
+  assert.match(actions.stdout, /^::warning title=release-title-cap::release-notes: WARNING /m);
+});

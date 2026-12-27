@@ -181,3 +181,9 @@ test('a total_count that changes between pages means the list changed during the
   const stable = [{ result: filler(50), result_info: { per_page: 50, total_count: 51 } }, { result: filler(1), result_info: { per_page: 50, total_count: 51 } }];
   assert.equal((await fetchAllRules(async page => stable[page - 1])).length, 51);
 });
+
+test('a zone of 5,000 rules is read to its last one, and one page more is refused: both numbers are written out here', async () => {
+  const rules = [...filler(4999), rule(at('info'), true, DROP)];
+  assert.deepEqual(verdictOf([at('info')], await fetchAllRules(fakeZone(rules, noTotalPages)), null), { [at('info')]: 'DROPS' });
+  await assert.rejects(fetchAllRules(fakeZone(filler(5001), noTotalPages)), /did not end within 100 pages of 50/);
+});

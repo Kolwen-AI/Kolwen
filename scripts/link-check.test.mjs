@@ -241,3 +241,39 @@ test('the CLI exits 1 and prints one FAIL line per broken link, and 0 on a clean
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('the CLI exits 1 and says why where git cannot list the files, and where the checker module does not load', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'linkcheck-blind-'));
+  try {
+    const env = { ...process.env, HOME: dir, USERPROFILE: dir, TEMP: dir, TMP: dir, TMPDIR: dir, GIT_CEILING_DIRECTORIES: dirname(dir) };
+    const go = cli => spawnSync(process.execPath, ['--max-old-space-size=512', cli], { cwd: dir, env, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
+    const noGit = go(CLI);
+    assert.equal(noGit.status, 1, noGit.stdout + noGit.stderr);
+    assert.match(noGit.stdout, /^FAIL git ls-files: the tracked-file inventory did not finish \(error\), so no link was checked$/m);
+    mkdirSync(join(dir, 'scripts', 'lib'), { recursive: true });
+    for (const f of ['link-check.mjs', 'lib/entry-guard.mjs']) writeFileSync(join(dir, 'scripts', f), readFileSync(join(ROOT, 'scripts', f)));
+    writeFileSync(join(dir, 'scripts', 'lib', 'link-check.mjs'), 'export const = 1;\n');
+    const noChecker = go(join(dir, 'scripts', 'link-check.mjs'));
+    assert.equal(noChecker.status, 1, noChecker.stdout + noChecker.stderr);
+    assert.equal(noChecker.stdout, 'FAIL link-check: the checker module did not load (error)\n');
+    assert.equal(noChecker.stderr, '', 'one FAIL line, no stack trace');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a link after a closed fence is read; a fence is closed only by its own character, at least as long, with nothing after it', () => {
+  const F = '\x60\x60\x60', lines = text => checkLinks([{ path: 'README.md', text: text.join('\n') }]).findings.map(f => f.line);
+  assert.deepEqual(lines([F, 'code', F, '[bad](missing.md)']), [4], 'closed by the same three backticks');
+  assert.deepEqual(lines([F, 'code', F + '\x60', '[bad](missing.md)']), [4], 'closed by a longer run');
+  assert.deepEqual(lines([F, '~~~', '[in](missing.md)', F]), [], 'tildes do not close backticks');
+  assert.deepEqual(lines([F + '\x60', F, '[in](missing.md)', F + '\x60']), [], 'a shorter run does not close');
+  assert.deepEqual(lines([F, F + ' js', '[in](missing.md)', F]), [], 'a run with words after it does not close');
+});
+
+test('a path or a fragment that is not valid percent-encoding is a finding, and a query alone names this file', () => {
+  const reasons = text => checkLinks([{ path: 'README.md', text }]).findings.map(f => f.reason);
+  assert.deepEqual(reasons('[a](%zz.md)\n'), ['the path is not valid percent-encoding']);
+  assert.deepEqual(reasons('[a](README.md#%zz)\n'), ['the fragment is not valid percent-encoding']);
+  assert.deepEqual(reasons('[a](?plain=1)\n'), []);
+});

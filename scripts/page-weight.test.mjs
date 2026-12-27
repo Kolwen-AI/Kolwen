@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, cpSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
+import { brotliCompressSync, constants } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { htmlPages } from './lib/web-files.mjs';
 import { renderedChars } from './lib/rendered-text.mjs';
 import { fileURLToPath } from 'node:url';
-import { ALMANAC, CEILING_FACTOR, DIVERGENCES, NOT_COUNTED, checkTree, measurePage, metricVerdict, report, staleWarning } from './page-weight.mjs';
+import { ALMANAC, CEILING_FACTOR, DIVERGENCES, NOT_COUNTED, assetsOf, checkTree, measurePage, metricVerdict, report, staleWarning } from './page-weight.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -478,4 +479,50 @@ test('on GitHub the overdue Almanac median is an annotation of the run; off GitH
     assert.equal(off.status, 0, off.stderr);
     assert.doesNotMatch(off.stdout, /^::/m, 'no annotation off GitHub');
   } finally { gone(dir); }
+});
+
+test('a tree that is not there ends 1 with one FAIL line, an unknown flag and an empty tree print no report, and the last line counts the failed pages', () => {
+  const dir = fixture({ html: '<img src="/gone.png" alt="">' }), empty = builtFolder(tmpdir(), 'page-weight-', () => {});
+  try {
+    const none = cliRun('--web', join(empty, 'no-such-folder'));
+    assert.deepEqual([none.status, none.stdout], [1, ''], none.stdout + none.stderr);
+    assert.match(none.stderr, /^FAIL [^\n]+\n$/);
+    assert.deepEqual([cliRun('--web', empty).stdout, cliRun('--web', dir, '--wbe').stdout], ['', '']);
+    for (const f of ['b.html', 'c.html']) writeFileSync(join(dir, f), '<!doctype html><title>t</title><p>x</p>');
+    assert.match(report(checkTree(dir)), /page-weight done: 3 page\(s\) measured, 1 failed$/);
+  } finally { gone(dir); gone(empty); }
+});
+
+test('the kinds of the assets: a module preload is one and a plain link is none, a source has a srcset, a script is a script, and an inline import is walked', () => {
+  const dir = fixture({ html: '<link rel="modulepreload" href="/m.js"><link rel="author" href="/humans.txt"><script src="/s.js"></script><picture><source srcset="/wide.png 2x"><img src="/i.png" alt=""></picture><style>@import "/a.css";</style>' });
+  try {
+    writeFileSync(join(dir, 'a.css'), 'p{background:url(/bg.png)}');
+    assert.deepEqual(Object.fromEntries(assetsOf(dir, 'index.html', [])), { '/m.js': 'other', '/s.js': 'script', '/wide.png': 'image', '/i.png': 'image', '/a.css': 'css', '/bg.png': 'image' });
+  } finally { gone(dir); }
+});
+
+test('a page or an asset that cannot be read is named with its own reason, also after another one that is missing', () => {
+  const dir = fixture({ html: '<img src="/img" alt="">' }), css = fixture({ html: '<link rel="stylesheet" href="/gone.css"><link rel="stylesheet" href="/img">' });
+  try {
+    assert.throws(() => assetsOf(dir, 'no.html', []), /^Error: no\.html: is missing$/);
+    assert.throws(() => measurePage(dir, 'no.html', []), /^Error: no\.html: is missing$/);
+    assert.throws(() => measurePage(dir, 'index.html', []), /^Error: index\.html: loads \/img, is not a regular file/);
+    assert.throws(() => measurePage(css, 'index.html', []), /^Error: index\.html: loads \/img, is not a regular file/);
+  } finally { gone(dir); gone(css); }
+});
+
+test('the edges of a named divergence: 20 characters are a text, 19 are not, and a page exactly at twice the median needs none', () => {
+  const entry = n => ({ floor: 'f'.repeat(n), tried: 't'.repeat(n) });
+  assert.deepEqual([metricVerdict(3, 1, entry(20), 'requests').level, metricVerdict(3, 1, entry(19), 'requests').level], ['diverged', 'fail']);
+  const dir = fixture({ extraRequests: 1 });
+  try { const r = only(checkTree(dir, { almanac: { ...ALMANAC, medianRequests: 1 }, divergences: { 'index.html': { requests: entry(20) } } })); assert.equal(r.level, 'fail'); assert.match(r.notes.join(' '), /requests is stale: the page is at 2/); } finally { gone(dir); }
+});
+
+test('the report says what it was measured against and how: the median, the ceiling, the compression and the columns; text is counted at brotli quality 5', () => {
+  const lines = report([]).split('\n');
+  assert.match(lines[0], /^Median home page \(mobile\), .*: 2560000 bytes, 75 requests; ceiling 2x = 5120000 bytes/);
+  assert.ok(lines.some(l => /^Bytes are cold-load transfer bytes: text brotli-compressed at quality 5,/.test(l)));
+  assert.ok(lines.includes('page | bytes | requests | x median bytes | x median requests | verdict'));
+  const text = readFileSync(join(ROOT, 'web', 'index.html')), at5 = brotliCompressSync(text, { params: { [constants.BROTLI_PARAM_QUALITY]: 5, [constants.BROTLI_PARAM_SIZE_HINT]: text.length } }).length;
+  assert.equal(measurePage(join(ROOT, 'web'), 'index.html', []).parts[0].bytes, at5);
 });

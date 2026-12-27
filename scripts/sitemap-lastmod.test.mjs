@@ -7,7 +7,7 @@ import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { contentHash, contentOf } from './sitemap-lastmod.mjs';
+import { check, contentHash, contentOf } from './sitemap-lastmod.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 
 const CHECK = join(dirname(fileURLToPath(import.meta.url)), 'sitemap-lastmod.mjs');
@@ -209,4 +209,94 @@ test('the last-changed line of a legal page is not content: a different date or 
   assert.equal(contentHash(a), contentHash(b));
   assert.equal(contentHash(a), contentHash(body('')));
   assert.notEqual(contentHash(a), contentHash(body('<p class="fine">Last changed: 1 January 2026</p>')), 'a paragraph without the marker is content');
+});
+
+test('a record whose page is gone, a sitemap date that is not the record\'s, a URL with no date on either side and a record file that holds null each fail', () => {
+  const good = { [ORIGIN + '/']: { page: 'web/index.html', sha256: contentHash(page()), lastmod: PAST } };
+  const without = ({ lastmod, ...rest }) => rest;
+  for (const [what, change, words] of [
+    ['the page is gone', root => rmSync(join(root, 'web', 'index.html')), /names web\/index\.html, which does not exist/],
+    ['the date was moved by hand', root => writeFileSync(join(root, 'web', 'sitemap.xml'), sitemapXml([{ path: '/', lastmod: '2026-10-02' }])), /lastmod 2026-10-02 differs from its record 2026-10-01/],
+    ['no date on either side', root => { writeFileSync(join(root, 'web', 'sitemap.xml'), sitemapXml(HOME).replace(/<lastmod>.*<\/lastmod>/, '')); writeFileSync(join(root, 'scripts', 'lib', 'sitemap-content.json'), JSON.stringify({ [ORIGIN + '/']: without(good[ORIGIN + '/']) })); }, /has no <lastmod>/],
+    ['the record holds null', root => writeFileSync(join(root, 'scripts', 'lib', 'sitemap-content.json'), 'null'), /could not be checked/],
+  ]) {
+    const root = fixture({ pages: { 'index.html': page() }, urls: HOME, record: good });
+    try { change(root); const r = run(root); assert.equal(r.status, 1, what + ': ' + r.out); assert.match(r.out, words, what); } finally { cleanup([root]); }
+  }
+});
+
+test('a title inside the page is content: its change without a lastmod move fails', () => {
+  const root = fixture({ pages: { 'index.html': page({ title: 'Another title' }) }, urls: HOME, recordPages: { 'index.html': page() } });
+  try { const r = run(root); assert.equal(r.status, 1, r.out); assert.match(r.out, /web\/index\.html: its content changed/); } finally { cleanup([root]); }
+});
+
+test('one fault is one FAIL line that names it, with no stack trace and no PASS line, and the count is of the failed records only', () => {
+  const plans = page({ title: 'Plans' }), two = [{ path: '/', lastmod: PAST }, { path: '/pricing', lastmod: PAST }];
+  const rec = (home = {}) => ({ [ORIGIN + '/']: { page: 'web/index.html', sha256: contentHash(page()), lastmod: PAST, ...home }, [ORIGIN + '/pricing']: { page: 'web/pricing.html', sha256: contentHash(plans), lastmod: PAST } });
+  const noMain = page({ title: 'New' }).replace(/<\/?main>/g, '');
+  for (const [record, home, words] of [
+    [{ [ORIGIN + '/pricing']: rec()[ORIGIN + '/pricing'] }, page(), /has no record/],
+    [rec({ page: undefined }), page(), /has no page/],
+    [rec({ page: 'web/gone.html' }), page(), /which does not exist/],
+    [rec({ page: 'web' }), page(), /names web, which (?!does not exist)/],
+    [rec(), noMain, /needs exactly one <main>/],
+    [rec({ lastmod: '2026-09-30' }), page({ en: 'Changed.' }), /its content changed/],
+  ]) {
+    const root = fixture({ pages: { 'index.html': home, 'pricing.html': plans }, urls: two, record });
+    try {
+      const r = run(root);
+      assert.equal(r.out.split('\n').filter(l => l.startsWith('FAIL ')).length, 1, r.out);
+      assert.match(r.out, words);
+      assert.match(r.out, /1 of 2 URL record\(s\) failed/);
+      assert.doesNotMatch(r.out, /^PASS /m);
+    } finally { cleanup([root]); }
+  }
+  const root = fixture({ pages: { 'index.html': page() }, urls: HOME });
+  try {
+    writeFileSync(join(root, 'scripts', 'lib', 'sitemap-content.json'), '{');
+    assert.match(run(root).out, /sitemap-content\.json: is not valid JSON/);
+    rmSync(join(root, 'web', 'sitemap.xml'));
+    const r = run(root);
+    assert.equal(r.status, 1);
+    assert.match(r.out, /^FAIL sitemap-lastmod: web\/sitemap\.xml: missing/);
+  } finally { cleanup([root]); }
+});
+
+test('a sitemap that is there and cannot be read is named by the system\'s error, not called missing or empty', () => {
+  const root = fixture({ pages: { 'index.html': page() }, urls: HOME });
+  try {
+    rmSync(join(root, 'web', 'sitemap.xml'));
+    mkdirSync(join(root, 'web', 'sitemap.xml'));
+    const r = run(root);
+    assert.equal(r.status, 1);
+    assert.match(r.out, /EISDIR/);
+  } finally { cleanup([root]); }
+});
+
+test('only --write writes, it names each URL that it moved, and a URL with no lastmod to move leaves both files as they were', () => {
+  const root = fixture({ pages: { 'index.html': page({ en: 'Changed.' }) }, urls: HOME, recordPages: { 'index.html': page() } });
+  const rec = join(root, 'scripts', 'lib', 'sitemap-content.json'), map = join(root, 'web', 'sitemap.xml');
+  const both = () => readFileSync(rec, 'utf8') + readFileSync(map, 'utf8');
+  try {
+    let before = both();
+    assert.equal(check(root).problems.length, 1);
+    assert.equal(both(), before, 'a check writes nothing');
+    writeFileSync(map, readFileSync(map, 'utf8').replace(/<lastmod>.*<\/lastmod>/, ''));
+    before = both();
+    const stuck = run(root, '--write');
+    assert.equal(stuck.status, 1, stuck.out);
+    assert.match(stuck.out, /--write could not move a lastmod/);
+    assert.equal(stuck.out.split('\n').filter(l => l.startsWith('FAIL ')).length, 2, stuck.out);
+    assert.equal(both(), before);
+    writeFileSync(map, sitemapXml(HOME));
+    assert.match(run(root, '--write').out, /^WROTE https:\/\/kolwen\.com\/: /);
+  } finally { cleanup([root]); }
+});
+
+test('--root is read wherever it stands among the arguments', () => {
+  const root = fixture({ pages: { 'index.html': page() }, urls: [], record: {} });
+  try {
+    const r = spawnSync(process.execPath, [CHECK, '--check', '--root', root], { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL' });
+    assert.match(r.stderr, /no <url> rows/);
+  } finally { cleanup([root]); }
 });
