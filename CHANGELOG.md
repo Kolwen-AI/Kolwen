@@ -319,6 +319,7 @@ the pointer to it.
 
 ### Added
 
+- `governance/addresses.md` lists each published e-mail address with what is owed to who writes there, and a test fails when a published address has no row.
 - Draft wording on credits, chargebacks, age and pauses is added to the Terms and Privacy documents, marked as waiting
   for legal review. These passages are held, so the Terms and Privacy pages do not show them. Nothing in it is in force. The processors' page now names, marked, records that are planned and not in
   use.
