@@ -1029,6 +1029,7 @@ async function main() {
   if (checks.some(c => !ALL_CHECKS.includes(c) && !LEG_CHECKS.includes(c))) { console.error('--only takes ' + [...ALL_CHECKS, ...LEG_CHECKS].join(', ')); process.exitCode = 2; return; }
   const refused = languageProblems(webDir, checks);
   if (refused.length) { for (const p of refused) console.error('FAIL rendered-check: ' + p); process.exitCode = 1; return; }
+  if (!htmlPages(webDir).length) { console.error('FAIL rendered-check: no page in the folder it was given, so nothing was measured'); process.exitCode = 1; return; }
   const route = findRoute();
   if (route.kind !== 'native' && route.kind !== 'wsl') {
     const msg = `${route.why}, so the rendered checks (${checks.join(', ')}) did not run here`;
