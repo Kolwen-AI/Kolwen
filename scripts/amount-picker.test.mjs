@@ -1212,7 +1212,7 @@ test('does nothing on Continue before the script runs, and says why when scripts
   const html = renderPicker({ copy: EN });
   assert.match(html, /<button id="topup-continue" type="button">/);
   assert.doesNotMatch(html, /type="submit"|disabled/);
-  assert.ok(html.includes('<noscript><p>' + EN['topup.no-script'] + '</p></noscript>'));
+  assert.ok(html.includes('<div id="topup-total" role="status"><p>' + EN['topup.no-script'] + '</p></div>'));
   assert.ok(html.indexOf('<select id="topup-country"') < html.indexOf('<fieldset'), 'the country stands first');
   assert.doesNotMatch(html, /selected/);
   assert.match(html, /<div id="topup-postal-row" hidden>/);
@@ -1655,4 +1655,221 @@ test('the country list is never wider than a narrow page', () => {
     const own = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, names]) => names.split(',').some(n => n.trim() === 'select'));
     assert.ok(own.some(([, , rule]) => /(?:^|;)\s*max-width:\s*100%/.test(rule)), lang + ': the longest country name sets the width of the list, so the page scrolls sideways at 320 px');
   }
+});
+
+// Every figure in money that the page itself writes is a pack's price, and every one on a screen with a total comes from its quote or is that price again.
+const moneyIn = text => (text.match(/(?:US)?[$฿€£]\s?\d[\d.,]*\d|(?:US)?[$฿€£]\s?\d|\bUSD\s?\d[\d.,]*\d|\d[\d.,]*\s?(?:ดอลลาร์|บาท|dollars?\b|cents?\b)/gi) || []).map(m => m.replace(/[^\d.]/g, '').replace(/\.$/, ''));
+test('the built page names no money but the four prices, takes no amount and has nothing chosen', () => {
+  for (const [lang, html] of [['en', builtTopup()], ['th', builtThai()]]) {
+    const main = html.match(/<main[\s\S]*<\/main>/)[0];
+    assert.deepEqual(moneyIn(shownText(main)), ['20', '50', '100', '200'], lang + ': a figure in money that is no pack\'s price');
+    const fields = htmlTokens(main).filter(t => ['input', 'textarea', 'select'].includes(t.name) && !t.closing).map(t => [t.name, t.attrs.get('type') ?? '', t.attrs.get('name'), t.attrs.has('checked')].join(' '));
+    assert.deepEqual(fields, ['select  country false', 'input text postal_code false', ...Array(4).fill('input radio amount false')], lang + ': a field for an amount of one\'s own, or a choice made for the buyer');
+  }
+});
+
+test('the review names no money but the price of the pack and the figures of its quote, in both languages', async () => {
+  for (const copy of [EN, TH]) for (const [i, minor] of ['2000', '5000', '10000', '20000'].entries()) {
+    const dom = submit(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: true })), pickerDom(minor))));
+    const price = ['20', '50', '100', '200'][i];
+    const text = allUnder(dom.doc.replaced[0].new).map(e => e.textContent).join('\n');
+    const inDraft = copy === EN ? [price, price] : [price];
+    assert.deepEqual(moneyIn(text), [price, ['22.00', '55.00', '110.00', '220.00'][i], ['2.00', '5.00', '10.00', '20.00'][i], ...inDraft], minor);
+  }
+});
+
+test('a changed quote for another pack, or one whose figures do not add up, is a refusal: its figures are never shown', async () => {
+  for (const bad of [{ amount_minor: 5000, credits: 50000, tax_minor: 500, total_minor: 5500 }, { tax_minor: 380, total_minor: 2000 }, { country: 'FR' }]) {
+    const quote = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: 'q_bad', ...bad });
+    const dom = await spiedReview(spying(async () => ({ ok: false, code: 'quote_changed', quote })));
+    const review = dom.doc.replaced[0].new;
+    const before = reviewLines(review);
+    buttonOf(review, 'topup.review.confirm').click(); await tick();
+    assert.deepEqual(reviewLines(review), before, JSON.stringify(bad));
+    assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout'], JSON.stringify(bad));
+  }
+});
+
+test('a changed quote stands on the first screen too, so Back shows the figures the buyer was last shown', async () => {
+  const newer = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: 'q_new', tax_minor: 300, total_minor: 2300 });
+  const dom = await spiedReview(spying(async () => ({ ok: false, code: 'quote_changed', quote: newer })));
+  const review = dom.doc.replaced[0].new;
+  buttonOf(review, 'topup.review.confirm').click(); await tick();
+  buttonOf(review, 'topup.review.back').click();
+  assert.deepEqual(texts(dom.total), ['Total to pay: $23.00', 'Tax included: $3.00', 'Credits you get: 20,000']);
+});
+
+test('refuses a quote with a part of a cent, although its figures add up', () => {
+  assert.equal(lib.readQuote({ ...ANSWER, tax_minor: 380.5, total_minor: 2380.5 }, ASKED), null);
+});
+
+test('Continue asks nothing more while the total is being worked out, and a code is sent without the spaces around it', async () => {
+  const waiting = await priced(run(pickerDom('2000'), { send: () => new Promise(() => {}) }));
+  submit(waiting); submit(waiting);
+  assert.equal(waiting.asked.length, 1);
+  const dom = pickerDom('2000');
+  dom.country.value = 'DE';
+  await priced(run(dom));
+  await typeCode(dom, ' 10115 ');
+  assert.equal(dom.asked.at(-1).postal_code, '10115');
+});
+
+test('the review keeps its parts in the order the design gives, its draft block named, and the page script stores nothing', async () => {
+  const review = (await reviewed(pickerScriptBody(bare()), pickerDom('2000'))).doc.replaced[0].new;
+  const name = c => (c.tag === 'button' ? c.textContent : c.className || c.attrs.role || (c.textContent === EN['topup.review.estimate'] ? 'estimate' : c.tag));
+  assert.deepEqual(review.children.map(name), ['h1', 'ul', 'draft', 'estimate', 'Confirm', 'Back', 'status', 'alert']);
+  const draft = review.children.find(c => c.className === 'draft');
+  assert.deepEqual([draft.attrs.role, draft.attrs['aria-label']], ['group', EN['topup.terms.label']]);
+  assert.doesNotMatch(bare(), /localStorage|sessionStorage|indexedDB|document\.cookie|\bcaches\b|history\.(push|replace)State/);
+});
+
+test('the fields of the first screen keep their labels and their autocomplete names, and the held line stands in the draft block', () => {
+  for (const [lang, html, copy] of [['en', builtTopup(), EN], ['th', builtThai(), TH]]) {
+    for (const [id, key, auto] of [['topup-country', 'topup.country', 'country'], ['topup-postal', 'topup.postal', 'postal-code']]) {
+      assert.ok(html.includes(`<label for="${id}">${copy[key]}</label>`), lang + ': no label for ' + id);
+      const field = htmlTokens(html).find(t => t.attrs?.get('id') === id);
+      assert.equal(field.attrs.get('autocomplete'), auto, lang + ': ' + id);
+    }
+    assert.ok(html.match(/<div class="draft"[\s\S]*?<\/div>/)[0].includes(copy['topup.terms.held']), lang + ': the held line is gone');
+  }
+});
+
+test('the countries stand under the names of the page\'s language, in that language\'s order, and none is chosen', () => {
+  for (const [lang, copy] of [['en', EN], ['th', TH]]) {
+    const dom = pickerDom(null);
+    dom.doc.documentElement = { lang };
+    runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: false })), dom);
+    const names = new Intl.DisplayNames([lang], { type: 'region' });
+    const want = lib.COUNTRIES_SOLD.map(c => [names.of(c), c]).sort((a, b) => a[0].localeCompare(b[0], lang));
+    assert.deepEqual(dom.country.children.map(o => [o.textContent, o.value]), want, lang);
+    assert.ok(dom.country.children.every(o => !o.selected), lang);
+  }
+});
+
+test('a refused place is said once in the alert region by a copy that is not seen twice', async () => {
+  const dom = await priced(run(pickerDom('2000'), { send: async () => ({ status: 400, json: async () => ({ code: 'country_not_offered' }) }) }));
+  assert.deepEqual(dom.alertBox.children.map(c => [c.className, c.textContent]), [['unseen', EN['topup.error.country-refused']]]);
+});
+
+test('the place of the total says that the page needs its script, until the script has run', () => {
+  for (const [lang, html, copy] of [['en', builtTopup(), EN], ['th', builtThai(), TH]]) {
+    assert.equal(html.match(/<div id="topup-total" role="status"><p>([^<]*)<\/p><\/div>/)[1], copy['topup.no-script'], lang + ': a visitor whose script did not run is told to choose a country from an empty list');
+    const dom = pickerDom(null);
+    dom.country.value = '';
+    runPicker(pickerScriptBody(html), dom);
+    assert.deepEqual(texts(dom.total), [copy['topup.total.choose']], lang);
+  }
+});
+
+test('before the page script runs, the form can send nothing, by a press or by Enter', () => {
+  for (const [lang, html] of [['en', builtTopup()], ['th', builtThai()]]) {
+    const form = htmlTokens(html.match(/<main[\s\S]*<\/main>/)[0]).find(t => t.name === 'form' && !t.closing);
+    assert.equal(form.attrs.get('method'), 'dialog', lang + ': a browser posts this form on Enter although it has no submit button');
+  }
+});
+
+test('the list of what is done before the page switch is turned on names the draft sentences and the privacy page', () => {
+  const list = readFileSync(join(ROOT, 'docs/AMOUNT-PICKER.md'), 'utf8').split('Before the page switch is turned on')[1].split('\n## ')[0];
+  const points = [...list.matchAll(/^\d+\. \*\*(.+?)\*\*/gm)].map(m => m[1].toLowerCase());
+  for (const point of ['draft sentences', 'privacy page']) assert.ok(points.some(p => p.includes(point)), 'no point on the ' + point);
+});
+
+// A quote that ran out is answered with a fresh one. Its figures may be the ones on the screen, and then no total has changed.
+test('a fresh quote whose figures did not move is said to have expired, not to have changed, and nothing is sent by itself', async () => {
+  for (const [copy, same] of [[EN, 'The total is the same, but your quote had expired. Confirm again.'], [TH, 'ยอดที่ต้องจ่ายเท่าเดิม แต่ราคาที่เสนอไว้หมดอายุแล้ว กรุณายืนยันอีกครั้ง']]) {
+    const asked = { amount_minor: 2000, currency: 'USD', country: 'TH' };
+    // the first quote runs out twice, then the total moves, then the moved quote runs out
+    const fresh = [{ quote_id: 'q_2' }, { quote_id: 'q_3' }, { quote_id: 'q_4', tax_minor: 300, total_minor: 2300 }, { quote_id: 'q_5', tax_minor: 300, total_minor: 2300 }].map(x => quoteFor(asked, x));
+    const spy = spying(async n => ({ ok: false, code: 'quote_changed', quote: fresh[n - 1] }));
+    const body = pickerScriptBody(pickerScriptHtml({ copy, euOn: false })).replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }');
+    const review = submit(await priced(runPicker(body, Object.assign(pickerDom('2000'), spy.over)))).doc.replaced[0].new;
+    const confirm = allUnder(review).find(e => e.tag === 'button' && e.textContent === copy['topup.review.confirm']);
+    const before = reviewLines(review);
+    const said = [];
+    for (const n of [1, 2, 3, 4]) {
+      confirm.click(); await tick();
+      said.push(roleIn(review, 'alert').textContent);
+      assert.equal(spy.calls.length, n, 'one press, one hand-off');
+      if (n < 3) assert.deepEqual(reviewLines(review), before, 'no figure moved');
+    }
+    assert.deepEqual(said, [same, same, copy['topup.total.changed'], same]);
+    assert.deepEqual(spy.calls.map(c => c.quoteId), ['q_2000', 'q_2', 'q_3', 'q_4'], 'each press sends the quote on the screen');
+  }
+});
+
+test('one line above the packs says that the prices are in US dollars, in both languages, and no label of a pack changes', () => {
+  for (const [lang, html, line, labels] of [
+    ['en', builtTopup(), 'Prices are in US dollars.', ['20,000 Kolwen credits for $20', '50,000 Kolwen credits for $50', '100,000 Kolwen credits for $100', '200,000 Kolwen credits for $200']],
+    ['th', builtThai(), 'ราคาเป็นดอลลาร์สหรัฐ', ['20,000 เครดิต Kolwen ราคา $20', '50,000 เครดิต Kolwen ราคา $50', '100,000 เครดิต Kolwen ราคา $100', '200,000 เครดิต Kolwen ราคา $200']],
+  ]) {
+    const group = html.match(/<fieldset>[\s\S]*?<\/fieldset>/)[0];
+    assert.deepEqual([...group.matchAll(/<label><input type="radio"[^>]*> ([^<]*)<\/label>/g)].map(m => m[1]), labels, lang);
+    const above = group.slice(0, group.indexOf('<label>'));
+    assert.deepEqual([...above.matchAll(/<p[^>]*>([^<]*)<\/p>/g)].map(m => m[1]), [line], lang + ': "$" is also the sign of other dollars, some of them of countries in the list');
+  }
+});
+
+// The page's clock, held by the test: a timer runs only when the test moves the clock past it.
+const heldClock = () => {
+  let now = 0;
+  const timers = [];
+  return {
+    globals: { setTimeout: (f, ms) => timers.push({ f, at: now + ms }), clearTimeout: id => { if (id) timers[id - 1].f = null; } },
+    forward: async ms => {
+      now += ms;
+      for (const t of timers.filter(t => t.f && t.at <= now)) { const f = t.f; t.f = null; f(); }
+      await tick();
+    },
+  };
+};
+// One key pressed on the country list, and the country it moved to.
+const byKey = (dom, code) => {
+  for (const f of dom.country.listeners.keydown || []) f({ target: dom.country, key: 'ArrowDown' });
+  dom.country.value = code;
+  fire(dom, dom.country);
+};
+const PASSED = ['AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AG', 'AR', 'AM', 'AW'];
+
+test('a walk through the country list by the keyboard asks for the total of the country it ends on, once, half a second after the last change', async () => {
+  const clock = heldClock();
+  const dom = run(pickerDom('2000'), { globals: clock.globals });
+  for (const code of PASSED) { byKey(dom, code); await clock.forward(400); }
+  assert.deepEqual(dom.asked.map(a => a.country), [], 'a country only passed by is asked for');
+  await clock.forward(lib.COUNTRY_WAIT_MS - 401);
+  assert.equal(dom.asked.length, 0, 'the wait counts from the last change');
+  await clock.forward(1);
+  assert.deepEqual(dom.asked.map(a => a.country), ['AW']);
+  assert.equal(texts(dom.total)[0], 'Total to pay: $22.00');
+  await clock.forward(60000);
+  assert.equal(dom.asked.length, 1, 'no timer of a country passed by asks later');
+  assert.equal(lib.COUNTRY_WAIT_MS, 500);
+});
+
+test('while the page waits after a key on the country list, no old figure stands, Continue opens and asks nothing, and a pack chosen meanwhile is asked for at once', async () => {
+  const clock = heldClock();
+  const dom = await priced(run(pickerDom('2000'), { globals: clock.globals }));
+  assert.equal(texts(dom.total)[0], 'Total to pay: $22.00');
+  byKey(dom, 'SG');
+  assert.deepEqual(texts(dom.total), [EN['topup.total.working']], 'the figures of the last country go at once');
+  await tick();
+  submit(dom); await tick();
+  assert.deepEqual(dom.asked.map(a => a.country), ['TH'], 'nothing is asked while the page waits');
+  assert.equal(dom.doc.replaced.length, 0, 'no review opens without a quote');
+  dom.radios[1].checked = true;
+  fire(dom, dom.radios[1]);
+  assert.deepEqual(dom.asked.slice(1).map(a => [a.country, a.amount_minor]), [['SG', 5000]]);
+  await clock.forward(60000);
+  assert.equal(dom.asked.length, 2, 'the wait that the pack overtook asks nothing more');
+});
+
+test('a country chosen with the pointer is asked for at once, also after the keyboard was used on the list', async () => {
+  const clock = heldClock();
+  const dom = run(pickerDom('2000'), { globals: clock.globals });
+  byKey(dom, 'DZ');
+  for (const f of dom.country.listeners.pointerdown || []) f({ target: dom.country });
+  dom.country.value = 'SG';
+  fire(dom, dom.country);
+  assert.deepEqual(dom.asked.map(a => a.country), ['SG']);
+  await clock.forward(60000);
+  assert.equal(dom.asked.length, 1);
 });

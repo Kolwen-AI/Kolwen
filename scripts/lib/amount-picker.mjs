@@ -11,11 +11,11 @@ export const creditsText = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
 
 // Every catalogue key the picker and the review page show (section 3.2). `[amount]` in a review line is replaced by the dollar amount.
 export const TEXT_KEYS = [
-  'topup.amount', 'topup.heading', 'topup.legend', 'topup.pack', 'topup.continue',
+  'topup.amount', 'topup.heading', 'topup.legend', 'topup.currency', 'topup.pack', 'topup.continue',
   'topup.country', 'topup.country-choose', 'topup.postal', 'topup.no-script',
   'topup.error.refused', 'topup.error.choose',
   'topup.error.country', 'topup.error.postal', 'topup.error.country-refused', 'topup.error.postal-refused', 'topup.error.checkout', 'topup.status.sending',
-  'topup.total.choose', 'topup.total.choose-amount', 'topup.total.enter-postal', 'topup.total.working', 'topup.total.failed', 'topup.total.changed', 'topup.total.pay', 'topup.total.tax-included',
+  'topup.total.choose', 'topup.total.choose-amount', 'topup.total.enter-postal', 'topup.total.working', 'topup.total.failed', 'topup.total.changed', 'topup.total.same', 'topup.total.pay', 'topup.total.tax-included',
   'topup.total.credit', 'topup.total.before-tax', 'topup.total.tax', 'topup.total.tax-later',
   // DRAFT, waiting for a legal reading, outside the marked block: the expiry line and the estimate of the review, and the EU line below (also behind its own switch).
   'topup.review.heading', 'topup.review.expiry', 'topup.review.estimate', 'topup.review.confirm', 'topup.review.back',
@@ -80,6 +80,8 @@ export function readQuote(answer, asked) {
 }
 
 export const QUOTE_TIMEOUT_MS = 10000;
+// How long the page waits after the last country reached by the keyboard before it asks for that country's total (section 3.6).
+export const COUNTRY_WAIT_MS = 500;
 
 // Ask the billing service for the total (section 4.4). Resolves to the quote, to { code } for a place it refuses, or to null. It never rejects.
 export async function getQuote(asked, send = fetch) {
@@ -126,7 +128,7 @@ export function renderPicker({ chosen = null, error = null, copy } = {}) {
   // The terms are a marked draft. Sentence 2 names one pack, so it stands on the review only; "[top-up page]" is this page's own name; the estimate is held.
   const draft = [1, 3, 4, 5, 6, 7].map(n => `\n    <p>${x('topup.terms.s' + n).replace('[top-up page]', () => x('topup.heading'))}</p>`).join('');
   return `<section class="amount-picker">
-  <form method="post" action="#" novalidate>
+  <form method="dialog" novalidate>
     <label for="topup-country">${x('topup.country')}</label>
     <select id="topup-country" name="country" autocomplete="country"><option value="">${x('topup.country-choose')}</option></select>
     <div id="topup-postal-row" hidden>
@@ -135,16 +137,16 @@ export function renderPicker({ chosen = null, error = null, copy } = {}) {
     </div>
     <fieldset${fieldsetAttrs}>
       <legend>${x('topup.legend')}</legend>
+      <p class="instruction">${x('topup.currency')}</p>
 ${presets}${choiceHtml}
       <div id="amount-alert" role="alert"></div>
     </fieldset>
-    <div id="topup-total" role="status"><p>${x('topup.total.choose')}</p></div>
+    <div id="topup-total" role="status"><p>${x('topup.no-script')}</p></div>
     <button id="topup-continue" type="button">${x('topup.continue')}</button>
   </form>
   <div class="draft" role="group" aria-label="${x('topup.terms.label')}">
     <p>${x('topup.terms.mark')}</p>${draft}
     <p class="pending">${x('topup.terms.held')}</p>
   </div>
-  <noscript><p>${x('topup.no-script')}</p></noscript>
 </section>`;
 }

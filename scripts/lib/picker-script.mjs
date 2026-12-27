@@ -1,7 +1,7 @@
 // The picker's page script (docs/AMOUNT-PICKER.md section 4.3): one inline script that the generator hashes into the page's CSP.
 // It runs the parse rule and the stub of amount-picker.mjs, serialised from that same source, so the browser and the tests share one copy of each.
 // No src, no eval, no inline handler, and one request, to this site's quote route: the page's own form and buttons are wired with addEventListener here.
-import { PACKS, COUNTRIES_POSTAL, COUNTRIES_SOLD, QUOTE_TIMEOUT_MS, centsText, creditsText, getQuote, openPayment, readQuote, startCheckout } from './amount-picker.mjs';
+import { PACKS, COUNTRIES_POSTAL, COUNTRIES_SOLD, COUNTRY_WAIT_MS, QUOTE_TIMEOUT_MS, centsText, creditsText, getQuote, openPayment, readQuote, startCheckout } from './amount-picker.mjs';
 
 // JSON that cannot close the script element or break out of it: the characters that matter are written as \u escapes.
 const ESC = String.fromCharCode(92) + 'u';
@@ -26,6 +26,7 @@ var centsText = (${centsText.toString()});
 var readQuote = (${readQuote.toString()});
 var getQuote = (${getQuote.toString()});
 var QUOTE_TIMEOUT_MS = CFG.quoteTimeoutMs;
+var COUNTRY_WAIT_MS = ${COUNTRY_WAIT_MS};
 var form = document.querySelector(".amount-picker form");
 var country = document.getElementById("topup-country");
 var postalRow = document.getElementById("topup-postal-row");
@@ -35,6 +36,7 @@ var alertBox = document.getElementById("amount-alert");
 var button = document.getElementById("topup-continue");
 var quote = null, quoteKey = "", asking = 0, pending = false;
 var refused = null; // the place the service last refused, with the error it gave
+var byKey = false; // whether the country list was last worked by the keyboard
 
 function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
 
@@ -83,7 +85,8 @@ function idlePlace() {
 }
 
 // Ask when the choice is whole and has changed. An answer to an earlier choice is dropped.
-function refresh(again) {
+// With a wait, in milliseconds, the old figures go at once and the asking comes after it, unless the choice has changed again by then.
+function refresh(again, wait) {
   var asked = askedNow();
   var key = asked ? JSON.stringify(asked) : "";
   if (!again && key === quoteKey) { if (!key) showTotal(idlePlace()); return; }
@@ -91,6 +94,11 @@ function refresh(again) {
   var mine = ++asking;
   if (!asked) { showTotal(idlePlace()); return; }
   showTotal([CFG.copy["topup.total.working"]]);
+  if (wait) setTimeout(function () { if (mine === asking) ask(asked, mine); }, wait);
+  else ask(asked, mine);
+}
+
+function ask(asked, mine) {
   getQuote(asked).then(function (r) {
     if (mine !== asking) return;
     pending = false;
@@ -215,9 +223,11 @@ function review(asked, first) {
       refusal.textContent = copy["topup.error.checkout"];
       return;
     }
+    // A fresh quote for one that had expired may hold the same figures: the pack's price is fixed, so an equal total means an equal tax too.
+    var moved = next.total_minor !== current.total_minor;
     current = next;
     fill();
-    refusal.textContent = copy["topup.total.changed"];
+    refusal.textContent = copy[moved ? "topup.total.changed" : "topup.total.same"];
     if (mine) { quote = next; showTotal(figures(next, false)); }
   }
   confirm.addEventListener("click", function () {
@@ -274,6 +284,7 @@ CFG.sold.map(function (code) { return [names.of(code) || code, code]; })
 postalRow.hidden = !needsPostal();
 // Only now does Continue submit: before the script runs, a press or Enter posts nothing.
 button.type = "submit";
+showTotal(idlePlace());
 
 form.addEventListener("submit", function (e) {
   e.preventDefault();
@@ -304,6 +315,9 @@ function askAgainOnLeave() {
   if (!totalPlace.children.length && !(refused && refused.place === placeNow())) refresh(false);
 }
 postal.addEventListener("blur", askAgainOnLeave);
+// The arrow keys and the letters change a closed list at each press, so a country may only be passed by; a pointer chooses one.
+country.addEventListener("keydown", function () { byKey = true; });
+country.addEventListener("pointerdown", function () { byKey = false; });
 // Every change of the amount, the country or the postal code asks for the total again.
 form.addEventListener("change", function (e) {
   var t = e.target;
@@ -317,7 +331,7 @@ form.addEventListener("change", function (e) {
   } else if (t.name === "amount") {
     clearError();
   }
-  refresh(false);
+  refresh(false, t.name === "country" && byKey ? COUNTRY_WAIT_MS : 0);
 });
 })();
 </script>`;
