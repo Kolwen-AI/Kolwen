@@ -80,7 +80,7 @@
       "howto": "To get the yearly price, choose yearly billing for the plan. [pending legal review] The other conditions of the offer are not set yet."
     },
     "soon-note": "Every plan: Coming soon. No quota amount is shown yet.",
-    "tax-note": "The prices on this page are US prices, before tax. Outside the US you will see the total with tax included once regional prices are shown. If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
+    "tax-note": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown. If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
     "compare": {
       "title": "Compare plans",
       "caption": "Compare plans",
@@ -102,26 +102,26 @@
       "usage-q": "How does usage work?",
       "usage-a": "Each plan has a token quota, shown against Standard. A usage view will show how much of each usage window you have used, in percent. No quota amount is shown yet.",
       "limit-q": "What happens at the limit?",
-      "limit-a": "[pending legal review] The owner has decided this order: Kolwen uses your plan's usage allowance first, then your prepaid credits, the credit nearest its expiry date first. Credit with no expiry date is used after that, the oldest purchase first. Kolwen draws on your credits past a plan limit only if you have turned on that setting, which is off until you turn it on. This is preliminary until counsel reads the Terms.",
+      "limit-a": "[pending legal review] The owner has decided this order: Kolwen uses your plan's usage allowance first, then the credits you hold, the credit nearest its expiry date first. Credit with no expiry date is used after that, the oldest purchase first. Kolwen draws on your credits past a plan limit only if you have turned on that setting, which is off until you turn it on. This is preliminary until counsel reads the Terms.",
       "refund-q": "Can I get a refund?",
       "refund-a": "See the {#refund}refund page{/refund}. Refund terms are a draft.",
       "tax-q": "What about taxes and regional prices?",
-      "tax-a": "The prices on this page are US prices, before tax. Outside the US you will see the total with tax included once regional prices are shown. Regional prices follow."
+      "tax-a": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown. Regional prices are for plans and follow later. A credit pack costs the same in US dollars in every country where we sell it, before tax."
     },
     "buy": {
       "title": "Ways to buy",
       "shapes": "Two product shapes. Neither can be bought yet.",
       "draft": "These purchase terms are a draft and are pending legal review.",
       "subscription": "{#strong}Subscription.{/strong} Monthly or yearly, renewing until you cancel. It starts at once on your consent. [pending legal review] The refund rule for a subscription is waiting for review.",
-      "credits": "{#strong}Usage credits.{/strong} Prepaid units of Kolwen’s own metered service. They are used only at Kolwen and cannot be moved to anyone else or cashed out. [pending legal review] Credit bought with money expires 12 months after purchase, except where a law that applies to your purchase does not allow it to expire, or does not allow it to expire that soon: there it does not expire. Kolwen may also give credit no expiry date in other places. Promotional credit, which Kolwen gives without payment, expires 12 months after the day it is given. Your account shows clearly the date each purchase expires or that it has none, and the expiry date of promotional credit, and Kolwen warns you by email 30 days and 7 days before credit of either kind expires. Credit carries no dormancy fee (a fee because credit or an account is unused). The owner has decided that, within 14 days of buying credit, you can ask for a refund of the part you have not used, at the price you paid; credit you have used and promotional credit are not refunded. A refund you ask for is rounded down to the whole cent. With no 14-day limit, Kolwen also refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract without cause or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow. This is preliminary until counsel reads the Terms."
+      "credits": "{#strong}Usage credits.{/strong} Prepaid units of Kolwen’s own metered service. They are used only at Kolwen and cannot be moved to anyone else or cashed out. [pending legal review] Credit bought with money expires 12 months after purchase, except where a law that applies to your purchase does not allow it to expire, or does not allow it to expire that soon: there it does not expire. Kolwen may also give credit no expiry date in other places. Promotional credit, which Kolwen gives without payment, expires 12 months after the day it is given. Your account shows clearly the date each purchase expires or that it has none, and the expiry date of promotional credit, and Kolwen warns you by email 30 days and 7 days before credit of either kind expires. Credit carries no dormancy fee (a fee because credit or an account is unused). The owner has decided that, within 14 days of buying credit, you can ask for a refund of the part you have not used, at the price you paid; credit you have used and promotional credit are not refunded. A refund you ask for is rounded down to the whole cent. With no 14-day limit, Kolwen also refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract when you are not at fault or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow. This is preliminary until counsel reads the Terms."
     },
     "setting": {
       "title": "How prices are set",
       "formula": "{#code}price(country, tier) = tier_ratio × 0.358% × mean monthly wage{/code}, rounded.",
       "axis": "Plans differ on one capacity axis: token quota. Against Standard, Lite carries 0.4x, Standard 1x, Premium 5x and Exclusive 10x. No quota amount is shown yet.",
-      "tax": "The prices on this page are US prices, before tax. Outside the US you will see the total with tax included once regional prices are shown.",
+      "tax": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown.",
       "keeps": "If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
-      "regional": "Regional prices follow."
+      "regional": "Regional prices are for plans and follow later. A credit pack costs the same in US dollars in every country where we sell it, before tax."
     },
     "meta": {
       "title": "Kolwen plans and prices (US$): none can be bought yet",
@@ -353,6 +353,7 @@
     "legend": "Credit to buy",
     "currency": "Prices are in US dollars.",
     "country": "Country",
+    "country-note": "Credit is not sold in every country. If a country is not in this list, we do not sell credit there.",
     "country-choose": "Choose a country",
     "postal": "ZIP or postal code",
     "no-script": "This page needs JavaScript to work out the total and open the payment.",
@@ -387,6 +388,7 @@
     "review": {
       "heading": "Review your purchase",
       "expiry": "Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which.",
+      "bank-charge": "Your bank or card issuer may add a charge of its own, for example for converting currency. That charge is not ours and is not in the total shown.",
       "estimate": "The payment window shows the final total before you pay.",
       "confirm": "Confirm",
       "back": "Back"
@@ -404,8 +406,8 @@
       "s4": "Credits can be used only with Kolwen. You cannot transfer them to another person or account, sell them or exchange them for cash. We pay money back only as a refund through Paddle.",
       "s5": "To go on after your credits run out, you buy another pack. Money for credits is taken only when you buy a pack, or through automatic reload that you turned on yourself after accepting its price and terms.",
       "s6": "You can buy another pack at any time at [top-up page]. Each pack is a separate one-time purchase with its own expiry date.",
-      "s7": "Within 14 days of buying a pack you can ask for a refund of the credits from that pack that you have not used, at the price you paid for them. Credits you have used are not refunded. After 14 days unused credits are not refunded, including when you close your account yourself, except where the law requires it, or where Kolwen closes your account, ends the contract without cause or shuts the service down, or you end it because you reject a change to the Terms other than a price change. If Kolwen closes your account for breaking the rules, the set-off rule in the Terms applies. Paddle pays refunds to the original payment method. Refunded credits are removed from your balance. Promotional credits are never refunded.",
-      "estimate": "Estimate only: about USD [x] per million input tokens and USD [y] per million output tokens for [model], worked out from the price of the [pack name] pack (USD [price] for [N] credits). You are charged in credits at the rates above, not in dollars. A credit has no cash value.",
+      "s7": "Within 14 days of buying a pack you can ask for a refund of the credits from that pack that you have not used, at the price you paid for them, including the tax paid on that part. Credits you have used are not refunded. After 14 days unused credits are not refunded, including when you close your account yourself, except where the law requires it, or where Kolwen closes your account, ends the contract when you are not at fault or shuts the service down, or you end it because you reject a change to the Terms other than a price change. If Kolwen closes your account for breaking the rules, the set-off rule in the Terms applies. Paddle pays refunds to the original payment method. Refunded credits are removed from your balance. Promotional credits are never refunded.",
+      "estimate": "Estimate only: about USD [x] per million input tokens and USD [y] per million output tokens for [model], worked out from the price of the [pack name] pack (USD [price] for [N] credits). You are charged in credits at the rates above, not in dollars. A request is charged at the price in force when the request starts, even if the price changes before it ends. A credit has no cash value.",
       "held": "[pending legal review] This part is waiting for legal review and is not shown yet.",
       "chargeback": "If this payment is charged back, we remove the unused credits of this pack, up to the part charged back. Your other credits stay. What we record about credits already used is in the Terms, \"Refunds\", under \"If a payment is charged back\"."
     }
