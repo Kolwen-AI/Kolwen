@@ -273,8 +273,8 @@ function routePaused(p, web, send) {
 async function drive({ endpoint, profile, label, commandTimeoutMs, isExited, cleanup, channel }) {
   const ws = new WebSocket(endpoint);
   await new Promise((res, rej) => {
-    // a socket whose opening is given up is closed here: left open, it holds the process
-    const timer = setTimeout(() => { ws.close(); rej(new Error(`the DevTools connection did not open in ${commandTimeoutMs} ms`)); }, commandTimeoutMs);
+    // a socket whose opening is given up is closed (left open, it holds the process), after the refusal: close() fires `error`, whose words would win
+    const timer = setTimeout(() => { rej(new Error(`the DevTools connection did not open in ${commandTimeoutMs} ms`)); ws.close(); }, commandTimeoutMs);
     ws.addEventListener('open', () => { clearTimeout(timer); res(); }, { once: true });
     ws.addEventListener('error', () => { clearTimeout(timer); rej(new Error('the DevTools connection failed')); }, { once: true });
   });
