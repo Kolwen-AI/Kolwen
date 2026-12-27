@@ -395,6 +395,7 @@ test('the 14 days by where you live: the Terms, /refund, /pricing, the credit pa
   const days = { en: /within (\d+) days/, th: /ภายใน (\d+) วัน/ };
   const unless = { en: 'unless at the checkout you asked us to start at once', th: 'เว้นแต่ตอนชำระเงินคุณได้ขอให้เราเริ่ม' };
   const full = { en: 'a full refund', th: 'เต็มจำนวน' };
+  const tax = { en: 'tax included', th: 'รวมภาษี' };
   // the two forms that stand for "used credit is included"
   const used = { en: ['including the credit you have used', 'even if you have used some of it'], th: ['รวมถึงเครดิตส่วนที่ใช้ไปแล้ว', 'แม้ใช้เครดิตไปบางส่วนแล้ว'] };
   const known = { en: 'and acknowledged that you then lose the refund of what you use', th: 'และรับทราบว่าจะไม่ได้เงินคืนสำหรับส่วนที่ใช้ไป' };
@@ -419,6 +420,7 @@ test('the 14 days by where you live: the Terms, /refund, /pricing, the credit pa
       says(where, after, known[lang]);
       const exception = after.slice(0, after.indexOf(known[lang]));
       says(where, exception, full[lang]);
+      says(where, exception, tax[lang]);
       assert.ok(used[lang].some(w => exception.includes(w)), `${named(where)} no longer says that used credit is included`);
     }
   }

@@ -72,6 +72,7 @@ Before the page switch is turned on, each of these is done. The first is done be
 5. **The browser leg** passes: `node scripts/rendered-check.mjs --only focus`.
 6. **The draft sentences.** They have had their legal reading, and what they promise is built: the account shows the expiry date of each purchase or that it has none, the two emails before expiry are sent, and the unused credits of a charged-back pack are removed.
 7. **The privacy page** says that the page sends the pack, the country and the postal code to the billing service before a purchase, and what is kept of them.
+8. **The box and the line are never shown together.** If the payment provider's box that takes a request to begin at once is switched on, the EU line switch is switched off in the same step (section 3.2).
 
 ## 3. The component
 
@@ -134,7 +135,7 @@ EU line, shown under the confirm button only while its switch is on. The key's v
 
 While the switch is on, the line is shown for the countries of one list in the code, `EU_LINE_COUNTRIES` in `scripts/lib/amount-picker.mjs`: the 27 states of the European Union, the three other states of the European Economic Area, the United Kingdom, and the seven places with a code of their own that belong to a state of the Union (GF, GP, MQ, RE, YT, MF, AX), 38 codes. The country is the one of the review's quote, so going back and choosing another shows or drops the line, and the Confirm and Back row keeps its place either way. With the switch off the page data carries neither the text nor the list. Switzerland is in none of the four groups and stays out; BL (Saint Barthelemy) is not read and stays out.
 
-The line carries no "unless" clause because the page takes no request to begin at once: it has no box, field or setting for it and hands none to the checkout, and the day the payment provider's own box is switched on, the one press that switches it on also switches the EU line off.
+The line carries no "unless" clause because the page takes no request to begin at once: it has no box, field or setting for it and hands none to the checkout, and when the payment provider's own box is switched on, the EU line switch must be switched off in the same step (section 2).
 
 The line's wording passes a legal review before it ships. Nothing more about withdrawal law is stated in this document.
 

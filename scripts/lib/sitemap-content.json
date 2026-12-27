@@ -11,12 +11,12 @@
   },
   "https://kolwen.com/pricing": {
     "page": "web/pricing.html",
-    "sha256": "d7770ea92ebb22cb89a9786980fc062e97b4fe4ade2abaa810bdf727d53e291d",
+    "sha256": "4bf17911a0ec607f1dc7c5a8bf4ff279765909f41ea06ee317e0549e614220d2",
     "lastmod": "2026-12-27"
   },
   "https://kolwen.com/th/pricing": {
     "page": "web/th/pricing.html",
-    "sha256": "3fb999597137726dbb67f4ea6f28f030809fd308880329956262cf26a17e40e7",
+    "sha256": "0fcc7ba0cbefe8245cee95aa0131742ccef060ccbffc4f5fb65f467d82258146",
     "lastmod": "2026-12-27"
   },
   "https://kolwen.com/terms": {
