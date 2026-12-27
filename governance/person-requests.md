@@ -17,14 +17,16 @@ The steps for the person in charge, in order:
 
 1. Note the day the request came.
 2. See which of these places could hold anything of this person, and what can be done there:
-   - the mailbox (`PRIVACY.md`, "Contact"). What it keeps, and for how long, is not measured there;
+   - the mailbox (`PRIVACY.md`, "Contact"). `PRIVACY.md` says that what it keeps, and for how long, is
+     not measured;
    - what the AI tools that read the mail and the posts have kept: chats, saved tasks and memory
      (`PRIVACY.md`, "Contact"; the subprocessors page, the row for Anthropic). A chat can be deleted,
      as that row says; what can be done about saved tasks and memory is not decided;
    - the provider's logs (`PRIVACY.md`, "Worker logs"). Records there go after the days given;
    - what the person, or someone writing about them, posted on GitHub (`PRIVACY.md`, "Contact",
-     pending legal review). A public post is deleted on request. A private report cannot be deleted by
-     us: it is edited and closed, and GitHub is asked to remove it;
+     pending legal review). A public post is deleted when the one who posted it asks;
+     somebody it is about may object. A private report cannot be deleted by us: it is edited and closed,
+     and GitHub is asked to remove it;
    - our own notes of earlier requests and of an incident (`governance/incident-response.md`, A9).
      `PRIVACY.md`, "Evidence and claims", pending legal review, says when such data is kept longer.
 3. Ask only for what is needed to know that it is the person. How that is checked is not decided;
