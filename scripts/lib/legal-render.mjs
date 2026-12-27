@@ -18,8 +18,11 @@
 // A held passage never shows its own text. Its pending line says only that the part waits for legal review.
 //
 // STATED LIMITS (what this does not do): it reads three Markdown shapes only (paragraphs, list items, block quotes) plus headings and
-// comments; a line that opens another block form (a table, a code block, HTML, an image, a rule, a
-// link definition), a second top heading or a list number out of step stops the build. Not caught: such a form in the middle of a line. A nested list is shown flat. Headings are shown as written, held or not. The Thai view of a page
+// comments. It stops the build on: a line that starts a table (with its outer bar), a code block, HTML, an image, a rule of =, -, * or _ without
+// spaces, or a link definition; a second top heading; a list number out of step; a line right under a quote without its ">"; an unmarked,
+// unlisted list item under a marked one; a comment that is never closed. A paragraph or quote indented under a marked list item is held with it.
+// Not caught, and printed changed: any of those forms in the middle of a line, a table without outer bars, a rule written "- - -", a
+// fourth-level heading (shown third-level), a link that is not https, a bold or code sign that is never closed. A nested list is shown flat. Headings are shown as written, held or not. The Thai view of a page
 // shows the English TEXT passages in English (lang="en") because the sources have no full Thai text; the pending lines and the page
 // frame are Thai. The hold list is matched by anchor, so two passages that open with the same eight words are held together.
 import { MARK_EN, MARK_TH, PAGES, VERSIONS, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDING_LINES, REFUND_ROWS, LANGUAGE_PAIRS } from './legal-page-text.mjs';
@@ -43,7 +46,7 @@ export const anchorOf = text => text.split(/\s+/).filter(Boolean).slice(0, 8).jo
 const squash = s => s.replace(/\s+/g, ' ').trim();
 
 // ── 1. Splitting a source into headings and passages ─────────────────────────────────────────────
-// What is not understood stops the build: the forms read below are the whole list, and a line of another Markdown form is a problem that names the line and says what to write.
+// The forms below stop the build, each naming the line and saying what to write. This is not every Markdown form: the header lists what still passes.
 const UNKNOWN = [
   [/^\|/, 'a table is not understood; write it as sentences or as a list'],
   [/^(```|~~~)/, 'a code block is not understood; write the text as a paragraph'],
@@ -58,7 +61,8 @@ export function splitSource(md, unknown = []) {
   let number = 0; // the last number of the ordered list that is open, 0 when none is
   let cur = null, block = 0, inBlock = false;
   const close = () => { if (cur) { items.push(cur); cur = null; } };
-  const start = (text, depth, list, line) => { close(); cur = { kind: 'passage', line, text, depth, list, block: depth > 0 ? block : 0 }; };
+  let indent = 0; // the spaces before the line's text: before its first ">", or after the last one
+  const start = (text, depth, list, line) => { close(); cur = { kind: 'passage', line, text, depth, indent, list, block: depth > 0 ? block : 0 }; };
   // An HTML comment is structure: removed whole, newlines inside it kept, so a comment that spans lines (or ends with --!>) cannot become a passage.
   const noComments = md.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?--!?>/g, c => c.replace(/[^\n]/g, ''));
   for (const [index, raw] of noComments.split('\n').entries()) {
@@ -66,6 +70,8 @@ export function splitSource(md, unknown = []) {
     let s = raw, depth = 0, m;
     while ((m = /^\s*>\s?/.exec(s))) { s = s.slice(m[0].length); depth++; }
     const t = s.trim();
+    indent = /^\s*/.exec(raw)[0].length || /^\s*/.exec(s)[0].length;
+    if (t.replace(/`[^`]*`/g, '').includes('<!--')) stop('a comment that is never closed is not understood, and its text would be printed; close it with "-->"');
     if (depth === 0) inBlock = false;
     else if (!inBlock) { inBlock = true; block++; number = 0; }
     if (t === '') { close(); continue; }
@@ -79,7 +85,7 @@ export function splitSource(md, unknown = []) {
     if (item) {
       const ordered = /^[0-9]/.test(item[1]);
       // the page numbers a list by itself from 1, so another number would be lost
-      if (ordered && Number.parseInt(item[1], 10) !== number + 1) stop(`the number ${item[1]} is not understood here, for a list is numbered from 1 in steps of one; write ${number + 1}.`);
+      if (ordered && Number.parseInt(item[1], 10) !== number + 1) stop(`the number ${item[1]} is not understood here: the builder expects ${number + 1}. Either the number is out of step (a list is numbered from 1 in steps of one; write ${number + 1}.), or a paragraph, a wrapped line or an inner list stands before it that the builder cannot read there`);
       number = ordered ? number + 1 : 0;
       start(item[2], depth, ordered ? 'ol' : 'ul', line);
       continue;
@@ -87,13 +93,25 @@ export function splitSource(md, unknown = []) {
     const form = UNKNOWN.find(([re]) => re.test(t));
     if (form) { close(); stop(form[1]); continue; }
     if (cur && cur.depth === depth) cur.text += ' ' + t;
-    else { number = 0; start(t, depth, null, line); }
+    else {
+      // Markdown reads it as a part of the quote above, so it would be shown outside the quote's mark
+      if (cur && cur.depth > depth) stop('a line right under a quote without its ">" is part of that quote; write ">" before it, or leave a blank line before it');
+      number = 0; start(t, depth, null, line);
+    }
   }
   close();
   // A marker on a block quote's first passage covers every passage of that quote.
   const head = new Map();
   for (const it of items) if (it.kind === 'passage' && it.block > 0 && !head.has(it.block)) head.set(it.block, hasMarker(it.text));
   for (const it of items) if (it.kind === 'passage') it.byMarker = hasMarker(it.text) || (it.block > 0 && head.get(it.block) === true);
+  // What stands deeper than a marked list item is a part of it.
+  let owner = null;
+  for (const it of items) {
+    if (it.kind !== 'passage' || (owner && it.indent <= owner.indent)) owner = null;
+    if (it.kind !== 'passage') continue;
+    if (owner) it.under = true;
+    else if (it.list && it.byMarker) owner = it;
+  }
   return items;
 }
 
@@ -115,7 +133,9 @@ export function classify(file, md, opts) {
     const byList = useList && listed.has(it.anchor);
     if (byList) (auto ? redundant : used).add(it.anchor);
     else if (listed.has(it.anchor) && !useList) used.add(it.anchor); // a lifted list hold still names a real passage, so it is not stale
-    it.held = !noHold && (auto || byList);
+    // a paragraph or quote under a marked item takes its hold; a list item there says for itself, by a mark or a hold entry
+    it.held = !noHold && (auto || byList || (it.under === true && !it.list));
+    if (!noHold && it.under && it.list && !auto && !listed.has(it.anchor)) unknown.push({ line: it.line, what: 'a list item under a marked item is not understood, and would be shown as finished; give it the pending mark, or move it out from under that item' });
   }
   const passages = items.filter(i => i.kind === 'passage');
   const problems = unknown.map(u => `${file} line ${u.line}: ${u.what}`);

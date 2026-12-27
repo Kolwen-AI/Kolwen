@@ -1760,3 +1760,26 @@ test('the changelog is held to the same forms when the pages are built', () => {
   const { problems } = renderPages({ terms: '# T\n', privacy: '# P\n', clause: '', changelog: '# Changelog\n\n| a | b |\n', state: null, holds: { holds: [] } });
   assert.ok(problems.some(p => /^CHANGELOG\.md line 3: .*table/.test(p)), problems.slice(0, 5).join('\n'));
 });
+
+// What Markdown puts under a marked item belongs to it: it is never shown as finished text.
+const heldOf = lines => classify(SOURCES.terms, lines.join('\n'), { pairs: [] }).items.filter(i => i.kind === 'passage').map(i => i.held);
+const MARKED = '- [pending legal review] Item.';
+test('a line right under a quote without its ">" stops the build', () => {
+  stops(['> [pending legal review] Draft one', 'more of the draft'], 2, 'right under a quote');
+  assert.deepEqual(problemsOf(['> [pending legal review] Draft one', '>', '', 'After a blank line.']), []);
+});
+test('a second paragraph under a marked item is held with it', () => {
+  assert.deepEqual(heldOf([MARKED, '', '  More.', '', 'Outside.']), [true, true, false]);
+});
+test('a quote under a marked item is held with it', () => {
+  assert.deepEqual(heldOf([MARKED, '', '  > Quoted.', '', '> Another quote.']), [true, true, false]);
+});
+test('a list item under a marked item stops the build unless it is marked or listed itself', () => {
+  stops([MARKED, '  - Nested'], 2, 'under a marked item');
+  assert.deepEqual(problemsOf([MARKED, '  - [pending legal review] Nested', '- Beside']), []);
+  assert.deepEqual(problemsOf([MARKED, '  - Nested'], { holds: [{ file: SOURCES.terms, anchor: 'Nested' }] }), []);
+});
+test('a comment that is never closed stops the build, and is not printed without a word', () => {
+  stops(['Text <!-- a private note'], 1, 'comment');
+  assert.deepEqual(problemsOf(['The sign `<!--` in code.']), []);
+});
