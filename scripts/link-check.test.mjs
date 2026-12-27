@@ -299,7 +299,8 @@ test('each place that gives the way back names the version, and then the command
   // every file of the two folders that gives the command, not a list of names
   const files = ['governance', 'docs'].flatMap(d => readdirSync(join(ROOT, d), { recursive: true }).filter(f => String(f).endsWith('.md')).map(f => join(d, String(f))));
   const giving = files.map(f => [f, readFileSync(join(ROOT, f), 'utf8').split('\n').filter(l => /`wrangler rollback/.test(l))]).filter(([, lines]) => lines.length > 0);
-  assert.ok(giving.length >= 2, 'the way back stands in ' + giving.length + ' files');
+  // the two that must give it; any further file that gives it is read the same way
+  for (const f of ['incident-response.md', join('incident-cards', '2-our-own-breach.md')]) assert.ok(giving.some(([g]) => g === join('governance', f)), f + ' gives no way back');
   for (const [f, lines] of giving) {
     for (const l of lines) {
       assert.doesNotMatch(l, /`wrangler rollback(?! <version-id>`)/, f + ': a rollback with no version');
