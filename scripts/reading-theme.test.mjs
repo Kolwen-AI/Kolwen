@@ -233,7 +233,7 @@ const HIDDEN = {
   '.bperiod': e => has(e, 'bperiod'),
   '.pcard button:disabled': e => e.tag === 'button' && e.attr('disabled') !== null && e.up.some(a => has(a, 'pcard')),
   '.site-header nav > a:not(.hmark)': e => e.tag === 'a' && !has(e, 'hmark') && e.up.at(-1)?.tag === 'nav' && e.up.some(a => has(a, 'site-header')),
-  '.site-footer .fgroups': e => has(e, 'fgroups') && e.up.some(a => has(a, 'site-footer')),
+  '.site-footer .fgroup:not(.fcontact)': e => has(e, 'fgroup') && !has(e, 'fcontact') && e.up.some(a => has(a, 'site-footer')),
   'img.band[src="/band-home.svg"]': e => e.tag === 'img' && has(e, 'band') && e.attr('src') === '/band-home.svg',
 };
 const hiddenOnPaper = e => [e, ...e.up].some(x => PRINT_HIDDEN.some(sel => HIDDEN[sel](x)));

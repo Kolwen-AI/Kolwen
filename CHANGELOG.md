@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The status page now starts by saying the status could not be loaded, and shows the line about JavaScript only where scripts are off. A printed page keeps the contact links of the footer, with their addresses.
 - The house secret scan and its tests are copied again from the organization’s canon at 76b01c96.
 - A printed page leaves out the menus, the language switch, the buttons and the home page’s dark picture, and prints the
   address after each link in the main text that leads to another site.
