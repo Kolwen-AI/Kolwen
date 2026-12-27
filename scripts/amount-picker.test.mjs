@@ -185,7 +185,8 @@ test('the page script is an inline script with no src, one same-origin address, 
 
 
 // Red first: the unreviewed EU line text is in the page's data only while its switch is on.
-const EU_TEXT = /full refund within 14 days/;
+// The line's own words: the terms sentences on the same page give the same refund whatever the switch.
+const EU_TEXT = new RegExp(JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/en.json'), 'utf8')).topup.eu.line.replaceAll('.', '\\.'));
 test('with the EU line switch unset, the built top-up page source carries no EU line text', () => {
   const dir = copyTree();
   try {
@@ -330,8 +331,10 @@ test('the served review shows the expiry line in every build', async () => {
   assert.ok(reviewLines(dom.doc.replaced[0].new).includes(EN['topup.review.expiry']), 'the expiry line is in the review');
 });
 
+const inCountry = (code, radio = '5000') => { const dom = pickerDom(radio); dom.country.value = code; return dom; };
+
 test('with the EU line switch on, the served review shows the EU line under the confirm button', async () => {
-  const dom = await reviewed(pickerScriptBody(builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), pickerDom('5000'));
+  const dom = await reviewed(pickerScriptBody(builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), inCountry('AT'));
   const review = dom.doc.replaced[0].new;
   const eu = reviewEuLines(review);
   assert.equal(eu.length, 1, 'one EU line');
@@ -341,8 +344,32 @@ test('with the EU line switch on, the served review shows the EU line under the 
 });
 
 test('with the EU line switch off, the served review has no EU line', async () => {
-  const dom = await reviewed(pickerScriptBody(builtTopup()), pickerDom('5000'));
+  const dom = await reviewed(pickerScriptBody(builtTopup()), inCountry('AT'));
   assert.equal(reviewEuLines(dom.doc.replaced[0].new).length, 0);
+});
+
+test('the EU line follows the country of the quote, through Back and another choice, and the list is the 38 the page sells to', async () => {
+  const { EU_LINE_COUNTRIES, COUNTRIES_SOLD } = lib;
+  assert.equal(EU_LINE_COUNTRIES.join(' '), 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB GF GP MQ RE YT MF AX');
+  assert.deepEqual(EU_LINE_COUNTRIES.filter(c => !COUNTRIES_SOLD.includes(c)), [], 'a country of the list that is not sold to');
+  const body = pickerScriptBody(pickerScriptHtml({ copy: EN, euOn: true }));
+  const dom = runPicker(body, inCountry('AT'));
+  let seen = 0;
+  for (const [code, shown] of [['AT', 1], ['TH', 0], ['GB', 1], ['CH', 0], ['NO', 1], ['GF', 1], ['GP', 1], ['MQ', 1], ['RE', 1], ['YT', 1], ['MF', 1], ['AX', 1], ['BL', 0]]) {
+    dom.country.value = code;
+    fire(dom, dom.country); // a change of country empties the postal code, so it is typed after
+    dom.postal.value = '10115';
+    fire(dom, dom.postal);
+    await tick();
+    submit(dom);
+    const review = dom.doc.replaced[seen].new;
+    assert.equal(reviewEuLines(review).length, shown, code);
+    const kids = review.children.map(c => c.tag);
+    assert.ok(kids.indexOf('button') >= 0 && kids.lastIndexOf('button') < kids.length - shown, code + ': the line stands after the row');
+    buttonOf(review, 'topup.review.back').click();
+    seen += 2;
+  }
+  assert.ok(!pickerScriptHtml({ copy: EN, euOn: false }).includes('"euCountries"'), 'with the switch off the page data holds no list');
 });
 
 
@@ -447,7 +474,9 @@ test('the Thai page shows its EU line only while the EU switch is on', () => {
   const on = builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' });
   assert.ok(on.includes(TH['topup.eu.line']), 'the switch-on Thai page holds its EU text');
   const off = builtThai({ KOLWEN_TOPUP: '1' });
-  assert.ok(!off.includes(TH['topup.eu.line']), 'the switch-off Thai page holds no EU text');
+  // the Thai line's words are also how the terms under the button open their exception, so the switch-off page is judged by the key of the page data
+  assert.ok(on.includes('"topup.eu.line":'), 'the switch-on page data holds the line');
+  assert.ok(!off.includes('"topup.eu.line":'), 'the switch-off Thai page data holds no EU text');
 });
 test('the Thai review shows the Thai amount line and expiry line, and the EU line only when its switch is on', async () => {
   const dom = await reviewed(pickerScriptBody(builtThai()), pickerDom('5000'));
@@ -455,7 +484,7 @@ test('the Thai review shows the Thai amount line and expiry line, and the EU lin
   assert.ok(reviewLines(review).includes(TH['topup.total.pay'].replace('[amount]', '$55.00')), 'the Thai amount line');
   assert.ok(reviewLines(review).includes(TH['topup.review.expiry']), 'the Thai expiry line');
   assert.equal(reviewEuLines(review).length, 0, 'no EU line with the switch off');
-  const onDom = await reviewed(pickerScriptBody(builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), pickerDom('5000'));
+  const onDom = await reviewed(pickerScriptBody(builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), inCountry('AT'));
   const eu = reviewEuLines(onDom.doc.replaced[0].new);
   assert.equal(eu.length, 1, 'one Thai EU line with the switch on');
   assert.equal(eu[0].textContent, TH['topup.eu.line']);
@@ -510,8 +539,8 @@ test('the amount format comes from the catalogue: a preset label takes its curre
 // Red first: Back keeps its place in both switch states; the EU line is shown after the Confirm and Back row.
 test('Back keeps its place in the review whether or not the EU line shows, and the EU line comes after the row', async () => {
   const kidsOf = review => review.children.map(c => c.tag + (c.className ? '.' + c.className : '') + ':' + c.textContent);
-  const off = (await reviewed(pickerScriptBody(builtTopup()), pickerDom('5000'))).doc.replaced[0].new;
-  const on = (await reviewed(pickerScriptBody(builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), pickerDom('5000'))).doc.replaced[0].new;
+  const off = (await reviewed(pickerScriptBody(builtTopup()), inCountry('AT'))).doc.replaced[0].new;
+  const on = (await reviewed(pickerScriptBody(builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })), inCountry('AT'))).doc.replaced[0].new;
   const backIndex = review => review.children.findIndex(c => c.attrs['data-action'] === 'back');
   assert.equal(backIndex(on), backIndex(off), 'Back is at the same index in both states: ' + kidsOf(on).join(' | '));
   assert.equal(on.children[on.children.length - 1].className, 'eu-line', 'the EU line is the last element');
@@ -789,8 +818,8 @@ const shapeOf = el => ({ tag: el.tag, className: el.className, id: el.id, attrs:
 
 test('leaves the review page whole, with no other element moved, when the EU line switch is off', async () => {
   for (const [offHtml, onHtml] of [[builtTopup(), builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })], [builtThai(), builtThai({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' })]]) {
-    const off = shapeOf((await reviewed(pickerScriptBody(offHtml), pickerDom('5000'))).doc.replaced[0].new);
-    const onRaw = (await reviewed(pickerScriptBody(onHtml), pickerDom('5000'))).doc.replaced[0].new;
+    const off = shapeOf((await reviewed(pickerScriptBody(offHtml), inCountry('AT'))).doc.replaced[0].new);
+    const onRaw = (await reviewed(pickerScriptBody(onHtml), inCountry('AT'))).doc.replaced[0].new;
     assert.equal(reviewEuLines(onRaw).length, 1, 'the switch-on review carries the one EU line');
     const on = shapeOf(onRaw);
     const onMinusEu = { ...on, children: on.children.filter(c => !(c.tag === 'p' && c.className === 'eu-line')) };
@@ -1382,7 +1411,7 @@ test('a Tab walk that first reaches the postal code before the country is a faul
 
 
 // The signed draft sentences are held by a fingerprint, so that the exemption below cannot grow or drift.
-const TERMS_FP = { en: '3ffe94034932ca84', th: '868cc3526ffc9cd9' };
+const TERMS_FP = { en: 'e926bd3d1d6f78a4', th: 'e0bde1750484b86d' };
 const termsOf = copyLang => JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/' + copyLang + '.json'), 'utf8')).topup.terms;
 test('the draft terms sentences are the signed ones', () => {
   for (const lang of ['en', 'th']) {
@@ -1986,4 +2015,26 @@ test('the passage of the Terms that the charged-back line sends the buyer to is 
     assert.ok(names.length >= 2, `${lang}: the line names ${names.length} places`);
     for (const name of names) assert.ok(terms.includes(`\n## ${name}\n`) || terms.includes(`**${name}.**`) || terms.includes(`**${name}**`), `${lang}: TERMS.md has no passage "${name}"`);
   }
+});
+
+// The line has no "unless" clause, so it is never shown beside a box that takes the request to begin at once: the page builds none and sends none.
+test('with the EU line switch on, the page builds no box, field or setting that asks for an immediate start, and the hand-off carries none', async () => {
+  const html = builtTopup({ KOLWEN_TOPUP: '1', KOLWEN_TOPUP_EU: '1' });
+  const fields = htmlTokens(html.match(/<main[\s\S]*<\/main>/)[0]).filter(t => ['input', 'textarea', 'select'].includes(t.name) && !t.closing).map(t => [t.name, t.attrs.get('type') ?? '', t.attrs.get('name')].join(' '));
+  assert.deepEqual(fields, ['select  country', 'input text postal_code', ...Array(4).fill('input radio amount')]);
+  const calls = [], opened = [];
+  const body = pickerScriptBody(html)
+    .replace(startCheckoutLib.toString(), 'async function (a) { spy(a); return { ok: true, transactionId: "t", quote: asked }; }')
+    .replace(/function openPayment\([^)]*\) \{[^}]*\}/, 'function openPayment() { opened([].slice.call(arguments)); }');
+  const dom = inCountry('AT');
+  dom.send = answering();
+  dom.globals = { spy: a => calls.push(Object.keys(a).sort()), opened: a => opened.push(a), asked: quoteFor({ amount_minor: 5000, currency: 'USD', country: 'AT' }) };
+  const review = (await reviewed(body, dom)).doc.replaced[0].new;
+  assert.equal(reviewEuLines(review).length, 1, 'the line is on this review');
+  assert.deepEqual(allUnder(review).filter(e => ['input', 'select', 'textarea'].includes(e.tag)).map(e => e.tag), [], 'a box or field on the review');
+  buttonOf(review, 'topup.review.confirm').click();
+  await tick();
+  assert.deepEqual(calls, [['orderId', 'quoteId']], 'the hand-off carries the order and the quote, and no setting');
+  assert.ok(opened.every(args => args.length === 1), 'the payment window is opened with the transaction and no setting');
+  assert.equal(opened.length, 1);
 });
