@@ -275,9 +275,6 @@ test('a run lets go of every answer body without reading it, and with no store a
   assert.deepEqual(errors, []);
 });
 
-// Where a request or a log line could go beside the answer. Each of these settings sends it to one more place, and PRIVACY.md names none of them. (Traces and the /subscribe switch have tests of their own.)
-// A preview with no observability block of its own takes the site's: `wrangler preview` of the pinned Wrangler, 4.176.0, sends previews.observability or else the site's, and the same for logpush. So the block that a preview gets is read here, and never skipped.
-// What this cannot see: a new store or queue, which is a binding like any other.
 const kvOf = () => { const s = { raw: null, puts: 0 }; s.get = async () => s.raw; s.put = async (k, v) => { s.raw = v; s.puts += 1; }; return s; };
 const shown = async (env, at) => (await statusResponse(env, '', at)).json();
 const AT = Date.parse('2026-12-27T10:00:00Z');
@@ -346,6 +343,16 @@ test('an error class that is on no list is logged as "error"', async () => {
   assert.deepEqual(said, ['state read failed: error']);
 });
 
+test('a record dated far ahead of the clock does not stop the monitor from storing', async () => {
+  const env = { STATUS: kvOf() };
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + 86_400_000) });
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT) });
+  assert.equal(JSON.parse(env.STATUS.raw).checked, new Date(AT).toISOString());
+});
+
+// Where a request or a log line could go beside the answer. Each of these settings sends it to one more place, and PRIVACY.md names none of them. (Traces and the /subscribe switch have tests of their own.)
+// A preview with no observability block of its own takes the site's: `wrangler preview` of the pinned Wrangler, 4.176.0, sends previews.observability or else the site's, and the same for logpush. So the block that a preview gets is read here, and never skipped.
+// What this cannot see: a new store or queue, which is a binding like any other.
 test('wrangler.jsonc sends no request and no log line to a place PRIVACY.md does not name: no log push, no tail, no data set, no outside destination, for the site and for previews', () => {
   const config = JSON.parse(jsoncWithoutComments(readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8')));
   for (const [where, c] of [['the site', config], ['previews', config.previews]]) {

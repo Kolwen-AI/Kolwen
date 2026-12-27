@@ -99,7 +99,9 @@ async function readState(env, quiet = false) {
 // A run that writes late does not replace a newer result. shortcut: KV has no compare-and-write and is eventually consistent, so two runs that overlap within its window can still cross.
 async function writeState(env, results, now, notified, quiet = false) {
   if (!env.STATUS) return true;
-  if (Date.parse((await readState(env, true))?.checked) > now.getTime()) return true;
+  // newer, but only by as much as two runs can overlap: a record dated further ahead is a wrong clock or a hand's write, and is written over
+  const ahead = Date.parse((await readState(env, true))?.checked) - now.getTime();
+  if (ahead > 0 && ahead <= MAX_AGE_MS) return true;
   try { await env.STATUS.put(STATE_KEY, JSON.stringify(buildState(results, now, notified))); return true; } catch (e) { if (!quiet) console.error(`state write failed: ${errorClass(e)}`); return false; }
 }
 
