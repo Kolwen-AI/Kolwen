@@ -813,7 +813,7 @@ test('the cut imports nothing from the folder it is run from: a json.py standing
     const src = join(dir, 'src'), line = join(dir, 'ran.txt');
     for (const { src: name } of Object.values(fontSubset.SOURCES)) { mkdirSync(dirname(join(src, name)), { recursive: true }); writeFileSync(join(src, name), 'not a font'); }
     writeFileSync(join(dir, 'json.py'), `open(${JSON.stringify(line)}, 'a').write('ran')\n`);
-    const r = spawnSync(process.execPath, [join(dir, 'scripts/font-subset.mjs'), '--src', src, '--python', PYTHON], { cwd: dir, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
+    const r = spawnSync(process.execPath, ['--max-old-space-size=256', join(dir, 'scripts/font-subset.mjs'), '--src', src, '--python', PYTHON], { env: { ...process.env, TEMP: dir, TMP: dir, TMPDIR: dir }, cwd: dir, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
     assert.match(r.stdout, /^done: 0 cut, 6 failed$/m, 'all six files reached python, which cannot cut a file that is no font: ' + r.stderr);
     assert.doesNotMatch(r.stderr, /missing uncut source|ENOENT/, 'python was started');
     assert.equal(existsSync(line), false, 'the json.py of the folder ran');

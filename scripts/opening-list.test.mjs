@@ -224,7 +224,7 @@ test('the gate itself: a mark with no row in another Markdown file exits 1 and n
     execFileSync('git', ['init', '-q'], { cwd: dir, timeout: 30000, env: withoutGitNames(process.env) });
     execFileSync('git', ['add', '-A'], { cwd: dir, timeout: 60000, env: withoutGitNames(process.env) });
     appendFileSync(join(dir, 'SECURITY.md'), '\n<!-- at-opening: stray-planted -->\nA sentence that waits.\n');
-    const r = spawnSync(process.execPath, ['scripts/surface-check.mjs'], { cwd: dir, encoding: 'utf8', timeout: 240000, killSignal: 'SIGKILL', env: withoutGitNames(process.env) });
+    const r = spawnSync(process.execPath, ['--max-old-space-size=2048', 'scripts/surface-check.mjs'], { cwd: dir, encoding: 'utf8', timeout: 240000, killSignal: 'SIGKILL', env: withoutGitNames(process.env) });
     assert.equal(r.status, 1, 'the gate fails');
     assert.match(r.stdout + r.stderr, /SECURITY\.md[^\n]*stray-planted|stray-planted[^\n]*SECURITY\.md/);
   } finally { rmSync(dir, { recursive: true, force: true }); }

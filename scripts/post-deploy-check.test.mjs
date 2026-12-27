@@ -156,7 +156,7 @@ test('a cookie only on a static redirect is named under that redirect', async ()
 const zoneRun = rest => new Promise(ok => {
   const stub = `globalThis.fetch = async u => { const p = new URL(u).pathname, page = p === '/' || p.endsWith('.html') || p.startsWith('/no-such-page');
     return new Response('x', { headers: { 'content-type': page ? 'text/html' : 'text/plain', ...(page ? { 'strict-transport-security': 'max-age=31536000', 'x-content-type-options': 'nosniff' } : ${JSON.stringify(rest)}) } }); };`;
-  execFile(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(stub), SCRIPT, '--wait', '1'], { cwd: ROOT, encoding: 'utf8', timeout: KILL_MS, killSignal: 'SIGKILL' }, (err, stdout, stderr) => ok(stdout + stderr));
+  execFile(process.execPath, [`--max-old-space-size=${HEAP_MB}`, '--import', 'data:text/javascript,' + encodeURIComponent(stub), SCRIPT, '--wait', '1'], { cwd: ROOT, encoding: 'utf8', timeout: KILL_MS, killSignal: 'SIGKILL' }, (err, stdout, stderr) => ok(stdout + stderr));
 });
 const HSTS = { 'strict-transport-security': 'max-age=31536000' }, NOSNIFF = { 'x-content-type-options': 'nosniff' };
 test('on the production host a file that is not a page and comes without nosniff or HSTS is a miss that names the file', async () => {
