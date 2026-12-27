@@ -88,7 +88,7 @@ const CHECK_LANGUAGES = {
   measure: LEAST_LINES, lineheight: LINE_HEIGHT,
   ...Object.fromEntries(['glyphs', 'keys', 'lang-url', 'm5', 'fragment', 'billing', 'large-text', 'focus'].map(check => [check, ['en', 'th']])),
 };
-export const languageProblems = (webDir, checks) => wordProblems(Object.fromEntries(Object.entries(CHECK_LANGUAGES).filter(([check]) => checks.includes(check))), languagesOf(htmlPages(webDir)));
+export const languageProblems = (webDir, checks) => wordProblems(Object.fromEntries(Object.entries(CHECK_LANGUAGES).filter(([check]) => checks.includes(check))), languagesOf(htmlPages(webDir)), () => 'its table is CHECK_LANGUAGES in scripts/rendered-check.mjs');
 
 // ── page-side measurements, as functions whose source is sent to the page ────────────────────────────────────────
 function measureReflow() {
