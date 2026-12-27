@@ -1266,6 +1266,19 @@ test('after an accepted answer at another total, the quote of a later quote_chan
   assert.deepEqual(spy.calls[2], { orderId: 'order-2', quoteId: 'q_new' });
 });
 
+// A browser restores a form's values after a reload and sends no change event, so an answer on its way may be for another pack than the one now checked.
+test('a late answer for a pack that is no longer the checked one is not shown beside it', async () => {
+  const held = [];
+  const dom = pickerDom('2000');
+  dom.send = (url, init) => new Promise(answer => held.push(() => answer({ status: 200, json: async () => quoteFor(JSON.parse(init.body)) })));
+  runPicker(pickerScriptBody(bare()), dom);
+  fire(dom, dom.country);
+  dom.radios[1].checked = true;
+  held[0](); await tick();
+  assert.doesNotMatch(texts(dom.total).join(' | '), /22\.00/);
+  assert.equal(dom.asked.at(-1).amount_minor, 5000);
+});
+
 test('shows the new figures when the total has changed, and sends nothing by itself', async () => {
   const newer = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: 'q_new', tax_minor: 300, total_minor: 2300 });
   const spy = spying(async n => (n === 1 ? { ok: false, code: 'quote_changed', quote: newer } : { ok: true }));
