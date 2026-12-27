@@ -60,9 +60,9 @@ jobs:
       # Zero-dependency: no install step. Regenerate every brand asset and fail if a committed
       # file differs — catches a hand-edited PNG and generator drift in one check.
       # ubuntu-latest ONLY, single Node major, deliberately: byte-identity depends on
-      # zlib.deflateSync(level 9) producing identical output, and whether that holds across
-      # platform and Node major is UNMEASURED here. A matrix would risk reddening a correct
-      # repo. Widen it once the Node-major and macOS axes are measured too.
+      # zlib.deflateSync(level 9) producing identical output. scripts/make-brand.test.mjs compares the
+      # same bytes and is green on Node 22.24, 24 and 26 on Linux and on Node 26 on Windows; macOS is
+      # still not measured, so the matrix is not widened here.
       - run: node brand/make-brand.mjs
       # web/ is in the diff too, because make-brand.mjs now WRITES three files
       # there. A generator that owns a file and a gate that does not check it is half a rule --

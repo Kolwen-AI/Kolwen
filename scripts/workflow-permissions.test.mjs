@@ -10,6 +10,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync, rmSyn
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { overClock, testSteps } from '../.github/scripts/step-clocks.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -580,4 +581,48 @@ test('each part of that pull request shape is seen when it breaks', () => {
     texts[file] = texts[file].replace(from, () => to);
     assert.ok(shapeProblems(texts.ci, texts.coverage).includes(what), 'not seen: ' + what);
   }
+});
+
+// The coverage job's clocks: each heavy file in a step of its own, the job's clock the sum, and a step that nears its clock turns the job red.
+const HEAVY = ['scripts/rendered-check.test.mjs', 'scripts/page-claims.test.mjs', 'scripts/pattern-bounds.test.mjs'];
+function coverageProblems(text) {
+  const problems = [], holds = (ok, what) => { if (!ok) problems.push(what); };
+  const steps = testSteps(text), bodies = text.split(/^ {6}- /m).slice(1);
+  const left = [...(/grep -v (.*)\)$/m.exec(text)?.[1] ?? '').matchAll(/'\^([^$']+)\$'/g)].map(m => m[1]);
+  holds(left.sort().join() === [...HEAVY].sort().join(), 'the main step leaves out exactly the heavy files');
+  for (const f of HEAVY) holds(bodies.filter(b => new RegExp('^ {12}' + f.replace(/\./g, '\\.') + '$', 'm').test(b)).length === 1, `${f} has a step of its own`);
+  holds(steps.length === HEAVY.length + 1, 'four test steps');
+  for (const b of bodies.filter(b => /^\s*node --test\b/m.test(b))) {
+    const id = /^ {8}id: (\S+)/m.exec(b)?.[1];
+    holds(b.includes(`trap 'echo "${id} $SECONDS" >> coverage/step-seconds' EXIT`), `step ${id} writes its seconds under its own id`);
+  }
+  const clocks = [...text.matchAll(/^ {8}timeout-minutes: (\d+)/gm)].reduce((sum, m) => sum + Number(m[1]), 0);
+  holds(Number(/^ {4}timeout-minutes: (\d+)/m.exec(text)?.[1]) === clocks + 3, 'the job clock is the step clocks plus 3 minutes');
+  const last = bodies.at(-1);
+  holds(last.includes('node .github/scripts/step-clocks.mjs .github/workflows/coverage.yml coverage/step-seconds') && last.includes('!cancelled()'), 'the clock check is the last step and runs after a failed one');
+  return problems;
+}
+
+test('the coverage job gives each heavy file its own clock, and each part of that is seen when it breaks', () => {
+  const real = workflowText('coverage.yml');
+  assert.deepEqual(coverageProblems(real), []);
+  for (const [what, from, to] of [
+    ['the main step leaves out exactly the heavy files', ` -e '^scripts/rendered-check.test.mjs$'`, ''],
+    ['the job clock is the step clocks plus 3 minutes', 'timeout-minutes: 15 # divergence 4', 'timeout-minutes: 16 # divergence 4'],
+    ['step main writes its seconds under its own id', 'echo "main $SECONDS"', 'echo "mian $SECONDS"'],
+    ['the clock check is the last step and runs after a failed one', '!cancelled() && ', ''],
+  ]) {
+    assert.ok(real.includes(from), 'the line this mutant changes is there: ' + what);
+    assert.ok(coverageProblems(real.replace(from, () => to)).includes(what), 'not seen: ' + what);
+  }
+});
+
+test('a step over 80 percent of its clock fails the clock check with one plain line, and a step with no time does too', () => {
+  const real = workflowText('coverage.yml'), steps = testSteps(real);
+  const seconds = share => steps.map(s => `${s.id} ${Math.floor(s.clock * share)}`).join('\n');
+  assert.deepEqual(overClock(real, seconds(0.8)), []);
+  const over = overClock(real, seconds(0.8).replace(/^main \d+$/m, 'main 729'));
+  assert.equal(over.length, 1);
+  assert.match(over[0], /^step "Run tests with coverage .*" took 729 s of its 900 s clock, more than 80 percent: move its slowest file into a step of its own$/);
+  assert.deepEqual(overClock(real, seconds(0.5).replace(/^page-claims .*$/m, '')).map(p => /wrote no time/.test(p)), [true]);
 });

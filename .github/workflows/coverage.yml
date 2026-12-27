@@ -1,11 +1,12 @@
 name: Coverage
 
 # REPORT-ONLY. Publishes one thing: a Cobertura line-coverage report that GitHub's
-# built-in code coverage renders. It gates NOTHING -- no threshold, no
+# built-in code coverage renders. It gates NOTHING on coverage -- no threshold, no
 # --test-coverage-* flag, and this workflow is never a required check (a coverage number
 # nothing enforces is a diagnostic; the retired 80% mandate is the standing proof that a
 # mandated number teaches agents mandates are decorative). Node's coverage flag is
-# Stability 1 EXPERIMENTAL, which is exactly why it must stay a report.
+# Stability 1 EXPERIMENTAL, which is exactly why it must stay a report. The one thing that turns the job red by design is
+# the last step: a test step that used more than 80 percent of its own clock (.github/scripts/step-clocks.mjs).
 #
 # Needs Code Quality enabled for THIS repository (Settings > Security > Code quality) --
 # that is a per-repository setting, not something a template can carry. Without it the
@@ -30,23 +31,23 @@ name: Coverage
 #      job runs. ci.yml stays the authority on WHICH
 #      tests must pass; this workflow only reports coverage.
 #   2. FILE LIST. The canon's runner discovers *.test.* files by glob on disk. This run takes
-#      the tracked test files (git ls-files) minus the two heavy files, which get their own steps:
-#      the heavy steps are the measurement (see 3 and 4). A file this run cannot yet time is not
-#      dropped: it is named below and its own step times it.
-#   3. HEAVY FILES. scripts/page-claims.test.mjs and scripts/pattern-bounds.test.mjs each keep
-#      their own step, so CI prints each time. The page-claims test starts child processes with
+#      the tracked test files (git ls-files) minus the three heavy files, which get their own steps.
+#      No file is dropped: each of the three is named below in the step that runs it.
+#   3. HEAVY FILES. scripts/rendered-check.test.mjs, scripts/page-claims.test.mjs and scripts/pattern-bounds.test.mjs each
+#      keep their own step, so CI prints each time. The page-claims test starts child processes with
 #      NODE_V8_COVERAGE set to empty, so the figure does not count the code those children run; it
 #      counts the code of the test processes themselves. pattern-bounds: 7.1 s, 43 tests, on run
 #      9ad455f (job 142440737842).
 #   4. JOB CLOCK. The canon's 20 minutes was sized for the canon's runner, not this roster. The
 #      job clock is the sum of the step clocks, each with its reading and the factor it carries
-#      (clock divided by reading): main 15 (a reading of 658.8 s on 67d43fd, without page-claims,
-#      and 619 s on run 9ad455f; the factor is 1.37; run a81e0d7 read 766 s with page-claims still
-#      in the list, the duplicate this commit removes); page-claims 10 (296 s alone in its own step
-#      on run a81e0d7, job 143027292853; the factor is 2.03, 600 s over 296 s); pattern-bounds 2
-#      (7 s there and on 9ad455f; the factor is 17); merge and convert 1 each (0 s on run 9ad455f):
-#      15 + 10 + 2 + 1 + 1 = 29; plus 3 minutes for checkout, setup-node and the upload step (2 s,
-#      1 s and 9 s on run 9ad455f), which has no clock of its own: 32.
+#      (clock divided by reading): main 15 (on the last four merges, with rendered-check still in
+#      the list, it took 606, 738, 788 and 752 s; without that file it is not yet measured, and the
+#      first run on main gives the figure); rendered-check 15 (its test step in ci.yml, without
+#      coverage, read 277 to 469 s; the factor is 1.92, 900 s over 469 s); page-claims 10 (296 s alone
+#      in its own step on run a81e0d7, job 143027292853; the factor is 2.03, 600 s over 296 s);
+#      pattern-bounds 2 (7 s there and on 9ad455f; the factor is 17); merge and convert 1 each (0 s on
+#      run 9ad455f): 15 + 15 + 10 + 2 + 1 + 1 = 44; plus 3 minutes for checkout, setup-node, the upload
+#      step (2 s, 1 s and 9 s on run 9ad455f) and the clock check, which have no clock of their own: 47.
 #   5. TRIGGERS. The canon also runs on a pull request. Here it runs on a push to main and by hand: the job took 971 s and 629 s on two pull
 #      requests, was the last check to finish on one, and gates nothing. A pull request no longer shows the coverage figure or the covered lines.
 #
@@ -69,7 +70,7 @@ jobs:
   coverage:
     name: coverage (report only)
     runs-on: ubuntu-latest
-    timeout-minutes: 32 # divergence 4: the step clocks below (15 + 10 + 2 + 1 + 1 = 29) plus 3 minutes, not a coverage figure
+    timeout-minutes: 47 # divergence 4: the step clocks below (15 + 15 + 10 + 2 + 1 + 1 = 44) plus 3 minutes, not a coverage figure
     permissions:
       contents: read
       code-quality: write
@@ -87,29 +88,46 @@ jobs:
       # Every tracked test file except the heavy ones, which have their own steps below.
       # Node 24 runs them; the converter needs one lcov file, so all lcov parts are merged after.
       - name: Run tests with coverage (all tracked tests but the heavy ones)
+        id: main
         if: hashFiles('.github/workflows/ci.yml') != ''
         timeout-minutes: 15
         run: |
           mkdir -p coverage
-          files=$(git ls-files '*.test.mjs' '*.test.cjs' '*.test.js' | grep -v -e '^scripts/pattern-bounds.test.mjs$' -e '^scripts/page-claims.test.mjs$')
+          trap 'echo "main $SECONDS" >> coverage/step-seconds' EXIT
+          files=$(git ls-files '*.test.mjs' '*.test.cjs' '*.test.js' | grep -v -e '^scripts/rendered-check.test.mjs$' -e '^scripts/pattern-bounds.test.mjs$' -e '^scripts/page-claims.test.mjs$')
           node --test --test-timeout=900000 --experimental-test-coverage \
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=lcov --test-reporter-destination=coverage/main.lcov \
             $files
+      - name: Run rendered-check with coverage (heavy; its own time is printed)
+        id: rendered-check
+        if: hashFiles('.github/workflows/ci.yml') != ''
+        timeout-minutes: 15 # divergence 4: its test step in ci.yml read 277 to 469 s without coverage; 900 s is 1.92 times 469 s
+        run: |
+          mkdir -p coverage
+          trap 'echo "rendered-check $SECONDS" >> coverage/step-seconds' EXIT
+          node --test --test-timeout=900000 --experimental-test-coverage \
+            --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=lcov --test-reporter-destination=coverage/rendered-check.lcov \
+            scripts/rendered-check.test.mjs
       - name: Run page-claims with coverage (heavy; its own time is printed)
+        id: page-claims
         if: hashFiles('.github/workflows/ci.yml') != ''
         timeout-minutes: 10 # divergence 4: 296 s on CI run a81e0d7 (job 143027292853); 600 s is 2.03 times it
         run: |
           mkdir -p coverage
+          trap 'echo "page-claims $SECONDS" >> coverage/step-seconds' EXIT
           node --test --test-timeout=900000 --experimental-test-coverage \
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=lcov --test-reporter-destination=coverage/page-claims.lcov \
             scripts/page-claims.test.mjs
       - name: Run pattern-bounds with coverage (heavy; its own time is printed)
+        id: pattern-bounds
         if: hashFiles('.github/workflows/ci.yml') != ''
         timeout-minutes: 2 # divergence 4: 7 s measured on 9ad455f, not a coverage figure
         run: |
           mkdir -p coverage
+          trap 'echo "pattern-bounds $SECONDS" >> coverage/step-seconds' EXIT
           node --test --test-timeout=900000 --experimental-test-coverage \
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=lcov --test-reporter-destination=coverage/pattern-bounds.lcov \
@@ -130,3 +148,7 @@ jobs:
           language: JavaScript
           label: code-coverage/node-test
           fail-on-error: false
+      # After the upload, so it never hides it; also when an earlier step failed or was slow.
+      - name: Check each test step against its clock
+        if: ${{ !cancelled() && hashFiles('.github/workflows/ci.yml') != '' }}
+        run: node .github/scripts/step-clocks.mjs .github/workflows/coverage.yml coverage/step-seconds
