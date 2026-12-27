@@ -92,9 +92,15 @@
       "language": "translate, English in brackets where the language has no word",
       "avoid": []
     },
-    "confidence level": {
-      "means": "How sure the assistant says it is of one answer.",
-      "not": "The reader's trust; the statistical term.",
+    "source": {
+      "means": "A page or document an answer takes a statement from.",
+      "not": "The source code of this site, which `about` also calls source.",
+      "language": "translate",
+      "avoid": []
+    },
+    "statement": {
+      "means": "One claim of fact in an answer, which a source may or may not contain.",
+      "not": "An accessibility or account statement.",
       "language": "translate",
       "avoid": []
     }
