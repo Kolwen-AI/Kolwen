@@ -137,3 +137,11 @@ test('THREAT_MODEL.md names the files at the root that the label counts', () => 
   const row = readFileSync(join(ROOT, 'THREAT_MODEL.md'), 'utf8').match(/^\| Pull request label \|.*$/m)[0];
   for (const name of ['`.py` file', '`.htmlvalidate.*`', '`.markdownlint*`']) assert.ok(row.includes(name), 'the row does not name ' + name);
 });
+
+test('THREAT_MODEL.md counts every binding of wrangler.jsonc and every npm tool the lock pins', () => {
+  const text = f => readFileSync(join(ROOT, f), 'utf8'), threat = text('THREAT_MODEL.md'), wrangler = text('wrangler.jsonc');
+  const bindings = threat.match(/The Worker's bindings are ([\s\S]*?), with/)[1];
+  for (const [, name] of wrangler.matchAll(/^\t*(?:\{ )?"(?:name|binding)": "([A-Z]+)"/gm)) assert.ok(bindings.includes('`' + name + '`'), 'the binding ' + name + ' is not counted');
+  const pins = threat.match(/^\| Build pins \|.*$/m)[0].split('|')[3].toLowerCase();
+  for (const name of Object.keys(JSON.parse(text('package.json')).devDependencies)) assert.ok(pins.includes(name), 'Build pins: no ' + name);
+});
