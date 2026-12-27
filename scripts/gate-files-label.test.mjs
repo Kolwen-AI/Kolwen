@@ -106,7 +106,7 @@ test('the workflow: pull_request and no wider event, two permissions, pinned act
 });
 
 test('a file the checks run outside the three folders counts, one of each kind', async () => {
-  for (const name of ['tools/x.ps1', 'worker/index.mjs', 'brand/make-brand.mjs', 'package.json', '.npmrc', 'npm/package.json', 'py/src/kolwen/__init__.py', 'package-lock.json', 'py/requirements-build.txt', 'py/pyproject.toml', 'npm/.npmrc']) {
+  for (const name of ['tools/x.ps1', 'worker/index.mjs', 'brand/make-brand.mjs', 'package.json', '.npmrc', 'npm/package.json', 'py/src/kolwen/__init__.py', 'package-lock.json', 'py/requirements-build.txt', 'py/pyproject.toml', 'npm/.npmrc', 'json.py', '.htmlvalidate.json', '.markdownlint-cli2.mjs']) {
     const r = await labelRun({ pages: [[file(name)]] });
     assert.deepEqual([r.code, r.writes.length], [0, 1], name + ': ' + r.log);
   }
@@ -131,4 +131,26 @@ test('the label is written out here, not read from the script: "touches checks",
   assert.equal(r.code, 0, r.log);
   assert.deepEqual(JSON.parse(r.writes[0].body), { labels: ['touches checks'] });
   assert.match(r.log, /^a file of the checks: "scripts\/x\.mjs"$/m);
+});
+
+test('THREAT_MODEL.md names the files at the root that the label counts', () => {
+  const row = readFileSync(join(ROOT, 'THREAT_MODEL.md'), 'utf8').match(/^\| Pull request label \|.*$/m)[0];
+  for (const name of ['`.py` file', '`.htmlvalidate.*`', '`.markdownlint*`']) assert.ok(row.includes(name), 'the row does not name ' + name);
+});
+
+test('THREAT_MODEL.md counts every binding of wrangler.jsonc and every npm tool the lock pins', () => {
+  const text = f => readFileSync(join(ROOT, f), 'utf8'), threat = text('THREAT_MODEL.md'), wrangler = text('wrangler.jsonc');
+  const bindings = threat.match(/The Worker's bindings are ([\s\S]*?), with/)[1];
+  // every name the file gives, whatever its letters; the one at the top level is the Worker's own
+  const names = [...wrangler.matchAll(/^(\t*)(?:\{ )?"(name|binding)": "([^"]+)"/gm)].filter(([, tabs, key]) => !(tabs.length === 1 && key === 'name')).map(m => m[3]);
+  assert.ok(names.length > 0, 'no binding read from wrangler.jsonc');
+  for (const name of names) assert.ok(bindings.includes('`' + name + '`'), 'the binding ' + name + ' is not counted');
+  const pins = threat.match(/^\| Build pins \|.*$/m)[0].split('|')[3].toLowerCase();
+  for (const name of Object.keys(JSON.parse(text('package.json')).devDependencies)) assert.ok(pins.includes(name), 'Build pins: no ' + name);
+});
+
+test('the comment of the workflow sends a reader to the list of files instead of repeating a part of it', () => {
+  const comment = readFileSync(join(ROOT, '.github/workflows/gate-files-label.yml'), 'utf8').split('\non:')[0];
+  assert.match(comment, /FILES in scripts\/gate-files-label\.mjs/);
+  assert.doesNotMatch(comment, /\.npmrc/, 'a part of the list stands here and falls behind the list');
 });

@@ -1994,3 +1994,14 @@ test('the focus leg serves a copy built from the tracked files with the switch o
   assert.deepEqual(await leg(null, { script: 'process.exit(3);\n' }), { served: null, said: [stopped + 'the switch-on build failed: exit 3'] });
   const odd = await leg(root => { rmSync(join(root, 'web/a.txt')); mkdirSync(join(root, 'web/a.txt')); }); assert.equal(odd.served, null); assert.equal(odd.said.length, 1); assert.match(odd.said[0], /^focus leg: the focus leg did not run: Recursive option not enabled/);
 });
+
+test('a folder with no page in it fails the run: nothing was measured', () => {
+  const work = mkdtempSync(join(tmpdir(), 'rc-'));
+  try {
+    const env = { ...process.env, HOME: work, USERPROFILE: work, TEMP: work, TMP: work, TMPDIR: work };
+    mkdirSync(join(work, 'web'));
+    const r = spawnSync(process.execPath, ['--max-old-space-size=1024', join(ROOT, 'scripts', 'rendered-check.mjs'), '--web', join(work, 'web')], { encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL', env });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /no page in the folder it was given, so nothing was measured/);
+  } finally { rmSync(work, { recursive: true, force: true }); }
+});

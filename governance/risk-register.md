@@ -13,7 +13,7 @@
 | A false public claim ships | machine-checked on every push (an auto-merged bump starts no push run; its pull request checks stand) | `scripts/surface-check.mjs` |
 | A deploy silently fails or serves stale bytes | the live site is compared to the commit | `scripts/post-deploy-check.mjs` |
 | A page's inline script stops running, or the CSP drifts from what the page carries | the CSP hashes are recomputed from the HTML on every push (an auto-merged bump starts no push run), and the served headers, the 404 page included, are compared to `web/_headers` after deploy at `kolwen.com`, the check's only default origin (`--origin` checks one other host) | `scripts/surface-check.mjs`, `scripts/post-deploy-check.mjs` |
-| An unauthorised package release | only a signed annotated tag can publish | `.github/workflows/publish-pypi.yml` |
+| An unauthorised package release | the publish workflows release only from a signed annotated tag | `.github/workflows/publish-pypi.yml`, `.github/workflows/publish-npm.yml` |
 | A stored publishing credential leaks | there is none — OIDC Trusted Publishing | same workflow |
 | A secret is committed | scanned and blocked at push | GitHub secret scanning, push protection |
 | A dependency carries a known vulnerability | watched and patched; a lone wrangler patch or minor bump merges after the required checks pass, each other patch or minor bump is reviewed and merged by AI agents under the maintainer's rules, once the checks pass and the review leaves no finding open, and a major bump waits for the maintainer | Dependabot |
