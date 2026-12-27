@@ -145,3 +145,9 @@ test('THREAT_MODEL.md counts every binding of wrangler.jsonc and every npm tool 
   const pins = threat.match(/^\| Build pins \|.*$/m)[0].split('|')[3].toLowerCase();
   for (const name of Object.keys(JSON.parse(text('package.json')).devDependencies)) assert.ok(pins.includes(name), 'Build pins: no ' + name);
 });
+
+test('the comment of the workflow sends a reader to the list of files instead of repeating a part of it', () => {
+  const comment = readFileSync(join(ROOT, '.github/workflows/gate-files-label.yml'), 'utf8').split('\non:')[0];
+  assert.match(comment, /FILES in scripts\/gate-files-label\.mjs/);
+  assert.doesNotMatch(comment, /\.npmrc/, 'a part of the list stands here and falls behind the list');
+});
