@@ -142,8 +142,8 @@ The counter is a script that Cloudflare adds to our pages. Your browser loads it
 `static.cloudflareinsights.com`, an address of Cloudflare's. As of 25 December 2026, our visitor counter is set to leave out visitors whom Cloudflare estimates, from their IP address, to be in the European Economic Area, the United Kingdom or Switzerland. According to Cloudflare's documentation, the counter script is not added to their pages and the counter processes no performance data about their visit.
 
 ⚠️ **[pending legal review] What Cloudflare retains, and for how long, is a provider-side setting that leaves no
-trace in this repository. It cannot be measured from here, and it is not stated as fact.** Returned as an
-owner question.
+trace in this repository. It cannot be measured from here, and it is not stated as fact.** Returned as a
+question for Kolwen.
 
 ## Age
 
