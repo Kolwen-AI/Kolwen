@@ -1995,6 +1995,18 @@ test('the focus leg serves a copy built from the tracked files with the switch o
   const odd = await leg(root => { rmSync(join(root, 'web/a.txt')); mkdirSync(join(root, 'web/a.txt')); }); assert.equal(odd.served, null); assert.equal(odd.said.length, 1); assert.match(odd.said[0], /^focus leg: the focus leg did not run: Recursive option not enabled/);
 });
 
+// Back closes the page's context while it is asked: that one answer is asked again, and every other error still ends the check.
+test('a question that meets the navigation of Back is asked again, and any other error is thrown', async () => {
+  const moving = 'Runtime.evaluate: Inspected target navigated or closed';
+  const answers = [moving, moving, '/pricing'];
+  const page = { evaluate: async () => { const a = answers.shift(); if (a === moving) throw new Error(a); return a; } };
+  assert.equal(await checkLib.waitPathname(page, '/pricing'), true);
+  await checkLib.goBack({ evaluate: async () => { throw new Error(moving); } });
+  const broken = { evaluate: async () => { throw new Error('page script: boom'); } };
+  await assert.rejects(checkLib.waitPathname(broken, '/pricing'), /boom/);
+  await assert.rejects(checkLib.goBack(broken), /boom/);
+});
+
 test('a folder with no page in it fails the run: nothing was measured', () => {
   const work = mkdtempSync(join(tmpdir(), 'rc-'));
   try {
