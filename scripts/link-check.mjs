@@ -19,7 +19,7 @@ export function trackedPaths() {
 
 async function loadChecker() {
   try {
-    return await import('./lib/link-check.mjs');
+    return { ...await import('./lib/link-check.mjs'), ...(await import('./lib/read-text.cjs')).default };
   } catch (err) {
     console.log(`FAIL link-check: the checker module did not load (${String(err && err.code || 'error').slice(0, 60)})`);
     return null;
@@ -36,9 +36,10 @@ export async function main() {
   catch (err) { failures.push(`FAIL git ls-files: the tracked-file inventory did not finish (${String(err && (err.code || err.signal) || 'error').slice(0, 60)}), so no link was checked`); }
   const files = [];
   for (const path of tracked.filter(p => /\.md$/i.test(p))) {
-    try { files.push({ path, text: readFileSync(path, 'utf8') }); }
+    try { const { text, why } = checker.decodeText(readFileSync(path)); if (text === null) throw { code: why }; files.push({ path, text }); }
     catch (err) { failures.push(`FAIL ${path}: the file did not read (${String(err && err.code || 'error').slice(0, 60)}), so its links were not checked`); }
   }
+  if (!files.length && !failures.length) failures.push('FAIL link-check: git lists no markdown file here, so no link was checked');
   const result = checker.checkLinks(files, tracked);
   for (const line of failures) console.log(line);
   for (const f of result.findings) console.log(`FAIL ${f.file}:${f.line}: ${f.link}: ${f.reason}`);

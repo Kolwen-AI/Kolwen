@@ -804,3 +804,18 @@ test('every language of the site has its words in the rules of this file', () =>
     'the characters a script needs beyond the text': { en: 'none: Latin text needs no more than its letters', th: THAI_SHAPING },
   });
 });
+
+// The cut hands its program to python with -c, and python then puts the folder it is run from first on its import path.
+const PYTHON = ['python3', 'python'].find(name => spawnSync(name, ['--version'], { timeout: 30000 }).status === 0);
+test('the cut imports nothing from the folder it is run from: a json.py standing there does not run', { skip: PYTHON ? false : 'no python on this machine' }, () => {
+  const dir = siteCopy();
+  try {
+    const src = join(dir, 'src'), line = join(dir, 'ran.txt');
+    for (const { src: name } of Object.values(fontSubset.SOURCES)) { mkdirSync(dirname(join(src, name)), { recursive: true }); writeFileSync(join(src, name), 'not a font'); }
+    writeFileSync(join(dir, 'json.py'), `open(${JSON.stringify(line)}, 'a').write('ran')\n`);
+    const r = spawnSync(process.execPath, [join(dir, 'scripts/font-subset.mjs'), '--src', src, '--python', PYTHON], { cwd: dir, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
+    assert.match(r.stdout, /^done: 0 cut, 6 failed$/m, 'all six files reached python, which cannot cut a file that is no font: ' + r.stderr);
+    assert.doesNotMatch(r.stderr, /missing uncut source|ENOENT/, 'python was started');
+    assert.equal(existsSync(line), false, 'the json.py of the folder ran');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

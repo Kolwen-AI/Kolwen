@@ -314,9 +314,9 @@ export const PAGE_PATHS = ['/', '/pricing', '/changelog', '/terms', '/privacy', 
 const localHref = (u, lang) => (PAGE_PATHS.includes(u) ? urlOf(u, lang) : u);
 // The file of a page in one language: web/terms.html is English, web/th/terms.html is Thai.
 export const fileOf = (file, lang) => (lang === 'en' ? file : file.replace(/^web\//, `web/${lang}/`));
-// A whole page's links to its own site pages, in the Thai file. Only an exact href to one of PAGE_PATHS moves.
+// A whole page's links to its own site pages, in the file of a language that is not English. Only an exact href to one of PAGE_PATHS moves.
 // The language switch's own link is left alone: it names the OTHER language's address, which the shared block already holds (its render is the page's context).
-export const localizeLinks = (html, lang) => (lang === 'en' ? html : html.replace(/<a\b[^>]*>/g, tag => (tag.includes('class="lang-link"') ? tag : tag.replace(/href="(\/[^"]*)"/g, (m, p) => (PAGE_PATHS.includes(p) ? `href="${urlOf(p, 'th')}"` : m)))));
+export const localizeLinks = (html, lang) => (lang === 'en' ? html : html.replace(/<a\b[^>]*>/g, tag => (tag.includes('class="lang-link"') ? tag : tag.replace(/href="(\/[^"]*)"/g, (m, p) => (PAGE_PATHS.includes(p) ? `href="${urlOf(p, lang)}"` : m)))));
 
 export const siteFooterHtml = (ctx, registration = REGISTRATION) => {
   const { lang } = ctx;

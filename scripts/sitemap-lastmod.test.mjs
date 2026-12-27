@@ -300,3 +300,11 @@ test('--root is read wherever it stands among the arguments', () => {
     assert.match(r.stderr, /no <url> rows/);
   } finally { cleanup([root]); }
 });
+
+test('a URL that --write could not move is counted once', () => {
+  const root = fixture({ pages: { 'index.html': page({ en: 'Changed.' }) }, urls: HOME, recordPages: { 'index.html': page() } }), map = join(root, 'web', 'sitemap.xml');
+  try {
+    writeFileSync(map, readFileSync(map, 'utf8').replace(/<lastmod>.*<\/lastmod>/, ''));
+    assert.match(run(root, '--write').out, /: 1 of 1 URL record\(s\) failed/);
+  } finally { cleanup([root]); }
+});
