@@ -31,7 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
-- The draft full refund within 14 days now covers buyers who live in the European Union, another state of the European Economic Area or the United Kingdom, and is written into the draft terms, the pricing page, the refund page and the text of the credit page, which stays switched off.
+- The drafts on refunds of bought credit now say who can ask for a full refund, in the draft terms, the pricing page, the refund page and the text of the credit page, which stays switched off.
 - The status page’s first line now says that the last check result is not shown, which is true with scripts off and where its script failed; with scripts off a second line says that the page needs JavaScript. A printed page keeps the contact links of the footer, with their addresses.
 - Row 6 of the sub-processors page, about the mail, now says it in the Privacy notice’s own words: no reply goes out unless the maintainer says so.
 - The privacy notice now names the third address the Worker answers itself, and its marked passage on your rights changes: where data came from, and how soon a request is answered.
