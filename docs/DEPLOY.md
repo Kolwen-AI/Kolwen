@@ -25,7 +25,7 @@ Two checks report on it:
   fetches every file under `web/` from the live origin and compares it to what is committed, so a
   build that reports success but publishes nothing is still caught. It also compares the security
   headers each HTML response serves against the ones `web/_headers` declares, and fails if
-  `kolwen.com` ever sends `X-Robots-Tag`. On `kolwen.com` an unmatched path must serve the
+  `kolwen.com` ever sends `X-Robots-Tag`. On `kolwen.com` and `www.kolwen.com` an unmatched path must serve the
   committed `web/404.html` with those headers, or the check fails. On any other host a 404 that is
   not that page is noted and skipped, not failed (see "The 404 page" below); the pass line then
   says the unmatched-path 404 was NOT checked on that host. **Those production asserts (the
