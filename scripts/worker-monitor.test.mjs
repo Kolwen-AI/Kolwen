@@ -295,3 +295,8 @@ test('a failure thrown as a bare text, with no class name, is logged as "error" 
   ));
   assert.deepEqual(errors, ['state read failed: error', 'alert send failed: error', 'state write failed: error']);
 });
+
+test('the mail binding lets one sender through, the one the Worker sends from', () => {
+  const config = JSON.parse(jsoncWithoutComments(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8')));
+  assert.deepEqual(config.send_email.map(b => b.allowed_sender_addresses), [[config.vars.ALERT_FROM]]);
+});

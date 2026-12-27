@@ -59,8 +59,9 @@
 	},
 	// Alert mail. The binding names no destination: the recipient is the ALERT_TO secret (never in this file, the repository is public),
 	// and a send to an address that is not verified is refused by the platform (its refusal is caught in worker/index.mjs; not read on the pages).
+	// The sender list holds the binding to the one address the Worker sends from (ALERT_FROM below), so a fault in the script cannot send under another one.
 	"send_email": [
-		{ "name": "EMAIL", "remote": true }
+		{ "name": "EMAIL", "allowed_sender_addresses": ["info@kolwen.com"], "remote": true }
 	],
 	// The status record: one object under the key `state`, written once per scheduled run (the last run's time, each page's path, status, timing and result, and which result
 	// the owner was last told of; no personal data). GET /status.json serves it publicly. The maintainer created the namespace through the Cloudflare API; the id is not a secret
