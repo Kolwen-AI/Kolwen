@@ -47,8 +47,8 @@ whichever is higher. At sign-up you confirm this. Kolwen does not ask for, or ke
 identity document. If the way an account is used shows that its holder is under that age, the account is
 disabled and the unused part is refunded.
 
-**Note for the signature—[pending legal review]: the served Age paragraph and its marked replacement are
-swapped in the one commit that signs the new one.**
+**Note—[pending legal review]: the served Age paragraph and its marked replacement are swapped only after
+counsel has reviewed the new one.**
 
 [pending legal review] You must be at least 18, and old enough to make this contract on your own under the law of the place where you live. If you live in Thailand, that is 20. At sign-up you confirm this. Kolwen does not ask for, or keep, an image of any
 identity document. If the way an account is used shows that its holder is under that age, the account is
@@ -298,9 +298,6 @@ appeal), the case proceeds to its next step.
 [pending legal review] **Chargebacks run on Paddle's track.** A bank dispute is handled through Paddle as merchant of record, and Paddle asks Kolwen for evidence. A chargeback does not by itself suspend your account or end your contract: what it removes and records is in "If a payment is charged back". Your account is suspended only through the process above. [pending legal review] "Suspended" in this paragraph means the step in that process; the pause described below, while we check our records, is a separate thing and is no finding about your conduct. Buying again does not bring back removed credits and does not pay an amount owed: a new payment buys new credits. Kolwen does not argue a chargeback with you directly.
 
 [pending legal review] We may pause billing and use of an account while we check our records. This is not a finding about your conduct. When the pause ends, we add its length to your plan and to the expiry date of your credits.
-
-**GAP 15—[pending legal review]: the sentence on pausing billing and use while we check our records stands
-for the owner's signature to take or leave.**
 
 > **[รอที่ปรึกษากฎหมาย] ขั้นตอนเมื่อ Kolwen เห็นว่าลูกค้าฝ่าฝืนกฎ**
 > รายการพฤติกรรมที่ห้ามยังไม่ได้เขียน มีบางข้อที่ร่างไว้และรอที่ปรึกษากฎหมาย จนกว่าที่ปรึกษาจะอ่าน หน้าที่เผยแพร่จะยังไม่แสดงข้อเหล่านั้น เป็นเรื่องที่เจ้าของและที่ปรึกษากฎหมายต้องตัดสิน และหัวข้อนี้ไม่เดาแทน

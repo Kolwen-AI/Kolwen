@@ -347,8 +347,8 @@ inference.**
 
 > [รอที่ปรึกษากฎหมาย] จนกว่าเรื่องเหล่านั้นจะตัดสินและเขียนแล้ว หน้านี้อธิบายเว็บไซต์แบบคงที่ สคริปต์หนึ่งตัวที่กล่าวไว้ข้างต้น และบันทึกที่เก็บเมื่อมีการเรียกเงินคืนผ่านธนาคาร (ในฐานะฉบับร่าง) เท่านั้น ห้ามอนุมานเกินจากนี้
 
-**Note for the signature—[pending legal review]: the closing sentence and its marked replacement are swapped
-in the one commit that signs the payments passage.**
+**Note—[pending legal review]: the closing sentence and its marked replacement are swapped only after
+counsel has reviewed the payments passage.**
 
 ## Changes
 

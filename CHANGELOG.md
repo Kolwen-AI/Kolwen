@@ -319,6 +319,8 @@ the pointer to it.
 
 ### Added
 
+- Draft wording on credits, chargebacks, age and pauses is added to the Terms and Privacy documents, marked as waiting
+  for legal review. Nothing in it is in force.
 - The ransomware card and the plan say what to do with a machine under attack: off the network first; then left on if its files have stopped changing, powered off if they still change or the network cannot be cut. The card gives a line to look with on Windows and on Linux, and the register takes the choice. The figures in the plan come from a stand-in program on a scratch folder; no drill on a machine under a real attack has run.
 - Tests hold what the status monitor checks, mails and logs, and the guards of the closed `/subscribe` route. No line of the Worker changes.
 - The status page links the written notices of SEV-1 and SEV-2 incidents.
