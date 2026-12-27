@@ -4,7 +4,7 @@
       "reading": "โคลเวน"
     },
     "hero": {
-      "title": "A {#hl}verifiable{/hl} AI assistant—every answer will ship with its sources, showing which statements are in them and which are not.",
+      "title": "A {#hl}verifiable{/hl} AI assistant—answers will ship with their sources, showing which statements are in those sources and which are not.",
       "sub": "A statement no source is found for will be marked, never hidden. Some may be missed, and a source shows where a statement comes from, not that it is right."
     },
     "origin": "Made in Thailand · {#th}สร้างในประเทศไทย{/th}",
@@ -17,10 +17,10 @@
     "meta": {
       "title": "Kolwen—verifiable AI, made in Thailand · in development",
       "description": "Kolwen (โคลเวน) — a verifiable AI assistant made in Thailand. In development, not yet available. Answers will ship with their sources, so you can read what each one says.",
-      "og-description": "In development, not yet available. Every answer will ship with its sources, so you can read what each one says."
+      "og-description": "In development, not yet available. Answers will ship with their sources, so you can read what each one says."
     },
     "ld": {
-      "description": "A verifiable AI assistant made in Thailand. Every answer will ship with its sources, so you can read what each one says."
+      "description": "A verifiable AI assistant made in Thailand. Answers will ship with their sources, so you can read what each one says."
     }
   },
   "pricing": {
