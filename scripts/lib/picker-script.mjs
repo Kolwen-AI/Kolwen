@@ -240,7 +240,9 @@ function review(asked, first) {
     current = next;
     fill();
     refusal.textContent = copy[moved ? "topup.total.changed" : "topup.total.same"];
-    if (mine) { quote = next; showTotal(figures(next, false)); }
+    // An accepted quote already has its order: it stays on this review, and the first screen drops it, so that Back asks a new one.
+    if (mine && accepted) dropQuote();
+    else if (mine) { quote = next; showTotal(figures(next, false)); }
   }
   confirm.addEventListener("click", function () {
     if (sending) return;

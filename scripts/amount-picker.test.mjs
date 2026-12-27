@@ -1198,12 +1198,12 @@ test('sends one order id for every press of one review, and a new one for the ne
 
 test('opens nothing for an ok whose quote is missing or does not read as this choice', async () => {
   const good = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' });
-  const bad = [undefined, { ...good, currency: 'EUR' }, { ...good, amount_minor: 5000, tax_minor: 0, total_minor: 5000 }, { ...good, country: 'DE' }, { ...good, total_minor: 2199 }];
-  for (const quote of bad) {
+  const bad = { 'no quote': undefined, 'another currency': { ...good, currency: 'EUR' }, 'another amount': { ...good, amount_minor: 5000, tax_minor: 0, total_minor: 5000 }, 'another country': { ...good, country: 'DE' }, 'a broken sum': { ...good, total_minor: 2199 } };
+  for (const [name, quote] of Object.entries(bad)) {
     const seen = watching();
     const { review } = await sent(accepting(pickerScriptBody(bare()), JSON.stringify({ ok: true, transactionId: 'txn_1', quote })), seen);
-    assert.deepEqual(seen.opened, [], JSON.stringify(quote));
-    assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout'], JSON.stringify(quote));
+    assert.deepEqual(seen.opened, [], name);
+    assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout'], name);
   }
 });
 
@@ -1237,6 +1237,21 @@ test('the review says the currency, the price before tax under a draft mark, and
 
 test('the country field carries its marked line in both languages', () => {
   for (const copy of [EN, TH]) assert.ok(renderPicker({ copy }).includes('<div class="draft" role="group" aria-label="' + copy['topup.terms.label'] + '">\n      <p>' + copy['topup.terms.mark'] + '</p>\n      <p>' + copy['topup.country-note'] + '</p>'));
+});
+
+// An accepted quote already has its order, so another order may not be made on it. The quote of `quote_changed` belongs to no order yet, so the next review may use it.
+test('after Back, an accepted quote at another total is not used again, and the quote of quote_changed is', async () => {
+  const newer = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: 'q_new', tax_minor: 300, total_minor: 2300 });
+  for (const [first, next] of [[{ ok: true, transactionId: 'txn_1', quote: newer }, 'q_2000'], [{ ok: false, code: 'quote_changed', quote: newer }, 'q_new']]) {
+    const spy = spying(async n => (n === 1 ? first : { ok: false, code: 'not_open' }));
+    const dom = await spiedReview(spy);
+    const review = dom.doc.replaced[0].new;
+    buttonOf(review, 'topup.review.confirm').click(); await tick();
+    buttonOf(review, 'topup.review.back').click(); await tick();
+    submit(dom);
+    buttonOf(dom.doc.replaced[2].new, 'topup.review.confirm').click();
+    assert.deepEqual(spy.calls[1], { orderId: 'order-2', quoteId: next }, first.code || 'ok at another total');
+  }
 });
 
 test('shows the new figures when the total has changed, and sends nothing by itself', async () => {
