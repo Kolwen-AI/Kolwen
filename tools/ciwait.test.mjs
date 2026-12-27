@@ -1,4 +1,4 @@
-// Tests for ciwait.mjs: the judgment of a commit's check runs. The hand-built lists are in the REST shape (name, status, conclusion); the recorded list is a
+// Tests for ciwait.mjs (the judgment of a commit's check runs) and, at the end, for alerts-read.mjs. The hand-built lists are in the REST shape (name, status, conclusion); the recorded list is a
 // real check-run list from this repository, reduced to the fields the judgment reads. No network: the wait itself runs in a child whose fetch, pause and clocks are stand-ins.
 // Run: node --test tools/ciwait.test.mjs
 import test from 'node:test';
@@ -139,4 +139,15 @@ test('a list that GitHub cut at one page is never judged: NOT READ with both cou
   const none = runWait(page([]));
   assert.equal(none.code, 3, none.all);
   for (const r of [cut, uncounted, none]) assert.doesNotMatch(r.all, /GREEN/);
+});
+
+// alerts-read.mjs reads one page of each list as soon as it is loaded, so it runs in a child whose fetch is a stand-in that answers with `open` alerts, at most the page it was asked for.
+test('alerts-read says so when a list fills its one page, and prints the plain number when it does not', () => {
+  for (const [open, shown] of [[60, '50 or more \\(one page is read\\)'], [3, '3']]) {
+    const standIn = `globalThis.fetch = async url => Response.json(Array.from({ length: Math.min(${open}, Number(new URL(url).searchParams.get('per_page'))) }, (_, i) => ({ number: i, security_advisory: { ghsa_id: 'made-up' } })));`;
+    const r = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(standIn), fileURLToPath(new URL('./alerts-read.mjs', import.meta.url))],
+      { encoding: 'utf8', timeout: 20000, killSignal: 'SIGKILL', env: { ...process.env, GITHUB_READ_TOKEN_KOLWEN_AI: 'stub' } });
+    assert.equal(r.status, 0, r.stderr);
+    for (const kind of ['CodeQL', 'secret', 'Dependabot']) assert.match(r.stdout, new RegExp(`^${kind} open ${shown}( |$)`, 'm'), `${open} open alerts`);
+  }
 });
