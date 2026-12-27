@@ -3,7 +3,7 @@ import { MTA_STS_HOST, MTA_STS_PATH, MTA_STS_POLICY } from './mta-sts.mjs';
 // when it exists), and /subscribe answers 404 unless SUBSCRIBE is "on" (binding SUBSCRIBERS). The routes are WORKER_ROUTES (the policy path too); wrangler.jsonc's assets.run_worker_first
 // lists the same paths, so a browser's navigation to them reaches this function too (scripts/worker-routes.test.mjs holds the two lists equal).
 // scheduled runs every 15 minutes (triggers.crons in wrangler.jsonc): it probes the sitemap pages on kolwen.com, writes ONE state object to STATUS (96 a day
-// against Free's 1,000 writes), and mails an alert only when the result changes: all-OK to failing, and one recovery note from failing back to all-OK.
+// against Free's 1,000 writes; one more in a run whose mail is slow and still goes out), and mails an alert only when the result changes: all-OK to failing, and one recovery note from failing back to all-OK.
 // Rules kept here: a probe reads no response body; the state, the alert and the log lines hold only paths, status codes, timings, ok flags and the UTC time (never a body,
 // a header, an IP, an address or a secret); with ALERT_TO unset nothing is sent and the log line holds no address.
 // The change rule compares this run with the last result the owner was told about (notified), which moves only after a send succeeds; the 15-minute schedule bounds the rate. With STATUS unbound nothing is remembered, so a failing run alerts on every run.
@@ -16,6 +16,13 @@ const ORIGIN = 'https://kolwen.com';
 const TIMEOUT_MS = 10_000;
 const HTML = 'text/html';
 const STATE_KEY = 'state';
+// Three runs. A stored result older than this is not shown as a result: the monitor may have stopped.
+const MAX_AGE_MS = 3 * 15 * 60_000;
+const MAIL_WAIT_MS = 2000; // how long a run waits for a mail before it stores its result
+const SKEW_MS = 60_000; // a run's clock and a request's clock may differ by this much
+// The only error class names a log line may hold: a name outside the list is the thrower's own text.
+const ERROR_CLASSES = ['Error', 'TypeError', 'SyntaxError', 'RangeError', 'TimeoutError', 'AbortError'];
+const errorClass = e => (ERROR_CLASSES.includes(e?.name) ? e.name : 'error');
 // The site's security headers on every response the Worker builds itself: web/_headers sets them on asset responses only. The four shared values are the /* rule's
 // (scripts/worker-headers.test.mjs reads that rule and compares), and the CSP is the Worker's own: nothing to load, nothing to frame.
 const SITE_HEADERS = {
@@ -35,8 +42,11 @@ const secured = (res, host = '') => { for (const [name, value] of Object.entries
 export async function probe(path, fetchImpl, origin = ORIGIN) {
   const started = Date.now();
   try {
-    const res = await fetchImpl(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS), headers: { 'user-agent': 'kolwen-monitor' } });
-    try { await res.body?.cancel(); } catch { /* the body is never read */ }
+    const signal = AbortSignal.timeout(TIMEOUT_MS);
+    const res = await fetchImpl(origin + path, { redirect: 'manual', signal, headers: { 'user-agent': 'kolwen-monitor' } });
+    // letting the body go has the same deadline; any other failure of it is nothing, for the body is never read
+    const late = new Promise((_, reject) => { if (signal.aborted) reject(signal.reason); else signal.addEventListener('abort', () => reject(signal.reason), { once: true }); });
+    try { await Promise.race([late, res.body?.cancel()]); } catch (e) { if (signal.aborted || e?.name === 'TimeoutError') throw e; }
     // the media type is compared before its parameters, trimmed and lowercased: RFC 9110 §8.3.1 makes it case-insensitive
     const typeOk = ((res.headers.get('content-type') ?? '').split(';')[0] || '').trim().toLowerCase() === HTML;
     return { path, status: res.status, ms: Date.now() - started, typeOk, ok: res.status === 200 && typeOk };
@@ -77,12 +87,20 @@ export function composeRecovery(results, when) {
   };
 }
 
-async function readState(env) {
+async function readState(env, quiet = false) {
   if (!env.STATUS) return null;
   let raw;
-  try { raw = await env.STATUS.get(STATE_KEY); } catch (e) { console.error(`state read failed: ${e?.name ?? 'error'}`); return null; }
+  try { raw = await env.STATUS.get(STATE_KEY); } catch (e) { if (!quiet) console.error(`state read failed: ${errorClass(e)}`); return null; }
   // an absent or unparsable record is silent: no record is the first run's state, not a fault
   try { return JSON.parse(raw) ?? null; } catch { return null; }
+}
+
+// false when the write failed. The read here says nothing: the run has read the record already and one line is enough.
+// A run that writes late does not replace a newer result. shortcut: KV has no compare-and-write and is eventually consistent, so two runs that overlap within its window can still cross.
+async function writeState(env, results, now, notified, quiet = false) {
+  if (!env.STATUS) return true;
+  if (Date.parse((await readState(env, true))?.checked) > now.getTime()) return true;
+  try { await env.STATUS.put(STATE_KEY, JSON.stringify(buildState(results, now, notified))); return true; } catch (e) { if (!quiet) console.error(`state write failed: ${errorClass(e)}`); return false; }
 }
 
 // The last result the owner was told about, in the shape transition() judges: no record, or a record from before `notified`, counts as told all OK.
@@ -90,38 +108,58 @@ const toldState = prev => ({ probes: [{ ok: (prev?.notified ?? 'ok') !== 'failin
 
 // One run: probe every path, mail one alert when the result differs from the last one the owner was told about, and store the state once. `notified` moves only after a
 // send succeeds, so a failed send, or a failure seen while ALERT_TO is unset, is alerted by the next run that still finds it. Returns { sent, dark, results }.
-export async function monitor(env, { fetchImpl = fetch, now = new Date() } = {}) {
+export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWaitMs = MAIL_WAIT_MS } = {}) {
   const results = await Promise.all(PATHS.map(path => probe(path, fetchImpl)));
   // one JSON line per probe: the logs carry only these (no body, no header, no visitor request)
   for (const r of results) console.log(JSON.stringify({ probe: r.path, status: r.status, ms: r.ms, ok: r.ok, error: r.error }));
   const prev = await readState(env);
   const change = transition(toldState(prev), results);
   let notified = prev?.notified ?? 'ok', sent = false, dark = false;
+  let wrote = null; // null: not stored yet
   if (change && !env.ALERT_TO) {
     console.log('alert path dark: ALERT_TO is not set, so nothing was sent');
     dark = true;
   } else if (change) {
     const { subject, text } = change === 'failing' ? composeAlert(results, now) : composeRecovery(results, now);
     try {
-      await env.EMAIL.send({ to: env.ALERT_TO, from: env.ALERT_FROM, subject, text });
+      const sending = env.EMAIL.send({ to: env.ALERT_TO, from: env.ALERT_FROM, subject, text });
+      // a mail that is slow does not hold the result back: it is stored, and stored again only if the mail then goes out
+      let timer;
+      const prompt = await Promise.race([sending.then(() => true), new Promise(ok => { timer = setTimeout(ok, mailWaitMs, false); })]).finally(() => clearTimeout(timer));
+      if (!prompt) { wrote = await writeState(env, results, now, notified); await sending; }
       console.log('alert sent');
       sent = true;
       notified = change === 'failing' ? 'failing' : 'ok';
     } catch (e) {
       // a failure of the Worker itself, at error level so Workers Issues keeps it; the class only, never the message (an address can sit in it)
-      console.error(`alert send failed: ${e?.name ?? 'error'}`);
+      console.error(`alert send failed: ${errorClass(e)}`);
     }
   }
-  // one write per run, after the send, so it carries the outcome of the send
-  if (env.STATUS) {
-    try { await env.STATUS.put(STATE_KEY, JSON.stringify(buildState(results, now, notified))); } catch (e) { console.error(`state write failed: ${e?.name ?? 'error'}`); }
-  }
+  // one write per run; a second one only where a slow mail went out after the first
+  if (wrote === null || sent) await writeState(env, results, now, notified, wrote === false);
   return { sent, dark, results };
 }
 
-// GET /status.json: the stored state, or a plain line when no stored check result is available yet.
-export async function statusResponse(env, host = '') {
-  const state = (await readState(env)) ?? { checked: null, message: 'No stored check result is available yet.' };
+// What a visitor is told of a stored record, read field by field: the time, and per page its path, status, time taken and ok. A record of another shape is no result, and
+// an old one (or one from the future) keeps its time and loses its results, so the page says that the last result could not be loaded.
+export function publicState(record, now) {
+  const none = { checked: null, message: 'No stored check result is available yet.' };
+  const at = typeof record?.checked === 'string' ? Date.parse(record.checked) : NaN;
+  if (Number.isNaN(at) || !Array.isArray(record.probes) || record.probes.length !== PATHS.length) return none;
+  const probes = [];
+  for (const path of PATHS) {
+    const p = record.probes.find(one => one?.path === path);
+    if (!p || !Number.isInteger(p.status) || !(Number.isFinite(p.ms) && p.ms >= 0) || typeof p.ok !== 'boolean' || (p.ok && p.status !== 200)) return none;
+    probes.push({ path, status: p.status, ms: p.ms, ok: p.ok });
+  }
+  const checked = new Date(at).toISOString();
+  if (now - at > MAX_AGE_MS || at - now > SKEW_MS) return { checked, stale: true, probes: [], message: 'The last stored check result is not current.' };
+  return { checked, probes };
+}
+
+// GET /status.json: what publicState makes of the stored record.
+export async function statusResponse(env, host = '', now = Date.now()) {
+  const state = publicState(await readState(env), now);
   const body = JSON.stringify(state);
   // The byte length of THIS body, computed here, never a constant: HEAD copies these headers and sends no body.
   const length = String(new TextEncoder().encode(body).length);
