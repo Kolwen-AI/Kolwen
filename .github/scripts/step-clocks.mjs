@@ -16,16 +16,19 @@ export function testSteps(workflow) {
 }
 
 export function overClock(workflow, seconds) {
-  const taken = new Map(seconds.split(/\r?\n/).filter(Boolean).map(l => l.split(' ')));
+  // A line is an id, one space and digits; anything else leaves its step with no time, or is named as it stands.
+  const lines = seconds.split(/\r?\n/).filter(Boolean), good = lines.map(l => /^([\w-]+) (\d+)$/.exec(l));
+  const taken = new Map(good.filter(Boolean).map(m => [m[1], m[2]]));
+  const bad = lines.filter((_, i) => !good[i]).map(l => `a line of the seconds file is not an id, one space and digits: "${l}"`);
   const steps = testSteps(workflow);
   if (!steps.length) return ['no test step was read from the workflow'];
-  return steps.flatMap(({ name, id, clock }) => {
+  return bad.concat(steps.flatMap(({ name, id, clock }) => {
     if (!id || !(clock > 0)) return [`step "${name}" has no id or no timeout-minutes`];
     if (!taken.has(id)) return [`step "${name}" wrote no time (it did not run, or was stopped before it could)`];
     const t = Number(taken.get(id));
     if (t <= clock * SHARE) return [];
     return [`step "${name}" took ${t} s of its ${clock} s clock, more than ${SHARE * 100} percent: move its slowest file into a step of its own`];
-  });
+  }));
 }
 
 if (isMainModule(import.meta.url)) {

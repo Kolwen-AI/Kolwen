@@ -608,7 +608,7 @@ test('the coverage job gives each heavy file its own clock, and each part of tha
   assert.deepEqual(coverageProblems(real), []);
   for (const [what, from, to] of [
     ['the main step leaves out exactly the heavy files', ` -e '^scripts/rendered-check.test.mjs$'`, ''],
-    ['the job clock is the step clocks plus 3 minutes', 'timeout-minutes: 15 # divergence 4', 'timeout-minutes: 16 # divergence 4'],
+    ['the job clock is the step clocks plus 3 minutes', 'timeout-minutes: 35 # divergence 4', 'timeout-minutes: 36 # divergence 4'],
     ['step main writes its seconds under its own id', 'echo "main $SECONDS"', 'echo "mian $SECONDS"'],
     ['the clock check is the last step and runs after a failed one', '!cancelled() && ', ''],
   ]) {
@@ -625,4 +625,10 @@ test('a step over 80 percent of its clock fails the clock check with one plain l
   assert.equal(over.length, 1);
   assert.match(over[0], /^step "Run tests with coverage .*" took 729 s of its 900 s clock, more than 80 percent: move its slowest file into a step of its own$/);
   assert.deepEqual(overClock(real, seconds(0.5).replace(/^page-claims .*$/m, '')).map(p => /wrote no time/.test(p)), [true]);
+  for (const bad of ['main ', 'main  100', 'main x', 'main 100 ']) {
+    const seen = overClock(real, seconds(0.5).replace(/^main .*$/m, bad));
+    assert.equal(seen.length, 2, bad);
+    assert.match(seen[0], /not an id, one space and digits/);
+    assert.match(seen[1], /wrote no time/);
+  }
 });
