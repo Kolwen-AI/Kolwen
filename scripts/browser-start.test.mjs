@@ -10,9 +10,10 @@ import { EventEmitter } from 'node:events';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join, win32 } from 'node:path';
 import { lockPortOf, lockProfile, startNative } from './lib/browser.mjs';
 import { serveWeb } from './lib/static-server.mjs';
+import { scriptLines, startWslBrowser } from './lib/wsl-route.mjs';
 
 const LF = String.fromCharCode(10), CR = String.fromCharCode(13), ESC = String.fromCharCode(27);
 const BREAKS_AND_ESC = new RegExp('[' + CR + LF + ESC + ']');
@@ -302,5 +303,23 @@ test('the page server closes while a connection that has asked nothing, or half 
         assert.equal(await within(served.close().then(() => 'closed')), 'closed', 'the connection said ' + JSON.stringify(said));
       } finally { c.destroy(); }
     }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// The WSL route on a stand-in for wsl.exe: windir is a made-up name, so the program the route starts is a file name found on the PATH, and it runs on this system.
+test('the last words of the WSL script are kept however much the browser printed before them, and what was left out is counted', { skip: process.platform === 'win32' && 'the stand-in is a script file, which Windows does not start' }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'wsl-words-'));
+  try {
+    writeFileSync(join(dir, win32.join('made-up', 'System32', 'wsl.exe')), `#!${process.execPath}
+      console.log('kolwen-wsl: HINTING=none');
+      for (let i = 0; i < 3000; i++) console.log('x'.repeat(99)); // more than one read of a pipe holds
+      console.log('kolwen-wsl: LEFT /tmp/a-made-up-folder');`, { mode: 0o755 });
+    const run = startWslBrowser({ distro: 'made-up', port: 1, lifetimeS: 5, scriptsDir: win32.join('C:', 'made-up'), env: { ...process.env, windir: 'made-up', PATH: dir + delimiter + process.env.PATH } });
+    try { assert.equal(await within(new Promise(ok => run.child.once('close', () => ok('ended'))), 10000), 'ended'); } finally { run.kill(); }
+    assert.equal(run.spawnError(), null);
+    const lines = scriptLines(run.output());
+    assert.deepEqual([lines[0], lines.at(-1)], ['HINTING=none', 'LEFT /tmp/a-made-up-folder']);
+    assert.match(lines[1], /^CUT 28\d{4} characters of output$/);
+    assert.ok(run.output().length < 20100, 'what is kept is still bounded: ' + run.output().length);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
