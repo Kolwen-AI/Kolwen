@@ -373,7 +373,7 @@ export const siteFooterHtml = (ctx, registration = REGISTRATION) => {
   const label = key => tHtml(lang, NAMES.has(key) ? 'shared.names.' + key : 'shared.footer.' + key);
   return [`<footer class="site-footer" lang="${lang}">`, '<div class="fwrap">', `<p class="fbrand">${markSvg(24, 'fglyph')}${tHtml(lang, 'shared.brand')}</p>`,
     `<nav class="fgroups" aria-label="${escAttr(t(lang, 'shared.footer.label'))}">`,
-    ...FOOTER_GROUPS.map(([head, links]) => `<div class="fgroup"><p class="fh">${head ? label(head) : tHtml(lang, 'shared.brand')}</p>${links.map(([u, key]) => `<a href="${escAttr(localHref(u, lang))}">${label(key)}</a>`).join('')}</div>`),
+    ...FOOTER_GROUPS.map(([head, links]) => `<div class="fgroup${head === 'group-contact' ? ' fcontact' : ''}"><p class="fh">${head ? label(head) : tHtml(lang, 'shared.brand')}</p>${links.map(([u, key]) => `<a href="${escAttr(localHref(u, lang))}">${label(key)}</a>`).join('')}</div>`),
     '</nav>', '<div class="fbar">', `<p class="fine">${tHtml(lang, 'shared.footer.note')}</p>`, reg, switchHtml(ctx), '</div>', '</div>', '</footer>'].filter(Boolean).join('\n');
 };
 

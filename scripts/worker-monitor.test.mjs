@@ -19,6 +19,8 @@ const stubFetch = (overrides = {}) => async (url, init) => {
   if (answer instanceof Error) throw answer;
   return answer ?? new Response('<!doctype html><title>page</title>', { status: 200, headers: HTML });
 };
+// time as a stand-in: a wait between two writes ends at once
+const noWait = async () => {};
 const mailbox = () => {
   const sent = [];
   return { sent, EMAIL: { send: async msg => { sent.push(msg); } } };
@@ -137,7 +139,7 @@ test('a send that throws is caught, and its log line names the error class only,
 
 test('a failed status write is caught, logged at error level with the class only, and holds no address', async () => {
   const env = { STATUS: { get: async () => null, put: async () => { throw new Error('put refused for owner@example.com ' + SECRET); } } };
-  const { logs, errors } = await captureBoth(async () => { await monitor(env, { fetchImpl: stubFetch() }); });
+  const { logs, errors } = await captureBoth(async () => { await monitor(env, { fetchImpl: stubFetch(), sleep: noWait }); });
   assert.ok(errors.includes('state write failed: Error'), errors.join('\n'));
   assert.doesNotMatch(errors.join('\n'), new RegExp(SECRET + '|@'));
   assert.ok(!logs.some(l => l.startsWith('state write failed')), 'a failed write is not logged as information');
@@ -169,12 +171,13 @@ test('a record that can be read but not written: every failing run is mailed, an
   const env = { ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: box.EMAIL,
     STATUS: { get: async () => JSON.stringify({ notified: 'ok', probes: [] }), put: async (k, v) => { puts.push(JSON.parse(v)); throw new Error('put refused'); } } };
   const { errors } = await captureBoth(async () => {
-    for (let i = 0; i < 3; i++) await monitor(env, { fetchImpl: stubFetch({ '/': new Response('x', { status: 503 }) }) });
+    for (let i = 0; i < 3; i++) await monitor(env, { fetchImpl: stubFetch({ '/': new Response('x', { status: 503 }) }), sleep: noWait });
   });
   assert.equal(box.sent.length, 3, 'three failing runs, three mails');
-  assert.equal(puts.length, 3, 'each run tries to store the state');
+  assert.equal(puts.length, 12, 'each run tries to store the state, four times');
   assert.ok(puts.every(s => s.notified === 'failing'), JSON.stringify(puts.map(s => s.notified)));
   assert.equal(errors.filter(l => l === 'state write failed: Error').length, 3, errors.join('\n'));
+  assert.equal(errors.filter(l => l === 'state write given up after 4 tries').length, 3, errors.join('\n'));
 });
 
 // A recovery whose `ok` write fails leaves a stale `failing` marker that still reads. While writes keep failing, every OK run sends the recovery note again, and a new outage sends no failure mail, because the stored record says the owner was told of a failure.
@@ -185,12 +188,12 @@ test('a stale failing marker that cannot be overwritten: each OK run sends the r
     STATUS: { get: async () => stored, put: async (k, v) => { puts.push(JSON.parse(v).notified); if (!writable) throw new Error('put refused'); stored = v; } } };
   const down = () => stubFetch({ '/': new Response('x', { status: 503 }) });
   const { errors } = await captureBoth(async () => {
-    await monitor(env, { fetchImpl: down() }); // writable: the failure is mailed and `failing` is stored
+    await monitor(env, { fetchImpl: down(), sleep: noWait }); // writable: the failure is mailed and `failing` is stored
     writable = false;
-    await monitor(env, { fetchImpl: stubFetch() }); // recovery sent, its `ok` cannot be stored
-    await monitor(env, { fetchImpl: stubFetch() }); // the stored marker still says failing: recovery sent again
-    await monitor(env, { fetchImpl: down() }); // a new outage: no change from the stored `failing`, no mail
-    await monitor(env, { fetchImpl: down() });
+    await monitor(env, { fetchImpl: stubFetch(), sleep: noWait }); // recovery sent, its `ok` cannot be stored
+    await monitor(env, { fetchImpl: stubFetch(), sleep: noWait }); // the stored marker still says failing: recovery sent again
+    await monitor(env, { fetchImpl: down(), sleep: noWait }); // a new outage: no change from the stored `failing`, no mail
+    await monitor(env, { fetchImpl: down(), sleep: noWait });
   });
   assert.deepEqual(box.sent.map(m => m.subject), [
     `Kolwen: 1 of ${PATHS.length} page checks failed`,
@@ -198,7 +201,7 @@ test('a stale failing marker that cannot be overwritten: each OK run sends the r
     `Kolwen: all ${PATHS.length} page checks pass again`,
   ]);
   assert.equal(JSON.parse(stored).notified, 'failing', 'the stale marker is what every later run reads');
-  assert.deepEqual(puts, ['failing', 'ok', 'ok', 'failing', 'failing']);
+  assert.deepEqual(puts, ['failing', ...Array(8).fill('ok'), ...Array(8).fill('failing')]);
   assert.equal(errors.filter(l => l === 'state write failed: Error').length, 4, errors.join('\n'));
 });
 
@@ -211,12 +214,12 @@ test('a failed recovery send, then writes failing: a new outage is not mailed th
     STATUS: { get: async () => stored, put: async (k, v) => { if (!writable) throw new Error('put refused'); stored = v; } } };
   const down = () => stubFetch({ '/': new Response('x', { status: 503 }) });
   await captureBoth(async () => {
-    await monitor(env, { fetchImpl: down() }); // writable: the outage is mailed, `failing` stored
+    await monitor(env, { fetchImpl: down(), sleep: noWait }); // writable: the outage is mailed, `failing` stored
     sendWorks = false;
-    await monitor(env, { fetchImpl: stubFetch() }); // the recovery send fails: every check OK is stored, `notified` stays failing
+    await monitor(env, { fetchImpl: stubFetch(), sleep: noWait }); // the recovery send fails: every check OK is stored, `notified` stays failing
     sendWorks = true; writable = false;
-    await monitor(env, { fetchImpl: down() }); // a new outage, writes failing: no mail
-    await monitor(env, { fetchImpl: down() });
+    await monitor(env, { fetchImpl: down(), sleep: noWait }); // a new outage, writes failing: no mail
+    await monitor(env, { fetchImpl: down(), sleep: noWait });
   });
   assert.deepEqual(sent.map(m => m.subject), [`Kolwen: 1 of ${PATHS.length} page checks failed`], 'the first outage only');
   const rec = JSON.parse(stored);
@@ -376,9 +379,9 @@ test('a failure thrown as a bare text, with no class name, is logged as "error" 
   const no = async () => { throw undefined; };
   const { errors } = await captureBoth(() => monitor(
     { ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: { send: no }, STATUS: { get: no, put: no } },
-    { fetchImpl: stubFetch({ '/': new Response('x', { status: 503 }) }) },
+    { fetchImpl: stubFetch({ '/': new Response('x', { status: 503 }) }), sleep: noWait },
   ));
-  assert.deepEqual(errors, ['state read failed: error', 'alert send failed: error', 'state write failed: error']);
+  assert.deepEqual(errors, ['state read failed: error', 'alert send failed: error', 'state write failed: error', 'state write given up after 4 tries']);
 });
 
 test('the mail binding lets one sender through, the one the Worker sends from', () => {
@@ -444,4 +447,57 @@ test('an early write that failed is made again after a slow mail settles, gone o
     assert.equal(asked, puts, why);
     assert.equal(JSON.parse(env.STATUS.raw).notified, notified, why);
   }
+});
+
+test('a stored time that is not text ends no run: the record counts as none and a good one is written over it', async () => {
+  for (const planted of ['{"checked":{"toString":null}}', '{"checked":5}', '{"checked":["2099-01-01T00:00:00Z"]}', '{}']) {
+    const env = { STATUS: kvOf() };
+    env.STATUS.raw = planted;
+    await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT });
+    assert.equal(JSON.parse(env.STATUS.raw).checked, new Date(AT).toISOString(), planted);
+    assert.equal((await shown(env, AT)).probes.length, PATHS.length, planted);
+  }
+});
+
+// The store refuses the first `refusals` writes; time is a stand-in that only notes each wait asked for.
+const recovery = async refusals => {
+  const env = { ...mailbox(), ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', STATUS: kvOf() }, put = env.STATUS.put, waits = [];
+  env.STATUS.raw = JSON.stringify({ checked: new Date(AT - 900_000).toISOString(), notified: 'failing', probes: [] });
+  let asked = 0;
+  env.STATUS.put = async (k, v) => { asked += 1; if (asked <= refusals) throw new Error('429'); await put(k, v); };
+  const sleep = async ms => { waits.push(ms); };
+  const run = (overrides, at) => monitor(env, { fetchImpl: stubFetch(overrides), now: new Date(at), clock: () => at, sleep });
+  const { errors } = await captureBoth(() => run({}, AT));
+  return { env, waits, errors, asked, run };
+};
+
+test('a last write that the store refuses is tried again, so a sent recovery is recorded and the next outage is mailed', async () => {
+  const { env, waits, errors, asked, run } = await recovery(2);
+  assert.equal(env.sent.length, 1, 'the recovery mail went out');
+  assert.equal(asked, 3, 'it stops at the first write that is taken');
+  assert.equal(waits.length, 2);
+  assert.ok(waits.every(ms => ms >= 1000), 'at least a second between writes');
+  assert.ok(!errors.some(e => e.includes('given up')), errors.join('; '));
+  assert.equal(JSON.parse(env.STATUS.raw).notified, 'ok');
+  await captureBoth(() => run({ '/pricing': { status: 503 } }, AT + 900_000));
+  assert.equal(env.sent.length, 2, 'the next outage sends its mail');
+});
+
+test('when every try is refused the run ends, says so once, and the record stays as it was', async () => {
+  const { env, waits, errors, asked, run } = await recovery(Infinity);
+  assert.equal(asked, 4, 'the write and three more');
+  assert.equal(waits.length, 3);
+  assert.deepEqual(errors.filter(e => e.includes('given up')), ['state write given up after 4 tries']);
+  // what the record then says: still "failing", so the next outage is not mailed
+  assert.equal(JSON.parse(env.STATUS.raw).notified, 'failing');
+  await captureBoth(() => run({ '/pricing': { status: 503 } }, AT + 900_000));
+  assert.equal(env.sent.length, 1);
+});
+
+test('a try made after a newer run stored does not replace its record', async () => {
+  const env = { STATUS: kvOf() }, put = env.STATUS.put, newer = JSON.stringify({ checked: new Date(AT + 900_000).toISOString(), notified: 'ok', probes: [] });
+  env.STATUS.put = async (k, v) => { env.STATUS.put = put; throw new Error('429'); };
+  await captureBoth(() => monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT + 900_000, sleep: async () => { env.STATUS.raw = newer; } }));
+  assert.equal(env.STATUS.raw, newer);
+  assert.equal(env.STATUS.puts, 0);
 });

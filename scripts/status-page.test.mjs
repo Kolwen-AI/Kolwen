@@ -210,3 +210,9 @@ test('every language of the site has its words in the rules of this file', () =>
     'the words of the status page': ['en', 'th'],
   });
 });
+
+for (const [f, sentence] of [['web/status.html', 'This page needs JavaScript to show the last check result.'], ['web/th/status.html', 'หน้านี้ต้องใช้ JavaScript เพื่อแสดงผลการตรวจล่าสุด']]) test(`a reader of ${f} with scripts off is told that the page needs JavaScript, and nobody else is`, () => {
+  const html = read(f);
+  assert.ok(html.includes('<noscript><p class="line">' + sentence + '</p></noscript>'), 'the sentence stands inside noscript');
+  assert.equal(html.split(sentence).length - 1, 1, 'and nowhere outside it');
+});
