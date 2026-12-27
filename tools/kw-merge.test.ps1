@@ -3,7 +3,7 @@
 Witness for the merge refusal: Assert-GreenRuns over hand-built check-run lists, and Assert-HumanAuthor over hand-built pull requests, with no network and no merge.
 
 .DESCRIPTION
-Feeds Assert-GreenRuns hand-built check-run lists and the recorded red head, and checks that each refusal names its failing check. Feeds Assert-HumanAuthor a Dependabot pull request and a person's, and checks that kw-merge.ps1 makes the author check before its merge write. Run it under Windows PowerShell 5.1. This script has no -Version switch because it has no version of its own.
+Feeds Assert-GreenRuns hand-built check-run lists and the recorded red head, and checks that each refusal names its failing check. Feeds Assert-HumanAuthor a Dependabot pull request and a person's, and checks that kw-merge.ps1 makes the author check before its merge write. Feeds Assert-ReviewedBump two recorded bumps and one broken case for each condition. Run it under Windows PowerShell 5.1. This script has no -Version switch because it has no version of its own.
 
 .EXAMPLE
 powershell -NoProfile -File tools\kw-merge.test.ps1
@@ -206,6 +206,72 @@ Expect-Goes 'one page of 2 files, total 3, asks for another page' { if (Test-Nee
 Expect-Goes 'two pages that add up to the total ask for no third' { if (Test-NeedMorePages -ItemLists @($pg1, $pg2) -Total 3) { 'more' } else { 'done' } } 'done'
 Expect-Throws 'an empty last page short of the total is refused with the counts' { Resolve-PageItems -ItemLists @($pg1, $pgE) -Total 3 -What 'changed files' } 'read 2 of 3 changed files'
 Expect-Goes 'the files come back as file objects, not arrays' { $one = @(Resolve-PageItems -ItemLists @(, $pg1) -Total 2 -What 'changed files'); "$($one.Count) $($one[0].GetType().Name) $($one[0].filename)" } '2 PSCustomObject scripts/a.mjs'
+# The reviewed bump (Assert-ReviewedBump). The two real shapes are pull requests 320 (html-validate, minor) and 339 (codeql-action, three patches), recorded from the
+# public REST API and cut to the fields the judgement reads: Dependabot's commit, then the merge of main that GitHub made for the person who pressed "Update branch".
+function Test-Block([string[]]$deps, [string]$type = 'version-update:semver-patch') {
+  "build: bump`n`n---`nupdated-dependencies:`n" + (($deps | ForEach-Object { "- dependency-name: $_`n  dependency-version: 1.0.1`n  update-type: $type`n" }) -join '') + "...`n`nSigned-off-by: dependabot[bot] <support@github.com>"
+}
+function Test-Commit([string]$sha, [string]$author, [string]$message, [string[]]$parents = @('p0'), [bool]$verified = $true, [string]$committer = 'web-flow') {
+  [pscustomobject]@{ sha = $sha; author = [pscustomobject]@{ login = $author }; committer = [pscustomobject]@{ login = $committer }; parents = @($parents | ForEach-Object { [pscustomobject]@{ sha = $_ } }); commit = [pscustomobject]@{ message = $message; verification = [pscustomobject]@{ verified = $verified } } }
+}
+function Test-File([string]$name, [string]$status = 'modified') { [pscustomobject]@{ filename = $name; status = $status } }
+function Test-Bump($commits, $files, [string]$login = 'dependabot[bot]') {
+  [pscustomobject]@{ number = 320; user = [pscustomobject]@{ login = $login }; head = [pscustomobject]@{ sha = @($commits)[-1].sha }; commits = @($commits).Count; changed_files = @($files).Count }
+}
+$dep = Test-Commit '83d68f02' 'dependabot[bot]' (Test-Block 'html-validate' 'version-update:semver-minor')
+$upd = Test-Commit 'b6a4666f' 'HetCreep' "Merge branch 'main' into dependabot/npm_and_yarn/html-validate-11.29.0" @('83d68f02', 'm1')
+$npm = @((Test-File 'package-lock.json'), (Test-File 'package.json'))
+$ql = Test-Commit 'd8e8415a' 'dependabot[bot]' (Test-Block @('github/codeql-action/init', 'github/codeql-action/analyze', 'github/codeql-action/upload-sarif'))
+$qlFiles = @((Test-File '.github/workflows/codeql.yml'), (Test-File '.github/workflows/scorecard.yml'))
+$brought = @{ 'b6a4666f' = @('.github/workflows/ci.yml'); 'a2' = @() }
+$mainHad = @{ 'b6a4666f' = @('.github/workflows/ci.yml'); 'a2' = @() }
+Expect-Goes 'pull request 320: a minor bump with a merge of main' { Assert-ReviewedBump -Pull (Test-Bump @($dep, $upd) $npm) -Commits @($dep, $upd) -Files $npm -OnMain @('m1') -MergeChanged $brought -MainBrought $mainHad } 'reviewed bump: 1 commit(s)'
+Expect-Throws 'a merge that changes a file of the bump' { Assert-ReviewedBump -Pull (Test-Bump @($dep, $upd) $npm) -Commits @($dep, $upd) -Files $npm -OnMain @('m1') -MergeChanged @{ 'b6a4666f' = @('package.json') } -MainBrought $mainHad } 'changes the bump''s own file(s) against its first parent: package.json'
+Expect-Throws 'a merge whose changed files were not read' { Assert-ReviewedBump -Pull (Test-Bump @($dep, $upd) $npm) -Commits @($dep, $upd) -Files $npm -OnMain @('m1') } 'were not read'
+Expect-Goes 'pull request 339: three patches in one group' { Assert-ReviewedBump -Pull (Test-Bump @($ql) $qlFiles) -Commits @($ql) -Files $qlFiles } 'reviewed bump'
+function Expect-BumpRefused([string]$label, $commits, $files, [string]$mustName, [string]$login = 'dependabot[bot]') {
+  Expect-Throws $label { Assert-ReviewedBump -Pull (Test-Bump $commits $files $login) -Commits @($commits) -Files @($files) -OnMain @('m1') -MergeChanged $brought -MainBrought $mainHad } $mustName
+}
+Expect-BumpRefused 'a bump switch on a person''s pull request' @($dep) $npm 'not dependabot[bot]' 'HetCreep'
+Expect-BumpRefused 'a major bump' @(Test-Commit 'a1' 'dependabot[bot]' (Test-Block 'x' 'version-update:semver-major')) $npm 'semver-major'
+Expect-BumpRefused 'an unknown update type' @(Test-Commit 'a1' 'dependabot[bot]' (Test-Block 'x' 'version-update:other')) $npm 'version-update:other'
+Expect-BumpRefused 'one dependency with no update type' @(Test-Commit 'a1' 'dependabot[bot]' (Test-Block 'x').Replace("  update-type: version-update:semver-patch`n", '')) $npm '0 update-type lines'
+Expect-BumpRefused 'a commit with no block' @(Test-Commit 'a1' 'dependabot[bot]' 'build: bump') $npm 'no updated-dependencies block'
+Expect-BumpRefused 'a commit by a person' @($dep, (Test-Commit 'a2' 'HetCreep' 'fix')) $npm 'commit a2 is not by dependabot[bot]'
+Expect-BumpRefused 'the Dependabot name without a verified signature' @(Test-Commit 'a1' 'dependabot[bot]' (Test-Block 'x') @('p0') $false) $npm 'not by dependabot[bot]'
+Expect-BumpRefused 'a merge commit made on a machine' @($dep, (Test-Commit 'a2' 'HetCreep' 'Merge' @('83d68f02', 'm1') $false)) $npm 'was not made by GitHub'
+Expect-BumpRefused 'a merge of something that is not main' @($dep, (Test-Commit 'a2' 'HetCreep' 'Merge' @('83d68f02', 'x9'))) $npm 'not on main'
+Expect-BumpRefused 'a file a bump may not touch' @($dep) @((Test-File 'package.json'), (Test-File 'worker/index.mjs')) 'worker/index.mjs'
+Expect-BumpRefused 'a file a bump adds' @($dep) @(Test-File '.github/workflows/new.yml' 'added') 'added'
+Expect-Throws 'a commit list that was not read whole' { $pull = Test-Bump @($dep, $upd) $npm; Assert-ReviewedBump -Pull $pull -Commits @($dep) -Files $npm } 'read 1 of 2 commits'
+Expect-Throws 'a file list that was not read whole' { $pull = Test-Bump @($dep) $npm; Assert-ReviewedBump -Pull $pull -Commits @($dep) -Files @($npm[0]) } 'read 1 of 2 changed files'
+# What main brought, the block count, the lone wrangler bump, and the two small judgements.
+Expect-Throws 'a merge that keeps the branch side of a file main changed' { Assert-ReviewedBump -Pull (Test-Bump @($dep, $upd) $npm) -Commits @($dep, $upd) -Files $npm -OnMain @('m1') -MergeChanged $brought -MainBrought @{ 'b6a4666f' = @('package-lock.json') } } 'main also changed the bump''s own file(s)'
+Expect-Throws 'a merge where what main brought was not read' { Assert-ReviewedBump -Pull (Test-Bump @($dep, $upd) $npm) -Commits @($dep, $upd) -Files $npm -OnMain @('m1') -MergeChanged $brought } 'the files main brought'
+$hidden = "build: bump`n`n---`nupdated-dependencies:`n- dependency-name: a`n  update-type: version-update:semver-patch`n- dependency-name: b`n  update-type: version-update:semver-major`n...`n"
+Expect-BumpRefused 'a major hidden in a group' @(Test-Commit 'a1' 'dependabot[bot]' $hidden) $npm 'b is version-update:semver-major'
+Expect-BumpRefused 'two update types on one entry' @(Test-Commit 'a1' 'dependabot[bot]' (Test-Block 'x').Replace("  update-type: version-update:semver-patch`n", "  update-type: version-update:semver-patch`n  update-type: version-update:semver-major`n")) $npm '2 update-type lines'
+Expect-BumpRefused 'an entry with no name' @(Test-Commit 'a1' 'dependabot[bot]' (Test-Block 'x').Replace('- dependency-name: x', '- dependency-version: 1')) $npm 'no dependency-name'
+Expect-BumpRefused 'two metadata blocks, the second a major' @(Test-Commit 'a1' 'dependabot[bot]' ((Test-Block 'x') + "`n" + (Test-Block 'x' 'version-update:semver-major'))) $npm 'more than one updated-dependencies block'
+Expect-BumpRefused 'a lone wrangler bump' @(Test-Commit 'a1' 'dependabot[bot]' (Test-Block 'wrangler')) $npm 'lone wrangler'
+Expect-Goes 'wrangler in a group with another' { $c = Test-Commit 'a1' 'dependabot[bot]' (Test-Block @('wrangler', 'x')); Assert-ReviewedBump -Pull (Test-Bump @($c) $npm) -Commits @($c) -Files $npm } 'reviewed bump'
+Expect-BumpRefused 'a commit whose committer is not GitHub' @(Test-Commit 'a1' 'dependabot[bot]' (Test-Block 'x') @('p0') $true 'someone') $npm 'not by dependabot[bot]'
+Expect-Throws 'a commit list that does not hold the head' { $pull = Test-Bump @($dep) $npm; $pull.head.sha = 'zz'; Assert-ReviewedBump -Pull $pull -Commits @($dep) -Files $npm } 'does not hold the head'
+Expect-BumpRefused 'merges and no bump commit' @($upd) $npm 'no commit by dependabot[bot] states'
+Expect-BumpRefused 'a commit with three parents' @($dep, (Test-Commit 'a2' 'dependabot[bot]' (Test-Block 'x') @('a', 'b', 'c'))) $npm 'not by dependabot[bot]'
+Expect-BumpRefused 'a path below py that only begins the same' @($dep) @(Test-File 'py/requirements/x.txt') 'may not touch py/requirements/x.txt'
+Expect-BumpRefused 'a requirements file outside py' @($dep) @(Test-File 'requirements.txt') 'may not touch requirements.txt'
+foreach ($who in @('dependabot[bot]x', 'xdependabot[bot]')) {
+  Expect-BumpRefused "a pull request by $who" @($dep) $npm 'not dependabot[bot]' $who
+  Expect-BumpRefused "a commit by $who" @(Test-Commit 'a1' $who (Test-Block 'x')) $npm 'not by dependabot[bot]'
+}
+foreach ($case in @(@('behind', $true), @('identical', $true), @('ahead', $false), @('diverged', $false), @('', $false))) {
+  if ((Test-OnMainStatus -Status $case[0]) -eq $case[1]) { Write-Output "PASS on main for status '$($case[0])': $($case[1])" } else { Write-Output "FAIL on main for status '$($case[0])' should be $($case[1])"; $script:fails++ }
+}
+$short = [pscustomobject]@{ files = @(1..299 | ForEach-Object { [pscustomobject]@{ filename = "f$_" } }) }
+$full = [pscustomobject]@{ files = @(1..300 | ForEach-Object { [pscustomobject]@{ filename = "f$_" } }) }
+Expect-Goes '299 compare files are read' { "read $(@(Get-CompareNames -Compare $short -What 'x').Count)" } 'read 299'
+Expect-Throws '300 compare files are not taken as read' { Get-CompareNames -Compare $full -What 'x' } '300 files or more'
 $errs = $null; $tokens = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'kw-merge.ps1'), [ref]$tokens, [ref]$errs)
 $commands = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true))
@@ -220,23 +286,34 @@ $firstNet = ($net | ForEach-Object { $_.Extent.StartOffset } | Measure-Object -M
 if ($pref.Count -eq 1 -and $net.Count -gt 0 -and $pref[0].Extent.StartOffset -lt $firstNet) { Write-Output 'PASS kw-merge.ps1 refuses a bad head prefix before any network read' }
 else { Write-Output "FAIL kw-merge.ps1 does not refuse a bad head prefix before its first network read (prefix checks $($pref.Count))"; $script:fails++ }
 $baseCheck = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-PullBaseMain' })
-$compare = @($net | Where-Object { $_.Extent.Text.Contains('/compare/') })
-if ($baseCheck.Count -ge 1 -and $compare.Count -eq 1 -and $baseCheck[0].Extent.StartOffset -lt $compare[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 checks the pull request base before it reads the merge base' }
+$compare = @($net | Where-Object { $_.Extent.Text.Contains('/compare/main...$($p.head.sha)') })
+if ($baseCheck.Count -ge 1 -and $compare.Count -eq 1 -and $baseCheck[-1].Extent.StartOffset -lt $compare[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 checks the pull request base before it reads the merge base' }
 else { Write-Output "FAIL kw-merge.ps1 does not check the pull request base before it reads the merge base (base checks $($baseCheck.Count), merge base reads $($compare.Count))"; $script:fails++ }
 $reread = @($net | Where-Object { $_.Extent.Text.Contains('/pulls/$Pr"') })
 $unmoved = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-PullUnmoved' })
 $risky = @($commands | Where-Object { $_.GetCommandName() -eq 'Assert-RiskyReviewed' })
 if ($reread.Count -eq 2 -and $unmoved.Count -eq 1 -and $risky.Count -eq 1 -and $reread[1].Extent.StartOffset -gt $risky[0].Extent.StartOffset -and $unmoved[0].Extent.StartOffset -gt $reread[1].Extent.StartOffset -and $unmoved[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output 'PASS kw-merge.ps1 reads the pull request again after every check and compares it before its merge write' }
 else { Write-Output "FAIL kw-merge.ps1 does not re-read and compare the pull request after every check and before its merge write (pull reads $($reread.Count), comparisons $($unmoved.Count))"; $script:fails++ }
-foreach ($fn in @('Assert-HumanAuthor', 'Assert-HeadMatches', 'Resolve-CheckRuns', 'Assert-GreenRuns', 'Assert-RiskyReviewed')) {
+foreach ($fn in @('Assert-HumanAuthor', 'Assert-ReviewedBump', 'Assert-HeadMatches', 'Resolve-CheckRuns', 'Assert-GreenRuns', 'Assert-RiskyReviewed')) {
   $c = @($commands | Where-Object { $_.GetCommandName() -eq $fn })
   if ($c.Count -ge 1 -and $c[0].Extent.StartOffset -lt $merge[0].Extent.StartOffset) { Write-Output "PASS kw-merge.ps1 calls $fn before its merge write" }
   else { Write-Output "FAIL kw-merge.ps1 does not call $fn before its merge write"; $script:fails++ }
 }
+$switchIf = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.IfStatementAst] -and $n.Clauses[0].Item1.Extent.Text -eq '-not $ReviewedBump' }, $true))
+$namesIn = { param($block) @($block.FindAll({ param($n) $n -is [System.Management.Automation.Language.CommandAst] }, $true) | ForEach-Object { $_.GetCommandName() }) }
+$wired = $false
+if ($switchIf.Count -eq 1 -and $null -ne $switchIf[0].ElseClause) {
+  $off = & $namesIn $switchIf[0].Clauses[0].Item2
+  $on = & $namesIn $switchIf[0].ElseClause
+  # the judgement is a statement of the branch itself, so no condition inside the branch can skip it
+  $direct = @($switchIf[0].ElseClause.Statements | Where-Object { $_.Extent.Text.StartsWith('Assert-ReviewedBump ') })
+  $wired = ($off -contains 'Assert-HumanAuthor') -and ($off -notcontains 'Assert-ReviewedBump') -and ($on -notcontains 'Assert-HumanAuthor') -and $direct.Count -eq 1 -and ($on -contains 'Assert-PullBaseMain') -and @($on | Where-Object { $_ -eq 'Test-OnMainStatus' }).Count -eq 1 -and @($on | Where-Object { $_ -eq 'Get-CompareNames' }).Count -eq 2
+}
+if ($wired) { Write-Output 'PASS kw-merge.ps1 judges a bump under -ReviewedBump and the author otherwise' } else { Write-Output 'FAIL kw-merge.ps1 does not wire the -ReviewedBump branch to its judgements'; $script:fails++ }
 $wrapNet = @($net | Where-Object { $_.Extent.Text.Contains('/files?') })
 $wrapBad = @($ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.ArrayExpressionAst] -and $n.Extent.Text.Contains('/files?') }, $true))
 $shape = @($commands | Where-Object { $_.GetCommandName() -eq 'ConvertTo-PageItems' })
-if ($wrapNet.Count -eq 1 -and $wrapBad.Count -eq 0 -and $shape.Count -eq 1) { Write-Output 'PASS kw-merge.ps1 shapes a changed-file page through ConvertTo-PageItems, with no @( ) around the request' }
+if ($wrapNet.Count -eq 1 -and $wrapBad.Count -eq 0 -and $shape.Count -eq 2) { Write-Output 'PASS kw-merge.ps1 shapes a changed-file page through ConvertTo-PageItems, with no @( ) around the request' }
 else { Write-Output "FAIL kw-merge.ps1 wraps the changed-file request in @( ) or does not shape its page (requests $($wrapNet.Count), wrapped $($wrapBad.Count), shaping calls $($shape.Count))"; $script:fails++ }
 $crReq = @($net | Where-Object { $_.Extent.Text.Contains('/check-runs?') })
 if ($crReq.Count -eq 1 -and $crReq[0].Extent.Text.Contains('per_page=100') -and -not $crReq[0].Extent.Text.Contains('page=$') -and -not $crReq[0].Extent.Text.Contains('&page=')) { Write-Output 'PASS kw-merge.ps1 reads the check runs in one request, with no page number' } else { Write-Output "FAIL kw-merge.ps1 does not read the check runs in exactly one request without a page number (requests $($crReq.Count))"; $script:fails++ }
