@@ -1,6 +1,6 @@
 // One promise has three faces: what a customer reads (a document), what is shown while the system runs (a page, an answer, a mail) and what runs (the code, a setting).
 // Each test takes the figure from what runs, or where nothing runs from the Terms or the price shown, and asks for it in the other faces.
-// Where the site has a Thai text for a promise held here, that text is read too. The plan multiples stand in the catalogue only: moved all together, nothing here sees it.
+// Where the site has a Thai text for a promise held here, that text is read too. The plan multiples stand in the catalogue only: moved all together, nothing here sees it; the plan prices moved all together in every place pass as well.
 // Read-only: no file is written, nothing reaches the network, no mail is sent. Run: node --test scripts/three-faces.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -362,6 +362,7 @@ test('the published versions are named alike in SECURITY.md and web/llms.txt, an
   const pypi = found('py/pyproject.toml', read('py/pyproject.toml'), /^version = "([^"]+)"/m)[1];
   const [onPypi, onNpm] = flatText('SECURITY.md').split('On npm, the first upload');
   // What is published is what SECURITY.md says was published. A package may be ahead of it (not published yet), never behind it.
+  // No registry is asked (no network), so a release that is done and not yet written into SECURITY.md and web/llms.txt is not seen here.
   const order = v => v.split('.').map(n => n.padStart(6, '0')).join('.');
   const newest = (where, text) => {
     const all = [...(text ?? '').matchAll(/`kolwen` (\d+(?:\.\d+)*) was published by the workflow/g)].map(m => m[1]);
