@@ -477,3 +477,10 @@ test('each job of the two publish workflows holds these permissions and no other
     assert.deepEqual(rightsProblems(text.replaceAll('${{ secrets.GITHUB_TOKEN }}', '${{ github.token }}')), [], name + ': github.token alone');
   }
 });
+
+test('the trust page and the risk register name the gate of both publish workflows, not of one', () => {
+  for (const [file, row] of [['docs/TRUST.md', /^\|[^|]*signed, annotated tag.*$/m], ['governance/risk-register.md', /^\| An unauthorised package release .*$/m]]) {
+    const line = readFileSync(join(ROOT, file), 'utf8').match(row)[0];
+    for (const name of ['npm', 'pypi']) assert.ok(line.includes('.github/workflows/publish-' + name + '.yml'), file + ' does not name publish-' + name + '.yml');
+  }
+});
