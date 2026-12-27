@@ -90,7 +90,7 @@ Before the page switch is turned on, each of these is done. The first is done be
 | Total being worked out | The place of the total says "Working out the total." The figures of an earlier choice are gone at once. | Wait, or change the choice. |
 | Total shown | The figures of section 3.6, from the quote. | Continue, or change the choice. |
 | No total | "We could not work out the total. Nothing has been charged. Try again." No figure is shown, not even an old one. | Continue asks for the quote again. The review page does not open without a quote. |
-| Review shown | The review page: the chosen pack, the figures of the quote, the credits it gives, the expiry "Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which.", the draft block (the chosen pack's terms sentence, the charged-back line), the estimate line, and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the choice. |
+| Review shown | The review page: the currency line, the chosen pack, the price before tax, the figures of the quote, the credits it gives, the expiry "Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which.", the draft block (the chosen pack's terms sentence, the charged-back line, the line on a charge of the buyer's bank), the estimate line, and the confirm button. The EU line shows under the confirm button only while its switch is on. | Confirm, or go back to change the choice. |
 | Confirm pressed | The button stays enabled and keeps focus. The status region says "Opening the payment." A second press does nothing, and neither does Back until the answer comes or the time limit ends (section 3.7). Both buttons carry `aria-disabled="true"` for that time, so a screen reader hears their state; focus stays where it is. | Wait. |
 | Server refusing | The message for the refusal stands under the buttons, in a region that announces it. The button works again. Nothing has been charged. The end of the time limit shows the same message. | Go back: the page asks for a new quote. Confirm again sends the same order id. The page never sends again on its own. |
 | The total has changed | The new figures replace the old ones, and the page says "The total has changed. Check it, then confirm again." | Confirm the new total, or go back. |
@@ -108,6 +108,7 @@ Each text below becomes a key in both language files, following the rule in `CON
 - Server-refused message: **"We could not use this amount. Choose again."** Every refusal code about the amount shows it.
 - Submitting status: **"Opening the payment."**
 - Country and postal code: **"Country"** and **"ZIP or postal code"**; the errors of an empty field **"Choose your country."** and **"Enter your ZIP or postal code."**; the errors of a place the service refuses **"We do not sell credit in this country. Choose another country."** and **"We do not recognise this code. Check it."**
+- Under the country field, a marked draft (`topup.country-note`): **"Credit is not sold in every country. If a country is not in this list, we do not sell credit there."**
 - The place of the total: **"Choose your country to see the total to pay."**, **"Choose an amount to see the total to pay."**, **"Enter your ZIP or postal code to see the total to pay."**, **"Working out the total."**, **"We could not work out the total. Nothing has been charged. Try again."**
 - The refused hand-off: **"We could not open the payment. Nothing has been charged. Try again."**
 - The changed total: **"The total has changed. Check it, then confirm again."**
@@ -116,9 +117,11 @@ Each text below becomes a key in both language files, following the rule in `CON
 
 Review page lines:
 
+- Above the list, the currency line (`topup.currency`), outside the draft block.
+- Beside the pack's price, for every country, the price before tax, for example **"Price before tax: $50.00"**. Outside the United States it stands under the draft mark.
 - Total, for example **"Total to pay: $59.50"**, then the tax, for example **"Tax included: $9.50"**. In the United States: **"Price before tax: $50.00"**, **"Tax: $4.44"**, **"Total to pay: $54.44"**.
 - Credits, for example **"Credits you get: 50,000"**, with no currency sign.
-- The draft block, under the draft mark and above Confirm: the chosen pack's sentence, the charged-back line (`topup.terms.chargeback`).
+- The draft block, under the draft mark and above Confirm: the chosen pack's sentence, the charged-back line (`topup.terms.chargeback`), and the line on a charge of the buyer's own bank (`topup.review.bank-charge`).
 - The estimate line: **"The payment window shows the final total before you pay."**
 - Expiry: **"Credit expires 12 months after purchase, or has no expiry date, depending on where you live; your account shows which."**
 - Confirm button: **"Confirm"**, then the hand-off.
@@ -144,12 +147,12 @@ Key names, under the `topup` group: `topup.legend`, `topup.currency`, `topup.pac
 
 Each item cites the WCAG 2.2 success criterion by its own number and name.
 
-- **1.3.1 Info and Relationships.** The four packs are one radio group: a `fieldset` with a `legend` ("Credit to buy", from `topup.legend`), each choice a `radio` input with its own `label`. On the review page, the facts are a list: five lines outside the United States, six inside it.
+- **1.3.1 Info and Relationships.** The four packs are one radio group: a `fieldset` with a `legend` ("Credit to buy", from `topup.legend`), each choice a `radio` input with its own `label`. On the review page, the facts are a list of six lines, inside the United States and outside it.
 - **1.4.1 Use of Color.** The chosen state is shown by the native radio mark, not by colour alone. An error is shown by text, not by a red border alone.
 - **1.4.3 Contrast (Minimum).** Text in the picker, the review page, the EU line and the errors meets 4.5:1 against its ground in both colour schemes.
 - **1.4.11 Non-text Contrast.** The chosen indicator and the input's border meet 3:1 against their background.
 - **2.1.1 Keyboard.** Tab enters the group on the checked choice, or on the first choice while none is checked. The arrow keys move the selection within the group. Tab leaves the group. Every action works from the keyboard without a pointer.
-- **2.4.3 Focus Order.** On the picker: the country, the postal code when it shows, the group (legend, then choices in order), the Continue button, then the page's next content. When the review page opens, focus moves to its heading. On the review page the focus order is Confirm, then Back. The reading order is the list of facts, the draft block, the estimate line, Confirm, Back, then the EU line when its switch is on, so the row of buttons keeps its place whether or not the line shows.
+- **2.4.3 Focus Order.** On the picker: the country, the postal code when it shows, the group (legend, then choices in order), the Continue button, then the page's next content. When the review page opens, focus moves to its heading. On the review page the focus order is Confirm, then Back. The reading order is the currency line, the list of facts, the draft block, the estimate line, Confirm, Back, then the EU line when its switch is on, so the row of buttons keeps its place whether or not the line shows.
 - **2.4.7 Focus Visible.** Every focused control shows a visible focus indicator.
 - **2.4.11 Focus Not Obscured (Minimum).** A focused control is not hidden by the page's sticky elements, if the page has any.
 - **2.5.8 Target Size (Minimum).** Each radio choice and button is at least 24 by 24 CSS pixels, or meets the spacing exception.
@@ -179,10 +182,10 @@ The pack's price is the amount before tax. Tax, where there is any, is on top of
 
 | Where the buyer is | On the first screen, once an amount and a place are chosen | On the review page |
 |---|---|---|
-| Outside the United States | "Total to pay: $23.80", "Tax included: $3.80", "Credits you get: 20,000" | The same three figures |
+| Outside the United States | "Total to pay: $23.80", "Tax included: $3.80", "Credits you get: 20,000" | The same three figures, and "Price before tax: $20.00" under the draft mark |
 | In the United States | "Price before tax: $20.00", "Tax is added and shown before you pay." | "Price before tax: $20.00", "Tax: $1.78", "Total to pay: $21.78", "Credits you get: 20,000" |
 
-**Where the country comes from.** The buyer says it. The page does not look up an address, guess from one or keep the answer after the visit. No country is preselected. The list is the provider's list of countries open to sales, without Japan, where nothing is offered. The names come from the browser, in the page's language; the code is what is sent.
+**Where the country comes from.** The buyer says it. The page does not look up an address, guess from one or keep the answer after the visit. No country is preselected. The list is the provider's list of countries open to sales, without Japan, where credit is not sold. The names come from the browser, in the page's language; the code is what is sent.
 
 **The postal code** is asked for in the countries where the provider uses one: Australia, Canada, France, Germany, India, Italy, the Netherlands, Spain, the United Kingdom and the United States. It changes the tax. In the provider's test system, on $10.00 (read 2026-12-17):
 
@@ -209,7 +212,7 @@ A United States code that does not exist (00000) also gave a tax of $0.00, with 
 ### 3.7 One press, one purchase
 
 - Confirm is not disabled while a purchase is being sent. A disabled button loses focus and gives no reason. The second press is ignored instead, and the status says what is happening. Back is ignored too while a purchase is being sent, so one decision cannot become a second order.
-- The hand-off has a time limit, as the quote has, so it always ends in an answer. The limit covers the request to the service, never the time the buyer spends in the payment window. The page opens that window itself, and only for an answer that came in time, so an answer after the limit opens nothing. The limit is a moment on the clock, not only a timer: an answer that is handled after it is late, also when the timer itself ran late. Every answer but `quote_changed` ends the quote, `{ ok: true }` included: one quote is good for one order. Going back after a refusal asks for a new quote at once.
+- The hand-off has a time limit, as the quote has, so it always ends in an answer. The limit covers the request to the service, never the time the buyer spends in the payment window. The page opens that window itself, and only for an answer that came in time, so an answer after the limit opens nothing. The limit is a moment on the clock, not only a timer: an answer that is handled after it is late, also when the timer itself ran late. A quote is used up when the payment opens: one quote is good for one order. A `quote_changed` puts its new quote, which belongs to no order yet, in its place on both screens. An `ok` at another total keeps the accepted quote for a new Confirm on this review only, because it already has an order, and the first screen drops it, so that Back asks for a new one. Every other answer drops it. Going back after a refusal asks for a new quote at once.
 - Each time the review page opens, the page makes one new order id and sends it with every press of that review. The service makes one transaction for one order id and returns that same transaction to every later request.
 - The page's half is a courtesy. The service's half is the protection.
 - The provider's test system, on one transaction made by a server (read 2026-12-17, with a test card):
@@ -252,7 +255,7 @@ The confirm button calls one named function:
 - `orderId`: the id the page made when this review opened (section 3.7).
 - `quoteId`: the id of the quote on the screen. The service knows its amount, place and total; the page sends no money value here.
 
-It only asks the service. It resolves to `{ ok: true, transactionId }`, or to `{ ok: false, code }`. It opens no window: the page does that, by a second named function, `openPayment(transactionId)`, for an answer that came in time (section 3.7). An `ok` without a transaction id opens nothing and is shown as a refusal. Until the checkout is wired `openPayment` is a stub that does nothing. The service refuses a second order id on a quote that already has an order. The code `quote_changed` comes with a new `quote`. For a quote that has expired the service answers `quote_changed` with a fresh one, or any other code. The page compares the total of the new quote with the one on the screen, and says that the total has changed only when it has. Every other code shows the refused hand-off message, and the page drops the quote. A code for an order that is already paid is owed before the checkout is wired (section 2): the refused hand-off message must never be shown for it.
+It only asks the service. It resolves to `{ ok: true, transactionId, quote }`, or to `{ ok: false, code }`. `quote` is the quote the service accepted, in the shape of section 4.4, with the total and the currency in it. It opens no window: the page does that, by a second named function, `openPayment(transactionId)`, for an answer that came in time (section 3.7). The page opens the payment only when that quote reads as valid for this very choice and its total is the total on the screen. An `ok` without a transaction id, or without a quote that reads as valid, opens nothing and is shown as a refusal. An `ok` with a valid quote at another total opens nothing: the page says that the total has changed, shows the new figures and waits for a new Confirm. That second Confirm sends the same order id with the id of the accepted quote, and the service owes the same order for it, never a second one. The page does not use that quote under another order id: after Back it asks for a new quote. Until the checkout is wired `openPayment` is a stub that does nothing. The service refuses a second order id on a quote that already has an order. The code `quote_changed` comes with a new `quote`. For a quote that has expired the service answers `quote_changed` with a fresh one, or any other code. The page compares the total of the new quote with the one on the screen, and says that the total has changed only when it has. Every other code shows the refused hand-off message, and the page drops the quote. A code for an order that is already paid is owed before the checkout is wired (section 2): the refused hand-off message must never be shown for it.
 
 Until the provider's checkout is wired, the function is a stub. It sends nothing, resolves to `{ ok: false, code: 'not_open' }`, and the page says that the payment could not be opened and nothing was charged.
 
