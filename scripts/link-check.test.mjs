@@ -277,3 +277,23 @@ test('a path or a fragment that is not valid percent-encoding is a finding, and 
   assert.deepEqual(reasons('[a](README.md#%zz)\n'), ['the fragment is not valid percent-encoding']);
   assert.deepEqual(reasons('[a](?plain=1)\n'), []);
 });
+
+test('the CLI exits 1 where git lists no markdown file, and where a markdown file is not UTF-8 text', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'linkcheck-none-'));
+  try {
+    const env = { ...process.env, HOME: dir, USERPROFILE: dir, TEMP: dir, TMP: dir, TMPDIR: dir };
+    const git = (...args) => assert.equal(spawnSync('git', args, { cwd: dir, env, timeout: 60000 }).status, 0, 'git ' + args[0]);
+    const go = () => spawnSync(process.execPath, ['--max-old-space-size=512', CLI], { cwd: dir, env, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
+    git('init', '-q');
+    const none = go();
+    assert.equal(none.status, 1, none.stdout + none.stderr);
+    assert.match(none.stdout, /^FAIL link-check: git lists no markdown file here/m);
+    writeFileSync(join(dir, 'README.md'), Buffer.from('\ufeff[bad](missing.md)\n', 'utf16le'));
+    git('add', '-A');
+    const wide = go();
+    assert.equal(wide.status, 1, wide.stdout + wide.stderr);
+    assert.match(wide.stdout, /^FAIL README\.md: the file did not read \(utf-16\)/m);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
