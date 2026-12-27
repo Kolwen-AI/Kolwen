@@ -440,7 +440,10 @@ async function measureFragmentLanding(page, origin, path, width, fragment, move)
 }
 // A keyboard switch from `path#compare-title` writes the section into the link; Back restores that page, and a POINTER switch at the top (a real mouse press, detail 1)
 // must open the other language at its top. A stale href from the first switch would open the section instead: the check reads the address the pointer switch opens.
-const waitPathname = async (page, want) => { let now = null; for (let i = 0; i < 60 && now !== want; i++) { await pause(150); now = await page.evaluate('location.pathname'); } return now === want; };
+// A question that meets the navigation of Back is answered with this error: it is asked again inside the step's own limit, and any other error still ends the check.
+const unlessNavigating = e => { if (!/Inspected target navigated or closed/.test(e.message)) throw e; };
+export const waitPathname = async (page, want) => { let now = null; for (let i = 0; i < 60 && now !== want; i++) { await pause(150); now = await page.evaluate('location.pathname').catch(unlessNavigating); } return now === want; };
+export const goBack = page => page.evaluate('history.back()').catch(unlessNavigating);
 async function measureBackAfterSwitch(page, origin, path, width) {
   await page.setViewport(width, 800);
   await page.goto('about:blank');
@@ -449,7 +452,7 @@ async function measureBackAfterSwitch(page, origin, path, width) {
   await page.evaluate(`window.__k181 = 'before'; document.querySelector('a.lang-link').focus()`);
   await pressKey(page, 'Enter');
   if (!(await waitPathname(page, other))) return { error: `the keyboard switch did not open ${reportField(other)}` };
-  await page.evaluate('history.back()');
+  await goBack(page);
   if (!(await waitPathname(page, path))) return { error: `Back did not return to ${reportField(path)}` };
   // The page's own JavaScript state survived the Back only if the browser restored the page from its back-forward cache (a reload starts it afresh).
   const restored = (await page.evaluate('window.__k181')) === 'before';
