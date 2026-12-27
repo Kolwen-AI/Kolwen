@@ -18,8 +18,8 @@
 // A held passage never shows its own text. Its pending line says only that the part waits for legal review.
 //
 // STATED LIMITS (what this does not do): it reads three Markdown shapes only (paragraphs, list items, block quotes) plus headings and
-// comments; any other Markdown (a table, a link, an image, an HTML block) would pass through as escaped text, and the test fails on
-// the first such passage a source gains. A nested list is shown flat. Headings are shown as written, held or not. The Thai view of a page
+// comments; a line that opens another block form (a table, a code block, HTML, an image, a rule, a
+// link definition), a second top heading or a list number out of step stops the build. Not caught: such a form in the middle of a line. A nested list is shown flat. Headings are shown as written, held or not. The Thai view of a page
 // shows the English TEXT passages in English (lang="en") because the sources have no full Thai text; the pending lines and the page
 // frame are Thai. The hold list is matched by anchor, so two passages that open with the same eight words are held together.
 import { MARK_EN, MARK_TH, PAGES, VERSIONS, BANNER, PENDING, THAI_OWED, TEXT_TWINS, PENDING_LINES, REFUND_ROWS, LANGUAGE_PAIRS } from './legal-page-text.mjs';
@@ -43,26 +43,51 @@ export const anchorOf = text => text.split(/\s+/).filter(Boolean).slice(0, 8).jo
 const squash = s => s.replace(/\s+/g, ' ').trim();
 
 // ── 1. Splitting a source into headings and passages ─────────────────────────────────────────────
-export function splitSource(md) {
+// What is not understood stops the build: the forms read below are the whole list, and a line of another Markdown form is a problem that names the line and says what to write.
+const UNKNOWN = [
+  [/^\|/, 'a table is not understood; write it as sentences or as a list'],
+  [/^(```|~~~)/, 'a code block is not understood; write the text as a paragraph'],
+  [/^<[A-Za-z/!?]/, 'HTML is not understood; write plain text'],
+  [/^!\[/, 'an image is not understood; describe it in text'],
+  [/^(=+|-{3,}|\*{3,}|_{3,})$/, 'a line of =, -, * or _ is not understood; write "## " before a heading, and leave out a dividing line'],
+  [/^\[[^\]]*\]:\s/, 'a link definition is not understood; write [text](https://...) where the link stands'],
+  [/^#(?!#{0,5}\s)/, 'this heading is not understood; write "# " to "###### " with a space, then the words'],
+];
+export function splitSource(md, unknown = []) {
   const items = [];
+  let number = 0; // the last number of the ordered list that is open, 0 when none is
   let cur = null, block = 0, inBlock = false;
   const close = () => { if (cur) { items.push(cur); cur = null; } };
-  const start = (text, depth, list) => { close(); cur = { kind: 'passage', text, depth, list, block: depth > 0 ? block : 0 }; };
+  const start = (text, depth, list, line) => { close(); cur = { kind: 'passage', line, text, depth, list, block: depth > 0 ? block : 0 }; };
   // An HTML comment is structure: removed whole, newlines inside it kept, so a comment that spans lines (or ends with --!>) cannot become a passage.
   const noComments = md.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?--!?>/g, c => c.replace(/[^\n]/g, ''));
-  for (const raw of noComments.split('\n')) {
+  for (const [index, raw] of noComments.split('\n').entries()) {
+    const line = index + 1, stop = what => unknown.push({ line, what });
     let s = raw, depth = 0, m;
     while ((m = /^\s*>\s?/.exec(s))) { s = s.slice(m[0].length); depth++; }
     const t = s.trim();
     if (depth === 0) inBlock = false;
-    else if (!inBlock) { inBlock = true; block++; }
+    else if (!inBlock) { inBlock = true; block++; number = 0; }
     if (t === '') { close(); continue; }
     const heading = /^(#{1,6})\s+(.*)$/.exec(t);
+    if (heading) {
+      number = 0;
+      if (heading[1] === '#' && (items.length || cur)) stop('a second "# " heading is not understood, for the page has its own title; write "## " before a section');
+    }
     if (heading) { close(); items.push({ kind: 'heading', level: heading[1].length, text: heading[2].trim() }); continue; }
     const item = /^([-*+]|[0-9]+[.)])\s+(.*)$/.exec(t);
-    if (item) { start(item[2], depth, /^[0-9]/.test(item[1]) ? 'ol' : 'ul'); continue; }
+    if (item) {
+      const ordered = /^[0-9]/.test(item[1]);
+      // the page numbers a list by itself from 1, so another number would be lost
+      if (ordered && Number.parseInt(item[1], 10) !== number + 1) stop(`the number ${item[1]} is not understood here, for a list is numbered from 1 in steps of one; write ${number + 1}.`);
+      number = ordered ? number + 1 : 0;
+      start(item[2], depth, ordered ? 'ol' : 'ul', line);
+      continue;
+    }
+    const form = UNKNOWN.find(([re]) => re.test(t));
+    if (form) { close(); stop(form[1]); continue; }
     if (cur && cur.depth === depth) cur.text += ' ' + t;
-    else start(t, depth, null);
+    else { number = 0; start(t, depth, null, line); }
   }
   close();
   // A marker on a block quote's first passage covers every passage of that quote.
@@ -79,7 +104,8 @@ export function classify(file, md, opts) {
   const { holds = [], active = false, noHold = false, pairs = LANGUAGE_PAIRS } = opts || {};
   const listed = new Set(holds.filter(h => h.file === file).map(h => h.anchor));
   const useList = !(file === SOURCES.clause && active);
-  const items = splitSource(md);
+  const unknown = [];
+  const items = splitSource(md, unknown);
   const used = new Set();
   const redundant = new Set();
   for (const it of items) {
@@ -92,7 +118,7 @@ export function classify(file, md, opts) {
     it.held = !noHold && (auto || byList);
   }
   const passages = items.filter(i => i.kind === 'passage');
-  const problems = [];
+  const problems = unknown.map(u => `${file} line ${u.line}: ${u.what}`);
   for (const pair of pairs.filter(p => p.file === file)) {
     for (const lang of ['en', 'th']) {
       const head = passages.find(p => p.anchor === pair[lang]);
@@ -100,6 +126,9 @@ export function classify(file, md, opts) {
       if (pair.draft && !(head.block > 0 && hasMarker(head.text))) { problems.push(`${file}: the head of a draft quote carries no pending mark: ${pair[lang]}`); continue; }
       if (!pair.draft && head.byMarker) { problems.push(`${file}: a member of a language pair that is no draft carries a pending mark: ${pair[lang]}`); continue; }
       for (const p of pair.draft ? passages.filter(x => x.block === head.block) : [head]) {
+        // one block for two languages: the second would take the first one's passages, and its own page would lose them
+        const merged = `${file} line ${head.line}: two draft quotes stand as one, and one of them would be lost; leave a blank line, without ">", between them`;
+        if (p.only && p.only !== lang && !problems.includes(merged)) problems.push(merged);
         p.only = lang;
         if (pair.draft && !RE_PLACEHOLDER.test(p.text) && !(useList && listed.has(p.anchor))) { p.held = false; p.draft = true; }
       }
@@ -777,6 +806,7 @@ export function renderPages(inputs) {
     [SOURCES.clause]: classify(SOURCES.clause, clauseText, opts),
   };
   problems.push(...holdProblems(holds.holds, perFile));
+  if (typeof changelog === 'string') problems.push(...classify(SOURCES.changelog, changelog, { noHold: true }).problems);
   // A Thai twin that no passage of any source starts with would never be shown, and nothing else would say so.
   const anchors = new Set([terms, privacy, clauseText, changelog].flatMap(md => splitSource(md || '').filter(i => i.kind === 'passage').map(i => anchorOf(i.text))));
   for (const t of TEXT_TWINS) if (!anchors.has(t.anchor)) problems.push(`a Thai twin matches no passage of any source: ${t.anchor}`);
