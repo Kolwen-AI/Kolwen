@@ -287,6 +287,15 @@ test('wrangler.jsonc sends no request and no log line to a place PRIVACY.md does
   }
 });
 
+// While Workers Issues is on, a request that fails can be kept: a document that says nothing of a visitor is stored says so with that exception beside it.
+test('while Workers Issues is on, THREAT_MODEL.md does not say without exception that nothing a visitor sends is stored', () => {
+  const config = JSON.parse(jsoncWithoutComments(readFileSync(join(ROOT, 'wrangler.jsonc'), 'utf8')));
+  if (config.observability.issues?.enabled !== true) return;
+  const actor = readFileSync(join(ROOT, 'THREAT_MODEL.md'), 'utf8').split(/\n(?=- |\n)/).find(p => p.includes('**A visitor.**'));
+  assert.ok(actor, 'the paragraph on a visitor');
+  assert.match(actor, /Workers Issues/, 'said without the exception: ' + actor.replace(/\s+/g, ' ').trim());
+});
+
 test('a failure thrown as a bare text, with no class name, is logged as "error" at the read, the send and the write', async () => {
   const no = async () => { throw undefined; };
   const { errors } = await captureBoth(() => monitor(
