@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseHeadersFile, declarations, parsePolicy, patternMatches, resolveHeaders, CROSS_ORIGIN_PATHS } from './lib/headers-file.mjs';
+import { parseHeadersFile, declarations, parsePolicy, patternMatches, resolveHeaders, CROSS_ORIGIN_PATHS, robotsRailMisses, notFoundVerdict } from './lib/headers-file.mjs';
 import { needWords } from './lib/language-words.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -211,4 +211,12 @@ test('the Permissions-Policy turns off every feature on the list, for the site i
   const rules = parseHeadersFile(readFileSync(process.env.KOLWEN_HEADERS_FILE || join(WEB, '_headers'), 'utf8'));
   const off = resolveHeaders(rules, '/').get('permissions-policy').split(',').map(p => p.trim());
   assert.deepEqual(OFF.filter(f => !off.includes(f + '=()')), [], 'no longer turned off');
+});
+
+// docs/DEPLOY.md and docs/TRUST.md: "On `kolwen.com` and `www.kolwen.com` an unmatched path must serve the committed 404 page with those headers".
+test('both hosts that the documents call production are held to its rules', () => {
+  for (const host of ['kolwen.com', 'www.kolwen.com']) {
+    assert.equal(robotsRailMisses(host, new Headers({ 'X-Robots-Tag': 'noindex' })).length, 1, host + ' may say noindex');
+    assert.equal(notFoundVerdict(host, false, new Headers(), null).misses.length, 1, host + ' may serve another 404 page');
+  }
 });

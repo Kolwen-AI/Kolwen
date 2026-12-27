@@ -12,5 +12,8 @@ export function githubToken(name) {
     tok = execFileSync('powershell', ['-NoProfile', '-Command', `[Environment]::GetEnvironmentVariable('${name}','User')`], { timeout: 10_000 /* the Windows registry read: the figure address-check.mjs uses for its reg query */ }).toString().trim();
   }
   if (!tok) throw new Error(`${name} is not set (process or Windows User environment)`);
+  // a value with a character no token has would be echoed by the header's own error, so it is refused here without being printed; white space at the ends is cut off
+  tok = tok.trim();
+  if (!/^[!-~]+$/.test(tok)) throw new Error(`${name} holds a character that no token has; it is not printed`);
   return tok;
 }
