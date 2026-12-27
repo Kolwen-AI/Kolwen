@@ -400,6 +400,7 @@ function stopProblems(text) {
   ];
   if (!own.startsWith(`name: ${STOP}\n`)) problems.push('the stop step is not the step right after the tag gate');
   if (!/^ {8}run: echo "::error::publishing is switched off until [^"\n]*"; exit 1$/m.test(own)) problems.push('the stop step does not end the job red with its message');
+  if (/^["']?(?:defaults|env)["']?:/m.test(text)) problems.push('the file sets a shell or an environment for every step');
   if (!/^ {4}needs: build$/m.test(publish)) problems.push('the publish job does not wait for the build job');
   return problems;
 }
@@ -418,6 +419,7 @@ test('publishing is switched off: a run stops red after the tag gate, before any
       'ignored by a quoted key': text.replace(step, step + '        "continue-on-error": true\n'),
       'skipped by a quoted key': text.replace(step, step + "        'if': false\n"),
       'the publish job runs after a failure, by a quoted key': text.replace('\n    needs: build\n', '\n    needs: build\n    "if": always()\n'),
+      'a shell for the whole file that runs nothing': text.replace('\njobs:\n', "\ndefaults:\n  run:\n    shell: 'true {0}'\n\njobs:\n"),
       'the failed build job is ignored, by a quoted key': text.replace('\n  build:\n', '\n  build:\n    "continue-on-error": true\n'),
     };
     for (const [why, changed] of Object.entries(planted)) {
