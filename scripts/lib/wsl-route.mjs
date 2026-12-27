@@ -84,20 +84,27 @@ export function wslEnvFor(env) {
   return { ...env, WSLENV: new RegExp(`(^|:)${HINTING_ENV}(/|:|$)`).test(have) ? have : have ? `${have}:${HINTING_ENV}` : HINTING_ENV };
 }
 
-// Start the browser script in the distro. Returns { child, output(), exited(), kill() }; output() is what the script and the browser printed so far.
+// Start the browser script in the distro. Returns { child, output(), exited(), kill() }; output() is what the script and the browser printed so far: its first and its last KEEP characters, with a
+// line of the script's form between them that counts what was left out. The end is kept because the script's own last words (LEFT, REFUSED, GONE) follow whatever the browser printed.
+const KEEP = 10000;
 export function startWslBrowser({ distro, port, lifetimeS, scriptsDir = WSL_SCRIPTS, env = process.env }) {
   const script = toWslPath(join(scriptsDir, 'browser-run.sh'));
   if (!script) throw new Error(`the repository is not on a drive the distro can see (${scriptsDir})`);
   const h = fontHinting(env);
   if (h.why) throw new Error(h.why);
   const child = spawn(systemWslExe(env), ['-d', distro, '--exec', 'bash', script, String(port), String(lifetimeS)], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, env: wslEnvFor(env) });
-  let text = '', done = false, spawnError = null;
-  const take = d => { if (text.length < 20000) text += decodeWslText(d); };
+  let first = '', last = '', cut = 0, done = false, spawnError = null;
+  const take = d => {
+    last += decodeWslText(d);
+    const room = KEEP - first.length;
+    if (room > 0) { first += last.slice(0, room); last = last.slice(room); }
+    if (last.length > KEEP) { cut += last.length - KEEP; last = last.slice(-KEEP); }
+  };
   child.stdout.on('data', take);
   child.stderr.on('data', take);
   child.on('exit', () => { done = true; });
   child.on('error', e => { spawnError = e; done = true; });
-  return { child, output: () => text, exited: () => done, spawnError: () => spawnError, kill: () => { try { child.kill(); } catch { /* gone already */ } } };
+  return { child, output: () => (cut ? `${first}\nkolwen-wsl: CUT ${cut} characters of output\n${last}` : first + last), exited: () => done, spawnError: () => spawnError, kill: () => { try { child.kill(); } catch { /* gone already */ } } };
 }
 
 // The lines of a script's output that are its own report (kolwen-wsl: ...), for a diagnosis.

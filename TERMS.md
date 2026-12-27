@@ -115,14 +115,10 @@ or the payment is taken back.
 [pending legal review] Each model has two published prices per million tokens, listed separately: one
 for input and one for output. Input is the tokens of your request. Output is the tokens the model sends
 back. Each is billed at its own price. Any tokens Kolwen adds around your message to put it in the
-model's chat format are not billed.
-
-> [รอที่ปรึกษากฎหมาย] โมเดลแต่ละตัวมีราคาที่ประกาศต่อ 1 ล้าน token สองราคา แสดงแยกกัน คือราคาของ input และราคาของ output โดย input คือ token ของคำขอของคุณ ส่วน output คือ token ที่โมเดลส่งกลับ แต่ละส่วนคิดตามราคาของตัวเอง token ที่ Kolwen เพิ่มรอบข้อความของคุณเพื่อจัดให้อยู่ในรูปแบบแชตของโมเดลไม่คิดเงิน
-
-[pending legal review] A request is charged at the price in force when the request starts, even if the price
+model's chat format are not billed. A request is charged at the price in force when the request starts, even if the price
 changes before it ends.
 
-> [รอที่ปรึกษากฎหมาย] คำขอแต่ละรายการคิดตามราคาที่ใช้อยู่ตอนที่คำขอนั้นเริ่ม แม้ราคาจะเปลี่ยนก่อนคำขอนั้นจบ
+> [รอที่ปรึกษากฎหมาย] โมเดลแต่ละตัวมีราคาที่ประกาศต่อ 1 ล้าน token สองราคา แสดงแยกกัน คือราคาของ input และราคาของ output โดย input คือ token ของคำขอของคุณ ส่วน output คือ token ที่โมเดลส่งกลับ แต่ละส่วนคิดตามราคาของตัวเอง token ที่ Kolwen เพิ่มรอบข้อความของคุณเพื่อจัดให้อยู่ในรูปแบบแชตของโมเดลไม่คิดเงิน คำขอแต่ละรายการคิดตามราคาที่ใช้อยู่ตอนที่คำขอนั้นเริ่ม แม้ราคาจะเปลี่ยนก่อนคำขอนั้นจบ
 
 **GAP 12—[pending legal review]: counsel confirms the clause.**
 
