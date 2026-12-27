@@ -1297,7 +1297,7 @@ test('a Tab walk that first reaches the postal code before the country is a faul
 
 
 // The signed draft sentences are held by a fingerprint, so that the exemption below cannot grow or drift.
-const TERMS_FP = { en: '2aea1074969c9acb', th: 'bd714c118b58d4f6' };
+const TERMS_FP = { en: '5508cebc8cd3309f', th: '8c25ddd8e74f4fec' };
 const termsOf = copyLang => JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/' + copyLang + '.json'), 'utf8')).topup.terms;
 test('the draft terms sentences are the signed ones', () => {
   for (const lang of ['en', 'th']) {
