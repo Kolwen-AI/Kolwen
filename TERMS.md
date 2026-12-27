@@ -309,7 +309,7 @@ appeal), the case proceeds to its next step.
 
 [pending legal review] **Chargebacks run on Paddle's track.** A bank dispute is handled through Paddle as merchant of record, and Paddle asks Kolwen for evidence. A chargeback does not by itself suspend your account or end your contract: what it removes and records is in "If a payment is charged back". Your account is suspended only through the process above. [pending legal review] "Suspended" in this paragraph means the step in that process; the pause described below, while we check our records, is a separate thing and is no finding about your conduct. Buying again does not bring back removed credits and does not pay an amount owed: a new payment buys new credits. Kolwen does not argue a chargeback with you directly.
 
-[pending legal review] We may pause billing and use of an account while we check our records. This is not a finding about your conduct. When the pause ends, we add its length to your plan and to the expiry date of your credits.
+[pending legal review] We may pause billing and use of an account while we check our records. This is not a finding about your conduct. When the pause ends, we add its length to your plan and to the expiry date of your credits. [pending legal review] We tell you when we pause, and why.
 
 > **[รอที่ปรึกษากฎหมาย] ขั้นตอนเมื่อ Kolwen เห็นว่าลูกค้าฝ่าฝืนกฎ**
 > รายการพฤติกรรมที่ห้ามยังไม่ได้เขียน มีบางข้อที่ร่างไว้และรอที่ปรึกษากฎหมาย จนกว่าที่ปรึกษาจะอ่าน หน้าที่เผยแพร่จะยังไม่แสดงข้อเหล่านั้น เป็นเรื่องที่เจ้าของและที่ปรึกษากฎหมายต้องตัดสิน และหัวข้อนี้ไม่เดาแทน
@@ -335,7 +335,7 @@ appeal), the case proceeds to its next step.
 >
 > [รอที่ปรึกษากฎหมาย] **การเรียกเงินคืนผ่านธนาคาร (chargeback)** ดำเนินตามขั้นตอนของ Paddle ข้อพิพาทกับธนาคารจัดการผ่าน Paddle ในฐานะผู้ขายตามกฎหมาย (merchant of record) และ Paddle ขอหลักฐานจาก Kolwen การเรียกเงินคืนไม่ทำให้บัญชีของคุณถูกระงับหรือสัญญาสิ้นสุดโดยตัวเอง สิ่งที่ถอนและบันทึกอยู่ในข้อ "หากมีการเรียกเงินคืนผ่านธนาคาร" บัญชีจะถูกระงับได้ตามขั้นตอนข้างต้นเท่านั้น [รอที่ปรึกษากฎหมาย] คำว่า "ระงับ" ในย่อหน้านี้หมายถึงขั้นตอนในกระบวนการนั้น การหยุดชั่วคราวระหว่างที่เราตรวจสอบบันทึกของเราตามที่กล่าวด้านล่างเป็นอีกเรื่องหนึ่ง และไม่ใช่การวินิจฉัยว่าคุณทำผิด การซื้อใหม่ไม่ทำให้เครดิตที่ถอนไปกลับมา และไม่ได้ชำระยอดค้าง เงินที่จ่ายใหม่ซื้อเครดิตใหม่ Kolwen ไม่โต้แย้ง chargeback กับลูกค้าโดยตรง
 >
-> [รอที่ปรึกษากฎหมาย] เราอาจหยุดการคิดเงินและการใช้งานของบัญชีไว้ชั่วคราวระหว่างที่เราตรวจสอบบันทึกของเรา การหยุดนี้ไม่ใช่การวินิจฉัยว่าคุณทำผิด เมื่อการหยุดสิ้นสุด เราจะบวกระยะเวลาที่หยุดเข้าไปในแพ็กเกจของคุณและในวันหมดอายุของเครดิต
+> [รอที่ปรึกษากฎหมาย] เราอาจหยุดการคิดเงินและการใช้งานของบัญชีไว้ชั่วคราวระหว่างที่เราตรวจสอบบันทึกของเรา การหยุดนี้ไม่ใช่การวินิจฉัยว่าคุณทำผิด เมื่อการหยุดสิ้นสุด เราจะบวกระยะเวลาที่หยุดเข้าไปในแพ็กเกจของคุณและในวันหมดอายุของเครดิต [รอที่ปรึกษากฎหมาย] เราจะแจ้งให้คุณทราบเมื่อเราหยุด พร้อมเหตุผล
 
 **GAP 9—[pending legal review]: counsel confirms the notice duties before suspension or termination
 (consumer law favours notice first), the definition of a business day against the Civil and Commercial
