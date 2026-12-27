@@ -1729,3 +1729,57 @@ test('PRIVACY.md says how many legal gaps it names, in both languages', () => {
   assert.match(text, new RegExp(`${word[0]} gaps total`, 'i'));
   assert.ok(text.includes(`${word[1]}จุด`), `the Thai text does not count ${word[1]}จุด`);
 });
+
+// The builder stops on a line it does not understand, and says which line and what to write.
+const problemsOf = (lines, opts = {}) => classify(SOURCES.terms, lines.join('\n'), { pairs: [], ...opts }).problems;
+const stops = (lines, line, words, opts) => {
+  const p = problemsOf(lines, opts);
+  assert.equal(p.length, 1, JSON.stringify(p));
+  assert.match(p[0], new RegExp('^TERMS\\.md line ' + line + ': .*' + words));
+};
+
+test('a second top heading stops the build, wherever it stands', () => {
+  stops(['# Terms', '', 'A text.', '', '# [pending legal review] Fees are capped.'], 5, 'write "## "');
+  stops(['A text.', '# Terms'], 2, 'write "## "');
+});
+test('a table stops the build', () => stops(['# T', '', '| Plan | Days |'], 3, 'table'));
+test('a code fence, an HTML tag, an image, a rule or underline, a link definition and a "#" with no space stop the build', () => {
+  for (const [line, words] of [['```', 'code block'], ['<b>x</b>', 'HTML'], ['![a](https://e.test/a.png)', 'image'], ['---', 'line of'], ['===', 'line of'], ['[a]: https://e.test', 'link definition'], ['#Heading', 'heading']]) stops(['# T', '', line], 3, words);
+});
+test('a numbered list that starts elsewhere than 1, or skips a number, stops the build; one that runs 1, 2, 3 does not', () => {
+  stops(['# T', '', '7. File a claim.'], 3, 'write 1\\.');
+  stops(['# T', '', '1. One.', '3. Three.'], 4, 'write 2\\.');
+  stops(['# T', '', '1. One.', '', 'Between.', '', '2. Two.'], 7, 'write 1\\.');
+  assert.deepEqual(problemsOf(['# T', '', '1. One.', '', '2. Two.', '   more of two.', '3) Three.', '', '## S', '', '1. Again.', '- a bullet', '1. Again.']), []);
+});
+test('two draft quotes with no blank line between them stop the build', () => {
+  const pairs = [{ file: SOURCES.terms, draft: true, en: '[pending legal review] You may ask Kolwen by', th: '[รอที่ปรึกษากฎหมาย] **สิทธิของคุณ**' }];
+  stops(['# T', '', '> [pending legal review] You may ask Kolwen by email', '>', '> [รอที่ปรึกษากฎหมาย] **สิทธิของคุณ**'], 5, 'blank line', { pairs });
+});
+test('the changelog is held to the same forms when the pages are built', () => {
+  const { problems } = renderPages({ terms: '# T\n', privacy: '# P\n', clause: '', changelog: '# Changelog\n\n| a | b |\n', state: null, holds: { holds: [] } });
+  assert.ok(problems.some(p => /^CHANGELOG\.md line 3: .*table/.test(p)), problems.slice(0, 5).join('\n'));
+});
+
+// What Markdown puts under a marked item belongs to it: it is never shown as finished text.
+const heldOf = lines => classify(SOURCES.terms, lines.join('\n'), { pairs: [] }).items.filter(i => i.kind === 'passage').map(i => i.held);
+const MARKED = '- [pending legal review] Item.';
+test('a line right under a quote without its ">" stops the build', () => {
+  stops(['> [pending legal review] Draft one', 'more of the draft'], 2, 'write ">" before it to keep it in the quote\\. Only if it is no part of the quote, leave a blank line before it: it is then shown as finished text');
+  assert.deepEqual(problemsOf(['> [pending legal review] Draft one', '>', '', 'After a blank line.']), []);
+});
+test('a second paragraph under a marked item is held with it', () => {
+  assert.deepEqual(heldOf([MARKED, '', '  More.', '', 'Outside.']), [true, true, false]);
+});
+test('a quote under a marked item is held with it', () => {
+  assert.deepEqual(heldOf([MARKED, '', '  > Quoted.', '', '> Another quote.']), [true, true, false]);
+});
+test('a list item under a marked item stops the build unless it is marked or listed itself', () => {
+  stops([MARKED, '  - Nested'], 2, 'under a marked item.*give it the pending mark to hold it\\. Only if it is no part of that item, move it out: it is then shown as finished text');
+  assert.deepEqual(problemsOf([MARKED, '  - [pending legal review] Nested', '- Beside']), []);
+  assert.deepEqual(problemsOf([MARKED, '  - Nested'], { holds: [{ file: SOURCES.terms, anchor: 'Nested' }] }), []);
+});
+test('a comment that is never closed stops the build, and is not printed without a word', () => {
+  stops(['Text <!-- a private note'], 1, 'comment');
+  assert.deepEqual(problemsOf(['The sign `<!--` in code.']), []);
+});
