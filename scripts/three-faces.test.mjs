@@ -388,3 +388,21 @@ test('every address the site, the Terms, the Privacy notice or the security poli
   const rows = read('governance/addresses.md').split('\n').map(l => /^\| `([^`\s]+@kolwen\.com)` \|/i.exec(l)?.[1].toLowerCase());
   assert.deepEqual(published.filter(a => !rows.includes(a)), [], 'published and without a row in governance/addresses.md');
 });
+
+// The Terms say that credits a counted use has cost are used before the month's line is taken. That may be shown only when the buyer can see the running use on a page of the account, and no such page exists yet.
+test('counted use as used credit: the passage keeps its mark until a page of the account shows the running use', () => {
+  const must = 'first web/account.html must show the running use, in an element marked data-running-use';
+  const passage = { en: ['Credits that your counted use has already cost', '[pending legal review] '], th: ['เครดิตที่เป็นค่าใช้งานซึ่งนับไว้แล้ว', '> [รอที่ปรึกษากฎหมาย] '] };
+  const pages = readdirSync(new URL('../web/', import.meta.url), { recursive: true }).map(f => String(f).replace(/\\/g, '/')).filter(f => f.endsWith('.html'));
+  assert.ok(pages.includes('terms.html') && pages.includes('th/terms.html'), 'the pages under web/ were not read');
+  if (pages.includes('account.html') && /\sdata-running-use[\s=>]/.test(read('web/account.html'))) return;
+  for (const lang of LANGS) {
+    const [words, mark] = passage[lang];
+    assert.ok(lineOf('TERMS.md', words).startsWith(mark + words), `TERMS.md: the ${lang} passage on counted use stands without its mark; ${must}`);
+    for (const f of pages) {
+      // what stands in a draft block is shown as a draft; the rest of a page is finished text
+      const finished = read('web/' + f).replace(/<div class="draft"[\s\S]*?<\/div>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      assert.ok(!finished.includes(words), `web/${f} shows the ${lang} passage on counted use as finished text; ${must}`);
+    }
+  }
+});
