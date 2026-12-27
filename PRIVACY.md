@@ -27,7 +27,7 @@ which parts change on the day the assistant itself ships.
 
 ## What this site is
 
-Static pages, served by a Cloudflare Worker. **The Worker runs one small script of ours** (`worker/index.mjs`). It hands every request for a path with no static file to the pages, so a missing page gets the 404 page, except that it answers `/status.json` and `/subscribe` itself, and every 15 minutes it requests sixteen of our own addresses, the eight pages in English and the same eight in Thai, to check that they answer. It does not log, keep or store a visitor's request itself, and there is no database and no storage of visitor data on our side. The status record holds only the time, each page check's result, and which result the owner was last told of. A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build. Once an alert address is set, the Worker tries to mail the owner when the result of its checks changes: from all passing to a failure, with each failed check's path, HTTP status or error (a timeout or a network error), timing and content-type result, the number of failed checks and the UTC time; and from failing back to all passing, with a recovery note. Once the status record is bound and can be read, a failure that goes on is not mailed again once the owner has been told, and a send that fails is tried again by the next run that still finds the failure (until then, and whenever the record cannot be read, every failing check run is mailed, and no recovery note is sent; while the record cannot be written, each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure), and no visitor data is in either mail (a send that fails is logged by its error class only). Until an address is set, nothing is sent.
+Static pages, served by a Cloudflare Worker. **The Worker runs one small script of ours** (`worker/index.mjs`). It hands every request for a path with no static file to the pages, so a missing page gets the 404 page, except that it answers `/status.json` and `/subscribe` itself, and `/.well-known/mta-sts.txt` on the host `mta-sts.kolwen.com`, and every 15 minutes it requests sixteen of our own addresses, the eight pages in English and the same eight in Thai, to check that they answer. It does not log, keep or store a visitor's request itself, and there is no database and no storage of visitor data on our side. The status record holds only the time, each page check's result, and which result the owner was last told of. A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build. Once an alert address is set, the Worker tries to mail the owner when the result of its checks changes: from all passing to a failure, with each failed check's path, HTTP status or error (a timeout or a network error), timing and content-type result, the number of failed checks and the UTC time; and from failing back to all passing, with a recovery note. Once the status record is bound and can be read, a failure that goes on is not mailed again once the owner has been told, and a send that fails is tried again by the next run that still finds the failure (until then, and whenever the record cannot be read, every failing check run is mailed, and no recovery note is sent; while the record cannot be written, each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure), and no visitor data is in either mail (a send that fails is logged by its error class only). Until an address is set, nothing is sent.
 
 [pending legal review] One exception sits at Cloudflare: if the Worker fails, or logs one of its own failures, while answering a visitor's request, Cloudflare's error monitor, Workers Issues, can keep that request's details for seven days (see "Worker logs").
 
@@ -42,7 +42,7 @@ either (re-measured 2026-10-08, after the zone's JavaScript Detections were swit
 
 **A note on what could change that:** per Cloudflare's own cookie and clearance pages (read 2026-10-08),
 Bot Fight Mode sets the `__cf_bm` cookie, and Turnstile sets `cf_clearance` only when its pre-clearance option is
-enabled. If either is ever switched on for this site, the sentence above, "no cookies at all", would be
+enabled. If either is ever switched on for this site, what this section says about cookies would be
 reworded the same day. Both are off today.
 
 The site itself writes nothing to your browser's storage and sets no cookie. It keeps no language choice: English and
@@ -189,7 +189,7 @@ The data controller is [legal name: to be filled in], operating under the name K
 
 > [pending legal review] You may ask Kolwen, by writing to `privacy@kolwen.com`, to:
 >
-> - show you the personal data it holds about you, give you a copy, and say where it got data you did not agree to give;
+> - show you the personal data it holds about you, give you a copy, and say where it got data that did not come from you, or that you did not consent to;
 > - correct data that is wrong, out of date, incomplete or misleading;
 > - delete or destroy data, or make it no longer identify you;
 > - restrict its use;
@@ -197,7 +197,7 @@ The data controller is [legal name: to be filled in], operating under the name K
 > - give you data you provided in a form another service can use, or send it on, where Kolwen relies on your consent or a contract;
 > - withdraw a consent you gave, at any time; this does not undo what was done before.
 >
-> The law sets conditions and limits on these rights. If Kolwen refuses a request, it says why. It may ask for what is needed to confirm that the request comes from the person concerned.
+> The law sets conditions and limits on these rights. If Kolwen refuses a request, it says why. It may ask for what is needed to confirm that the request comes from the person concerned. We answer within 30 days, and never later than one calendar month after we receive your request.
 >
 > You do not have to send Kolwen anything; if you send nothing, there is nothing to answer. No decision about you is made by automated means alone.
 >
@@ -207,15 +207,15 @@ The data controller is [legal name: to be filled in], operating under the name K
 >
 > คุณขอให้ Kolwen ดำเนินการต่อไปนี้ได้ โดยเขียนถึง `privacy@kolwen.com`
 >
-> - ขอเข้าถึงและขอรับสำเนาข้อมูลส่วนบุคคลของคุณที่ Kolwen ถืออยู่ และขอให้เปิดเผยที่มาของข้อมูลที่คุณไม่ได้ให้ความยินยอม
+> - ขอเข้าถึงและขอรับสำเนาข้อมูลส่วนบุคคลของคุณที่ Kolwen ถืออยู่ และขอให้บอกที่มาของข้อมูลที่ไม่ได้มาจากคุณ หรือที่คุณไม่ได้ให้ความยินยอม
 > - ขอให้แก้ไขข้อมูลให้ถูกต้อง เป็นปัจจุบัน สมบูรณ์ และไม่ก่อให้เกิดความเข้าใจผิด
 > - ขอให้ลบ ทำลาย หรือทำให้ข้อมูลไม่สามารถระบุตัวคุณได้
 > - ขอให้ระงับการใช้ข้อมูล
-> - คัดค้านการเก็บรวบรวมหรือใช้ข้อมูล ในกรณีที่ Kolwen อาศัยประโยชน์โดยชอบด้วยกฎหมาย
+> - ขอให้หยุดเก็บรวบรวมหรือใช้ข้อมูล ในกรณีที่ Kolwen อาศัยประโยชน์โดยชอบด้วยกฎหมาย (คุณมีสิทธิคัดค้าน)
 > - ขอรับข้อมูลที่คุณให้ไว้ในรูปแบบที่บริการอื่นใช้ได้ หรือขอให้ส่งต่อ ในกรณีที่ Kolwen อาศัยความยินยอมหรือสัญญา
 > - ถอนความยินยอมที่ให้ไว้ได้ทุกเมื่อ การถอนไม่กระทบสิ่งที่ทำไปแล้วก่อนหน้า
 >
-> สิทธิเหล่านี้มีเงื่อนไขและข้อจำกัดตามกฎหมาย หาก Kolwen ปฏิเสธคำขอ จะแจ้งเหตุผล และอาจขอข้อมูลเท่าที่จำเป็นเพื่อยืนยันว่าคำขอมาจากเจ้าของข้อมูล
+> สิทธิเหล่านี้มีเงื่อนไขและข้อจำกัดตามกฎหมาย หาก Kolwen ปฏิเสธคำขอ จะแจ้งเหตุผล และอาจขอข้อมูลเท่าที่จำเป็นเพื่อยืนยันว่าคำขอมาจากเจ้าของข้อมูล เราตอบภายใน 30 วัน และไม่ช้ากว่าหนึ่งเดือนปฏิทินนับจากวันที่ได้รับคำขอของคุณ
 >
 > คุณไม่จำเป็นต้องส่งสิ่งใดให้ Kolwen หากไม่ส่ง ก็ไม่มีเรื่องให้ตอบกลับ และไม่มีการตัดสินใจเกี่ยวกับคุณโดยอัตโนมัติเพียงอย่างเดียว
 >
