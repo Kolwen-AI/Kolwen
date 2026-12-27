@@ -301,3 +301,11 @@ test('RED PROOF: held said of a shown passage, and shown said of a held one, are
   assert.notEqual(unmarked, PRIVACY);
   assert.ok(claimProblems(FILE, unmarked).some(p => /says held of a passage that is shown/.test(p)));
 });
+
+test('the instruction on who merges a bump is given with every document that says it', () => {
+  const [{ path }] = parseYaml(FILE).reviews.path_instructions.filter(p => p.instructions.includes('who merges a Dependabot bump'));
+  const given = expandBraces(path).map(globToRegExp);
+  const says = TRACKED.filter(f => f.endsWith('.md') && f !== 'CHANGELOG.md' && /lone `?wrangler`? patch|patch or minor bump of `wrangler`/.test(readFileSync(join(ROOT, f), 'utf8')));
+  assert.ok(says.includes('governance/change-management.md'), 'the source of the sentence is among them');
+  assert.deepEqual(says.filter(f => !given.some(g => g.test(f))), [], 'these say it too, and a change of them is reviewed without the instruction');
+});

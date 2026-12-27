@@ -10,7 +10,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reEscape } from './lib/re-escape.mjs';
 import { READING } from './lib/layout-tokens.mjs';
-import { sectionIds, sectionIdsFor, headingText, fileOf, urlOf } from './lib/legal-render.mjs';
+import { sectionIds, sectionIdsFor, headingText, fileOf, urlOf, localizeLinks } from './lib/legal-render.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 import { parseHeadersFile, resolveHeaders } from './lib/headers-file.mjs';
 import { needWords } from './lib/language-words.mjs';
@@ -485,6 +485,7 @@ test('every page the sitemap lists is linked from the shared footer or the home 
   assert.deepEqual(orphans, [], 'sitemap pages no footer or home-page link reaches');
 });
 
+const NINE = ['web/index.html', 'web/pricing.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/accessibility.html', 'web/legal.html', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/changelog.html'];
 test('every built page carries the accessibility link in its footer, in its own language', () => {
   for (const f of NINE) {
     for (const [file, want] of [[f, '/accessibility'], [thFile(f), '/th/accessibility']]) {
@@ -822,7 +823,6 @@ for (const [what, f, k, fn, re] of CROSS) {
 // ── the style-src directive is found by its NAME at the start of a directive, and the EFFECTIVE directive is judged ──────────
 const cspLine = text => /^[ \t]+Content-Security-Policy:[^\r\n]*/m.exec(text)[0];
 const directive = (line, name) => line.split(';').map(d => d.trim()).find(d => d === name || d.startsWith(name + ' '));
-const NINE = ['web/index.html', 'web/pricing.html', 'web/404.html', 'web/status.html', 'web/subprocessors.html', 'web/accessibility.html', 'web/legal.html', 'web/terms.html', 'web/privacy.html', 'web/refund.html', 'web/changelog.html'];
 // The documents the policy governs: the nine pages and the two SVG images, whose <style> the policy admits by hash.
 const pagesOf = () => Object.fromEntries([...NINE, 'web/band-404.svg', 'web/band-home.svg'].map(f => [f, read(f)]));
 // The committed _headers with extra directives put in front of the real style-src directive (in the CSP line only: the comments mention style-src too).
@@ -1619,6 +1619,11 @@ test('no built page other than the six legal pages carries data-page-versions', 
 test('a language the site does not have yet gets its own file and address, never those of the English page', () => {
   assert.equal(fileOf('web/terms.html', 'qtz'), 'web/qtz/terms.html');
   assert.deepEqual(['/', '/terms'].map(p => urlOf(p, 'qtz')), ['/qtz/', '/qtz/terms']);
+});
+
+test('a page in a language other than English links the pages of its own language, never the Thai ones', () => {
+  const html = '<a class="lang-link" href="/terms">English</a><a href="/">x</a><a href="/terms">x</a><a href="/top-up">x</a>';
+  for (const lang of ['th', 'qtz']) assert.equal(localizeLinks(html, lang), `<a class="lang-link" href="/terms">English</a><a href="/${lang}/">x</a><a href="/${lang}/terms">x</a><a href="/top-up">x</a>`);
 });
 
 // ── the languages these rules have words for (scripts/lib/language-words.mjs) ──

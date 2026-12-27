@@ -89,7 +89,7 @@ export function check(root, { write = false, today = new Date().toISOString().sl
     seen.add(row.loc);
     const before = problems.length;
     try { checkRow(row); } catch (e) { problems.push(`${RECORD}: ${row.loc} could not be checked (${e.message})`); }
-    if (problems.length > before) failed++;
+    if (problems.length > before && !changed.some(c => c.loc === row.loc)) failed++; // a URL that --write would move is counted with those
   }
   for (const loc of Object.keys(record ?? {})) if (!seen.has(loc)) problems.push(`${RECORD}: ${loc} has no sitemap URL; remove the record or add the URL to web/sitemap.xml`);
   if (!seen.size) problems.push('web/sitemap.xml: no <url> rows; the check has nothing to read');
