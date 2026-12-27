@@ -155,9 +155,16 @@ export function servedHeaderMisses(hostname, headers, declared) {
     if (got === null) out.push(`${name} is missing (web/_headers declares one on every response)`);
     else if (got !== want) out.push(`${name} is "${got}", web/_headers declares "${want}"`);
   }
+  return [...out, ...zoneHeaderMisses(hostname, headers)];
+}
+
+// The two headers the zone puts on EVERY response of a production host: a page, and a style sheet, a text or a picture as much (nosniff does its work there).
+export function zoneHeaderMisses(hostname, headers) {
+  const out = [];
   if (PRODUCTION_HOSTS.has(hostname.toLowerCase())) {
     const hsts = headers.get('Strict-Transport-Security');
-    if (hsts === null || !/max-age=\d+/i.test(hsts)) out.push('Strict-Transport-Security is missing or has no max-age (the Cloudflare zone sets it, not this repo)');
+    // max-age=0 tells a browser to forget the rule, so it counts as off
+    if (hsts === null || !/max-age="?0*[1-9]/i.test(hsts)) out.push('Strict-Transport-Security is missing or switched off (the Cloudflare zone sets it, not this repo)');
     const nosniff = headers.get('X-Content-Type-Options');
     if (nosniff === null) out.push('X-Content-Type-Options is missing (the Cloudflare zone sets it, not this repo)');
     else if (nosniff.trim().toLowerCase() !== 'nosniff') out.push(`X-Content-Type-Options is "${nosniff}", expected exactly nosniff (a repeated value means two layers set it)`);

@@ -2006,3 +2006,14 @@ test('a question that meets the navigation of Back is asked again, and any other
   await assert.rejects(checkLib.waitPathname(broken, '/pricing'), /boom/);
   await assert.rejects(checkLib.goBack(broken), /boom/);
 });
+
+test('a folder with no page in it fails the run: nothing was measured', () => {
+  const work = mkdtempSync(join(tmpdir(), 'rc-'));
+  try {
+    const env = { ...process.env, HOME: work, USERPROFILE: work, TEMP: work, TMP: work, TMPDIR: work };
+    mkdirSync(join(work, 'web'));
+    const r = spawnSync(process.execPath, ['--max-old-space-size=1024', join(ROOT, 'scripts', 'rendered-check.mjs'), '--web', join(work, 'web')], { encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL', env });
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /no page in the folder it was given, so nothing was measured/);
+  } finally { rmSync(work, { recursive: true, force: true }); }
+});
