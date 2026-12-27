@@ -188,7 +188,7 @@
     "row2": {
       "provider": "Supabase",
       "purpose": "Account sign-in, and the service's database.",
-      "data": "Account identity (name and e-mail address) and password hashes.",
+      "data": "Account identity (name and e-mail address) and password hashes. [pending legal review] Planned and not in use: the records of purchases, credits and chargebacks.",
       "where": "The project's region, chosen when the account is created, from the regions Supabase lists. The project's database and sign-in are hosted in that region. Supabase's agreement says covered data may be processed anywhere Supabase or its sub-processors maintain facilities, and its regional commitment gives way where the law or the requested service requires it. Account and support data are covered data under that rule. Service telemetry goes to systems segregated from customer projects; the agreement names no region for it.",
       "basis": "EU Standard Contractual Clauses (Module Two and Module Three), with the UK and Swiss addenda, where data leaves the EEA, the United Kingdom or Switzerland.",
       "retention": "A copy may be requested within 30 days after the agreement expires; after that the data is deleted, including copies held by sub-processors. The agreement states no number of days for completing the deletion.",
@@ -247,6 +247,7 @@
     },
     "changes": {
       "title": "Changes",
+      "drafted": "27 December 2026: the Supabase row now names records that are planned and not in use, marked as waiting for legal review.",
       "latest": "25 December 2026: Anthropic was added, for the AI tools that read the mail sent to Kolwen's addresses; its row reports what Anthropic's help article says on how long chats are kept.",
       "earlier": "25 December 2026: the list now says that it covers the service, the website and the mailboxes; the Cloudflare row names Web Analytics and is marked as in use for the website; it said that mail is also read with AI tools from Anthropic, and that it had no row for Anthropic then.",
       "added": "24 December 2026: Microsoft was added, for the mail sent to Kolwen's addresses.",

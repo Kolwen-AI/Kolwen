@@ -261,8 +261,8 @@ test('a single-quoted link to the twin address, inside the twin page\'s own swit
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the Changes part carries its three dated lines in both languages', () => {
-  for (const [file, dates] of [['web/subprocessors.html', ['25 December 2026', '24 December 2026', '31 October 2026']], ['web/th/subprocessors.html', ['25 ธันวาคม 2569', '24 ธันวาคม 2569', '31 ตุลาคม 2569']]]) {
+test('the Changes part carries its four dated lines in both languages', () => {
+  for (const [file, dates] of [['web/subprocessors.html', ['27 December 2026', '25 December 2026', '24 December 2026', '31 October 2026']], ['web/th/subprocessors.html', ['27 ธันวาคม 2569', '25 ธันวาคม 2569', '24 ธันวาคม 2569', '31 ตุลาคม 2569']]]) {
     const part = read(file).split('id="changes-title"')[1];
     for (const d of dates) assert.ok(part.includes(d), `${file} has no change line dated ${d}`);
   }

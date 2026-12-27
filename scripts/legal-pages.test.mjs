@@ -182,8 +182,8 @@ test('no passage is dropped: for each source, passages = shown as written + held
 test('the counts of the three sources today', () => {
   const i = inputs();
   const s = file => classify(file, i[{ 'TERMS.md': 'terms', 'PRIVACY.md': 'privacy', 'legal/thai-7day-clause.md': 'clause' }[file]], { holds: holds.holds }).stats;
-  assert.deepEqual(s('TERMS.md'), { passages: 106, text: 24, held: 82, draft: 0 });
-  assert.deepEqual(s('PRIVACY.md'), { passages: 98, text: 21, held: 54, draft: 23 });
+  assert.deepEqual(s('TERMS.md'), { passages: 114, text: 24, held: 90, draft: 0 });
+  assert.deepEqual(s('PRIVACY.md'), { passages: 107, text: 21, held: 63, draft: 23 });
   assert.deepEqual(s('legal/thai-7day-clause.md'), { passages: 4, text: 0, held: 4, draft: 0 });
 });
 
@@ -1643,6 +1643,12 @@ test('every language of the site has its words in the rules of this file', () =>
     'the alert mail sentence': ['en', 'th'],
     'the last-changed line of a legal page': { en: VERSIONS_EN, th: VERSIONS_TH },
   });
+});
+
+// A bullet moves when another is laid beside it, so a pointer by place goes wrong without a word changing.
+test('no sentence of the Terms points to a neighbouring bullet by its place', () => {
+  const byPlace = /\b(?:next|previous|preceding|following)\s+(?:bullet|paragraph|clause)\b|\b(?:bullets?|paragraphs?|clauses?)\s+(?:above|below)\b|(?:ข้อ|ย่อหน้า)(?:ถัดไป|ก่อนหน้า|ข้างต้น|ด้านล่าง|ด้านบน)/g;
+  assert.equal(read('TERMS.md').match(byPlace), null);
 });
 
 // The list on /legal against the footer's "Legal" group of the same page: the footer is written from one list in scripts/lib/legal-render.mjs, so no third one is kept here.

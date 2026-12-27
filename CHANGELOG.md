@@ -67,7 +67,9 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The pricing page says that a live subscription keeps its price for at least a set time after a rise, and that this time is not set yet; it shows US prices before tax, with totals for other countries to come. The Terms say that a change of price has its own rule, which waits for legal review, and that a refund is not a cash-out. The yearly price no longer says that its start and end dates are still to be set. The home page's warning about impersonators says that Kolwen never contacts you first to ask for personal details or money, and never asks for a one-time code.
 - The privacy page now says the Worker writes its line about the alert on each run with a result the owner has not yet been told of, not only when the result changes, and the logging page says the same. The status page says the Worker checks the pages in its sitemap. The home page lists PyPI beside npm, and its warning names channels, not accounts. The Thai pages say the same, and the Thai list of subprocessors names the merchant of record as the refund and terms pages do. The index of the owner’s rulings records that the United States plan prices are set and regional prices are not yet published.
 - The incident plan aims to post the first public notice of a SEV-1 or SEV-2 incident within one hour of the confirmed impact, and each update within one hour of the one before it. It gains a notice template in English and Thai.
-- The Terms passage on credit below one cent, held for legal review, is worded anew in both languages.
+- The Terms passage on credits that do not make a whole cent, held for legal review, is worded anew in both languages.
+- The Terms passage on how a chargeback dispute runs, and the Thai words for bought credit in their passage on order of use, are worded anew. Both are held for legal review.
+- The Terms gain a passage on a payment charged back, and their passage on what Kolwen may set off from a refund is worded anew. Both are held for legal review, so the Terms page does not show them.
 - The privacy page shows its paragraph on Cloudflare Web Analytics, in both languages. It was held for legal review until now; the paragraph on how long Cloudflare keeps that data still is. `SECURITY.md` and the threat model say that the npm package is published from this repository.
 - The `ws` override is removed from `package.json`, and Wrangler is pinned at 4.172.1. Its `miniflare` now declares `ws` 8.23.1 itself, so the override had no work left.
 - The pricing page and the refund page say, in both languages, when credit bought with money is refunded and how each refund is rounded; the pricing page also says when credit expires and in which order it is used, and the refund page when promotional credit expires, all as the draft Terms do. The wording stays marked as waiting for legal review. It gives a held draft by its rules, which is an exception to the topic-only rule below.
@@ -317,6 +319,9 @@ the pointer to it.
 
 ### Added
 
+- Draft wording on credits, chargebacks, age and pauses is added to the Terms and Privacy documents, marked as waiting
+  for legal review. Nothing in it is in force. The processors' page now names, marked, records that are planned and not in
+  use.
 - The ransomware card and the plan say what to do with a machine under attack: off the network first; then left on if its files have stopped changing, powered off if they still change or the network cannot be cut. The card gives a line to look with on Windows and on Linux, and the register takes the choice. The figures in the plan come from a stand-in program on a scratch folder; no drill on a machine under a real attack has run.
 - Tests hold what the status monitor checks, mails and logs, and the guards of the closed `/subscribe` route. No line of the Worker changes.
 - The status page links the written notices of SEV-1 and SEV-2 incidents.
