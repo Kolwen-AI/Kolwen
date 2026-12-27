@@ -170,3 +170,12 @@ test('alerts-read says so when a list fills its one page, and prints the plain n
     for (const kind of ['CodeQL', 'secret', 'Dependabot']) assert.match(r.stdout, new RegExp(`^${kind} open ${shown}( |$)`, 'm'), `${open} open alerts`);
   }
 });
+
+test('alerts-read says in a sentence which list GitHub refused, and ends red', () => {
+  const standIn = `globalThis.fetch = async url => Response.json({ message: 'Resource not accessible' }, { status: 403 });`;
+  const r = spawnSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(standIn), fileURLToPath(new URL('./alerts-read.mjs', import.meta.url))],
+    { encoding: 'utf8', timeout: 20000, killSignal: 'SIGKILL', env: { ...process.env, GITHUB_READ_TOKEN_KOLWEN_AI: 'stub' } });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  for (const kind of ['CodeQL', 'secret', 'Dependabot']) assert.match(r.stdout, new RegExp(`^${kind} open NOT READ: GitHub answered "Resource not accessible"$`, 'm'));
+  assert.equal(r.stderr, '');
+});

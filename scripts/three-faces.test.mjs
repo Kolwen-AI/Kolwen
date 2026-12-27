@@ -217,7 +217,7 @@ test('the page checks: how often and how many are the clock and the list of the 
 
 test('the status record, the alert mail and the closed subscriber store are what the notice says', async t => {
   const store = () => { const m = new Map(); return { m, get: async k => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }, delete: async k => { m.delete(k); } }; };
-  const mails = [], EMAIL = { send: async m => { mails.push(m); } }, now = new Date('2027-01-01T00:00:00Z');
+  const mails = [], EMAIL = { send: async m => { mails.push(m); } }, now = new Date(); // the Worker answers by the real clock
   const ask = (path, env, init) => worker.fetch(new Request('https://kolwen.com' + path, init), env);
   const notices = [['PRIVACY.md', read('PRIVACY.md')], ['the privacy page', page('Static pages, served by a Cloudflare Worker.').en]];
   const thaiNotice = page('Static pages, served by a Cloudflare Worker.').th;
@@ -234,7 +234,7 @@ test('the status record, the alert mail and the closed subscriber store are what
   const record = JSON.parse(STATUS.m.get('state'));
   assert.deepEqual(Object.keys(record), ['checked', 'notified', 'probes']);
   for (const p of record.probes) assert.deepEqual(Object.keys(p), ['path', 'status', 'ms', 'ok']);
-  assert.deepEqual(await (await ask('/status.json', { STATUS })).json(), record, '/status.json shows the record and nothing else');
+  assert.deepEqual(await (await ask('/status.json', { STATUS })).json(), { checked: record.checked, probes: record.probes }, '/status.json shows the time and the checks, and nothing else of the record');
 
   assert.equal(mails.length, 1, 'all passing to a failure is one mail');
   both("with each failed check's path, HTTP status or error (a timeout or a network error), timing and content-type result, the number of failed checks and the UTC time", 'โดยระบุพาธ สถานะ HTTP หรือข้อผิดพลาดของแต่ละรายการที่ล้มเหลว (เวลาหมดหรือข้อผิดพลาดของเครือข่าย) เวลาที่ใช้ ผลประเภทเนื้อหา จำนวนรายการที่ล้มเหลว และเวลา UTC');

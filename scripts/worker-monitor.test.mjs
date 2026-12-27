@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import worker, { PATHS, composeAlert, monitor, probe } from '../worker/index.mjs';
+import worker, { PATHS, buildState, composeAlert, monitor, probe, statusResponse } from '../worker/index.mjs';
 import { jsoncWithoutComments } from './lib/wrangler-jsonc.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -275,6 +275,82 @@ test('a run lets go of every answer body without reading it, and with no store a
   assert.deepEqual(errors, []);
 });
 
+const kvOf = () => { const s = { raw: null, puts: 0 }; s.get = async () => s.raw; s.put = async (k, v) => { s.raw = v; s.puts += 1; }; return s; };
+const shown = async (env, at) => (await statusResponse(env, '', at)).json();
+const AT = Date.parse('2026-12-27T10:00:00Z');
+const MAX_AGE_MS = 45 * 60_000;
+
+test('a stored result older than three runs, or from the future, is not shown as a result', async () => {
+  const env = { STATUS: kvOf() };
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT });
+  assert.equal((await shown(env, AT + MAX_AGE_MS)).probes.length, PATHS.length);
+  for (const at of [AT + MAX_AGE_MS + 1, AT - 120_000]) assert.deepEqual(await shown(env, at), { checked: new Date(AT).toISOString(), stale: true, probes: [], message: 'The last stored check result is not current.' });
+});
+
+test('an older run that writes last does not replace a newer result', async () => {
+  const env = { STATUS: kvOf() };
+  const clock = () => AT + 900_000;
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + 900_000), clock });
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock });
+  assert.equal(JSON.parse(env.STATUS.raw).checked, new Date(AT + 900_000).toISOString());
+});
+
+test('a slow mail does not hold the result back, and a run that sends nothing writes once', async () => {
+  let release, asked;
+  const held = new Promise(r => { release = r; }), sending = new Promise(r => { asked = r; });
+  const env = { STATUS: kvOf(), ALERT_TO: 'a@example.com', EMAIL: { send: async () => { asked(); await held; } } };
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT });
+  assert.equal(env.STATUS.puts, 1);
+  const run = monitor(env, { fetchImpl: stubFetch({ '/pricing': { status: 503 } }), now: new Date(AT + 900_000), clock: () => AT + 900_000, mailWaitMs: 5 });
+  await sending;
+  await new Promise(r => setTimeout(r, 100));
+  const during = JSON.parse(env.STATUS.raw);
+  release();
+  await run;
+  assert.equal(during.checked, new Date(AT + 900_000).toISOString());
+  assert.equal(during.notified, 'ok');
+  assert.equal(JSON.parse(env.STATUS.raw).notified, 'failing');
+});
+
+test('a time-out while the body is let go is not a pass, whether the letting go refuses or never ends', async () => {
+  const answer = cancel => async () => ({ status: 200, headers: new Headers(HTML), body: { cancel } });
+  assert.equal((await probe('/', answer(async () => { throw new DOMException('late', 'TimeoutError'); }))).error, 'timeout');
+  const real = AbortSignal.timeout, stop = new AbortController();
+  AbortSignal.timeout = () => stop.signal;
+  try {
+    const run = probe('/', answer(() => new Promise(() => {})));
+    setImmediate(() => stop.abort(new DOMException('late', 'TimeoutError')));
+    const late = await Promise.race([run, new Promise(r => setTimeout(() => r({ error: 'still waiting' }), 1000))]);
+    assert.equal(late.error, 'timeout');
+  } finally { AbortSignal.timeout = real; }
+});
+
+test('a stored record is read field by field: only what the page needs goes out, and a record of another shape is no result', async () => {
+  const good = buildState(PATHS.map(path => ({ path, status: 200, ms: 2, ok: true })), new Date(AT));
+  const env = { STATUS: kvOf() };
+  env.STATUS.raw = JSON.stringify({ ...good, note: 'n', probes: good.probes.map(p => ({ ...p, extra: 'x' })) });
+  assert.deepEqual(await shown(env, AT), { checked: good.checked, probes: good.probes });
+  for (const bad of [{ ...good, checked: null }, { ...good, probes: good.probes.slice(1) }, { ...good, probes: good.probes.map(p => ({ ...p, status: 0 })) }, { ...good, probes: good.probes.map(p => ({ ...p, ms: -1 })) }, 5]) {
+    env.STATUS.raw = JSON.stringify(bad);
+    assert.equal((await shown(env, AT)).checked, null, JSON.stringify(bad).slice(0, 80));
+  }
+});
+
+test('an error class that is on no list is logged as "error"', async () => {
+  const env = { STATUS: { get: async () => { throw Object.assign(new Error('x'), { name: 'Error private-731' }); } } };
+  const said = [], real = console.error;
+  console.error = line => said.push(line);
+  try { await statusResponse(env); } finally { console.error = real; }
+  assert.deepEqual(said, ['state read failed: error']);
+});
+
+test('a record dated far ahead of the clock does not stop the monitor from storing', async () => {
+  const env = { STATUS: kvOf() };
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + 86_400_000), clock: () => AT + 86_400_000 });
+  await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT });
+  assert.equal(JSON.parse(env.STATUS.raw).checked, new Date(AT).toISOString());
+});
+
 // Where a request or a log line could go beside the answer. Each of these settings sends it to one more place, and PRIVACY.md names none of them. (Traces and the /subscribe switch have tests of their own.)
 // A preview with no observability block of its own takes the site's: `wrangler preview` of the pinned Wrangler, 4.176.0, sends previews.observability or else the site's, and the same for logpush. So the block that a preview gets is read here, and never skipped.
 // What this cannot see: a new store or queue, which is a binding like any other.
@@ -313,4 +389,59 @@ test('the mail binding lets one sender through, the one the Worker sends from', 
   assert.equal(sent.length, 1, 'worker/index.mjs sends through one binding');
   assert.ok(config.send_email, 'the top level has the binding');
   for (const list of lists(config)) assert.deepEqual(list.map(b => [b.name, b.allowed_sender_addresses]), [[sent[0], [config.vars.ALERT_FROM]]]);
+});
+
+// A run whose mail is slow stores twice. `between` runs after the first write and before the mail ends.
+const slowMail = async (env, between = async () => {}, clock = () => AT, mailFails = false) => {
+  let release, asked;
+  const held = new Promise((ok, no) => { release = () => (mailFails ? no(new Error('mail refused')) : ok()); }), sending = new Promise(r => { asked = r; });
+  env.ALERT_TO = 'a@example.com';
+  env.EMAIL = { send: async () => { asked(); await held; } };
+  const run = monitor(env, { fetchImpl: stubFetch({ '/pricing': { status: 503 } }), now: new Date(AT), clock, mailWaitMs: 5 });
+  await sending;
+  await new Promise(r => setTimeout(r, 200));
+  await between();
+  release();
+  await run;
+};
+
+test('the second write of a slow mail comes a full second after the first, so the store takes it', async () => {
+  const at = [];
+  const env = { STATUS: kvOf() }, put = env.STATUS.put;
+  env.STATUS.put = async (k, v) => { if (at.length && Date.now() - at.at(-1) < 1000) throw new Error('one write a second'); at.push(Date.now()); await put(k, v); };
+  const { errors } = await captureBoth(() => slowMail(env));
+  assert.deepEqual(errors, []);
+  assert.equal(at.length, 2);
+  assert.equal(JSON.parse(env.STATUS.raw).notified, 'failing');
+});
+
+test('a mail that ends after a newer run stored: the newer time and results stay, and that the owner was told is taken over', async () => {
+  const env = { STATUS: kvOf() };
+  let time = AT; // the older run's clock goes on while its mail hangs
+  await slowMail(env, () => monitor(env, { fetchImpl: stubFetch(), now: new Date(time = AT + 900_000), clock: () => time }), () => time);
+  const stored = JSON.parse(env.STATUS.raw);
+  assert.equal(stored.checked, new Date(AT + 900_000).toISOString());
+  assert.ok(stored.probes.every(p => p.ok), 'the newer results stay');
+  assert.equal(stored.notified, 'failing');
+});
+
+test('a stored time counts as newer only if it is after the run\'s start and at most a minute ahead of the clock at the write', async () => {
+  for (const [ahead, clock, kept] of [[600_000, 5_000, false], [3_600_000, 3_601_000, true], [61_000, 0, false], [60_000, 0, true]]) {
+    const env = { STATUS: kvOf() };
+    await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + ahead), clock: () => AT + ahead });
+    await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT + clock });
+    assert.equal(JSON.parse(env.STATUS.raw).checked, new Date(kept ? AT + ahead : AT).toISOString(), `${ahead} ms ahead, clock +${clock}`);
+  }
+});
+
+test('an early write that failed is made again after a slow mail settles, gone out or not; one that stood is not made twice', async () => {
+  for (const [mailFails, earlyFails, puts, notified] of [[true, true, 2, 'ok'], [false, true, 2, 'failing'], [true, false, 1, 'ok']]) {
+    const env = { STATUS: kvOf() }, put = env.STATUS.put;
+    let asked = 0;
+    env.STATUS.put = async (k, v) => { asked += 1; if (earlyFails && asked === 1) throw new Error('put refused'); await put(k, v); };
+    await captureBoth(() => slowMail(env, undefined, undefined, mailFails));
+    const why = 'mail fails ' + mailFails + ', early write fails ' + earlyFails;
+    assert.equal(asked, puts, why);
+    assert.equal(JSON.parse(env.STATUS.raw).notified, notified, why);
+  }
 });
