@@ -396,3 +396,10 @@ test('every language of the site has its words in the rules of this file', () =>
     'the passages of the privacy page in its own language': ['en', 'th'],
   });
 });
+
+// The incident plan's provider table is what is read on the day a provider reports a breach, so it names no less than the public page does.
+test('the incident plan names the planned records that the Supabase row of the page names', () => {
+  assert.match(read('web/subprocessors.html'), /records of purchases, credits and chargebacks/);
+  const row = read('governance/incident-response.md').split('\n').find(l => l.startsWith('| **Supabase**'));
+  assert.match(row.split(' | ')[0], /records of purchases, credits and chargebacks/);
+});

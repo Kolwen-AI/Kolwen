@@ -1254,6 +1254,18 @@ test('after Back, an accepted quote at another total is not used again, and the 
   }
 });
 
+test('after an accepted answer at another total, the quote of a later quote_changed is put on the first screen for Back', async () => {
+  const made = id => quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: id, tax_minor: 300, total_minor: 2300 });
+  const spy = spying(async n => [{ ok: true, transactionId: 'txn_1', quote: made('q_acc') }, { ok: false, code: 'quote_changed', quote: made('q_new') }, { ok: false, code: 'not_open' }][n - 1]);
+  const dom = await spiedReview(spy);
+  const review = dom.doc.replaced[0].new;
+  for (let i = 0; i < 2; i++) { buttonOf(review, 'topup.review.confirm').click(); await tick(); }
+  buttonOf(review, 'topup.review.back').click(); await tick();
+  submit(dom);
+  buttonOf(dom.doc.replaced[2].new, 'topup.review.confirm').click();
+  assert.deepEqual(spy.calls[2], { orderId: 'order-2', quoteId: 'q_new' });
+});
+
 test('shows the new figures when the total has changed, and sends nothing by itself', async () => {
   const newer = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: 'q_new', tax_minor: 300, total_minor: 2300 });
   const spy = spying(async n => (n === 1 ? { ok: false, code: 'quote_changed', quote: newer } : { ok: true }));
@@ -1940,8 +1952,8 @@ test('the Terms give the minimum top-up as the smallest pack, in both languages'
   const terms = readFileSync(join(ROOT, 'TERMS.md'), 'utf8').split(/\r?\n/);
   const credits = creditsText(pack.credits), dollars = pack.minor / 100;
   for (const [title, sentence] of [
-    ['**Minimum top-up.**', `The smallest pack is ${credits} credits, at USD ${dollars} before tax.`],
-    ['**ยอดเติมขั้นต่ำ**', `แพ็กที่เล็กที่สุดคือ ${credits} เครดิต ราคา ${dollars} ดอลลาร์สหรัฐ ก่อนภาษี`],
+    ['**Minimum top-up.**', `The smallest pack is ${credits} credits, at a US price of USD ${dollars} before tax.`],
+    ['**ยอดเติมขั้นต่ำ**', `แพ็กที่เล็กที่สุดคือ ${credits} เครดิต ราคาในสหรัฐ ${dollars} ดอลลาร์สหรัฐ ก่อนภาษี`],
   ]) {
     const passage = terms.filter(l => l.includes(title));
     assert.equal(passage.length, 1, `TERMS.md has no single passage headed ${title}`);
