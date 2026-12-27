@@ -389,3 +389,46 @@ test('the mail binding lets one sender through, the one the Worker sends from', 
   assert.ok(config.send_email, 'the top level has the binding');
   for (const list of lists(config)) assert.deepEqual(list.map(b => [b.name, b.allowed_sender_addresses]), [[sent[0], [config.vars.ALERT_FROM]]]);
 });
+
+// A run whose mail is slow stores twice. `between` runs after the first write and before the mail ends.
+const slowMail = async (env, between = async () => {}, clock = () => AT) => {
+  let release, asked;
+  const held = new Promise(r => { release = r; }), sending = new Promise(r => { asked = r; });
+  env.ALERT_TO = 'a@example.com';
+  env.EMAIL = { send: async () => { asked(); await held; } };
+  const run = monitor(env, { fetchImpl: stubFetch({ '/pricing': { status: 503 } }), now: new Date(AT), clock, mailWaitMs: 5 });
+  await sending;
+  await new Promise(r => setTimeout(r, 200));
+  await between();
+  release();
+  await run;
+};
+
+test('the second write of a slow mail comes a full second after the first, so the store takes it', async () => {
+  const at = [];
+  const env = { STATUS: kvOf() }, put = env.STATUS.put;
+  env.STATUS.put = async (k, v) => { if (at.length && Date.now() - at.at(-1) < 1000) throw new Error('one write a second'); at.push(Date.now()); await put(k, v); };
+  const { errors } = await captureBoth(() => slowMail(env));
+  assert.deepEqual(errors, []);
+  assert.equal(at.length, 2);
+  assert.equal(JSON.parse(env.STATUS.raw).notified, 'failing');
+});
+
+test('a mail that ends after a newer run stored: the newer time and results stay, and that the owner was told is taken over', async () => {
+  const env = { STATUS: kvOf() };
+  let time = AT; // the older run's clock goes on while its mail hangs
+  await slowMail(env, () => monitor(env, { fetchImpl: stubFetch(), now: new Date(time = AT + 900_000), clock: () => time }), () => time);
+  const stored = JSON.parse(env.STATUS.raw);
+  assert.equal(stored.checked, new Date(AT + 900_000).toISOString());
+  assert.ok(stored.probes.every(p => p.ok), 'the newer results stay');
+  assert.equal(stored.notified, 'failing');
+});
+
+test('a stored time counts as newer only if it is after the run\'s start and at most a minute ahead of the clock at the write', async () => {
+  for (const [ahead, clock, kept] of [[600_000, 5_000, false], [3_600_000, 3_601_000, true], [61_000, 0, false], [60_000, 0, true]]) {
+    const env = { STATUS: kvOf() };
+    await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + ahead), clock: () => AT + ahead });
+    await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT + clock });
+    assert.equal(JSON.parse(env.STATUS.raw).checked, new Date(kept ? AT + ahead : AT).toISOString(), `${ahead} ms ahead, clock +${clock}`);
+  }
+});

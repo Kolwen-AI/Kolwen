@@ -19,6 +19,7 @@ const STATE_KEY = 'state';
 // Three runs. A stored result older than this is not shown as a result: the monitor may have stopped.
 const MAX_AGE_MS = 3 * 15 * 60_000;
 const MAIL_WAIT_MS = 2000; // how long a run waits for a mail before it stores its result
+const WRITE_GAP_MS = 1100; // the store takes one write a second for a key
 const SKEW_MS = 60_000; // a run's clock and a request's clock may differ by this much
 // The only error class names a log line may hold: a name outside the list is the thrower's own text.
 const ERROR_CLASSES = ['Error', 'TypeError', 'SyntaxError', 'RangeError', 'TimeoutError', 'AbortError'];
@@ -96,13 +97,14 @@ async function readState(env, quiet = false) {
 }
 
 // false when the write failed. The read here says nothing: the run has read the record already and one line is enough.
-// A run that writes late does not replace a newer result. shortcut: KV has no compare-and-write and is eventually consistent, so two runs that overlap within its window can still cross.
-async function writeState(env, results, now, notified, quiet = false) {
+// A run that writes late does not replace a newer result: it adds only that the owner was told (`told`). shortcut: KV has no compare-and-write and is eventually consistent, so two runs that overlap within its window can still cross.
+async function writeState(env, results, now, notified, { quiet = false, told = false, clock } = {}) {
   if (!env.STATUS) return true;
-  // newer, but only by as much as two runs can overlap: a record dated further ahead is a wrong clock or a hand's write, and is written over
-  const ahead = Date.parse((await readState(env, true))?.checked) - now.getTime();
-  if (ahead > 0 && ahead <= MAX_AGE_MS) return true;
-  try { await env.STATUS.put(STATE_KEY, JSON.stringify(buildState(results, now, notified))); return true; } catch (e) { if (!quiet) console.error(`state write failed: ${errorClass(e)}`); return false; }
+  // newer: stored after this run began, and not ahead of the clock now; a record further ahead is a wrong clock or a hand's write, and is written over
+  const prev = await readState(env, true), at = Date.parse(prev?.checked);
+  const newer = at > now.getTime() && at - clock() <= SKEW_MS;
+  if (newer && !told) return true;
+  try { await env.STATUS.put(STATE_KEY, JSON.stringify(newer ? { ...prev, notified } : buildState(results, now, notified))); return true; } catch (e) { if (!quiet) console.error(`state write failed: ${errorClass(e)}`); return false; }
 }
 
 // The last result the owner was told about, in the shape transition() judges: no record, or a record from before `notified`, counts as told all OK.
@@ -110,14 +112,14 @@ const toldState = prev => ({ probes: [{ ok: (prev?.notified ?? 'ok') !== 'failin
 
 // One run: probe every path, mail one alert when the result differs from the last one the owner was told about, and store the state once. `notified` moves only after a
 // send succeeds, so a failed send, or a failure seen while ALERT_TO is unset, is alerted by the next run that still finds it. Returns { sent, dark, results }.
-export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWaitMs = MAIL_WAIT_MS } = {}) {
+export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWaitMs = MAIL_WAIT_MS, clock = Date.now } = {}) {
   const results = await Promise.all(PATHS.map(path => probe(path, fetchImpl)));
   // one JSON line per probe: the logs carry only these (no body, no header, no visitor request)
   for (const r of results) console.log(JSON.stringify({ probe: r.path, status: r.status, ms: r.ms, ok: r.ok, error: r.error }));
   const prev = await readState(env);
   const change = transition(toldState(prev), results);
   let notified = prev?.notified ?? 'ok', sent = false, dark = false;
-  let wrote = null; // null: not stored yet
+  let wrote = null, wroteAt; // null: not stored yet
   if (change && !env.ALERT_TO) {
     console.log('alert path dark: ALERT_TO is not set, so nothing was sent');
     dark = true;
@@ -128,7 +130,7 @@ export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWa
       // a mail that is slow does not hold the result back: it is stored, and stored again only if the mail then goes out
       let timer;
       const prompt = await Promise.race([sending.then(() => true), new Promise(ok => { timer = setTimeout(ok, mailWaitMs, false); })]).finally(() => clearTimeout(timer));
-      if (!prompt) { wrote = await writeState(env, results, now, notified); await sending; }
+      if (!prompt) { wrote = await writeState(env, results, now, notified, { clock }); wroteAt = Date.now(); await sending; }
       console.log('alert sent');
       sent = true;
       notified = change === 'failing' ? 'failing' : 'ok';
@@ -138,7 +140,11 @@ export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWa
     }
   }
   // one write per run; a second one only where a slow mail went out after the first
-  if (wrote === null || sent) await writeState(env, results, now, notified, wrote === false);
+  if (wrote === null || sent) {
+    const wait = wroteAt === undefined ? 0 : wroteAt + WRITE_GAP_MS - Date.now();
+    if (wait > 0) await new Promise(ok => setTimeout(ok, wait));
+    await writeState(env, results, now, notified, { quiet: wrote === false, told: sent, clock });
+  }
   return { sent, dark, results };
 }
 
