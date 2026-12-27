@@ -44,8 +44,8 @@ name: Coverage
 #      738 s on 9616ef9b, 788 s on ead2f661 and 752 s on 624814c9; without that file it is not yet measured, and the
 #      first run on main gives the figure); rendered-check 35, as in ci.yml (its test step there, without coverage:
 #      the slowest finished reading is 469 s, on 5d84c93d, and the run on 3561108b was still going at 691 s when the
-#      job clock ended it; 2100 s is 4.5 times 469 s); page-claims 15 (the step on the last nine finished runs of main
-#      read 250 to 425 s; 900 s is 2.1 times 425 s); pattern-bounds 2 (7 s on a81e0d7 and on 9ad455f; the factor is
+#      job clock ended it; 2100 s is 4.5 times 469 s); page-claims 15 (the slowest reading of the step on main is
+#      425 s, on ead2f661; 900 s is 2.1 times 425 s); pattern-bounds 2 (7 s on a81e0d7 and on 9ad455f; the factor is
 #      17); merge and convert 1 each (0 s on run 9ad455f): 15 + 35 + 15 + 2 + 1 + 1 = 69; plus 3 minutes for
 #      checkout, setup-node, the upload step (2 s, 1 s and 9 s on run 9ad455f) and the clock check, which have no
 #      clock of their own: 72.
@@ -107,14 +107,14 @@ jobs:
         run: |
           mkdir -p coverage
           trap 'echo "rendered-check $SECONDS" >> coverage/step-seconds' EXIT
-          node --test --test-timeout=900000 --experimental-test-coverage \
+          node --test --test-timeout=1900000 --experimental-test-coverage \
             --test-reporter=spec --test-reporter-destination=stdout \
             --test-reporter=lcov --test-reporter-destination=coverage/rendered-check.lcov \
             scripts/rendered-check.test.mjs
       - name: Run page-claims with coverage (heavy; its own time is printed)
         id: page-claims
         if: hashFiles('.github/workflows/ci.yml') != ''
-        timeout-minutes: 15 # divergence 4: 425 s is the slowest of the last nine finished runs of main; 900 s is 2.1 times it
+        timeout-minutes: 15 # divergence 4: 425 s on ead2f661 is its slowest reading; 900 s is 2.1 times it
         run: |
           mkdir -p coverage
           trap 'echo "page-claims $SECONDS" >> coverage/step-seconds' EXIT

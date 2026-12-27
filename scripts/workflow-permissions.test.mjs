@@ -590,7 +590,7 @@ function coverageProblems(text) {
   const steps = testSteps(text), bodies = text.split(/^ {6}- /m).slice(1);
   const left = [...(/grep -v (.*)\)$/m.exec(text)?.[1] ?? '').matchAll(/'\^([^$']+)\$'/g)].map(m => m[1]);
   holds(left.sort().join() === [...HEAVY].sort().join(), 'the main step leaves out exactly the heavy files');
-  for (const f of HEAVY) holds(bodies.filter(b => new RegExp('^ {12}' + f.replace(/\./g, '\\.') + '$', 'm').test(b)).length === 1, `${f} has a step of its own`);
+  for (const f of HEAVY) holds(bodies.filter(b => b.split(/\r?\n/).includes(' '.repeat(12) + f)).length === 1, `${f} has a step of its own`);
   holds(steps.length === HEAVY.length + 1, 'four test steps');
   for (const b of bodies.filter(b => /^\s*node --test\b/m.test(b))) {
     const id = /^ {8}id: (\S+)/m.exec(b)?.[1];
