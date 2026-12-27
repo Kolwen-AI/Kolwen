@@ -27,6 +27,7 @@ The same controls mapped to the other market frameworks: [CROSSWALK.md](CROSSWAL
 | `logging.md` | A.8.15 | 9.1 | exists |
 | `incident-response.md` | A.5.24 | 10.2 | exists |
 | `retention-deletion.md` | A.5.33, A.8.10 | 8.1 | exists |
+| `person-requests.md` | A.5.34 | — | exists |
 | `change-management.md` | A.8.32 | 8.1 | exists |
 | `docs/TRUST.md` | A.5.34 | 9.1 | exists |
 | `PRIVACY.md` | A.5.34 | 6.1 | exists (DRAFT, legal gaps) |
