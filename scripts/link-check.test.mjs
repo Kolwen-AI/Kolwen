@@ -296,9 +296,11 @@ test('each name in quotes that governance/continuity.md cites from a file stands
 });
 
 test('each place that gives the way back names the version, and then the command that sets the schedule again', () => {
-  for (const f of ['incident-response.md', 'incident-cards/2-our-own-breach.md']) {
-    const lines = readFileSync(join(ROOT, 'governance', f), 'utf8').split('\n').filter(l => /`wrangler rollback/.test(l));
-    assert.ok(lines.length > 0, f + ' gives no way back');
+  // every file of the two folders that gives the command, not a list of names
+  const files = ['governance', 'docs'].flatMap(d => readdirSync(join(ROOT, d), { recursive: true }).filter(f => String(f).endsWith('.md')).map(f => join(d, String(f))));
+  const giving = files.map(f => [f, readFileSync(join(ROOT, f), 'utf8').split('\n').filter(l => /`wrangler rollback/.test(l))]).filter(([, lines]) => lines.length > 0);
+  assert.ok(giving.length >= 2, 'the way back stands in ' + giving.length + ' files');
+  for (const [f, lines] of giving) {
     for (const l of lines) {
       assert.doesNotMatch(l, /`wrangler rollback(?! <version-id>`)/, f + ': a rollback with no version');
       assert.ok(l.indexOf('`wrangler triggers deploy`') > l.indexOf('`wrangler rollback'), f + ': the schedule is not set again after the rollback');
