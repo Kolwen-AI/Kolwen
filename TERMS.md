@@ -104,7 +104,7 @@ request passes through it. Your usage page lists each request we counted and its
 model and kind of token: we add up the month's tokens, price the total and round it down to a whole
 credit. That monthly line is the charge we take. The records we count from are available to you on request.
 
-> [รอที่ปรึกษากฎหมาย] ข้อนี้ใช้กับการใช้งานแบบคิดตามปริมาณ ซึ่งหักจากเครดิตตามราคาต่อ 1 ล้าน token ที่ Kolwen ประกาศ ส่วนการสมัครสมาชิกจ่ายด้วยราคาของตัวเอง และไม่มีค่าใช้งานรายคำขอ Kolwen นับ token ของคำขอแต่ละรายการที่รับไว้ที่ gateway ของ Kolwen เอง ขณะที่คำขอนั้นผ่าน gateway หน้าการใช้งานของคุณแสดงคำขอแต่ละรายการที่เรานับ พร้อมจำนวน token ของคำขอนั้น เราคิดค่าใช้งานเดือนละครั้งสำหรับแต่ละโมเดลและ token แต่ละชนิด โดยรวม token ของทั้งเดือน คิดราคาจากยอดรวม แล้วปัดลงเป็นเครดิตเต็ม รายการรายเดือนนั้นคือค่าใช้งานที่เราหัก คุณขอดูบันทึกที่เราใช้นับได้
+> [รอที่ปรึกษากฎหมาย] หัวข้อนี้ใช้กับการใช้งานแบบคิดตามปริมาณ ซึ่งหักจากเครดิตตามราคาต่อ 1 ล้าน token ที่ Kolwen ประกาศ ส่วนการสมัครสมาชิกจ่ายด้วยราคาของตัวเอง และไม่มีค่าใช้งานรายคำขอ Kolwen นับ token ของคำขอแต่ละรายการที่รับไว้ที่ gateway ของ Kolwen เอง ขณะที่คำขอนั้นผ่าน gateway หน้าการใช้งานของคุณแสดงคำขอแต่ละรายการที่เรานับ พร้อมจำนวน token ของคำขอนั้น เราคิดค่าใช้งานเดือนละครั้งสำหรับแต่ละโมเดลและ token แต่ละชนิด โดยรวม token ของทั้งเดือน คิดราคาจากยอดรวม แล้วปัดลงเป็นเครดิตเต็ม รายการรายเดือนนั้นคือค่าใช้งานที่เราหัก คุณขอดูบันทึกที่เราใช้นับได้
 
 [pending legal review] Each model has two published prices per million tokens, listed separately: one
 for input and one for output. Input is the tokens of your request. Output is the tokens the model sends
