@@ -275,6 +275,14 @@ function review(asked, first) {
     tell();
     // An accepted quote at the same total is held for its notice alone, which says it: "your quote had expired" would be untrue.
     refusal.textContent = moved ? sentence("topup.total.changed") : accepted ? "" : sentence("topup.total.same");
+    // DRAFT: the press that a new notice held back is told why no window opened; the next press takes the line away.
+    if (accepted && !moved) {
+      var why = el("div");
+      why.className = "draft";
+      why.appendChild(el("p", copy["topup.terms.mark"]));
+      why.appendChild(el("p", copy["topup.held-press"]));
+      refusal.appendChild(why);
+    }
     // An accepted quote already has its order: it stays on this review, and the first screen drops it, so that Back asks a new one.
     if (mine && accepted) dropQuote();
     else if (mine) { quoteKey = askedKey; quote = next; showTotal(figures(next, false), next); }

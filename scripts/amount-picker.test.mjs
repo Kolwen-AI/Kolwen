@@ -1680,7 +1680,9 @@ test('no text of the page says a pack is reduced because of another payment, in 
   for (const [copy, page] of [[EN, builtTopup()], [TH, builtThai()]]) {
     const dom = submit(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: false })), pickerDom('2000'))));
     const review = allUnder(dom.doc.replaced[0].new).map(e => e.textContent).join('\n');
-    assert.deepEqual(saysReduced(page + review + Object.values(copy).join('\n')), []);
+    // The line on a payment being checked names an earlier payment to say that it is being looked at, and that nothing of it is lost: that one signed sentence is left out.
+    const rest = [page, review, Object.values(copy).join('\n')].join('\n').split(copy['topup.notice-checking']).join('').split(JSON.stringify(copy['topup.notice-checking']).slice(1, -1)).join('').split(copy['topup.notice-checking'].replaceAll("'", '\\u0027')).join('');
+    assert.deepEqual(saysReduced(rest), []);
   }
   assert.notDeepEqual(saysReduced('Credits owed from an earlier payment: 5,000. They are taken from this pack first.'), []);
   assert.notDeepEqual(saysReduced('we remove the same number of credits from your balance, including credits from other purchases.'), []);
@@ -2047,7 +2049,7 @@ test('with the EU line switch on, the page builds no box, field or setting that 
 const noticeText = dom => allUnder(dom.notice).map(e => e.textContent).filter(Boolean);
 
 test('a switch-on build shows the draft texts on a payment in both languages, under the draft mark; a switch-off build holds none', () => {
-  const keys = ['topup.one-pack', 'topup.terms.floor', 'topup.terms.counted-use'], served = ['topup.notice-booking', 'topup.notice-checking', 'topup.notice-others'];
+  const keys = ['topup.one-pack', 'topup.terms.floor', 'topup.terms.counted-use'], served = ['topup.notice-booking', 'topup.notice-checking', 'topup.notice-others', 'topup.held-press'];
   const dir = copyTree();
   try {
     assert.equal(build(dir, { KOLWEN_TOPUP: '1' }).status, 0);
@@ -2158,9 +2160,10 @@ test('an accepted hand-off with a notice the review has not shown holds the wind
   await fresh.press();
   assert.deepEqual(fresh.opened, [], 'told first');
   assert.ok(shownIn(fresh.review).includes(EN['topup.notice-booking']));
-  assert.equal(roleIn(fresh.review, 'alert').textContent, '', 'no word but the notice');
+  assert.deepEqual(shownIn(roleIn(fresh.review, 'alert')), [EN['topup.terms.mark'], EN['topup.held-press']], 'why no window opened, under the draft mark');
   await fresh.press();
   assert.deepEqual(fresh.opened, ['txn_1'], 'nobody is held for good');
+  assert.deepEqual(shownIn(roleIn(fresh.review, 'alert')), [], 'gone at the next press');
   assert.equal(fresh.calls[1].orderId, fresh.calls[0].orderId);
 
   const shown = await handOff(noticed('payment_booking'), [accepted(noticed('payment_booking'))]);
