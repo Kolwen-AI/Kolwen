@@ -152,6 +152,17 @@ test('a failed status read is caught, logged at error level with the class only,
   assert.doesNotMatch(errors.join('\n'), new RegExp(SECRET + '|@'));
 });
 
+// A visitor's request with an error-level line can be kept by the platform with that request's details; a warning is not one (wrangler.jsonc, "issues").
+test("a failed status read on a visitor's request is logged below error level, with the class only", async () => {
+  const env = { STATUS: { get: async () => { throw new Error('get refused for owner@example.com ' + SECRET); } } };
+  const said = { warn: [], error: [] }, real = { warn: console.warn, error: console.error };
+  for (const k of ['warn', 'error']) console[k] = line => said[k].push(line);
+  try {
+    for (const method of ['GET', 'HEAD']) assert.equal((await worker.fetch(new Request('https://kolwen.com/status.json', { method }), env)).status, 200);
+  } finally { Object.assign(console, real); }
+  assert.deepEqual(said, { warn: ['state read failed: Error', 'state read failed: Error'], error: [] });
+});
+
 test('the probe lines stay information lines, and a run with every probe OK logs no error', async () => {
   const env = { STATUS: { get: async () => null, put: async () => {} } };
   const { logs, errors } = await captureBoth(async () => { await monitor(env, { fetchImpl: stubFetch() }); });
@@ -341,9 +352,9 @@ test('a stored record is read field by field: only what the page needs goes out,
 
 test('an error class that is on no list is logged as "error"', async () => {
   const env = { STATUS: { get: async () => { throw Object.assign(new Error('x'), { name: 'Error private-731' }); } } };
-  const said = [], real = console.error;
-  console.error = line => said.push(line);
-  try { await statusResponse(env); } finally { console.error = real; }
+  const said = [], real = console.warn;
+  console.warn = line => said.push(line);
+  try { await statusResponse(env); } finally { console.warn = real; }
   assert.deepEqual(said, ['state read failed: error']);
 });
 

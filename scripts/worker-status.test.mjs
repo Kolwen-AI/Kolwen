@@ -323,7 +323,8 @@ const written = a => (typeof a === 'string' ? a : inspect(a, { depth: Infinity, 
 const visitor = (path, method, body) => new Request(`https://kolwen.com${path}?mail=${SENT.mail}&q=${SENT.query}`, {
   method, body: method === 'POST' ? body : undefined, headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': SENT.agent, referer: SENT.referer, 'accept-language': SENT.language, cookie: SENT.cookie, 'cf-connecting-ip': SENT.ip, 'x-forwarded-for': SENT.ip6 } });
 test('what a visitor sends is in no log line, no answer and no header, no request of theirs calls fetch, and a subscriber record holds the address, verified and created only', async () => {
-  const SINKS = ['log', 'info', 'warn', 'error', 'debug'], kept = Object.fromEntries(SINKS.map(k => [k, console[k]])), lines = [];
+  // every function the console has, so that no other way of writing a line passes unheard
+  const SINKS = Object.getOwnPropertyNames(console).filter(k => typeof console[k] === 'function'), kept = Object.fromEntries(SINKS.map(k => [k, console[k]])), lines = [];
   // the message of a refused call names what was sent, as a careless library's would
   const refuse = async (...a) => { throw new Error(`refused: ${a.join(' ')} ${Object.values(SENT).join(' ')}`); };
   const bodies = [`email=${SENT.mail}`, `email=${SENT.mail} x`, `email=${SENT.mail}${'x'.repeat(4096)}`];

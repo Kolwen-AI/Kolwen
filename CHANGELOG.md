@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The Worker logs a status read that fails while it answers `/status.json` as a warning, no longer as an error.
 - The notice on the home page now says that what is in development is software.
 - New drafts on the credit page wait for legal review: on the confirm button and on the notice about an earlier payment. The page is switched off and not served, and nothing is on sale.
 - A status page left open now asks for the last check result again when you come back to it more than fifteen minutes after its last answer; the figures on screen stay until the new answer arrives.
