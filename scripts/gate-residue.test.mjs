@@ -413,7 +413,9 @@ test('the pre-push checks run each short node line of ci.yml by name, end on the
   assert.doesNotMatch(red.out, /c\.mjs/);
   for (const line of ['- run: node scripts/a.mjs && node scripts/c.mjs', '          node scripts/a.mjs "$X"', '- run: |\n    node scripts/a.mjs', '- run: node --trace-warnings scripts/a.mjs', '- run: node ./scripts/a.mjs x', '- run: node tools/x.mjs',
     '- run: node scripts/a.mjs --test-data x', '- run: node scripts/a.mjs && node --test x.test.mjs', '- run: node --test x.test.mjs && node scripts/a.mjs', '- run: node scripts/a.mjs\n          --strict',
-    '- run: node --test x.test.mjs\n          && node scripts/a.mjs', '- run: npm x; node scripts/a.mjs', '- run: node scripts/a.mjs # later']) {
+    '- run: node --test x.test.mjs\n          && node scripts/a.mjs', '- run: npm x; node scripts/a.mjs', '- run: node scripts/a.mjs # later',
+    // an option's value never begins with a dash, so a line is read one way only; the last line would take a reader that tries two ways past the child's clock
+    '- run: node scripts/rendered-check.mjs --only -x', '- run: node scripts/rendered-check.mjs' + ' ---'.repeat(40) + ' !']) {
     const bad = run(line + '\n', files);
     assert.equal(bad.status, 1, line);
     assert.match(bad.out, /cannot be read/, line);
