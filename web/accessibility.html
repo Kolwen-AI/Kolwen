@@ -126,7 +126,7 @@ a{color:var(--amber)}
   .lswitch [aria-current="page"]{border-color:currentColor;font-weight:600}
   :where(main a):focus-visible,.site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .skip{position:absolute;z-index:100;inset-block-start:var(--kw-space-header-top);inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-left, 0px));display:inline-flex;align-items:center;min-height:var(--kw-size-header-row);padding-inline:var(--kw-space-button);color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:var(--kw-font-size-header-link);text-decoration:none;clip-path:inset(50%)}
-.skip:focus-visible{clip-path:none;outline:2px solid currentColor;outline-offset:2px}
+.skip:focus{clip-path:none;outline:2px solid currentColor;outline-offset:2px}
 /* site-header-css:end */
 /* site-footer-css:begin */
   .site-footer{display:block;margin-top:var(--kw-space-footer-offset);padding-block:calc(var(--kw-space-footer-top) + 32px) var(--kw-space-footer-end);padding-inline:var(--kw-space-gutter-inline);border-top:0;background:url(/footer-strata.svg) 50% 0/max(100%,2400px) auto no-repeat;font-size:var(--kw-font-size-4);line-height:1.7}
@@ -256,7 +256,7 @@ a{color:var(--amber)}
     if (!data.checked) return;
     var times = document.querySelectorAll('[data-fill="checked"]');
     // The markup ships an empty span: an empty time element is not valid HTML, so the time element exists only here, with its value.
-    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].replaceChildren(when); }
+    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].textContent = ''; times[j].appendChild(when); }
     var lists = document.querySelectorAll('[data-fill="probes"]');
     for (var k = 0; k < lists.length; k++) {
       lists[k].textContent = '';

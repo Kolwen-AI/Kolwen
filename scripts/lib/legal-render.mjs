@@ -317,9 +317,9 @@ export const HEADER_CSS = [
   "  .lswitch [aria-current=\"page\"]{border-color:currentColor;font-weight:600}",
   "  :where(main a):focus-visible,.site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}",
   // The skip link: one per page, in the page's own language, written before the header. At rest it is clipped to nothing, not hidden: it stays in the tab order and in the
-  // accessibility tree, and a display:none would take it out of both. On :focus-visible it appears at the header's top-left, inside the gutter, over the header, with the page's own tokens.
+  // accessibility tree, and a display:none would take it out of both. On :focus it appears at the header's top-left, inside the gutter, over the header, with the page's own tokens.
   ".skip{position:absolute;z-index:100;inset-block-start:var(--kw-space-header-top);inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-left, 0px));display:inline-flex;align-items:center;min-height:var(--kw-size-header-row);padding-inline:var(--kw-space-button);color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:var(--kw-font-size-header-link);text-decoration:none;clip-path:inset(50%)}",
-  ".skip:focus-visible{clip-path:none;outline:2px solid currentColor;outline-offset:2px}",
+  ".skip:focus{clip-path:none;outline:2px solid currentColor;outline-offset:2px}",
 ].join('\n');
 
 export const FOOTER_CSS = [
@@ -601,7 +601,7 @@ export const SCRIPT = `(function () {
     if (!data.checked) return;
     var times = document.querySelectorAll('[data-fill="checked"]');
     // The markup ships an empty span: an empty time element is not valid HTML, so the time element exists only here, with its value.
-    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].replaceChildren(when); }
+    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].textContent = ''; times[j].appendChild(when); }
     var lists = document.querySelectorAll('[data-fill="probes"]');
     for (var k = 0; k < lists.length; k++) {
       lists[k].textContent = '';

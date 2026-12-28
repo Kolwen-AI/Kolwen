@@ -90,8 +90,11 @@ for (const f of ['web/status.html', 'web/th/status.html']) test(`the status page
 });
 
 test('the script fills each time slot with a time element that holds the record\'s time, as text and as datetime', async () => {
-  const slot = { kids: [], replaceChildren(...k) { this.kids = k; } };
-  await statusRun(answers({ checked: '2026-01-01T00:00:00Z', probes: [{ path: '/', ok: true }] }), [slot]);
+  // a browser that does not know replaceChildren: the slot can only be emptied and appended to
+  const slot = { kids: [], set textContent(v) { assert.equal(v, ''); this.kids = []; }, appendChild(k) { this.kids.push(k); } };
+  const record = { checked: '2026-01-01T00:00:00Z', probes: [{ path: '/', ok: true }] };
+  await statusRun(answers(record), [slot]);
+  await statusRun(answers(record), [slot]); // a second fill shows one time, not two
   assert.equal(slot.kids.length, 1);
   assert.equal(slot.kids[0].tag, 'time');
   assert.equal(slot.kids[0].attrs.datetime, '2026-01-01T00:00:00Z');
