@@ -31,7 +31,7 @@ Decided since the first draft (section 7 gives each in full):
 
 - The picker is one control. It asks for one pack and passes that pack's price on.
 - It is built and dark. The component and the served script are in `scripts/lib/`, the page is `web-src/pages/topup.html`, and its `topup.*` keys are in `web-src/i18n/`. Nothing is served until the page switch is turned on.
-- It stays behind the page switch and the EU line switch, both off by default. The billing service is not designed here, and section 6 names the test files. The focus behaviour is checked by the browser leg in `scripts/rendered-check.mjs`. No workflow runs that leg, so its run, `node scripts/rendered-check.mjs --only focus`, is a named step before the page switch is turned on.
+- It stays behind the page switch and the EU line switch, both off by default. The billing service is not designed here, and section 6 names the test files. The focus behaviour is checked by the browser leg in `scripts/rendered-check.mjs`. The `rendered` job of CI runs that leg, `node scripts/rendered-check.mjs --only focus`, and its pass is also a named step before the page switch is turned on.
 - The pricing page is not changed by this design: the purchase terms are a draft pending legal review, and nothing can be bought yet.
 
 ## 2. Where it lives
