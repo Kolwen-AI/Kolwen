@@ -19,8 +19,9 @@ for (const [i, line] of lines.entries()) {
   // passed over only where it is wholly a test-runner line
   if (whole && /^\s*(?:- )?run: node(?: --max-old-space-size=\d+)? --test(?: --test-[\w-]+=[\w.-]+)*(?: [\w./-]+\.test\.mjs)+\s*$/.test(line)) continue;
   // a left-out script may carry options: it is not run whatever they are
-  const out = /^\s*(?:- )?run: node (?:--max-old-space-size=\d+ )?([\w./-]+\.mjs)(?: --[\w-]+(?: [\w,-]+)?)*\s*$/.exec(line)?.[1];
-  if (Object.hasOwn(LEFT_OUT, out ?? '')) { console.log(`not run: node ${out} (${LEFT_OUT[out]})`); continue; }
+  const named = /^\s*(?:- )?run: node (?:--max-old-space-size=\d+ )?([\w./-]+\.mjs)((?: --[\w-]+(?: [\w,-]+)?)*)\s*$/.exec(line);
+  const out = named?.[1];
+  if (Object.hasOwn(LEFT_OUT, out ?? '')) { console.log(`not run: node ${out}${named[2]} (${LEFT_OUT[out]})`); continue; }
   const m = /^\s*(?:- )?run: node (scripts\/[\w.-]+\.mjs)((?: --[\w-]+)*)\s*$/.exec(line);
   if (!m || (line.includes('run:') && !whole)) fail(`ci.yml line ${i + 1} cannot be read: ${line.trim()}`);
   checks.push([m[1], ...m[2].split(' ').filter(Boolean)]);
