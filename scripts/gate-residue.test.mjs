@@ -413,7 +413,11 @@ test('the pre-push checks run each short node line of ci.yml by name, end on the
   assert.doesNotMatch(red.out, /c\.mjs/);
   for (const line of ['- run: node scripts/a.mjs && node scripts/c.mjs', '          node scripts/a.mjs "$X"', '- run: |\n    node scripts/a.mjs', '- run: node --trace-warnings scripts/a.mjs', '- run: node ./scripts/a.mjs x', '- run: node tools/x.mjs',
     '- run: node scripts/a.mjs --test-data x', '- run: node scripts/a.mjs && node --test x.test.mjs', '- run: node --test x.test.mjs && node scripts/a.mjs', '- run: node scripts/a.mjs\n          --strict',
-    '- run: node --test x.test.mjs\n          && node scripts/a.mjs', '- run: npm x; node scripts/a.mjs', '- run: node scripts/a.mjs # later']) {
+    '- run: node --test x.test.mjs\n          && node scripts/a.mjs', '- run: npm x; node scripts/a.mjs', '- run: node scripts/a.mjs # later',
+    // a script left out is passed over only where its line is the whole command
+    '- run: node scripts/rendered-check.mjs --only focus\n          && git diff --exit-code', '- run: node scripts/rendered-check.mjs\n\n          && git diff --exit-code', '- run: node brand/make-brand.mjs\n          && git diff --exit-code',
+    // an option's value never begins with a dash, so a line is read one way only; the last line would take a reader that tries two ways past the child's clock
+    '- run: node scripts/rendered-check.mjs --only -x', '- run: node scripts/rendered-check.mjs' + ' ---'.repeat(50) + ' !']) {
     const bad = run(line + '\n', files);
     assert.equal(bad.status, 1, line);
     assert.match(bad.out, /cannot be read/, line);
@@ -426,4 +430,7 @@ test('the pre-push checks run each short node line of ci.yml by name, end on the
   const left = run('- run: node brand/make-brand.mjs\n- run: node --max-old-space-size=1024 scripts/rendered-check.mjs\n- run: node scripts/a.mjs\n', files);
   assert.equal(left.status, 0, left.out);
   assert.match(left.out, /not run: node brand\/make-brand\.mjs \(it writes files into the tree\)\n(.*\n)?not run: node scripts\/rendered-check\.mjs \(it needs a browser\)/);
+  const withArgs = run('- run: node --max-old-space-size=1024 scripts/rendered-check.mjs --only focus\n- run: node scripts/a.mjs\n', files);
+  assert.equal(withArgs.status, 0, withArgs.out);
+  assert.match(withArgs.out, /not run: node scripts\/rendered-check\.mjs --only focus \(it needs a browser\)/);
 });
