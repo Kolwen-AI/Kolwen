@@ -127,7 +127,8 @@ The series pattern allows a pre-release as a first version; Kolwen's packages do
 Release. The publish workflow publishes the package; its last job then asks the registry for exactly that version, compares
 every file's digest with what the run built, reads the tag once more, and only then starts `create-release.yml`, which
 posts the Release. A PyPI run that went to TestPyPI starts none. A Release started by hand for a package tag asks the
-registry whether that version stands there, and stops where it does not; it compares no digest.
+registry whether that version stands there, and stops where it does not; it compares no digest. Where the last job ends red
+though the package is out, run that failed job again, not the whole run.
 
 **A `py-v*` tag publishes to PyPI, so a tag here is an outward act—and the workflow enforces
 that it was an intentional one.** Only a SIGNED, ANNOTATED tag passes: a lightweight tag has no

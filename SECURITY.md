@@ -103,7 +103,8 @@ checkable rather than asserted:
 
 ## How to check a release
 
-- The publish workflows publish a package only from a signed, annotated tag whose signature GitHub reports as verified.
+- The publish workflows, as `main` holds them now, publish a package only from a signed, annotated tag whose signature
+  GitHub reports as verified. Publishing is switched off today.
   GitHub shows a **Verified** label beside such a tag on the repository's Tags page. The manual npm publish that
   `CONTRIBUTING.md` keeps as a fallback does not go through that check.
 - For a version the workflow published to npm, npm generates a provenance statement. A manual publish has none.
