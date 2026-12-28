@@ -104,6 +104,15 @@ export function restyle(css, renames) {
   return css;
 }
 
+// Writes the renamed stylesheet, reads it back, and only then removes the old files: until the sheet on disk names the new ones, the old ones are what the pages load.
+export function swapSheet(web, cssPath, renames, write = writeFileSync, read = readFileSync) {
+  const next = restyle(read(cssPath, 'utf8'), renames);
+  write(cssPath, next);
+  if (read(cssPath, 'utf8') !== next) return false;
+  for (const [oldUrl] of renames) rmSync(join(web, oldUrl), { force: true });
+  return true;
+}
+
 // The last line of every run that reaches the cut: how many files were cut and how many failed (a refused stylesheet counts as failed, with nothing cut).
 function summary(cut, failed) {
   console.log(`done: ${cut} cut, ${failed} failed`);
@@ -146,13 +155,13 @@ function main() {
       const url = '/fonts/' + m[1] + '/' + m[2] + '.' + hashOf(bytes) + '.woff2', out = join(WEB, url);
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, bytes);
-      if (url !== file.url) { renames.push([file.url, url]); rmSync(join(WEB, file.url), { force: true }); }
+      if (url !== file.url) renames.push([file.url, url]);
       console.log(`${url}  ${cps.length} code points (${file.cps.length} derived)  ${statSync(from).size} -> ${bytes.length} bytes`);
       cut++;
     }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
   if (renames.length) {
-    writeFileSync(cssPath, restyle(readFileSync(cssPath, 'utf8'), renames));
+    if (!swapSheet(WEB, cssPath, renames)) { console.error('FAIL fonts.css does not read back as written; the old font files are kept'); summary(cut, failed + 1); process.exitCode = 1; return; }
     console.log('fonts.css now names the new urls. Name them in scripts/surface-check.mjs (rule 7) too:');
     for (const file of readdirSync(join(WEB, 'fonts'), { recursive: true })) if (String(file).endsWith('.woff2')) console.log("  'web/fonts/" + String(file).split(sep).join('/') + "',");
   }
