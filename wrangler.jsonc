@@ -39,7 +39,7 @@
 	"triggers": {
 		"crons": ["*/15 * * * *"]
 	},
-	// Workers Logs (https://developers.cloudflare.com/workers/observability/logs/workers-logs/): invocation_logs off, so a visitor's request is never written as an invocation log; only the probe results (console.log) and the Worker's own failures (the class only: console.error in the scheduled run, console.warn for a status read that fails on a visitor's request) are kept. Workers Issues (below) can still keep a failed request's details for seven days (https://developers.cloudflare.com/workers/observability/issues/investigate/).
+	// Workers Logs (https://developers.cloudflare.com/workers/observability/logs/workers-logs/): invocation_logs off, so a visitor's request is never written as an invocation log; only the probe results (console.log) and the Worker's own failures (console.error, the class only, in the scheduled run; a visitor's request writes no line) are kept. Workers Issues (below) can still keep a failed request's details for seven days (https://developers.cloudflare.com/workers/observability/issues/investigate/).
 	// The Workers Logs page above states the Free plan's daily limit and retention. Since 2026-12-01 these logs fall under
 	// Cloudflare Observability pricing (https://developers.cloudflare.com/observability/pricing/): on Free, ingestion stops at the daily limit and resumes at 00:00 UTC.
 	"observability": {

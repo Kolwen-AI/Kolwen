@@ -90,11 +90,11 @@ export function composeRecovery(results, when) {
   };
 }
 
-// level: the console method a failed read is said with; null says nothing. A visitor's request says it as a warning: an error-level line can be kept with the request's details.
-async function readState(env, level = 'error') {
+// quiet: set where a visitor's request reads, because a line written in it may be stored with that request.
+async function readState(env, quiet = false) {
   if (!env.STATUS) return null;
   let raw;
-  try { raw = await env.STATUS.get(STATE_KEY); } catch (e) { if (level) console[level](`state read failed: ${errorClass(e)}`); return null; }
+  try { raw = await env.STATUS.get(STATE_KEY); } catch (e) { if (!quiet) console.error(`state read failed: ${errorClass(e)}`); return null; }
   // an absent or unparsable record is silent: no record is the first run's state, not a fault
   try { return JSON.parse(raw) ?? null; } catch { return null; }
 }
@@ -105,7 +105,7 @@ async function writeState(env, results, now, notified, { quiet = false, told = f
   if (!env.STATUS) return true;
   // newer: stored after this run began, and not ahead of the clock now; a record further ahead is a wrong clock or a hand's write, and is written over
   // a stored time that is not text is no time: Date.parse would throw on an object, and the record is then written over
-  const prev = await readState(env, null), at = typeof prev?.checked === 'string' ? Date.parse(prev.checked) : NaN;
+  const prev = await readState(env, true), at = typeof prev?.checked === 'string' ? Date.parse(prev.checked) : NaN;
   const newer = at > now.getTime() && at - clock() <= SKEW_MS;
   if (newer && !told) return true;
   try { await env.STATUS.put(STATE_KEY, JSON.stringify(newer ? { ...prev, notified } : buildState(results, now, notified))); return true; } catch (e) { if (!quiet) console.error(`state write failed: ${errorClass(e)}`); return false; }
@@ -178,7 +178,7 @@ export function publicState(record, now) {
 
 // GET /status.json: what publicState makes of the stored record.
 export async function statusResponse(env, host = '', now = Date.now()) {
-  const state = publicState(await readState(env, 'warn'), now);
+  const state = publicState(await readState(env, true), now);
   const body = JSON.stringify(state);
   // The byte length of THIS body, computed here, never a constant: HEAD copies these headers and sends no body.
   const length = String(new TextEncoder().encode(body).length);

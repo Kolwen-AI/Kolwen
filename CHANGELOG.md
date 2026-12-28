@@ -31,7 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
-- The Worker logs a status read that fails while it answers `/status.json` as a warning, no longer as an error.
+- The Worker no longer writes a log line while it answers `/status.json`; a status record that cannot be read is still logged by its scheduled check.
 - The incident cards and the plan now put the way back after a tampered build after the step that replaces the credentials, name the id that the rollback takes, and say to close open Dependabot pull requests before anything goes back and to switch the workflows back on before the reverts. The deploy guide names both production hosts, the contributing guide’s release questions name the run’s own workflow file, and the trust page and the risk register say which workflow files the signed-tag rule speaks of.
 - The draft terms have a new section on what Kolwen is. It is held until legal review, so the Terms page shows its heading and not its words. The banner of the file now says where parts of its text are shown.
 - The notice on the home page now says that what is in development is software.

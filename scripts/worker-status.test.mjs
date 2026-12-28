@@ -296,7 +296,7 @@ test('the token is the 24 random bytes the platform gives, written in hex', asyn
 
 // What a stranger reads at /status.json is the record as JSON and nothing of the store: its type is what keeps a browser from showing it as a page, and no page of another site may read it.
 test('/status.json is JSON in UTF-8 with no permission for another origin, and a store that fails puts no word of its error in the answer', async () => {
-  const quiet = { error: console.error, warn: console.warn }; console.error = console.warn = () => {};
+  const quiet = console.error; console.error = () => {};
   try {
     for (const get of [async () => JSON.stringify({ checked: 'x', notified: 'ok', probes: [] }), async () => null, async () => { throw new Error('kv-name-7731 at /srv/store.js:12'); }]) {
       const res = await worker.fetch(new Request('https://kolwen.com/status.json', { headers: { origin: 'https://other.example' } }), { STATUS: { get } });
@@ -304,7 +304,7 @@ test('/status.json is JSON in UTF-8 with no permission for another origin, and a
       assert.equal(res.headers.get('access-control-allow-origin'), null);
       assert.doesNotMatch(await res.text() + JSON.stringify([...res.headers]), /7731|srv|store\.js/);
     }
-  } finally { Object.assign(console, quiet); }
+  } finally { console.error = quiet; }
 });
 
 // THREAT_MODEL.md: "`/subscribe` answers 404 for every method while `SUBSCRIBE` is not "on"", and what an attacker can reach is that answer only.
@@ -320,41 +320,45 @@ test('while it is off, /subscribe gives every method the same 404, which names n
 const SENT = { mail: 'reader@person.example', ip: '203.0.113.77', ip6: '2001:db8::77', agent: 'MadeUpBrowser/1.0', query: 'made-up-query', referer: 'https://other.example/made-up-page', language: 'xk-MadeUp', cookie: 'made-up=cookie' };
 // One logged argument in full: a text as it is, anything else with all that it holds, so that a value inside an object, a list, an error or a request is seen too.
 const written = a => (typeof a === 'string' ? a : inspect(a, { depth: Infinity, maxArrayLength: Infinity, maxStringLength: Infinity, breakLength: Infinity, showHidden: true, getters: true }));
-const visitor = (path, method, body) => new Request(`https://kolwen.com${path}?mail=${SENT.mail}&q=${SENT.query}`, {
+const visitor = (path, method, body, host) => new Request(`https://${host}${path}?mail=${SENT.mail}&q=${SENT.query}`, {
   method, body: method === 'POST' ? body : undefined, headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': SENT.agent, referer: SENT.referer, 'accept-language': SENT.language, cookie: SENT.cookie, 'cf-connecting-ip': SENT.ip, 'x-forwarded-for': SENT.ip6 } });
 test('what a visitor sends is in no log line, no answer and no header, no request of theirs calls fetch, and a subscriber record holds the address, verified and created only', async () => {
   // every function the console has, so that no other way of writing a line passes unheard
-  const SINKS = Object.getOwnPropertyNames(console).filter(k => typeof console[k] === 'function'), kept = Object.fromEntries(SINKS.map(k => [k, console[k]])), lines = [], errors = [];
+  const SINKS = Object.getOwnPropertyNames(console).filter(k => typeof console[k] === 'function'), kept = Object.fromEntries(SINKS.map(k => [k, console[k]])), lines = [], called = [];
   // the message of a refused call names what was sent, as a careless library's would
   const refuse = async (...a) => { throw new Error(`refused: ${a.join(' ')} ${Object.values(SENT).join(' ')}`); };
   const bodies = [`email=${SENT.mail}`, `email=${SENT.mail} x`, `email=${SENT.mail}${'x'.repeat(4096)}`];
   const answers = [], stores = [], sentOn = [], late = [], realFetch = globalThis.fetch;
   const ctx = { waitUntil: p => { late.push(p); }, passThroughOnException: () => {} };
-  for (const k of SINKS) console[k] = (...a) => { const line = a.map(written).join(' '); lines.push(line); if (k === 'error') errors.push(line); };
+  for (const k of SINKS) console[k] = (...a) => { lines.push(`${k} ${a.map(written).join(' ')}`); };
+  // stand-ins that note any use: the mail binding and the platform's cache
+  const noted = name => new Proxy(function () {}, { get: (_, p) => (p === 'then' ? undefined : noted(`${name}.${String(p)}`)), apply: () => { called.push(name); return Promise.resolve(); } });
+  const realCaches = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+  Object.defineProperty(globalThis, 'caches', { configurable: true, value: noted('caches') });
   globalThis.fetch = async (to, init) => { sentOn.push(`${init?.method ?? to?.method ?? 'GET'} ${to?.url ?? to}`); return new Response(null, { status: 204 }); };
   try {
     for (const SUBSCRIBE of ['off', 'on']) for (const down of [false, true]) {
       const SUBSCRIBERS = kv(), STATUS = down ? { get: refuse, put: refuse } : kv();
       if (down) SUBSCRIBERS.put = SUBSCRIBERS.delete = refuse;
-      const env = { SUBSCRIBE, SUBSCRIBERS, STATUS, ASSETS: { fetch: async () => new Response('from assets', { status: 404 }) } };
+      const env = { SUBSCRIBE, SUBSCRIBERS, STATUS, EMAIL: noted('EMAIL'), ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', ASSETS: { fetch: async () => new Response('from assets', { status: 404 }) } };
       stores.push(SUBSCRIBERS, STATUS);
-      for (const path of ['/', '/nope', '/status.json', '/subscribe', '/.well-known/mta-sts.txt']) for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'DELETE']) for (const body of method === 'POST' ? bodies : ['']) {
-        const res = await worker.fetch(visitor(path, method, body), env, ctx).catch(() => null); // a throw is the platform's to answer, with no word of ours
+      for (const host of ['kolwen.com', 'mta-sts.kolwen.com', 'x.previews.kolwen.com']) for (const path of ['/', '/nope', '/status.json', '/subscribe', '/.well-known/mta-sts.txt']) for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) for (const body of method === 'POST' ? bodies : ['']) {
+        const res = await worker.fetch(visitor(path, method, body, host), env, ctx).catch(() => null); // a throw is the platform's to answer, with no word of ours
         if (res) answers.push(`${method} ${path} ${res.status} ${JSON.stringify([...res.headers])} ${await res.text()}`);
       }
     }
     await Promise.allSettled(late);
-  } finally { Object.assign(console, kept); globalThis.fetch = realFetch; }
+  } finally { Object.assign(console, kept); globalThis.fetch = realFetch; if (realCaches) Object.defineProperty(globalThis, 'caches', realCaches); else delete globalThis.caches; }
   assert.deepEqual([...new Set(sentOn)], [], 'a request of a visitor is sent on');
-  assert.deepEqual([...new Set(errors)], [], "an error-level line on a visitor's request, which the platform can keep with the request's details");
-  assert.ok(answers.length > 100 && lines.length > 0, `${answers.length} answers, ${lines.length} lines`);
+  assert.deepEqual([...new Set(lines)], [], "a line written in a visitor's request, which may be stored with that request");
+  assert.deepEqual([...new Set(called)], [], "the mail binding or the cache is used on a visitor's request");
+  assert.ok(answers.length > 100, `${answers.length} answers`);
   const records = stores.flatMap(s => [...(s.m ?? [])]).map(([k, v]) => [k, JSON.parse(v)]);
-  assert.equal(records.length, 1, 'one address accepted, one record');
-  assert.deepEqual(Object.keys(records[0][1]).sort(), ['created', 'email', 'verified']);
+  assert.equal(records.length, 3, 'one address accepted on each of the three hosts, one record each');
+  for (const [, record] of records) assert.deepEqual(Object.keys(record).sort(), ['created', 'email', 'verified']);
   for (const value of Object.values(SENT)) {
-    assert.deepEqual(lines.filter(l => l.includes(value)), [], `a log line holds ${value}`);
     assert.deepEqual(answers.filter(a => a.includes(value)), [], `an answer holds ${value}`);
-    assert.ok(!records[0][0].includes(value), `the record's key holds ${value}`);
+    assert.ok(records.every(([key]) => !key.includes(value)), `the record's key holds ${value}`);
   }
   assert.deepEqual(answers.filter(a => /"set-cookie"/.test(a)), [], 'an answer sets a cookie');
 });
