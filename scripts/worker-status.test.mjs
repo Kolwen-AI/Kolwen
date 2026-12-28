@@ -296,7 +296,7 @@ test('the token is the 24 random bytes the platform gives, written in hex', asyn
 
 // What a stranger reads at /status.json is the record as JSON and nothing of the store: its type is what keeps a browser from showing it as a page, and no page of another site may read it.
 test('/status.json is JSON in UTF-8 with no permission for another origin, and a store that fails puts no word of its error in the answer', async () => {
-  const quiet = console.error; console.error = () => {};
+  const quiet = { error: console.error, warn: console.warn }; console.error = console.warn = () => {};
   try {
     for (const get of [async () => JSON.stringify({ checked: 'x', notified: 'ok', probes: [] }), async () => null, async () => { throw new Error('kv-name-7731 at /srv/store.js:12'); }]) {
       const res = await worker.fetch(new Request('https://kolwen.com/status.json', { headers: { origin: 'https://other.example' } }), { STATUS: { get } });
@@ -304,7 +304,7 @@ test('/status.json is JSON in UTF-8 with no permission for another origin, and a
       assert.equal(res.headers.get('access-control-allow-origin'), null);
       assert.doesNotMatch(await res.text() + JSON.stringify([...res.headers]), /7731|srv|store\.js/);
     }
-  } finally { console.error = quiet; }
+  } finally { Object.assign(console, quiet); }
 });
 
 // THREAT_MODEL.md: "`/subscribe` answers 404 for every method while `SUBSCRIBE` is not "on"", and what an attacker can reach is that answer only.
@@ -324,13 +324,13 @@ const visitor = (path, method, body) => new Request(`https://kolwen.com${path}?m
   method, body: method === 'POST' ? body : undefined, headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': SENT.agent, referer: SENT.referer, 'accept-language': SENT.language, cookie: SENT.cookie, 'cf-connecting-ip': SENT.ip, 'x-forwarded-for': SENT.ip6 } });
 test('what a visitor sends is in no log line, no answer and no header, no request of theirs calls fetch, and a subscriber record holds the address, verified and created only', async () => {
   // every function the console has, so that no other way of writing a line passes unheard
-  const SINKS = Object.getOwnPropertyNames(console).filter(k => typeof console[k] === 'function'), kept = Object.fromEntries(SINKS.map(k => [k, console[k]])), lines = [];
+  const SINKS = Object.getOwnPropertyNames(console).filter(k => typeof console[k] === 'function'), kept = Object.fromEntries(SINKS.map(k => [k, console[k]])), lines = [], errors = [];
   // the message of a refused call names what was sent, as a careless library's would
   const refuse = async (...a) => { throw new Error(`refused: ${a.join(' ')} ${Object.values(SENT).join(' ')}`); };
   const bodies = [`email=${SENT.mail}`, `email=${SENT.mail} x`, `email=${SENT.mail}${'x'.repeat(4096)}`];
   const answers = [], stores = [], sentOn = [], late = [], realFetch = globalThis.fetch;
   const ctx = { waitUntil: p => { late.push(p); }, passThroughOnException: () => {} };
-  for (const k of SINKS) console[k] = (...a) => lines.push(a.map(written).join(' '));
+  for (const k of SINKS) console[k] = (...a) => { const line = a.map(written).join(' '); lines.push(line); if (k === 'error') errors.push(line); };
   globalThis.fetch = async (to, init) => { sentOn.push(`${init?.method ?? to?.method ?? 'GET'} ${to?.url ?? to}`); return new Response(null, { status: 204 }); };
   try {
     for (const SUBSCRIBE of ['off', 'on']) for (const down of [false, true]) {
@@ -346,6 +346,7 @@ test('what a visitor sends is in no log line, no answer and no header, no reques
     await Promise.allSettled(late);
   } finally { Object.assign(console, kept); globalThis.fetch = realFetch; }
   assert.deepEqual([...new Set(sentOn)], [], 'a request of a visitor is sent on');
+  assert.deepEqual([...new Set(errors)], [], "an error-level line on a visitor's request, which the platform can keep with the request's details");
   assert.ok(answers.length > 100 && lines.length > 0, `${answers.length} answers, ${lines.length} lines`);
   const records = stores.flatMap(s => [...(s.m ?? [])]).map(([k, v]) => [k, JSON.parse(v)]);
   assert.equal(records.length, 1, 'one address accepted, one record');
