@@ -106,9 +106,11 @@ export function restyle(css, renames) {
 
 // Writes the renamed stylesheet, reads it back, and only then removes the old files: until the sheet on disk names the new ones, the old ones are what the pages load.
 export function swapSheet(web, cssPath, renames, write = writeFileSync, read = readFileSync) {
-  const next = restyle(read(cssPath, 'utf8'), renames);
-  write(cssPath, next);
-  if (read(cssPath, 'utf8') !== next) return false;
+  try {
+    const next = restyle(read(cssPath, 'utf8'), renames);
+    write(cssPath, next);
+    if (read(cssPath, 'utf8') !== next) return false;
+  } catch (e) { console.error(e.message); return false; }
   for (const [oldUrl] of renames) rmSync(join(web, oldUrl), { force: true });
   return true;
 }
@@ -161,7 +163,7 @@ function main() {
     }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
   if (renames.length) {
-    if (!swapSheet(WEB, cssPath, renames)) { console.error('FAIL fonts.css does not read back as written; the old font files are kept'); summary(cut, failed + 1); process.exitCode = 1; return; }
+    if (!swapSheet(WEB, cssPath, renames)) { console.error('FAIL fonts.css cannot be written, or does not read back as written; the old font files are kept'); summary(cut, failed + 1); process.exitCode = 1; return; }
     console.log('fonts.css now names the new urls. Name them in scripts/surface-check.mjs (rule 7) too:');
     for (const file of readdirSync(join(WEB, 'fonts'), { recursive: true })) if (String(file).endsWith('.woff2')) console.log("  'web/fonts/" + String(file).split(sep).join('/') + "',");
   }

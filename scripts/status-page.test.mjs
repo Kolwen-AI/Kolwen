@@ -231,7 +231,7 @@ const ANSWERS = {
   silent: null,
 };
 // What the page says, how many rows and whether a time stand, and after how long a look asks again.
-const SHOWN = { ok: ['ok', 1, true, 900001], failing: ['failing', 2, true, 900001], stale: ['none', 0, false, 60000], none: ['none', 0, false, 60000] };
+const SHOWN = { ok: ['ok', 1, true, 900001], failing: ['failing', 2, true, 900001], stale: ['unavailable', 0, false, 60000], none: ['none', 0, false, 60000] };
 
 test('the page shows the Worker\'s last answer and nothing of an older one; only no answer keeps what stands', async () => {
   for (const first of Object.keys(ANSWERS)) for (const second of Object.keys(ANSWERS)) {

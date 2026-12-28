@@ -829,7 +829,7 @@ test('a re-cut removes the old font files only after the stylesheet is written a
   put();
   assert.equal(fontSubset.swapSheet(web, css, renames, () => {}), false, 'a write that did not land');
   assert.ok(existsSync(old));
-  assert.throws(() => fontSubset.swapSheet(web, css, renames, () => { throw new Error('disk full'); }));
+  assert.equal(fontSubset.swapSheet(web, css, renames, () => { throw new Error('disk full'); }), false, 'a write that throws is a failed swap, so the run ends with its done line');
   assert.ok(existsSync(old));
   assert.equal(fontSubset.swapSheet(web, css, renames), true);
   assert.equal(readFileSync(css, 'utf8'), 'url(/new.woff2)');

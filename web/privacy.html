@@ -376,7 +376,7 @@
     for (var j = 0; j < links.length; j++) links[j].href = links[j].href.split('#')[0];
   });
   // The status page is the one page with a [data-status] element. It reads /status.json, the last health check the Worker stored, and writes the state, the time and one row per
-  // probed page as text: the numbers, paths and times come from the data, and every word on the page comes from the catalogue. It says it is asking until it has an answer, and that the result could not be loaded only after a failure or ten seconds.
+  // probed page as text: the numbers, paths and times come from the data, and every word on the page comes from the catalogue. It says it is asking until it has an answer, and that the result could not be loaded only after a failure, ten seconds, or a record that is no longer current.
   if (document.querySelector('[data-status]')) {
     showState('loading');
     // The page shows the Worker's last answer and nothing of an older one. A page left open asks again when it comes back into view, at most once in a minute: after
@@ -405,10 +405,10 @@
 
   function showStatus(data) {
     // A record with no probes, or an ok that is not true or false, is not a good check.
-    // "none stored" and "no longer current" (stale) show no result
+    // "none stored" and "no longer current" (stale) show no result; a stale record is stored, so the page says it could not be loaded, not that there is none
     var current = Boolean(data.checked) && !data.stale;
     if (current && !(data.probes.length && data.probes.every(function (p) { return typeof p.ok === 'boolean'; }))) throw new Error('bad record');
-    var state = 'none';
+    var state = data.stale ? 'unavailable' : 'none';
     if (current) state = data.probes.every(function (p) { return p.ok; }) ? 'ok' : 'failing';
     showState(state);
     var times = document.querySelectorAll('[data-fill="checked"]');
