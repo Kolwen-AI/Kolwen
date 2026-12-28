@@ -267,6 +267,7 @@ function refundBody(clauseMd, termsClass, lang, opts) {
   for (const r of REFUND_ROWS) {
     if (r.kind === 'pending' && !(r.en.startsWith(MARK_EN) && r.th.startsWith(MARK_TH))) errors.push(`refund row ${r.id} is pending and must begin with the marker of each language`);
     if (r.kind === 'text' && (hasMarker(r.en) || hasMarker(r.th))) errors.push(`refund row ${r.id} is shown as written and must not carry a marker`);
+    if (r.dark) continue;
     if (r.id === 'R8' && active) {
       const c = renderSource(SOURCES.clause, clauseMd, lang, opts);
       errors.push(...c.errors);
@@ -284,9 +285,10 @@ function refundBody(clauseMd, termsClass, lang, opts) {
     }
     out.push(`<p class="${r.kind === 'text' ? 't' : 'pending'}">${escText(r[lang])}</p>`);
   }
-  const text = REFUND_ROWS.filter(r => r.kind === 'text').length - heldRows;
-  const pending = REFUND_ROWS.filter(r => r.kind === 'pending').length + heldRows;
-  return { html: out.join('\n      '), stats: { passages: REFUND_ROWS.length, text, held: pending }, errors };
+  const rows = REFUND_ROWS.filter(r => !r.dark);
+  const text = rows.filter(r => r.kind === 'text').length - heldRows;
+  const pending = rows.filter(r => r.kind === 'pending').length + heldRows;
+  return { html: out.join('\n      '), stats: { passages: rows.length, text, held: pending }, errors };
 }
 
 // ── 5. The shared header and footer, and the page shell

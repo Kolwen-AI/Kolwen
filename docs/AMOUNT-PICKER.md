@@ -226,6 +226,7 @@ A United States code that does not exist (00000) also gave a tax of $0.00, with 
   - Opened again after it was paid: no way to pay. The buyer reads "Your transaction has been completed successfully.", and the provider's service answers 409, `already-paid`, "Transaction has already been paid." An older completed transaction, opened again, shows the buyer only "Page Not Found". So the page needs its own words for a paid order (section 2).
   - Not tested: two browsers paying the same open transaction at the same moment.
 - The provider's checkout lets the buyer change the country, the quantity and a discount code of an open transaction. In that test the total went from $10.70 to $11.90 when the buyer chose another country. So the service fixes the quantity at one, and grants credit from what the completed transaction says, never from the quote.
+- One payment holds one pack, bought once: the transaction's list of items is one line with quantity 1.
 
 ## 4. The server-side check, as a contract
 
@@ -265,6 +266,8 @@ It only asks the service. It resolves to `{ ok: true, transactionId, quote }`, o
 Until the provider's checkout is wired, the function is a stub. It sends nothing, resolves to `{ ok: false, code: 'not_open' }`, and the page says that the payment could not be opened and nothing was charged.
 
 ### 4.4 The quote
+
+**A notice about a payment (drafts, under the legal mark).** The quote's answer may carry `notice`, with the value `payment_booking` or `payment_checking`. The quote names no buyer, so the service sends one only for the signed-in buyer's own payment and only for the pack that was asked, and else leaves it out. The page shows the text for that value, with its mark, above the choice and on the review above Confirm, and shows nothing for any other value. A notice goes with the figures of its own answer; a refused hand-off keeps both. An answer to Confirm that brings a notice the review has not shown keeps the review: the payment window opens only on a new Confirm, which carries the same order id, and the service takes it as the same order.
 
 `POST /top-up/quote`, on the same origin. It is a POST so that the place does not stand in an address or a log of addresses. The route does not exist yet, so the Worker answers the POST with 405 and the page says it could not work out the total.
 

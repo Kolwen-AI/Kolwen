@@ -109,8 +109,13 @@ credit. That monthly line is the charge we take. The records we count from are a
 [pending legal review] Credits that your counted use has already cost are used, even before that month's line
 is taken. A refund, a chargeback and a set-off count them as used, up to the moment we receive your request
 or the payment is taken back.
+We price those credits as that month's line is priced, rounded down to a whole credit, and we show you what we counted. That month's line does not charge them again.
 
-> [รอที่ปรึกษากฎหมาย] เครดิตที่เป็นค่าใช้งานซึ่งนับไว้แล้ว ถือว่าใช้แล้ว แม้ยังไม่ได้หักเป็นรายการประจำเดือน การคืนเงิน การเรียกเงินคืนผ่านธนาคาร และการหักกลบ นับเครดิตส่วนนี้ว่าใช้แล้ว จนถึงเวลาที่เราได้รับคำขอของคุณหรือเวลาที่เงินถูกดึงกลับ
+> [รอที่ปรึกษากฎหมาย] เครดิตที่เป็นค่าใช้งานซึ่งนับไว้แล้ว ถือว่าใช้แล้ว แม้ยังไม่ได้หักเป็นรายการประจำเดือน การคืนเงิน การเรียกเงินคืนผ่านธนาคาร และการหักกลบ นับเครดิตส่วนนี้ว่าใช้แล้ว จนถึงเวลาที่เราได้รับคำขอของคุณหรือเวลาที่เงินถูกดึงกลับ เครดิตส่วนนี้คิดราคาแบบเดียวกับรายการรายเดือนของเดือนนั้น ปัดลงเป็นเครดิตเต็ม และเราแสดงให้คุณเห็นว่านับอะไรไปบ้าง รายการรายเดือนของเดือนนั้นจะไม่หักส่วนนี้ซ้ำ
+
+[pending legal review] Your credit balance never goes below zero. If one request uses more than your balance holds, we bear the difference: you do not owe it, and we do not take it from a later purchase.
+
+> [รอที่ปรึกษากฎหมาย] ยอดเครดิตคงเหลือของคุณไม่มีวันติดลบ ถ้าคำขอใดใช้เกินยอดที่มี Kolwen รับส่วนที่เกินเอง คุณไม่ต้องจ่ายส่วนนั้น และเราไม่หักจากการซื้อครั้งถัดไป
 
 [pending legal review] Each model has two published prices per million tokens, listed separately: one
 for input and one for output. Input is the tokens of your request. Output is the tokens the model sends

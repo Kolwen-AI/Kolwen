@@ -205,6 +205,12 @@ export const REFUND_ROWS = [
     th: MARK_TH + ' ภายใน 14 วันหลังซื้อเครดิตด้วยเงิน คุณขอคืนเงินส่วนที่ยังไม่ได้ใช้ได้ ตามราคาที่คุณจ่าย การคืนเงินที่คุณขอปัดลงเป็นเซนต์เต็มหน่วย เครดิตที่ใช้ไปแล้วและเครดิตโปรโมชันไม่คืน เป็นข้อยกเว้น หากคุณอาศัยอยู่ในสหภาพยุโรป รัฐอื่นในเขตเศรษฐกิจยุโรป หรือสหราชอาณาจักร คุณขอคืนเงินที่จ่ายซื้อเครดิตได้เต็มจำนวนรวมภาษี ภายใน 14 วันนับจากวันซื้อ รวมถึงเครดิตส่วนที่ใช้ไปแล้ว เว้นแต่ตอนชำระเงินคุณได้ขอให้เราเริ่มให้บริการทันที และรับทราบว่าจะไม่ได้เงินคืนสำหรับส่วนที่ใช้ไป Kolwen คืนเงินส่วนที่ยังไม่ได้ใช้ ตามราคาที่คุณจ่าย โดยไม่มีกำหนด 14 วัน เมื่อ Kolwen ปิดบัญชีของคุณ ยุติสัญญาโดยที่คุณไม่ได้เป็นฝ่ายผิด หรือปิดบริการ หรือเมื่อคุณยุติสัญญาเพราะไม่ยอมรับการเปลี่ยนแปลงข้อกำหนดที่ไม่ใช่การเปลี่ยนแปลงราคา และปัดยอดรวมของการคืนเงินนั้นขึ้นหนึ่งครั้งเป็นเซนต์เต็มหน่วย ถ้า Kolwen ปิดบัญชีเพราะคุณฝ่าฝืนกฎการใช้งาน Kolwen หักจากเงินคืนนั้นได้เฉพาะรายการที่ข้อกำหนดอนุญาต เครดิตโปรโมชันหมดอายุเมื่อครบ 12 เดือนนับจากวันที่ Kolwen ให้คุณ',
   },
   {
+    // Kept here as a draft and on no page: a page may say that it shows what was counted only when a page of the account does.
+    id: 'R7-COUNTED', kind: 'pending', dark: true,
+    en: MARK_EN + ' ' + "When we work out your refund, this month's use that we have counted up to the moment we receive your request, but not yet charged, counts as used. We price it as the monthly line is priced, rounded down to a whole credit, we show you what we counted, and we do not charge it again.",
+    th: MARK_TH + ' ' + "เวลาคิดเงินคืน การใช้ของเดือนนี้ที่เรานับไว้ถึงเวลาที่ได้รับคำขอของคุณแต่ยังไม่ได้หัก ถือว่าใช้แล้ว เราคิดราคาแบบเดียวกับรายการรายเดือนและปัดลงเป็นเครดิตเต็ม แสดงให้คุณเห็นว่านับอะไรไปบ้าง และไม่หักส่วนนี้ซ้ำ",
+  },
+  {
     // Shown while the legal-state record says the Thai 7-day clause is not in force; replaced by the dated clause when it is.
     id: 'R8', kind: 'pending',
     en: MARK_EN + ' A clause on the Thai 7-day cancellation right is drafted. It is not in force yet and will show here only when it is.',

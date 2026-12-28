@@ -463,3 +463,10 @@ test('one payment, one pack: the credit page says it in both languages, and what
   assert.deepEqual(script.match(/startCheckout\(\{[^}]*\}\)/g).filter(c => c.includes(':')), ['startCheckout({ orderId: orderId, quoteId: current.quote_id })']);
   assert.doesNotMatch(script, /quantity|line_items|\bqty\b/);
 });
+
+test('a dark refund row is kept in the source and stands on no page', () => {
+  const rows = REFUND_ROWS.filter(r => r.dark);
+  assert.ok(rows.length, 'no dark row left: this test holds nothing');
+  const pages = readdirSync(new URL('../web/', import.meta.url), { recursive: true }).map(String).filter(f => f.endsWith('.html'));
+  for (const r of rows) for (const lang of LANGS) for (const f of pages) assert.ok(!read('web/' + f.replace(/\\/g, '/')).includes(r[lang].slice(-40)), `web/${f} shows refund row ${r.id}`);
+});
