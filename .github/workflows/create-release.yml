@@ -22,6 +22,10 @@ on:
     tags:
       - 'v*'
       - '*-v*'
+      # This room differs from the shared file in two places, because its packages go to a registry: here, a package tag's push
+      # starts nothing (the publish workflow dispatches this file after the registry has answered), and below, a start for one asks the registry too.
+      - '!npm-v*'
+      - '!py-v*'
   workflow_dispatch:
     inputs:
       tag:
@@ -194,6 +198,14 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false # a restored cache is a poisoning path into a job that can write contents (zizmor cache-poisoning)
+
+      # A dispatch made by hand asks the registry too: no Release announces a package version that does not stand there.
+      # This path compares no digest: it asks only whether the version stands, and trusts the tag as it stands now.
+      - name: "Require a package tag's version to stand on its registry"
+        if: steps.gate.outputs.post == 'true' && (startsWith(steps.gate.outputs.tag, 'npm-v') || startsWith(steps.gate.outputs.tag, 'py-v'))
+        env:
+          TAG: ${{ steps.gate.outputs.tag }}
+        run: node canon/scripts/registry-answer.mjs standing
 
       # UMB-182: the previous stable tag feeds the CHANGELOG heading-continuity check (courier C-2);
       # the current Latest decides make_latest, so a Release for an older tag never takes Latest.

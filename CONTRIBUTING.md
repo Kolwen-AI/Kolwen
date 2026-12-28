@@ -123,6 +123,14 @@ The series pattern allows a pre-release as a first version; Kolwen's packages do
 
 **A run of either publish workflow on a commit that holds the stop step ends red before anything is built, uploaded or published.** A tag on an older commit runs that commit's own workflow file, with the checks that file has; the approval of the environment stands in the way of every one. What follows says how they work once the change that finishes the open release checks takes the stop step out.
 
+**A package's GitHub Release comes after the registry has answered.** A `py-v*` or `npm-v*` tag by itself posts no
+Release. The publish workflow publishes the package; its last job then asks the registry for exactly that version, compares
+every file's digest with what the run built, reads the tag once more, and only then starts `create-release.yml`, which
+posts the Release. A PyPI run that went to TestPyPI starts none. A Release started by hand for a package tag asks the
+registry whether that version stands there, and stops where it does not; it compares no digest. Where the last job ends red
+though the package is out, run that failed job again, not the whole run. A green publish run says only that GitHub took the
+request for the Release: look at the `create-release` run that it started too, and run that one again if it is red.
+
 **A `py-v*` tag publishes to PyPI, so a tag here is an outward act—and the workflow enforces
 that it was an intentional one.** Only a SIGNED, ANNOTATED tag passes: a lightweight tag has no
 tag object and nothing to attribute, an unsigned one proves nothing, and a signature that does not
@@ -139,7 +147,7 @@ checks out the tree:
 For a clean `py-vX.Y.Z` tag the version in the tag must also be the version `py/pyproject.toml` declares and the
 `__version__` line of `py/src/kolwen/__init__.py`.
 
-The publish job runs in the GitHub environment `pypi`. It is the second of two jobs: the first builds with read access only, and the approval is asked after it. That environment's deployment rule allows only tags matching `py-v*`, with no branch, so a run started from `main` or from any other branch cannot reach it; the maintainer approves each run, and administrators cannot bypass the rules (read on GitHub, 24 December 2026).
+The publish job runs in the GitHub environment `pypi`. It runs after the build job, which builds with read access only, and before the job that starts the Release; the approval is asked after the build. That environment's deployment rule allows only tags matching `py-v*`, with no branch, so a run started from `main` or from any other branch cannot reach it; the maintainer approves each run, and administrators cannot bypass the rules (read on GitHub, 24 December 2026).
 
 **Before approving a run of either publish workflow, ask three questions about its tag.** Fetch first, with `git fetch origin main tag <tag>`. The third question names the workflow of the run, `publish-npm.yml` or `publish-pypi.yml`.
 

@@ -6,10 +6,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { registryAnswer, standsThere, report } from './registry-answer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fwd = p => p.replaceAll('\\', '/');
@@ -147,7 +149,7 @@ for (const name of ['npm', 'pypi']) {
   });
 
   test(`${name}: the gate is the job's first step, neither it nor the version step can be skipped or ignored, and the checkout takes its commit`, () => {
-    const lines = workflow(name).split('\n');
+    const lines = workflow(name).split('\n  announce:\n')[0].split('\n'); // the announcing job has its own tests below
     const steps = lines.slice(lines.indexOf('    steps:') + 1);
     assert.equal(steps.find(l => /^ {6}- /.test(l)), `      - name: ${GATE}`);
     for (const title of [GATE, VERSION_STEPS[name]]) {
@@ -293,21 +295,25 @@ function jobs(name) {
   const text = workflow(name).split('\n').filter(l => !/^\s*#/.test(l)).join('\n');
   const build = text.indexOf('\n  build:\n'), publish = text.indexOf('\n  publish:\n');
   assert.ok(build !== -1 && publish > build, name + ': a build job, then a publish job');
-  return { build: text.slice(build, publish), publish: text.slice(publish) };
+  const announce = text.indexOf('\n  announce:\n');
+  return { build: text.slice(build, publish), publish: text.slice(publish, announce > publish ? announce : undefined) };
 }
 const CHECK = 'Require exactly the files the build job named';
 const OUT = { npm: ['one.tgz'], pypi: ['one.whl', 'two.tar.gz'] };
 const AGAIN = 'Require the tag still names what was built';
+const AGAIN_AFTER = 'Require the tag still names what was published';
 
 for (const name of ['npm', 'pypi']) {
-  test(`${name}: right before the publish the tag is read again, and a tag that is gone, moved, signed anew or unreadable stops the run`, { skip }, () => {
+  for (const title of [AGAIN, AGAIN_AFTER]) test(`${name}: ${title === AGAIN ? 'right before the publish' : 'right before the Release is started'} the tag is read again, and a tag that is gone, moved, signed anew or unreadable stops the run`, { skip }, () => {
     const { publish } = jobs(name);
     assert.ok(publish.indexOf(AGAIN) > publish.indexOf(CHECK) && publish.indexOf(AGAIN) < publish.search(/npm publish|gh-action-pypi-publish@/), 'the read stands between the file check and the publish');
+    const after = announceOf(name), again = after.indexOf(AGAIN_AFTER);
+    assert.ok(again > after.indexOf('node scripts/registry-answer.mjs') && again < after.indexOf('create-release.yml/dispatches'), 'after the registry wait, before the dispatch');
     const run = (over = {}) => inFolder(dir => {
       const a = { ref: { object: { type: 'tag', sha: OTHER } }, tag: { object: { type: 'commit', sha: COMMIT } }, object: OTHER, built: COMMIT, ...over };
       mkdirSync(join(dir, 'answers'));
       for (const f of ['ref', 'tag']) if (a[f] !== null) writeFileSync(join(dir, 'answers', f + '.json'), typeof a[f] === 'string' ? a[f] : JSON.stringify(a[f]));
-      return runStep(dir, name, AGAIN, { TAG: TAGS[name], REPO: 'example/example', TOKEN: 'made-up', OBJECT: a.object, BUILT: a.built, KW_ANSWERS: fwd(join(dir, 'answers')) });
+      return runStep(dir, name, title, { TAG: TAGS[name], REPO: 'example/example', TOKEN: 'made-up', OBJECT: a.object, BUILT: a.built, KW_ANSWERS: fwd(join(dir, 'answers')) });
     });
     const good = run();
     assert.equal(good.status, 0, good.out);
@@ -376,7 +382,8 @@ const STOP = 'Publishing is switched off';
 const KEYS = {
   step: ['name', 'run'],
   build: ['runs-on', 'timeout-minutes', 'permissions', 'outputs', 'steps'],
-  publish: ['needs', 'runs-on', 'timeout-minutes', 'environment', 'permissions', 'steps'],
+  publish: ['needs', 'runs-on', 'timeout-minutes', 'environment', 'permissions', 'outputs', 'steps'],
+  announce: ['needs', 'if', 'runs-on', 'timeout-minutes', 'permissions', 'steps'],
 };
 // The keys that may stand at the margin of a publish workflow.
 const MARGIN = /^(name|on|concurrency|permissions|jobs):( |$)/;
@@ -391,7 +398,8 @@ function unknownKeys(what, lines, depth) {
   return problems;
 }
 function stopProblems(text) {
-  const at = text.indexOf('\n  publish:\n'), build = text.slice(text.indexOf('\n  build:\n'), at), publish = text.slice(at);
+  const at = text.indexOf('\n  publish:\n'), after = text.indexOf('\n  announce:\n'), build = text.slice(text.indexOf('\n  build:\n'), at);
+  const publish = text.slice(at, after > at ? after : undefined), announce = after > at ? text.slice(after) : '';
   const steps = build.slice(build.indexOf('\n    steps:\n')).split(/^ {6}- /m).slice(1);
   const own = steps[1] ?? '';
   const [first = '', ...rest] = own.split('\n');
@@ -399,6 +407,7 @@ function stopProblems(text) {
     ...unknownKeys('step', [`        ${first}`, ...rest.filter(l => /^ {7}/.test(l))], 8),
     ...unknownKeys('build', build.split('\n').slice(2), 4),
     ...unknownKeys('publish', publish.split('\n').slice(2), 4),
+    ...unknownKeys('announce', announce.split('\n').slice(2), 4),
   ];
   if (!own.startsWith(`name: ${STOP}\n`)) problems.push('the stop step is not the step right after the tag gate');
   if (!/^ {8}run: echo "::error::publishing is switched off until [^"\n]*"; exit 1$/m.test(own)) problems.push('the stop step does not end the job red with its message');
@@ -449,7 +458,7 @@ function rightsProblems(text) {
     inBlock = /^ {4}["']?permissions["']?:\s*(#.*)?$/.test(line);
     if (!inBlock && /^ {4}["']?permissions["']?:/.test(line)) problems.push(`${job}: cannot read "${line.trim()}"`);
   }
-  const want = { build: ['contents: read'], publish: ['id-token: write'] };
+  const want = { build: ['contents: read'], publish: ['id-token: write'], announce: ['actions: write', 'contents: read'] };
   if (JSON.stringify(held) !== JSON.stringify(want)) problems.push('the jobs hold ' + JSON.stringify(held));
   for (const m of text.matchAll(/\bsecrets\b(\s*\.\s*(?:\w+|\*)|(?=\s*[[):},]))/gi)) if (!/^\s*\.\s*GITHUB_TOKEN$/.test(m[1])) problems.push('a stored secret: ' + m[0] + m.input.slice(m.index + m[0].length, m.index + m[0].length + 12));
   return problems;
@@ -488,4 +497,175 @@ test('the trust page and the risk register name the gate of both publish workflo
     const line = readFileSync(join(ROOT, file), 'utf8').match(row)[0];
     for (const name of ['npm', 'pypi']) assert.ok(line.includes('.github/workflows/publish-' + name + '.yml'), file + ' does not name publish-' + name + '.yml');
   }
+});
+
+// The registry's answer before a Release is announced: scripts/registry-answer.mjs, with the registry handed in.
+const sha = text => createHash('sha256').update(text).digest('hex');
+const ONE = 'https://registry.npmjs.org/kolwen/-/kolwen-9.8.7.tgz';
+const npmSite = (over = {}) => ({ 'https://registry.npmjs.org/kolwen/9.8.7': JSON.stringify({ dist: { tarball: ONE } }), [ONE]: 'tar', ...over });
+const pypiSite = files => ({ 'https://pypi.org/pypi/kolwen/9.8.7/json': JSON.stringify({ urls: Object.entries(files).map(([filename, body]) => ({ filename, digests: { sha256: sha(body) } })) }) });
+const SUMS = { npm: `${sha('tar')}  ./kolwen-9.8.7.tgz`, pypi: `${sha('w')}  ./a.whl\n${sha('s')}  ./a.tar.gz` };
+// `sites` is one map for every ask, or a list of them: the next one after each wait.
+async function ask(registry, sites, over = {}) {
+  const list = [sites].flat(), asked = [], waits = [];
+  let now = 0;
+  const answer = await registryAnswer({ registry, version: '9.8.7', sums: SUMS[registry], ...over }, {
+    fetchImpl: async (url, init) => {
+      assert.equal(init.redirect, 'error');
+      assert.ok(init.signal, 'every request has a deadline');
+      asked.push(url);
+      const body = list[Math.min(waits.length, list.length - 1)][url];
+      return body === undefined ? new Response('', { status: 404 }) : new Response(body);
+    },
+    sleep: async ms => { waits.push(ms); now += ms; }, clock: () => now,
+  });
+  return { ...answer, asked, waits };
+}
+
+test('the registry answers yes only where the built files stand there with the built digests', async () => {
+  assert.equal((await ask('npm', npmSite())).ok, true);
+  assert.equal((await ask('pypi', pypiSite({ 'a.whl': 'w', 'a.tar.gz': 's' }))).ok, true);
+});
+
+test('a version that is not there yet is asked again, within a stated bound, and never counts as there', async () => {
+  const late = await ask('npm', [{}, {}, npmSite()]);
+  assert.equal(late.ok, true);
+  assert.equal(late.waits.length, 2);
+  for (const registry of ['npm', 'pypi']) {
+    const never = await ask(registry, {});
+    assert.match(never.reason, /is not on/);
+    assert.ok(never.waits.length < 15 && never.waits.reduce((a, b) => a + b, 0) < 600_000, `${registry}: ${never.waits.length} waits`);
+  }
+});
+
+test('a wrong digest, a missing file, one file more, an unreadable answer, another host or an oversized body is a refusal that names it', async () => {
+  const cases = {
+    'npm digest': ['npm', npmSite({ [ONE]: 'other' }), /another digest/],
+    'pypi digest': ['pypi', pypiSite({ 'a.whl': 'w', 'a.tar.gz': 'other' }), /another digest/],
+    'a file missing': ['pypi', pypiSite({ 'a.whl': 'w' }), /a\.tar\.gz is missing/],
+    'one file more': ['pypi', pypiSite({ 'a.whl': 'w', 'a.tar.gz': 's', 'b.whl': 'b' }), /was not built: b\.whl/],
+    'not JSON': ['npm', { 'https://registry.npmjs.org/kolwen/9.8.7': '<html>' }, /cannot be read/],
+    'no files list': ['pypi', { 'https://pypi.org/pypi/kolwen/9.8.7/json': '{}' }, /cannot be read/],
+    'no tarball address': ['npm', { 'https://registry.npmjs.org/kolwen/9.8.7': '{}' }, /not on the registry/],
+    'another host': ['npm', { 'https://registry.npmjs.org/kolwen/9.8.7': JSON.stringify({ dist: { tarball: 'https://registry.npmjs.org.example/kolwen-9.8.7.tgz' } }) }, /not on the registry/],
+    'plain http': ['npm', { 'https://registry.npmjs.org/kolwen/9.8.7': JSON.stringify({ dist: { tarball: ONE.replace('https', 'http') } }) }, /not on the registry/],
+    'a body over the bound': ['npm', { 'https://registry.npmjs.org/kolwen/9.8.7': ' '.repeat(1_000_001) }, /over 1000000 bytes/],
+  };
+  for (const [why, [registry, site, words]] of Object.entries(cases)) {
+    const r = await ask(registry, site);
+    assert.equal(r.ok, false, why);
+    assert.match(r.reason, words, why);
+    assert.equal(r.waits.length, 0, why + ': not asked again');
+    assert.ok(r.asked.every(u => /^https:\/\/(registry\.npmjs\.org|pypi\.org)\//.test(u)), why);
+  }
+  const down = await registryAnswer({ registry: 'npm', version: '9.8.7', sums: SUMS.npm }, { fetchImpl: async () => { throw new Error('no network'); } });
+  assert.match(down.reason, /cannot be read: no network/);
+  assert.match((await ask('npm', npmSite(), { sums: '' })).reason, /built files cannot be read/);
+  assert.match((await ask('npm', npmSite(), { version: '9.8.7-rc1' })).reason, /not an X\.Y\.Z/);
+  // the registry's words go into a log line the runner reads: a line end in them must not start a line of their own
+  const odd = await ask('pypi', pypiSite({ 'a.whl': 'w', 'a.tar.gz': 's', 'b\r\n::stop-commands::x': 'b' }));
+  assert.match(odd.reason, /was not built: b ::stop-commands::x/);
+  assert.doesNotMatch(odd.reason, /[\r\n]/);
+});
+
+// The last job of each publish workflow: after the publish, the registry's answer, then the dispatch that posts the Release.
+const announceOf = name => workflow(name).split('\n  announce:\n')[1] ?? '';
+
+test('the announcing job waits for the publish, asks the registry first, and only then starts create-release', () => {
+  for (const name of ['npm', 'pypi']) {
+    const job = announceOf(name);
+    assert.match(job, /^ {4}needs: \[build, publish\]$/m, name);
+    assert.doesNotMatch(job, /id-token|^ {4}environment:|\bgh |always\(\)|continue-on-error/m, name);
+    assert.match(job, /^ {6}- uses: actions\/setup-node@[0-9a-f]{40} # v\S+\r?\n {8}with:\r?\n {10}node-version: "24\.22\.2"/m, name + ': the module runs on a pinned Node');
+    const asks = job.indexOf('node scripts/registry-answer.mjs ' + name), starts = job.indexOf('actions/workflows/create-release.yml/dispatches');
+    assert.ok(asks !== -1 && starts > asks, name + ': the answer, then the dispatch');
+    assert.match(job, /^ {10}TAG: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.tag \|\| github\.ref_name \}\}$/m);
+    assert.doesNotMatch(job.split('\n').filter(l => !/^ {10}[A-Z_]+:/.test(l)).join('\n'), /inputs\.tag|github\.ref_name/, name + ': the tag reaches a script through the environment only');
+  }
+  assert.match(announceOf('pypi'), /^ {4}if: needs\.publish\.outputs\.chosen == 'pypi'$/m, 'what goes to TestPyPI announces nothing');
+  assert.match(workflow('pypi'), /^ {6}chosen: \$\{\{ steps\.target\.outputs\.chosen \}\}$/m);
+});
+
+test('every built file is compared: each one missing, differing or not built gets its own FAIL line, and the last line says how many failed', async () => {
+  const two = await ask('pypi', pypiSite({ 'a.whl': 'other', 'b\n.zip': 'b' }));
+  assert.equal(two.ok, false);
+  assert.deepEqual(report(two, 'py-v9.8.7'), [
+    'FAIL a.whl: a.whl on pypi has another digest than the built one',
+    'FAIL a.tar.gz: the built file a.tar.gz is missing on pypi',
+    'FAIL b .zip: pypi holds a file that was not built: b .zip',
+    '3 failed: the files of py-v9.8.7.',
+  ]);
+  assert.deepEqual(report(await ask('npm', npmSite()), 'npm-v9.8.7'), ['0 failed: the files of npm-v9.8.7.']);
+  const late = await ask('pypi', {});
+  assert.deepEqual(report(late, 'py-v9.8.7').map(l => l.split(':')[0]), ['FAIL a.whl', 'FAIL a.tar.gz', '2 failed'], 'a version still not there when the time is over fails every built file, once');
+  assert.deepEqual(report(await ask('npm', npmSite(), { sums: '' }), 'npm-v9.8.7'), ['FAIL npm-v9.8.7: the list of built files cannot be read', '1 failed: the files of npm-v9.8.7.']);
+  assert.deepEqual(report(await standsThere('npm-v9.8.7', { fetchImpl: async () => new Response('', { status: 404 }) }), 'npm-v9.8.7'), ['FAIL npm-v9.8.7: kolwen 9.8.7 is not on npm', '1 failed: the files of npm-v9.8.7.']);
+});
+
+test('slow answers end at the total, before the asks run out', async () => {
+  let now = 0, asks = 0;
+  const r = await registryAnswer({ registry: 'npm', version: '9.8.7', sums: SUMS.npm }, {
+    fetchImpl: async () => { asks += 1; now += 100_000; return new Response('', { status: 404 }); }, sleep: async ms => { now += ms; }, clock: () => now,
+  });
+  assert.equal(r.ok, false);
+  assert.ok(asks < 6, `${asks} asks`);
+  assert.ok(now <= 600_000 + 100_000, `${now} ms: no ask starts after the total`);
+});
+
+test('each request is given what is left of the total, and none starts when nothing is left', async () => {
+  const run = async took => {
+    let now = 0;
+    const given = [];
+    const sites = npmSite();
+    const r = await registryAnswer({ registry: 'npm', version: '9.8.7', sums: SUMS.npm }, {
+      fetchImpl: async url => { now += took; return new Response(sites[url]); }, clock: () => now, signal: ms => { given.push(ms); return undefined; },
+    });
+    return { r, given };
+  };
+  assert.deepEqual((await run(1000)).given, [30_000, 30_000]);
+  assert.deepEqual((await run(590_000)).given, [30_000, 10_000]);
+  const spent = await run(600_000);
+  assert.deepEqual(spent.given, [30_000]);
+  assert.match(spent.r.reason, /the total time for asking is spent/);
+});
+
+test('a tarball over its bound is refused by its size, and any answer but 200 and 404 is refused at once', async () => {
+  const big = await ask('npm', npmSite({ [ONE]: 'x'.repeat(20_000_001) }));
+  assert.match(big.reason, /the body is over 20000000 bytes/);
+  for (const status of [204, 206, 403, 410, 429, 500]) {
+    let asks = 0;
+    const r = await registryAnswer({ registry: 'npm', version: '9.8.7', sums: SUMS.npm }, { fetchImpl: async () => { asks += 1; return new Response(null, { status }); }, sleep: async () => {} });
+    assert.match(r.reason, new RegExp(`answered ${status}$`), String(status));
+    assert.equal(asks, 1, String(status));
+  }
+});
+
+test('a package tag starts no Release by its push; the other release tags still do', () => {
+  const patterns = [...readFileSync(join(ROOT, '.github/workflows/create-release.yml'), 'utf8').split(/^ {4}tags:\r?$/m)[1].split(/^ {2}workflow_dispatch:/m)[0].matchAll(/^ {6}- '([^']+)'/gm)].map(m => m[1]);
+  // GitHub's rule for a list with "!": the last pattern that matches decides.
+  const starts = tag => patterns.reduce((hit, p) => (new RegExp('^' + p.replace(/^!/, '').replaceAll('.', '\\.').replaceAll('*', '[^/]*') + '$').test(tag) ? !p.startsWith('!') : hit), false);
+  for (const tag of ['npm-v1.2.3', 'py-v1.2.3', 'py-v1.2.3rc1']) assert.equal(starts(tag), false, tag);
+  for (const tag of ['v1.2.3', 'tool-v1.2.3']) assert.equal(starts(tag), true, tag);
+});
+
+test('a release started by hand for a package tag stops where the registry does not hold the version, or cannot be read', async () => {
+  const site = map => async url => (url in map ? new Response(map[url]) : new Response('', { status: 404 }));
+  const npm = { 'https://registry.npmjs.org/kolwen/9.8.7': '{"version":"9.8.7"}' }, pypi = { 'https://pypi.org/pypi/kolwen/9.8.7/json': '{"info":{"version":"9.8.7"}}' };
+  assert.equal((await standsThere('npm-v9.8.7', { fetchImpl: site(npm) })).ok, true);
+  assert.equal((await standsThere('py-v9.8.7', { fetchImpl: site(pypi) })).ok, true);
+  assert.match((await standsThere('npm-v9.8.8', { fetchImpl: site(npm) })).reason, /is not on npm/);
+  assert.match((await standsThere('py-v9.8.7', { fetchImpl: site({}) })).reason, /is not on pypi/);
+  assert.match((await standsThere('npm-v9.8.7', { fetchImpl: site({ 'https://registry.npmjs.org/kolwen/9.8.7': '<html>' }) })).reason, /cannot be read/);
+  assert.match((await standsThere('npm-v9.8.7', { fetchImpl: site({ 'https://registry.npmjs.org/kolwen/9.8.7': '{}' }) })).reason, /does not name/);
+  assert.match((await standsThere('py-v9.8.7', { fetchImpl: async () => new Response('', { status: 503 }) })).reason, /cannot be read/);
+  assert.match((await standsThere('npm-v../x', {})).reason, /not an npm-v or py-v tag/);
+});
+
+test('the by-hand path asks the registry before anything is written, for package tags only', () => {
+  const text = readFileSync(join(ROOT, '.github/workflows/create-release.yml'), 'utf8').replaceAll('\r\n', '\n');
+  const at = text.indexOf('run: node canon/scripts/registry-answer.mjs standing'), writes = text.indexOf('- name: Re-point the launch-form Release');
+  assert.ok(at !== -1 && at < writes && at < text.indexOf('- name: Ensure the GitHub Release exists'), 'the ask stands before the writes');
+  const step = text.slice(text.lastIndexOf('      - name:', at), at);
+  assert.match(step, /if: steps\.gate\.outputs\.post == 'true' && \(startsWith\(steps\.gate\.outputs\.tag, 'npm-v'\) \|\| startsWith\(steps\.gate\.outputs\.tag, 'py-v'\)\)/);
+  assert.match(step, /TAG: \$\{\{ steps\.gate\.outputs\.tag \}\}/);
 });

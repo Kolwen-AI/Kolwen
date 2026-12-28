@@ -139,7 +139,7 @@ jobs:
             node "$bind/scripts/npm-release-guard.mjs" run || exit 1
           echo "commit=$commit" >> "$GITHUB_OUTPUT"
           echo "object=$obj_sha" >> "$GITHUB_OUTPUT"
-          echo "$TAG is a signed annotated tag, verified, and this run is bound to it. Publishing the tree at $commit."
+          echo "$TAG is a signed annotated tag, verified, and this run is bound to its commit $commit."
 
       # Publishing is switched off. The change that finishes the open release checks takes this step out.
       - name: Publishing is switched off
@@ -283,3 +283,62 @@ jobs:
       - name: Publish
         # --ignore-scripts: npm publish runs no script of the package.
         run: npm publish ./dist/*.tgz --ignore-scripts --registry=https://registry.npmjs.org/
+
+  # Announces the release, last: the public registry is asked for this version and must hold exactly the built files, and only then does this job
+  # start create-release.yml on the default branch for this tag. It holds no id-token and no environment, so it cannot publish.
+  announce:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # above the ten minutes scripts/registry-answer.mjs may wait, not a measurement
+    permissions:
+      actions: write # to start create-release.yml
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24.22.2"
+          package-manager-cache: false # never cache in a release build
+
+      - name: Require the registry holds exactly the built files
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          SUMS: ${{ needs.build.outputs.sums }}
+        run: node scripts/registry-answer.mjs npm
+
+      # The registry may take minutes, and the Release is started by the tag's name: the tag is read again right before it.
+      - name: Require the tag still names what was published
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          REPO: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+          OBJECT: ${{ needs.build.outputs.object }}
+          BUILT: ${{ needs.build.outputs.commit }}
+        run: |
+          set -euo pipefail
+          api() { curl -sS --max-time 60 --fail-with-body -H "Authorization: Bearer $TOKEN" \
+                    -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$REPO/$1"; }
+          refuse() { echo "::error::no Release is announced: $1"; exit 1; }
+          [ -n "$OBJECT" ] && [ -n "$BUILT" ] || refuse "the build job named no tag object or no commit"
+          ref_json=$(api "git/ref/tags/$TAG") || refuse "cannot read the tag $TAG again"
+          now=$(printf '%s' "$ref_json" | jq -r '.object.sha') || refuse "cannot read the answer for the tag $TAG"
+          [ "$now" = "$OBJECT" ] || refuse "the tag $TAG names another object ($now) than the one verified ($OBJECT)"
+          tag_json=$(api "git/tags/$now") || refuse "cannot read the tag object of $TAG again"
+          commit=$(printf '%s' "$tag_json" | jq -r '.object.sha') || refuse "cannot read the answer for the tag object of $TAG"
+          [ "$commit" = "$BUILT" ] || refuse "the tag $TAG names another commit ($commit) than the one built ($BUILT)"
+
+      - name: Start the Release
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.repository.default_branch }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          body=$(jq -n --arg ref "$BRANCH" --arg tag "$TAG" '{ref: $ref, inputs: {tag: $tag}}')
+          curl -sS --max-time 60 --fail-with-body -X POST -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPO/actions/workflows/create-release.yml/dispatches" -d "$body"
