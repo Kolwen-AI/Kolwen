@@ -188,7 +188,7 @@
   .lswitch [aria-current="page"]{border-color:currentColor;font-weight:600}
   :where(main a):focus-visible,.site-header :focus-visible,.site-footer :focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .skip{position:absolute;z-index:100;inset-block-start:var(--kw-space-header-top);inset-inline-start:max(var(--kw-space-inset-inline), env(safe-area-inset-left, 0px));display:inline-flex;align-items:center;min-height:var(--kw-size-header-row);padding-inline:var(--kw-space-button);color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:var(--kw-font-size-header-link);text-decoration:none;clip-path:inset(50%)}
-.skip:focus-visible{clip-path:none;outline:2px solid currentColor;outline-offset:2px}
+.skip:focus{clip-path:none;outline:2px solid currentColor;outline-offset:2px}
 /* site-header-css:end */
 /* site-footer-css:begin */
   .site-footer{display:block;margin-top:var(--kw-space-footer-offset);padding-block:calc(var(--kw-space-footer-top) + 32px) var(--kw-space-footer-end);padding-inline:var(--kw-space-gutter-inline);border-top:0;background:url(/footer-strata.svg) 50% 0/max(100%,2400px) auto no-repeat;font-size:var(--kw-font-size-4);line-height:1.7}
@@ -227,7 +227,7 @@
 <main id="main" tabindex="-1">
     <div>
       <h1>ความเป็นส่วนตัว</h1>
-      <p class="fine" data-page-versions>แก้ไขล่าสุด: 27 ธันวาคม 2569 · <a href="https://github.com/Kolwen-AI/Kolwen/commits/main/web/th/privacy.html">ฉบับก่อนหน้า</a></p>
+      <p class="fine" data-page-versions>แก้ไขล่าสุด: 28 ธันวาคม 2569 · <a href="https://github.com/Kolwen-AI/Kolwen/commits/main/web/th/privacy.html">ฉบับก่อนหน้า</a></p>
       <p class="banner" role="note">หน้านี้เป็นฉบับร่าง ยังไม่มีผลใช้บังคับ ยังไม่มีสินค้าให้ซื้อ และบางส่วนรอที่ปรึกษากฎหมายตรวจสอบ</p>
     </div>
     <div class="legal">
@@ -257,7 +257,7 @@
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
-      <p class="t" lang="en"><strong>Worker logs.</strong> Today the Worker logs the result of each of its own page checks (the path, status, timing and error class) and, on each run with a result Kolwen has not yet been told of, one line saying whether an alert was sent, not sent because no alert address is set, or failed (with the error&#39;s class only), and one line when the status record cannot be read or when a save of it is first refused (again the error&#39;s class only), and one more line if the run gives up saving it; never a visitor&#39;s request, except that a request during which the Worker fails, or logs one of its own failures, can leave an occurrence in Workers Issues. Invocation logs are switched off in <code>wrangler.jsonc</code>. When the Worker first answers visitors&#39; requests with code of ours (an API, a payment-provider webhook or a chat endpoint) with invocation logs switched on, Cloudflare Workers Logs will record each such request. Switching it on is Cloudflare&#39;s setting, and the page says &quot;All newly created Workers will come with the observability setting enabled by default&quot;. Cloudflare&#39;s documentation (https://developers.cloudflare.com/workers/observability/logs/workers-logs/, page last updated Oct 12, 2026, read 2026-10-17) says an invocation log contains details such as the request, the response and related metadata, that a fetch request&#39;s message shows the request method and the request URL, and that anything the Worker prints with console.log is stored too. The same page gives a retention of 3 days on the Workers plan without a monthly charge and 7 days on the paid Workers plan, in its table &quot;until then&quot; (until 30 November 2026), and says &quot;Beginning December 1, 2026, Workers Logs will use Cloudflare Observability pricing&quot;. For the period after that date it names no retention for either plan; its limits table gives only a &quot;Maximum log retention period&quot; of 7 days.</p>
+      <p class="t" lang="en"><strong>Worker logs.</strong> Today the Worker logs the result of each of its own page checks (the path, status, timing and error class) and, on each run with a result Kolwen has not yet been told of, one line saying whether an alert was sent, not sent because no alert address is set, or failed (with the error&#39;s class only), and one line when the status record cannot be read or when a save of it is first refused (again the error&#39;s class only), and one more line if the run gives up saving it; never a visitor&#39;s request, except that a request during which the Worker fails, or logs one of its own failures, can leave an occurrence in Workers Issues. Invocation logs are switched off in <code>wrangler.jsonc</code>. When the Worker first answers visitors&#39; requests with code of ours (an API, a payment-provider webhook or a chat endpoint) with invocation logs switched on, Cloudflare Workers Logs will record each such request. Switching it on is Cloudflare&#39;s setting, and the page says &quot;All newly created Workers will come with the observability setting enabled by default&quot;. Cloudflare&#39;s documentation (https://developers.cloudflare.com/workers/observability/logs/workers-logs/, read 2026-12-28 in its source file in Cloudflare&#39;s public repository <code>cloudflare/cloudflare-docs</code>) says an invocation log contains details such as the request, the response and related metadata, that a fetch request&#39;s message shows the request method and the request URL, and that anything the Worker prints with console.log is stored too. Workers Logs, the Worker&#39;s own log lines, are kept for seven days by default, according to Cloudflare&#39;s Observability pricing page in its public documentation (cloudflare/cloudflare-docs), read 2026-12-28.</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <p class="pending">[รอที่ปรึกษากฎหมาย] ส่วนนี้รอที่ปรึกษากฎหมายตรวจสอบ จึงยังไม่แสดง</p>
       <h2 id="who-else-sees-your-request" lang="en"><span id="s-3"></span>Who else sees your request</h2>
@@ -402,7 +402,7 @@
     if (!data.checked) return;
     var times = document.querySelectorAll('[data-fill="checked"]');
     // The markup ships an empty span: an empty time element is not valid HTML, so the time element exists only here, with its value.
-    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].replaceChildren(when); }
+    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].textContent = ''; times[j].appendChild(when); }
     var lists = document.querySelectorAll('[data-fill="probes"]');
     for (var k = 0; k < lists.length; k++) {
       lists[k].textContent = '';

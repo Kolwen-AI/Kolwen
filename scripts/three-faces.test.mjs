@@ -14,6 +14,8 @@ import { VETO_DAYS, validateState } from './lib/legal-state.mjs';
 import worker, { PATHS, composeAlert, monitor } from '../worker/index.mjs';
 import { addressesIn } from './address-check.mjs';
 import { reEscape } from './lib/re-escape.mjs';
+import { htmlTokens } from './lib/html-tokens.mjs';
+import { decodeEntities } from './lib/rendered-text.mjs';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const flatText = f => read(f).replace(/\n/g, ' ');
@@ -390,20 +392,33 @@ test('every address the site, the Terms, the Privacy notice or the security poli
 });
 
 // The Terms say that credits a counted use has cost are used before the month's line is taken. That may be shown only when the buyer can see the running use on a page of the account, and no such page exists yet.
+// A page is read as it is shown: the attribute on a real element, and its text with the comments and the draft blocks taken out and the references decoded.
+const showsRunningUse = html => htmlTokens(html).some(t => !t.closing && Boolean(t.attrs?.has('data-running-use')));
+// Comments are cut from "<!--" to the next "-->": the malformed "<!-->", which a browser ends at once, is not read as a browser reads it, and no page holds one.
+const finishedText = html => decodeEntities(html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<div class="draft"[\s\S]*?<\/div>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+
+test('what a page shows is read as elements and text, not as words of its source', () => {
+  assert.equal(showsRunningUse('<p data-running-use>x</p>'), true);
+  for (const html of ['<p>write data-running-use here</p>', '<!-- <p data-running-use> -->', '<p title="a data-running-use b">x</p>']) assert.equal(showsRunningUse(html), false, html);
+  assert.ok(finishedText('<p>c&#111;st</p>').includes('cost'), 'a character reference is the character');
+  assert.ok(finishedText('<!-- <div class="draft"> --><p>shown</p><div></div>').includes('shown'), 'a draft tag in a comment hides nothing');
+  assert.ok(!finishedText('<div class="draft"><p>held</p></div>').includes('held'));
+});
+
 test('counted use as used credit: the passage keeps its mark until a page of the account shows the running use', () => {
   const must = 'first web/account.html (Thai: web/th/account.html) must show the running use, in an element marked data-running-use';
   const passage = { en: ['Credits that your counted use has already cost', '[pending legal review] '], th: ['เครดิตที่เป็นค่าใช้งานซึ่งนับไว้แล้ว', '> [รอที่ปรึกษากฎหมาย] '] };
   const pages = readdirSync(new URL('../web/', import.meta.url), { recursive: true }).map(f => String(f).replace(/\\/g, '/')).filter(f => f.endsWith('.html'));
   assert.ok(pages.includes('terms.html') && pages.includes('th/terms.html'), 'the pages under web/ were not read');
   // Watched: the first words of the passage in each language. Its later sentences, or the same thing said in other words, are not.
-  const shows = f => pages.includes(f) && /\sdata-running-use[\s=>]/.test(read('web/' + f).replace(/<!--[\s\S]*?-->/g, ' '));
+  const shows = f => pages.includes(f) && showsRunningUse(read('web/' + f));
   for (const lang of LANGS) {
     if (shows(lang === 'en' ? 'account.html' : 'th/account.html')) continue;
     const [words, mark] = passage[lang];
     assert.ok(lineOf('TERMS.md', words).startsWith(mark + words), `TERMS.md: the ${lang} passage on counted use stands without its mark; ${must}`);
     for (const f of pages) {
       // what stands in a draft block is shown as a draft; the rest of a page is finished text
-      const finished = read('web/' + f).replace(/<div class="draft"[\s\S]*?<\/div>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      const finished = finishedText(read('web/' + f));
       assert.ok(!finished.includes(words), `web/${f} shows the ${lang} passage on counted use as finished text; ${must}`);
     }
   }

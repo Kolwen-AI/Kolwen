@@ -1308,9 +1308,9 @@ function css(html) { return (html.match(/<style>[\s\S]*?<\/style>/g) || []).join
 const varIn = (text, name) => { const m = new RegExp('--' + name + ':(#[0-9a-fA-F]{6})').exec(text); assert.ok(m, 'var --' + name); return rgb(m[1]); };
 
 // The one allowed divergence (the head's ruling, 2026-11-16): the skip link draws over the page content when it is focused, so it names its own ground and its
-// text colour, the body's own pair (--txt on --bg). Only a rule whose selector is .skip (or .skip:focus-visible) may set those two values. Every other header rule is
+// text colour, the body's own pair (--txt on --bg). Only a rule whose selector is .skip (or .skip:focus) may set those two values. Every other header rule is
 // held to inherit for its colour, and to transparent, inherit or none for its background.
-const SKIP_SELECTOR = /^\.skip(:focus-visible)?$/;
+const SKIP_SELECTOR = /^\.skip(:focus)?$/;
 // The one other background: the footer box's strip of layered rock. It sits in the box's own top padding, above the text, and sets no colour.
 const STRIP = 'url(/footer-strata.svg) 50% 0/max(100%,2400px) auto no-repeat';
 function headerColourViolations(css) {
@@ -1327,6 +1327,15 @@ function headerColourViolations(css) {
   }
   return out;
 }
+// A browser that does not know :focus-visible drops every rule that names it; the skip link must still show when it takes the focus.
+test('every page shows its skip link on focus in a browser that does not know :focus-visible', () => {
+  const files = readdirSync(join(ROOT, 'web'), { recursive: true }).map(f => String(f).replaceAll('\\', '/')).filter(f => f.endsWith('.html'));
+  assert.ok(files.length >= 22, 'the pages were not listed');
+  for (const f of files) {
+    const known = readFileSync(join(ROOT, 'web', f), 'utf8').replace(/[^{}>]*:focus-visible[^{}]*\{[^{}]*\}/g, '');
+    if (known.includes('class="skip"')) assert.match(known, /\.skip:focus\{clip-path:none;/, f);
+  }
+});
 test('the footer and header css have no opacity and no hover colour, so no text is dimmed below its page colour', () => {
   for (const [name, rules] of [['footer', FOOTER_CSS], ['header', HEADER_CSS]]) {
     assert.ok(!/opacity/.test(rules), 'no opacity in the ' + name + ' rules');
@@ -1773,6 +1782,12 @@ test('a second paragraph under a marked item is held with it', () => {
 });
 test('a quote under a marked item is held with it', () => {
   assert.deepEqual(heldOf([MARKED, '', '  > Quoted.', '', '> Another quote.']), [true, true, false]);
+});
+test('spaces inside a quote do not put it under a marked item outside; a quote indented before its ">" stays held', () => {
+  assert.deepEqual(heldOf([MARKED, '', '>    Spaced inside the quote.']), [true, false]);
+  assert.deepEqual(heldOf([MARKED, '', '  >    Indented.']), [true, true]);
+  // an owner that stands in a quote itself: what counts is the space before the mark one level deeper than the owner's
+  for (const inner of ['>   >  Text.', '>   > Text.']) assert.deepEqual(heldOf(['> Shown first.', '>', '> - [pending legal review] Held.', '>', inner]), [false, true, true], inner);
 });
 test('a list item under a marked item stops the build unless it is marked or listed itself', () => {
   stops([MARKED, '  - Nested'], 2, 'under a marked item.*give it the pending mark to hold it\\. Only if it is no part of that item, move it out: it is then shown as finished text');

@@ -32,6 +32,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 ### Changed
 
 - New drafts wait for legal review: on use that was counted and not yet charged when a refund is asked, and on the credit balance. The Terms page and the refund page do not show them.
+- The privacy notice and the sub-processors page now give the period Cloudflare’s documentation states today for the Worker’s log lines, and the accessibility page says what a current browser means.
 - Some wording of the privacy, pricing, refund and terms pages is plainer and names Kolwen. The privacy notice now says which log lines a refused save of the status record leaves.
 - The home page now says that answers will show which statements are in their sources and that a statement with no source found is marked, with the limit that some may be missed; its search description, share text and structured data promise the sources only.
 - The drafts on refunds of bought credit now say who can ask for a full refund, in the draft terms, the pricing page, the refund page and the text of the credit page, which stays switched off.
@@ -205,6 +206,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Fixed
 
+- In older browsers, the skip link now shows when it takes the keyboard focus, and the time of the last check fills in instead of the status page saying the status could not be loaded.
 - The list of legal pages on `/legal` now names the subprocessors page too, in English and in Thai.
 - A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge. Two headings of the
   Thai pricing page keep their tone marks in WebKitGTK, and a very long word wraps.
