@@ -30,12 +30,12 @@ Two checks report on it:
   not that page is noted and skipped, not failed (see "The 404 page" below); the pass line then
   says the unmatched-path 404 was NOT checked on that host. **Those production asserts (the
   `kolwen.com` noindex rail, the 404 page, and the zone's HSTS and nosniff below) run only when the
-  check reads `kolwen.com`, which is its only default origin. A CI runner first reached it on 2026-10-02
+  check reads a production host, `kolwen.com` or `www.kolwen.com`; `kolwen.com` is its only default origin. A CI runner first reached it on 2026-10-02
   (earlier runs were refused; `docs/TRUST.md`). `wrangler.jsonc` sets `workers_dev: false`, which turned
   the Worker's `workers.dev` alias off (it answered 404 when read on 2026-10-04), so the check has no fallback origin: a runner
   that `kolwen.com` refuses makes the check fail as unable to observe anything, never pass.** `--origin <url>`
   checks one other host instead of `kolwen.com`, so a preview, a `workers.dev` host or a local server can
-  be checked before merge; the production asserts above do not run on such a host. It waits for publication
+  be checked before merge; the production asserts above run on it only if it is one of those two. It waits for publication
   rather than for a reply, because the deploy lands after CI starts. It runs on a push touching
   `web/`, `wrangler.jsonc`, **or the checker itself**—otherwise the commit that changes the gate
   would be the one commit the gate never runs on—and can also be started by hand from the

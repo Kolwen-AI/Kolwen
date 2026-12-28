@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The incident cards and the plan now put the way back after a tampered build after the step that replaces the credentials, name the id that the rollback takes, and say to switch the workflows back on and close open Dependabot pull requests before the reverts. The deploy guide names both production hosts, the contributing guide’s release questions name the run’s own workflow file, and the trust page and the risk register say which workflow files the signed-tag rule speaks of.
 - New drafts on the credit page wait for legal review: on the confirm button and on the notice about an earlier payment. The page is switched off and not served, and nothing is on sale.
 - A status page left open now asks for the last check result again when you come back to it more than fifteen minutes after its last answer; the figures on screen stay until the new answer arrives.
 - New drafts wait for legal review: on use that was counted and not yet charged when a refund is asked, and on the credit balance. The Terms page and the refund page do not show them.
