@@ -426,4 +426,7 @@ test('the pre-push checks run each short node line of ci.yml by name, end on the
   const left = run('- run: node brand/make-brand.mjs\n- run: node --max-old-space-size=1024 scripts/rendered-check.mjs\n- run: node scripts/a.mjs\n', files);
   assert.equal(left.status, 0, left.out);
   assert.match(left.out, /not run: node brand\/make-brand\.mjs \(it writes files into the tree\)\n(.*\n)?not run: node scripts\/rendered-check\.mjs \(it needs a browser\)/);
+  const withArgs = run('- run: node --max-old-space-size=1024 scripts/rendered-check.mjs --only focus\n- run: node scripts/a.mjs\n', files);
+  assert.equal(withArgs.status, 0, withArgs.out);
+  assert.match(withArgs.out, /not run: node scripts\/rendered-check\.mjs \(it needs a browser\)/);
 });
