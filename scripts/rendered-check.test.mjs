@@ -24,6 +24,7 @@ import { needWords } from './lib/language-words.mjs';
 import { renderedChecks, switchOnCopy, urlPathOf } from './rendered-check.mjs';
 import * as checkLib from './rendered-check.mjs'; // classifyLogs
 import { htmlPages } from './lib/web-files.mjs';
+import { parseColor, ratio } from './lib/contrast.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE_COUNT = htmlPages(join(ROOT, 'web')).length; // the pages renderedChecks walks: the same list, never a typed number
@@ -2019,7 +2020,7 @@ test('a folder with no page in it fails the run: nothing was measured', () => {
 });
 
 // The credit page is dark, so it is built here with its switch on; the quote service is played by the page's own fetch.
-test('the confirm button opens at least one key\'s height from where Continue was pressed: both languages, every notice the two answers can give', { skip: SKIP }, async t => {
+test('the confirm button can be read, 4.5 to 1, and opens at least one key\'s height from where Continue was pressed: both languages, every notice the two answers can give', { skip: SKIP }, async t => {
   const { dir, web } = switchOnCopy(ROOT);
   let server = null, page = null;
   try {
@@ -2039,6 +2040,17 @@ test('the confirm button opens at least one key\'s height from where Continue wa
           const k = document.querySelector('section.review [data-action=confirm]').getBoundingClientRect();
           return JSON.stringify({ gap: Math.max(p.top - k.bottom, k.top - p.bottom, p.left - k.right, k.left - p.right), height: k.height, on: k.bottom > 0 && k.top < innerHeight });
         })()`));
+        // the button's own computed colour on the ground it stands on, in both of the reader's schemes
+        for (const scheme of ['light', 'dark']) {
+          await page.setColorScheme(scheme);
+          const c = JSON.parse(await page.evaluate(`(() => {
+            const k = document.querySelector('section.review [data-action=confirm]');
+            let e = k; while (e.parentElement && /, 0\\)$|^transparent$/.test(getComputedStyle(e).backgroundColor)) e = e.parentElement;
+            return JSON.stringify([getComputedStyle(k).color, getComputedStyle(e).backgroundColor]);
+          })()`));
+          const got = ratio(parseColor(c[0]), parseColor(c[1]));
+          assert.ok(got >= 4.5, `${path} ${first || 'none'} ${then || 'none'} ${scheme}: ${c[0]} on ${c[1]} is ${got.toFixed(2)}`);
+        }
         if (!r.on) continue; // a key off the screen meets no hand
         seen++;
         if (r.gap - r.height < least - height) { least = r.gap; height = r.height; at = [path, width + 'x' + tall, first || 'none', then || 'none', block].join(' '); }
