@@ -34,6 +34,14 @@ customer retains rights to its Inputs, and that Customer Content is the customer
 information. Whether Kolwen adopts that allocation verbatim is counsel's call. The allocation for
 Outputs is drafted below.
 
+## What Kolwen is
+
+[pending legal review] Kolwen is software that you use yourself. It is not a marketing, consulting or advisory service that people carry out for you.
+
+> **[รอที่ปรึกษากฎหมาย] Kolwen คืออะไร**
+>
+> [รอที่ปรึกษากฎหมาย] Kolwen เป็นซอฟต์แวร์ที่คุณใช้ด้วยตัวเอง ไม่ใช่บริการการตลาด บริการที่ปรึกษา หรือบริการให้คำแนะนำที่มีคนเป็นผู้ทำให้คุณ
+
 ## Who you are contracting with
 
 Payment for a subscription or credits is taken by Paddle as the merchant of record, under
