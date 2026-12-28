@@ -129,8 +129,8 @@ serve two policies instead of one.
   and `X-Content-Type-Options: nosniff` on `kolwen.com` (measured 2026-09-25). A preview or
   `workers.dev` host does not pass through the zone, so it carries neither. `deploy-check` asserts
   both are present on `kolwen.com` and does not ask for them elsewhere. That assert runs only when
-  the check reads `kolwen.com`, its default origin (first reached from a CI runner on 2026-10-02); it is skipped
-  on any other host given with `--origin`.
+  the check reads a production host, `kolwen.com` (its default origin, first reached from a CI runner on 2026-10-02)
+  or `www.kolwen.com`; it is skipped on any other host given with `--origin`.
 - **Cloudflare's injected script is refused on `kolwen.com`.** The edge appends an inline
   bot-detection script to the page. Its contents differ per request, so it cannot be admitted by
   hash, and this policy refuses it; the browser console reports the refusal. Cloudflare's
@@ -140,8 +140,8 @@ serve two policies instead of one.
 - **The 404 page.** Measured 2026-09-25, the two hosts differ.
   - **Production.** `_headers` path rules are applied to the 404 fallback: a request for a missing
     `.svg` came back with the `Cache-Control` that `/*.svg` sets. So the `/*` rule covers the
-    404 page there, and `deploy-check` requires `kolwen.com` to serve the committed `web/404.html`
-    with the declared headers, when it reads `kolwen.com`, its default origin.
+    404 page there, and `deploy-check` requires a production host, `kolwen.com` or `www.kolwen.com`, to serve the
+    committed `web/404.html` with the declared headers when it reads that host; `kolwen.com` is its default origin.
   - **A Workers Preview (retired).** On a workers.dev preview an unmatched path got a 9-byte platform
     "Not found", with no `_headers` rule applied, and its `X-Robots-Tag: noindex` was Cloudflare's own
     (Cloudflare adds it only on workers.dev previews). workers.dev previews are off now. On the
