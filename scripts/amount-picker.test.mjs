@@ -2277,7 +2277,7 @@ test('once a notice was told, no failure or change says that nothing was charged
   }
 });
 
-test('only a repeated Enter or Space is refused on Confirm: a held Tab or arrow, and a key with a modifier, keep their default', async () => {
+test('only a repeated Enter or Space is refused on Confirm, with or without a modifier: a held Tab or arrow keeps its default', async () => {
   const h = await handOff(noticed(), [null]);
   const confirm = buttonOf(h.review, 'topup.review.confirm');
   const refused = keys => {
@@ -2285,7 +2285,7 @@ test('only a repeated Enter or Space is refused on Confirm: a held Tab or arrow,
     for (const f of confirm.listeners.keydown || []) f({ repeat: true, ...keys, preventDefault() { no = true; } });
     return no;
   };
-  for (const key of ['Enter', ' ']) assert.equal(refused({ key }), true, JSON.stringify(key));
+  for (const key of ['Enter', ' ']) for (const mod of ['', 'shiftKey', 'ctrlKey', 'altKey', 'metaKey']) assert.equal(refused({ key, ...(mod ? { [mod]: true } : {}) }), true, JSON.stringify(key) + ' ' + mod);
   assert.equal(refused({ key: 'Enter', repeat: false }), false);
-  for (const keys of [{ key: 'Tab' }, { key: 'Tab', shiftKey: true }, { key: 'ArrowDown' }, { key: 'ArrowUp' }, { key: 'Escape' }, { key: 'Enter', ctrlKey: true }, { key: 'Enter', altKey: true }, { key: 'Enter', metaKey: true }, { key: ' ', shiftKey: true }]) assert.equal(refused(keys), false, JSON.stringify(keys));
+  for (const keys of [{ key: 'Tab' }, { key: 'Tab', shiftKey: true }, { key: 'ArrowDown' }, { key: 'ArrowUp' }, { key: 'Escape' }]) assert.equal(refused(keys), false, JSON.stringify(keys));
 });

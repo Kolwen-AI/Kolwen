@@ -288,7 +288,7 @@ function review(asked, first) {
     else if (mine) { quoteKey = askedKey; quote = next; showTotal(figures(next, false), next); }
   }
   // Enter or Space held down is one press: their repeats would answer what the first press has just put on the screen. Every other key, and a click with no key event, is untouched.
-  confirm.addEventListener("keydown", function (e) { if (e.repeat && (e.key === "Enter" || e.key === " ") && !(e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)) e.preventDefault(); });
+  confirm.addEventListener("keydown", function (e) { if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); });
   confirm.addEventListener("click", function () {
     if (sending) return;
     sending = true;
