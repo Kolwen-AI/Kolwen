@@ -224,10 +224,9 @@ async function boundedBody(request) {
 
 // /subscribe, switched off by default: while SUBSCRIBE is not "on" both methods answer 404 and the store is not touched. Returns null for any other path.
 // A subscriber is stored under a random token as { email, verified: false, created }; no mail is sent in this build.
-// One answer for every token, known, unknown or malformed, so that the route tells nobody which subscriptions are held. A draft, under its mark.
+// A removal answers the same status and the same empty body for every token, known, unknown or malformed, so that the route tells nobody which subscriptions
+// are held. The words a reader is to see come with the page that the link in a mail opens; that page is not built.
 // One case differs: where the store refuses, a well-formed token's request fails, while a malformed one, which asks the store nothing, is answered.
-const UNSUBSCRIBED = '[pending legal review] If this link is valid, the subscription it belongs to has been removed. If our mail still reaches you, write to privacy@kolwen.com.\n'
-  + '[รอที่ปรึกษากฎหมาย] ถ้าลิงก์นี้ถูกต้อง การสมัครรับอีเมลที่ผูกกับลิงก์นี้ถูกยกเลิกแล้ว หากยังได้รับอีเมลจากเรา เขียนถึง privacy@kolwen.com\n';
 
 export async function handleSubscription(request, env) {
   const url = new URL(request.url);
@@ -250,7 +249,7 @@ export async function handleSubscription(request, env) {
   if (request.method === 'DELETE') {
     const token = url.searchParams.get('token') ?? '';
     if (TOKEN_SHAPE.test(token)) await env.SUBSCRIBERS.delete(token);
-    return text(UNSUBSCRIBED, 200, url.hostname);
+    return text('', 200, url.hostname);
   }
   return secured(new Response('not found', { status: 404 }), url.hostname);
 }

@@ -94,7 +94,7 @@ test('a preview-host /subscribe answer and a preview-host malformed-token answer
   assert.equal(shape.headers.get('x-robots-tag'), 'noindex');
   const removed = await worker.fetch(new Request(PREVIEW + '/subscribe?token=' + TOKEN, { method: 'DELETE' }), { SUBSCRIBE: 'on', SUBSCRIBERS: kv({ [TOKEN]: '{}' }) });
   assert.equal(removed.status, 200);
-  assert.match(await removed.text(), /^\[pending legal review\] If this link is valid,/);
+  assert.equal(await removed.text(), '');
   assert.equal(removed.headers.get('x-robots-tag'), 'noindex');
 });
 

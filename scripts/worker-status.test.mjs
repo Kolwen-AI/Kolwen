@@ -259,7 +259,7 @@ test('a removal answers the same bytes for a known, an unknown and a malformed t
     answers.push([res.status, [...res.headers], Buffer.from(await res.arrayBuffer()).toString('base64')]);
   }
   for (const a of answers.slice(1)) assert.deepEqual(a, answers[0]);
-  assert.match(Buffer.from(answers[0][2], 'base64').toString('utf8'), /^\[pending legal review\] If this link is valid,[^\n]*\n\[รอที่ปรึกษากฎหมาย\] [^\n]*\n$/);
+  assert.equal(answers[0][2], '', 'no words of a language: the body is empty');
   assert.equal(subs.m.size, 0);
 });
 
