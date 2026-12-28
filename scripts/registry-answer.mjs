@@ -41,42 +41,45 @@ async function bytes(response, most) {
   return Buffer.concat(parts);
 }
 
-// null when the registry does not have the address yet.
-async function get(url, most, fetchImpl) {
-  const response = await fetchImpl(url, { redirect: 'error', signal: AbortSignal.timeout(ASK_MS) });
+// null when the registry does not have the address yet. "ms" is the time this one request is given.
+async function get(url, most, fetchImpl, ms = ASK_MS, signal = t => AbortSignal.timeout(t)) {
+  if (ms <= 0) throw new Error('the total time for asking is spent');
+  const response = await fetchImpl(url, { redirect: 'error', signal: signal(ms) });
   if (response.status === 404) return null;
   if (response.status !== 200) throw new Error(`${url} answered ${response.status}`);
   return bytes(response, most);
 }
 
 // The files the registry holds for the version, name to digest; null when the version is not there yet.
-async function held(registry, version, fetchImpl) {
+async function held(registry, version, fetchImpl, left, signal) {
+  const ask = (url, most) => get(url, most, fetchImpl, left(), signal);
   if (registry === 'pypi') {
-    const body = await get(`https://pypi.org/pypi/${PACKAGE}/${version}/json`, MAX_ANSWER, fetchImpl);
+    const body = await ask(`https://pypi.org/pypi/${PACKAGE}/${version}/json`, MAX_ANSWER);
     if (!body) return null;
     const { urls } = JSON.parse(body);
     if (!Array.isArray(urls) || !urls.every(u => typeof u?.filename === 'string' && typeof u?.digests?.sha256 === 'string')) throw new Error('the answer lists no files with digests');
     return new Map(urls.map(u => [u.filename, u.digests.sha256]));
   }
-  const body = await get(`${NPM_HOST}/${PACKAGE}/${version}`, MAX_ANSWER, fetchImpl);
+  const body = await ask(`${NPM_HOST}/${PACKAGE}/${version}`, MAX_ANSWER);
   if (!body) return null;
   const address = JSON.parse(body)?.dist?.tarball;
   const url = typeof address === 'string' ? new URL(address) : null;
   if (!url || url.origin !== NPM_HOST || url.username || url.password) throw new Error('the tarball address is not on the registry: ' + address);
-  const tarball = await get(url.href, MAX_TARBALL, fetchImpl);
+  const tarball = await ask(url.href, MAX_TARBALL);
   if (!tarball) return null;
   return new Map([[url.pathname.split('/').pop(), createHash('sha256').update(tarball).digest('hex')]]);
 }
 
-export async function registryAnswer({ registry, version, sums }, { fetchImpl = fetch, sleep = pause, clock = Date.now } = {}) {
+export async function registryAnswer({ registry, version, sums }, { fetchImpl = fetch, sleep = pause, clock = Date.now, signal } = {}) {
   if (registry !== 'npm' && registry !== 'pypi') return refuse(`unknown registry '${registry}'`);
   if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version)) return refuse(`'${version}' is not an X.Y.Z version`);
   const built = builtFiles(sums);
   if (!built) return refuse('the list of built files cannot be read');
   const end = clock() + TOTAL_MS;
+  const left = () => Math.min(ASK_MS, end - clock());
   let there = null;
   for (let ask = 1; !there; ask++) {
-    try { there = await held(registry, version, fetchImpl); } catch (e) { return refuse(`the answer from ${registry} cannot be read: ${e.message}`); }
+    try { there = await held(registry, version, fetchImpl, left, signal); } catch (e) { return refuse(`the answer from ${registry} cannot be read: ${e.message}`); }
     if (!there) {
       if (ask >= ASKS || clock() + PAUSE_MS >= end) return refuse(`${PACKAGE} ${version} is not on ${registry} after ${ask} asks`);
       await sleep(PAUSE_MS);

@@ -199,18 +199,18 @@ jobs:
           node-version: 24
           package-manager-cache: false # a restored cache is a poisoning path into a job that can write contents (zizmor cache-poisoning)
 
-      # UMB-182: the previous stable tag feeds the CHANGELOG heading-continuity check (courier C-2);
-      # the current Latest decides make_latest, so a Release for an older tag never takes Latest.
-      # A 404 on releases/latest means the repo has no Latest yet; any other failure stops the run,
-      # never a guess that could move Latest. The launch form has no previous stable tag.
       # A dispatch made by hand asks the registry too: no Release announces a package version that does not stand there.
-      # A version cannot be published twice, so standing is enough here; the publish workflow compared the digests.
+      # This path compares no digest: it asks only whether the version stands, and trusts the tag as it stands now.
       - name: "Require a package tag's version to stand on its registry"
         if: steps.gate.outputs.post == 'true' && (startsWith(steps.gate.outputs.tag, 'npm-v') || startsWith(steps.gate.outputs.tag, 'py-v'))
         env:
           TAG: ${{ steps.gate.outputs.tag }}
         run: node canon/scripts/registry-answer.mjs standing
 
+      # UMB-182: the previous stable tag feeds the CHANGELOG heading-continuity check (courier C-2);
+      # the current Latest decides make_latest, so a Release for an older tag never takes Latest.
+      # A 404 on releases/latest means the repo has no Latest yet; any other failure stops the run,
+      # never a guess that could move Latest. The launch form has no previous stable tag.
       - name: Read the previous stable tag and the current Latest release
         if: steps.gate.outputs.post == 'true'
         working-directory: tag-src

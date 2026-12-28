@@ -593,6 +593,35 @@ test('slow answers end at the total, before the asks run out', async () => {
   });
   assert.equal(r.ok, false);
   assert.ok(asks < 6, `${asks} asks`);
+  assert.ok(now <= 600_000 + 100_000, `${now} ms: no ask starts after the total`);
+});
+
+test('each request is given what is left of the total, and none starts when nothing is left', async () => {
+  const run = async took => {
+    let now = 0;
+    const given = [];
+    const sites = npmSite();
+    const r = await registryAnswer({ registry: 'npm', version: '9.8.7', sums: SUMS.npm }, {
+      fetchImpl: async url => { now += took; return new Response(sites[url]); }, clock: () => now, signal: ms => { given.push(ms); return undefined; },
+    });
+    return { r, given };
+  };
+  assert.deepEqual((await run(1000)).given, [30_000, 30_000]);
+  assert.deepEqual((await run(590_000)).given, [30_000, 10_000]);
+  const spent = await run(600_000);
+  assert.deepEqual(spent.given, [30_000]);
+  assert.match(spent.r.reason, /the total time for asking is spent/);
+});
+
+test('a tarball over its bound is refused by its size, and any answer but 200 and 404 is refused at once', async () => {
+  const big = await ask('npm', npmSite({ [ONE]: 'x'.repeat(20_000_001) }));
+  assert.match(big.reason, /the body is over 20000000 bytes/);
+  for (const status of [204, 206, 403, 410, 429, 500]) {
+    let asks = 0;
+    const r = await registryAnswer({ registry: 'npm', version: '9.8.7', sums: SUMS.npm }, { fetchImpl: async () => { asks += 1; return new Response(null, { status }); }, sleep: async () => {} });
+    assert.match(r.reason, new RegExp(`answered ${status}$`), String(status));
+    assert.equal(asks, 1, String(status));
+  }
 });
 
 test('a package tag starts no Release by its push; the other release tags still do', () => {
