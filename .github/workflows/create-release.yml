@@ -22,6 +22,10 @@ on:
     tags:
       - 'v*'
       - '*-v*'
+      # This room differs from the shared file in two places, because its packages go to a registry: here, a package tag's push
+      # starts nothing (the publish workflow dispatches this file after the registry has answered), and below, a start for one asks the registry too.
+      - '!npm-v*'
+      - '!py-v*'
   workflow_dispatch:
     inputs:
       tag:
@@ -199,6 +203,14 @@ jobs:
       # the current Latest decides make_latest, so a Release for an older tag never takes Latest.
       # A 404 on releases/latest means the repo has no Latest yet; any other failure stops the run,
       # never a guess that could move Latest. The launch form has no previous stable tag.
+      # A dispatch made by hand asks the registry too: no Release announces a package version that does not stand there.
+      # A version cannot be published twice, so standing is enough here; the publish workflow compared the digests.
+      - name: "Require a package tag's version to stand on its registry"
+        if: steps.gate.outputs.post == 'true' && (startsWith(steps.gate.outputs.tag, 'npm-v') || startsWith(steps.gate.outputs.tag, 'py-v'))
+        env:
+          TAG: ${{ steps.gate.outputs.tag }}
+        run: node canon/scripts/registry-answer.mjs standing
+
       - name: Read the previous stable tag and the current Latest release
         if: steps.gate.outputs.post == 'true'
         working-directory: tag-src

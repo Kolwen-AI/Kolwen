@@ -2,6 +2,7 @@
 // Run by the last job of publish-npm.yml and publish-pypi.yml: node scripts/registry-answer.mjs <npm|pypi>, with TAG and SUMS
 // (the build job's "sha256  ./name" lines) in the environment. It says yes only on the registry's own bytes or digests; silence,
 // an answer it cannot read, or any difference is a refusal.
+// node scripts/registry-answer.mjs standing, with TAG, asks once only whether a package tag's version stands there (create-release.yml).
 import { createHash } from 'node:crypto';
 import { isMainModule } from './lib/entry-guard.mjs';
 
@@ -89,9 +90,30 @@ export async function registryAnswer({ registry, version, sums }, { fetchImpl = 
   return extra.length ? refuse(`${registry} holds a file that was not built: ${extra.join(', ')}`) : { ok: true };
 }
 
+// Does the version of a package tag stand on its registry? One ask: not there, and an answer that cannot be read, are both no.
+export async function standsThere(tag, { fetchImpl = fetch } = {}) {
+  const m = /^(npm|py)-v([0-9]+\.[0-9]+\.[0-9]+[0-9A-Za-z.-]*)$/.exec(tag);
+  if (!m) return refuse(`'${tag}' is not an npm-v or py-v tag of a version`);
+  const [, kind, version] = m, registry = kind === 'py' ? 'pypi' : 'npm';
+  const url = registry === 'pypi' ? `https://pypi.org/pypi/${PACKAGE}/${version}/json` : `${NPM_HOST}/${PACKAGE}/${version}`;
+  try {
+    const body = await get(url, MAX_ANSWER, fetchImpl);
+    if (!body) return refuse(`${PACKAGE} ${version} is not on ${registry}`);
+    const answer = JSON.parse(body);
+    const said = registry === 'pypi' ? answer?.info?.version : answer?.version;
+    return said === version ? { ok: true } : refuse(`the answer from ${registry} does not name ${version}`);
+  } catch (e) { return refuse(`the answer from ${registry} cannot be read: ${e.message}`); }
+}
+
 async function main() {
   const registry = process.argv[2];
   const tag = process.env.TAG ?? '';
+  if (registry === 'standing') {
+    const stands = await standsThere(tag);
+    if (!stands.ok) { console.error(`::error::no Release is posted: ${stands.reason}`); process.exitCode = 1; return; }
+    console.log(`the version of ${tag} stands on its registry.`);
+    return;
+  }
   const answer = await registryAnswer({ registry, version: tag.replace(registry === 'npm' ? /^npm-v/ : /^py-v/, ''), sums: process.env.SUMS ?? '' });
   if (!answer.ok) { console.error(`::error::no Release is announced: ${answer.reason}`); process.exitCode = 1; return; }
   console.log(`${registry} holds exactly the built files of ${tag}.`);

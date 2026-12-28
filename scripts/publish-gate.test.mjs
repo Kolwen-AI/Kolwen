@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { registryAnswer } from './registry-answer.mjs';
+import { registryAnswer, standsThere } from './registry-answer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fwd = p => p.replaceAll('\\', '/');
@@ -593,4 +593,34 @@ test('slow answers end at the total, before the asks run out', async () => {
   });
   assert.equal(r.ok, false);
   assert.ok(asks < 6, `${asks} asks`);
+});
+
+test('a package tag starts no Release by its push; the other release tags still do', () => {
+  const patterns = [...readFileSync(join(ROOT, '.github/workflows/create-release.yml'), 'utf8').split(/^ {4}tags:\r?$/m)[1].split(/^ {2}workflow_dispatch:/m)[0].matchAll(/^ {6}- '([^']+)'/gm)].map(m => m[1]);
+  // GitHub's rule for a list with "!": the last pattern that matches decides.
+  const starts = tag => patterns.reduce((hit, p) => (new RegExp('^' + p.replace(/^!/, '').replaceAll('.', '\\.').replaceAll('*', '[^/]*') + '$').test(tag) ? !p.startsWith('!') : hit), false);
+  for (const tag of ['npm-v1.2.3', 'py-v1.2.3', 'py-v1.2.3rc1']) assert.equal(starts(tag), false, tag);
+  for (const tag of ['v1.2.3', 'tool-v1.2.3']) assert.equal(starts(tag), true, tag);
+});
+
+test('a release started by hand for a package tag stops where the registry does not hold the version, or cannot be read', async () => {
+  const site = map => async url => (url in map ? new Response(map[url]) : new Response('', { status: 404 }));
+  const npm = { 'https://registry.npmjs.org/kolwen/9.8.7': '{"version":"9.8.7"}' }, pypi = { 'https://pypi.org/pypi/kolwen/9.8.7/json': '{"info":{"version":"9.8.7"}}' };
+  assert.equal((await standsThere('npm-v9.8.7', { fetchImpl: site(npm) })).ok, true);
+  assert.equal((await standsThere('py-v9.8.7', { fetchImpl: site(pypi) })).ok, true);
+  assert.match((await standsThere('npm-v9.8.8', { fetchImpl: site(npm) })).reason, /is not on npm/);
+  assert.match((await standsThere('py-v9.8.7', { fetchImpl: site({}) })).reason, /is not on pypi/);
+  assert.match((await standsThere('npm-v9.8.7', { fetchImpl: site({ 'https://registry.npmjs.org/kolwen/9.8.7': '<html>' }) })).reason, /cannot be read/);
+  assert.match((await standsThere('npm-v9.8.7', { fetchImpl: site({ 'https://registry.npmjs.org/kolwen/9.8.7': '{}' }) })).reason, /does not name/);
+  assert.match((await standsThere('py-v9.8.7', { fetchImpl: async () => new Response('', { status: 503 }) })).reason, /cannot be read/);
+  assert.match((await standsThere('npm-v../x', {})).reason, /not an npm-v or py-v tag/);
+});
+
+test('the by-hand path asks the registry before anything is written, for package tags only', () => {
+  const text = readFileSync(join(ROOT, '.github/workflows/create-release.yml'), 'utf8').replaceAll('\r\n', '\n');
+  const at = text.indexOf('run: node canon/scripts/registry-answer.mjs standing'), writes = text.indexOf('- name: Re-point the launch-form Release');
+  assert.ok(at !== -1 && at < writes && at < text.indexOf('- name: Ensure the GitHub Release exists'), 'the ask stands before the writes');
+  const step = text.slice(text.lastIndexOf('      - name:', at), at);
+  assert.match(step, /if: steps\.gate\.outputs\.post == 'true' && \(startsWith\(steps\.gate\.outputs\.tag, 'npm-v'\) \|\| startsWith\(steps\.gate\.outputs\.tag, 'py-v'\)\)/);
+  assert.match(step, /TAG: \$\{\{ steps\.gate\.outputs\.tag \}\}/);
 });
