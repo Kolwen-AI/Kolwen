@@ -1,6 +1,6 @@
 # Terms—DRAFT
 
-> **DRAFT with legal gaps. Not signed, not in force, not linked from the site.** Published in the
+> **DRAFT with legal gaps. Not signed, not in force, this file not linked from the site.** Parts of its text are shown at `/terms` as a draft. Published in the
 > repository so the shape is reviewable; the clauses marked `[pending legal review]` are the ones
 > counsel decides. Companion to `PRIVACY.md`, which is published on the same footing.
 >
