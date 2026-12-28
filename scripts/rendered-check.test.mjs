@@ -2020,6 +2020,45 @@ test('a folder with no page in it fails the run: nothing was measured', () => {
 });
 
 // The credit page is dark, so it is built here with its switch on; the quote service is played by the page's own fetch.
+test('a mouse pressed on Continue right after a postal code is typed opens the review: a code typed fresh and a code changed, both languages', { skip: SKIP }, async t => {
+  const { dir, web } = switchOnCopy(ROOT);
+  let server = null, page = null;
+  try {
+    server = await browser.serve(web, { headers: true });
+    page = await browser.newPage();
+    const wait = ms => new Promise(r => setTimeout(r, ms)), ask = js => page.evaluate(js);
+    const place = () => ask(`(() => { const r = document.getElementById('topup-continue').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, r.y]; })()`);
+    const type = async code => { await ask(`(() => { const p = document.getElementById('topup-postal'); p.focus(); p.select(); })()`); await page.send('Input.insertText', { text: code }); await wait(60); };
+    const lost = [], shifted = [];
+    for (const path of ['/top-up.html', '/th/top-up.html']) for (const [width, tall] of [[320, 568], [360, 640], [1280, 900]]) for (const changed of [false, true]) {
+      await page.setViewport(width, tall);
+      await page.goto(server.origin + path);
+      // the answer comes long after the press is over: what moves Continue is what the page itself writes while the press lasts
+      await ask(`(() => {
+        window.fetch = async (u, i) => { await new Promise(r => setTimeout(r, 300)); const a = JSON.parse(i.body); return { status: 200, json: async () => ({ quote_id: 'q' + Math.random(), amount_minor: a.amount_minor, currency: a.currency, country: a.country, credits: a.amount_minor * 10, tax_minor: 100, total_minor: a.amount_minor + 100, place_known: true }) }; };
+        const c = document.getElementById('topup-country'); c.value = 'US'; c.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('input[name=amount]').click();
+      })()`);
+      await type('10001');
+      if (changed) { await ask(`document.getElementById('topup-postal').blur()`); await wait(450); await type('94105'); }
+      await ask(`document.getElementById('topup-continue').scrollIntoView({ block: 'center' })`);
+      const [x, y, top] = await place();
+      await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+      await wait(60);
+      const moved = (await place())[2] - top;
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+      await wait(500);
+      // a press near the button's edge is lost by less than the middle one needs
+      if (Math.abs(moved) >= 1) shifted.push([path, width, changed ? 'changed' : 'fresh', 'moved ' + moved.toFixed(1) + ' px'].join(' '));
+      if (!await ask(`Boolean(document.querySelector('section.review'))`)) lost.push([path, width, changed ? 'changed' : 'fresh', 'moved ' + Math.round(moved) + ' px'].join(' '));
+    }
+    assert.deepEqual({ lost, shifted }, { lost: [], shifted: [] });
+  } finally {
+    if (page) await page.close().catch(() => {});
+    if (server) await server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the confirm button can be read, 4.5 to 1, and opens at least one key\'s height from where Continue was pressed: both languages, every notice the two answers can give', { skip: SKIP }, async t => {
   const { dir, web } = switchOnCopy(ROOT);
   let server = null, page = null;
