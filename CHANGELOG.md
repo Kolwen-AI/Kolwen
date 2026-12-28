@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- A status page left open now asks for the last check result again when you come back to it more than fifteen minutes after its last answer; the figures on screen stay until the new answer arrives.
 - New drafts wait for legal review: on use that was counted and not yet charged when a refund is asked, and on the credit balance. The Terms page and the refund page do not show them.
 - The privacy notice and the sub-processors page now give the period Cloudflare’s documentation states today for the Worker’s log lines, and the accessibility page says what a current browser means.
 - Some wording of the privacy, pricing, refund and terms pages is plainer and names Kolwen. The privacy notice now says which log lines a refused save of the status record leaves.

@@ -819,3 +819,19 @@ test('the cut imports nothing from the folder it is run from: a json.py standing
     assert.equal(existsSync(line), false, 'the json.py of the folder ran');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('a re-cut removes the old font files only after the stylesheet is written and reads back', t => {
+  const web = mkdtempSync(join(tmpdir(), 'kw-swap-'));
+  t.after(() => rmSync(web, { recursive: true, force: true }));
+  const css = join(web, 'fonts.css'), old = join(web, 'old.woff2');
+  const put = () => { writeFileSync(css, 'url(/old.woff2)'); writeFileSync(old, 'x'); };
+  const renames = [['/old.woff2', '/new.woff2']];
+  put();
+  assert.equal(fontSubset.swapSheet(web, css, renames, () => {}), false, 'a write that did not land');
+  assert.ok(existsSync(old));
+  assert.equal(fontSubset.swapSheet(web, css, renames, () => { throw new Error('disk full'); }), false, 'a write that throws is a failed swap, so the run ends with its done line');
+  assert.ok(existsSync(old));
+  assert.equal(fontSubset.swapSheet(web, css, renames), true);
+  assert.equal(readFileSync(css, 'utf8'), 'url(/new.woff2)');
+  assert.ok(!existsSync(old));
+});

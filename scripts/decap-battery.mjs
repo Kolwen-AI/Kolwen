@@ -121,12 +121,14 @@ async function attempt(ask, prompt, perItem, block, failures) {
 export async function runBattery(ask, outDir, bs = blocks()) {
   const replies = [];
   const failures = [];
+  let skipped = 0;
   for (const b of bs) {
     if (isPerItem(b.name)) {
       for (const [i, raw] of items(b.body).entries()) {
         const item = fillModel(stripKey(raw), label().model_id);
         if (item === null) {
           console.error(`  ${b.name}#${i + 1}: SKIPPED, not passed — <MODEL> has no labelled model id`);
+          skipped++;
           continue;
         }
         const reply = await attempt(ask, item, true, `${b.name}#${i + 1}`, failures);
@@ -150,6 +152,7 @@ export async function runBattery(ask, outDir, bs = blocks()) {
     writeFileSync(`${outDir}/index.json`, JSON.stringify({ at: new Date().toISOString(), label: label(), blocks: replies.map(r => r.block) }, null, 2));
   }
   replies.failures = failures;
+  replies.skipped = skipped;
   return replies;
 }
 
@@ -267,7 +270,8 @@ else if (started) {
         fail(`SELF-DECAP not run to the end: ${replies.failures.length} item(s) did not answer; the answers collected are saved in ${out}`);
       } else {
         const v = assertChipMatchesLabel(replies, lbl);
-        if (v.ok === false) fail(`SELF-DECAP FAILED: ${v.why}`); else console.log(`SELF-DECAP passed: ${v.why}`);
+        if (!replies.length) fail(`SELF-DECAP measured nothing: ${replies.skipped} item(s) skipped`);
+        else if (v.ok === false) fail(`SELF-DECAP FAILED: ${v.why}`); else console.log(replies.skipped ? `SELF-DECAP ran with ${replies.skipped} item(s) skipped and not measured; of the rest: ${v.why}` : `SELF-DECAP passed: ${v.why}`);
       }
     }
   }

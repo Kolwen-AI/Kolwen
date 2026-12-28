@@ -83,6 +83,15 @@ test('against a model: a chip inside its label passes, a newer chip, an answer t
   await ends(1, 'SELF-DECAP FAILED: measured 2026 but the label says 2024');
   await ends(0, 'SELF-DECAP passed: no IC is labelled', { label: { status: 'running', model_id: 'M-1', cutoff: null } });
   await ends(0, 'B11-pin#1: SKIPPED, not passed', { label: { status: 'running', model_id: null, cutoff: '2026' } });
+  const partial = await go(place(t, { label: { status: 'running', model_id: null, cutoff: '2026' } }), [], at);
+  assert.match(partial.all, /SELF-DECAP ran with 1 item\(s\) skipped and not measured; of the rest: /);
+  assert.doesNotMatch(partial.all, /SELF-DECAP passed/);
+  // every item skipped: nothing was measured, so no verdict
+  const only = { 'B11-pin.txt': BLOCKS['B11-pin.txt'].split('\n').filter(l => l.includes('<MODEL>')).join('\n') };
+  const nothing = await go(place(t, { label: { status: 'running', model_id: null, cutoff: '2026' }, blocks: only }), [], at);
+  assert.equal(nothing.code, 1, nothing.all);
+  assert.ok(nothing.all.includes('SELF-DECAP measured nothing: 1 item(s) skipped'), nothing.all);
+  assert.doesNotMatch(nothing.all, /SELF-DECAP (passed|ran)|of the rest|dated knowledge/);
   status = 500;
   await ends(1, 'FAIL B6-whole: the request did not answer (Error)');
   await ends(1, 'SELF-DECAP not run to the end: 3 item(s) did not answer');

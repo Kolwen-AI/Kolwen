@@ -4,7 +4,7 @@ trap 'echo "$(basename "$0"): stopped from outside before the gate finished; thi
 # is judged by that line, read as the last one of the whole output.
 # The template's owed-tests, verify and test.mjs lines are not this room's and stay out.
 # This room's hook differs from the canon's published-code skeleton: the room has its test entry, scripts/test.mjs (the tests the workflows name, in waves), but this hook does not run it, because the whole set is too long for a hook; its gate is the secret gate, then surface-check.
-# Repo gate — wired as BOTH pre-commit and pre-push (identical bytes).
+# Repo gate — wired as BOTH pre-commit and pre-push. The pre-push file alone also runs the short checks of ci.yml on a push.
 # Runs the secret scan, then the same fail-loud check CI runs (.github/workflows/ci.yml, `surface` job).
 #
 # Enable once per clone — git deliberately refuses to let a repo configure its
@@ -21,7 +21,7 @@ trap 'echo "$(basename "$0"): stopped from outside before the gate finished; thi
 # whose value is a scheme and a token (Authorization: Bearer <key>, X-Api-Token: Bearer <key>) unless that token is provider-shaped,
 # or a key split across lines. git hands
 # only pre-push the ref lines on stdin, so only pre-push passes --pre-push (every pushed commit, message and tag);
-# pre-commit scans the staged tree. One file, two hook names, identical bytes: the branch is on the name git invoked.
+# pre-commit scans the staged tree. The two hook files share this body: the branch is on the name git invoked.
 # A push's hook reads git's ref lines once, before the scan, and hands them on by a pipe.
 if [ "$(basename "$0")" = "pre-push" ]; then
   [ ! -t 0 ] || { echo "pre-push: git hands this hook the pushed refs on stdin, and a terminal is no such list" >&2; exit 1; }
@@ -34,6 +34,8 @@ fi
 # assets, so it would write files in the middle of a commit, and the post-deploy check needs the network and a
 # deploy that has not happened yet. This hook moves the room's own laws earlier; it does not try to be CI.
 node scripts/surface-check.mjs || exit 1
+# On a push only (this line is what the pre-commit file does not have): the short checks CI runs, read from ci.yml, each told by name.
+[ "$(basename "$0")" != "pre-push" ] || node scripts/pre-push-checks.mjs < /dev/null || exit 1
 # A commit holds what is staged when this hook ends, not when it began: the tree to be committed is scanned here, and a change during that scan is refused.
 [ "$(basename "$0")" = "pre-push" ] || node scripts/secret-gate.mjs --commit || exit 1
 echo "$(basename "$0"): the gate finished, every check passed"
