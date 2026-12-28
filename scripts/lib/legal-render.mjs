@@ -62,13 +62,15 @@ export function splitSource(md, unknown = []) {
   let cur = null, block = 0, inBlock = false;
   const close = () => { if (cur) { items.push(cur); cur = null; } };
   let indent = 0; // the spaces before the line's text: before its first ">", or after the last one
-  const start = (text, depth, list, line) => { close(); cur = { kind: 'passage', line, text, depth, indent, list, block: depth > 0 ? block : 0 }; };
+  let befores = []; // the spaces before each ">" of the line: against an owner a level up, only those before the next mark count
+  const start = (text, depth, list, line) => { close(); cur = { kind: 'passage', line, text, depth, indent, befores, list, block: depth > 0 ? block : 0 }; };
   // An HTML comment is structure: removed whole, newlines inside it kept, so a comment that spans lines (or ends with --!>) cannot become a passage.
   const noComments = md.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?--!?>/g, c => c.replace(/[^\n]/g, ''));
   for (const [index, raw] of noComments.split('\n').entries()) {
     const line = index + 1, stop = what => unknown.push({ line, what });
     let s = raw, depth = 0, m;
-    while ((m = /^\s*>\s?/.exec(s))) { s = s.slice(m[0].length); depth++; }
+    befores = [];
+    while ((m = /^\s*>\s?/.exec(s))) { befores.push(m[0].indexOf('>')); s = s.slice(m[0].length); depth++; }
     const t = s.trim();
     indent = /^\s*/.exec(raw)[0].length || /^\s*/.exec(s)[0].length;
     if (t.replace(/`[^`]*`/g, '').includes('<!--')) stop('a comment that is never closed is not understood, and its text would be printed; close it with "-->"');
@@ -107,7 +109,7 @@ export function splitSource(md, unknown = []) {
   // What stands deeper than a marked list item is a part of it.
   let owner = null;
   for (const it of items) {
-    if (it.kind !== 'passage' || (owner && it.indent <= owner.indent)) owner = null;
+    if (it.kind !== 'passage' || (owner && (it.depth > owner.depth ? it.befores[owner.depth] : it.indent) <= owner.indent)) owner = null;
     if (it.kind !== 'passage') continue;
     if (owner) it.under = true;
     else if (it.list && it.byMarker) owner = it;

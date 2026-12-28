@@ -17,6 +17,7 @@
 // Run: node --test scripts/deadlines.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { stripComments } from './lib/entry-scan.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -298,7 +299,7 @@ function uncappedChildren(src) {
     let depth = 1, i = m.index + m[0].length;
     for (; i < code.length && depth; i++) depth += code[i] === '(' ? 1 : code[i] === ')' ? -1 : 0;
     const call = src.slice(m.index, i);
-    if (/^\w+\(\s*(?:process\.execPath|['"]node['"])/.test(call) && !CAPPED_ARGS.test(call) && !CAPPED_ENV.test(call)) found.push({ line: src.slice(0, m.index).split('\n').length, call });
+    if (/^\w+\(\s*(?:process\.execPath|['"]node['"])/.test(call) && !CAPPED_ARGS.test(call) && !CAPPED_ENV.test(stripComments(call))) found.push({ line: src.slice(0, m.index).split('\n').length, call });
   }
   return found;
 }
@@ -322,4 +323,5 @@ test('each Node child a test starts has a heap cap', () => {
   assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs', '--max-old-space-size=64']);").length, 1, 'after the script name Node hands it to the script');
   assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs']); // max-old-space-size").length, 1);
   assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs' /* --max-old-space-size */]);").length, 1, 'a word in a comment');
+  assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs'], { /* NODE_OPTIONS: '--max-old-space-size=64' */ });").length, 1, 'an environment cap in a comment');
 });

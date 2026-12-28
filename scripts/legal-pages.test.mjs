@@ -1774,6 +1774,12 @@ test('a second paragraph under a marked item is held with it', () => {
 test('a quote under a marked item is held with it', () => {
   assert.deepEqual(heldOf([MARKED, '', '  > Quoted.', '', '> Another quote.']), [true, true, false]);
 });
+test('spaces inside a quote do not put it under a marked item outside; a quote indented before its ">" stays held', () => {
+  assert.deepEqual(heldOf([MARKED, '', '>    Spaced inside the quote.']), [true, false]);
+  assert.deepEqual(heldOf([MARKED, '', '  >    Indented.']), [true, true]);
+  // an owner that stands in a quote itself: what counts is the space before the mark one level deeper than the owner's
+  for (const inner of ['>   >  Text.', '>   > Text.']) assert.deepEqual(heldOf(['> - [pending legal review] Held.', '>', inner]), [true, true], inner);
+});
 test('a list item under a marked item stops the build unless it is marked or listed itself', () => {
   stops([MARKED, '  - Nested'], 2, 'under a marked item.*give it the pending mark to hold it\\. Only if it is no part of that item, move it out: it is then shown as finished text');
   assert.deepEqual(problemsOf([MARKED, '  - [pending legal review] Nested', '- Beside']), []);
