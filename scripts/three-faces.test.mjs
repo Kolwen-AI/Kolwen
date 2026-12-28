@@ -394,6 +394,7 @@ test('every address the site, the Terms, the Privacy notice or the security poli
 // The Terms say that credits a counted use has cost are used before the month's line is taken. That may be shown only when the buyer can see the running use on a page of the account, and no such page exists yet.
 // A page is read as it is shown: the attribute on a real element, and its text with the comments and the draft blocks taken out and the references decoded.
 const showsRunningUse = html => htmlTokens(html).some(t => !t.closing && Boolean(t.attrs?.has('data-running-use')));
+// Comments are cut from "<!--" to the next "-->": the malformed "<!-->", which a browser ends at once, is not read as a browser reads it, and no page holds one.
 const finishedText = html => decodeEntities(html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<div class="draft"[\s\S]*?<\/div>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 
 test('what a page shows is read as elements and text, not as words of its source', () => {
