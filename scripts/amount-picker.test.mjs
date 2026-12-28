@@ -10,6 +10,8 @@ import { TEXT_KEYS, PACKS, creditsText, amountText, startCheckout as startChecko
 import { pickerScriptHtml } from './lib/picker-script.mjs';
 import { inlineScripts, cspHash } from './lib/csp-hashes.mjs';
 import { readFileSync, existsSync, mkdtempSync, rmSync, cpSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import { htmlPages } from './lib/web-files.mjs';
+import { ratio, parseColor } from './lib/contrast.mjs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
@@ -210,7 +212,7 @@ test('with the EU line switch on, the built top-up page carries the EU line text
 function pickerDom(radioValue) {
   const doc = { byId: {}, inserted: [], replaced: [], focused: null };
   const mk = tag => {
-    const e = { tag, attrs: {}, children: [], listeners: {}, id: '', className: '', tabIndex: 0 };
+    const e = { tag, attrs: {}, children: [], listeners: {}, id: '', className: '', tabIndex: 0, style: {} };
     // Writing textContent takes the children away, as it does in a browser.
     let said = '';
     Object.defineProperty(e, 'textContent', { get: () => said, set: v => { said = String(v); e.children = []; }, enumerable: true });
@@ -246,7 +248,8 @@ function pickerDom(radioValue) {
     : null);
   form.closest = sel => (sel === 'section' ? section : null);
   section.querySelector = form.querySelector;
-  doc.querySelector = sel => (sel === '.amount-picker form' ? form : null);
+  doc.heading = mk('h1');
+  doc.querySelector = sel => (sel === '.amount-picker form' ? form : sel === 'h1' ? doc.heading : null);
   doc.byId['amount-hint'] = mk('p');
   doc.byId['amount-hint'].id = 'amount-hint';
   const named = (tag, id, extra = {}) => { const n = Object.assign(mk(tag), { id }, extra); doc.byId[id] = n; return n; };
@@ -268,6 +271,8 @@ function allUnder(node, out = []) {
 }
 
 const submit = dom => { for (const f of dom.form.listeners.submit || []) f({ preventDefault() {} }); return dom; };
+// Continue asks anew, and the review opens with that answer
+const go = async dom => { submit(dom); await new Promise(r => setImmediate(r)); return dom; };
 
 // The picker script of a built page: the one inline script that holds the picker's config.
 function pickerScriptBody(html) {
@@ -282,12 +287,14 @@ const answering = (extra = {}, status = 200) => async (url, init) => ({ status, 
 const tick = () => new Promise(r => setImmediate(r));
 const fire = (dom, target) => { for (const f of dom.form.listeners.change || []) f({ target }); };
 const priced = async dom => { fire(dom, dom.country); await tick(); return dom; };
-const reviewed = async (body, dom) => submit(await priced(runPicker(body, dom)));
+const reviewed = async (body, dom) => (await go(await priced(runPicker(body, dom))));
 // Runs the served script in a context holding only the stub and a stub fetch: no network.
 function runPicker(body, dom) {
-  let orders = 0;
+  let orders = 0, clock = 0;
   const send = dom.send || answering();
-  vm.runInContext(body, vm.createContext({ document: dom.doc, AbortSignal, setTimeout, clearTimeout, performance, crypto: { randomUUID: () => 'order-' + ++orders }, fetch: (url, init) => { dom.asked.push(JSON.parse(init.body)); return send(url, init); }, ...dom.globals }));
+  dom.now = () => clock;
+  dom.window ||= {};
+  vm.runInContext(body, vm.createContext({ document: dom.doc, window: dom.window, AbortSignal, setTimeout: (f, ms) => (ms === 0 ? f() : setTimeout(f, ms)), clearTimeout, performance: { now: () => ++clock }, requestAnimationFrame: f => (dom.frames ? dom.frames.push(f) : f()), crypto: { randomUUID: () => 'order-' + ++orders }, fetch: (url, init) => { dom.asked.push(JSON.parse(init.body)); return send(url, init); }, ...dom.globals }));
   return dom;
 }
 
@@ -365,7 +372,7 @@ test('the EU line follows the country of the quote, through Back and another cho
     dom.postal.value = '10115';
     fire(dom, dom.postal);
     await tick();
-    submit(dom);
+    (await go(dom));
     const review = dom.doc.replaced[seen].new;
     assert.equal(reviewEuLines(review).length, shown, code);
     const kids = review.children.map(c => c.tag);
@@ -501,7 +508,7 @@ test('a choice made after the empty-choice message clears the fieldset focus sto
   dom.radios.find(r => r.value === '5000').checked = true;
   fire(dom, dom.radios[1]);
   await tick();
-  submit(dom);
+  (await go(dom));
   assert.equal(dom.fieldset.attrs.tabindex, undefined, 'the focus stop is cleared with the message');
   assert.equal(dom.doc.replaced.length, 1, 'the review replaces the picker');
 });
@@ -879,10 +886,11 @@ test('lists the countries open to sales without Japan, and those that use a post
 const bare = () => pickerScriptHtml({ copy: EN, euOn: false });
 const run = (dom, over = {}) => runPicker(pickerScriptBody(bare()), Object.assign(dom, over));
 const texts = node => node.children.map(c => c.textContent);
-const buttonOf = (review, key) => allUnder(review).find(e => e.tag === 'button' && e.textContent === EN[key]);
+// Confirm is found by its mark: its words change while a notice stands.
+const buttonOf = (review, key) => allUnder(review).find(e => e.tag === 'button' && (key === 'topup.review.confirm' ? e.attrs['data-action'] === 'confirm' : e.textContent === EN[key]));
 const roleIn = (review, role) => allUnder(review).find(e => e.attrs.role === role);
 const spying = answer => { const calls = []; return { calls, over: { globals: { spy: a => { calls.push({ ...a }); return answer(calls.length); } } } }; };
-const spiedReview = async spy => submit(await priced(runPicker(pickerScriptBody(bare()).replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }'), Object.assign(pickerDom('2000'), spy.over))));
+const spiedReview = async spy => (await go(await priced(runPicker(pickerScriptBody(bare()).replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }'), Object.assign(pickerDom('2000'), spy.over)))));
 
 test('shows the total, the tax in it and the credit on the first screen for a country outside the United States', async () => {
   const dom = await priced(run(pickerDom('2000')));
@@ -897,7 +905,7 @@ test('shows the price before tax on the first screen for the United States, and 
   await priced(run(dom));
   dom.postal.value = '10001'; fire(dom, dom.radios[0]); await tick();
   assert.deepEqual(texts(dom.total), ['Price before tax: $20.00', 'Tax is added and shown before you pay.']);
-  assert.deepEqual(reviewLines(submit(dom).doc.replaced[0].new), ['20,000 Kolwen credits for $20', 'Price before tax: $20.00', 'Tax: $2.00', 'Total to pay: $22.00', 'Credits you get: 20,000', EN['topup.review.expiry']]);
+  assert.deepEqual(reviewLines((await go(dom)).doc.replaced[0].new), ['20,000 Kolwen credits for $20', 'Price before tax: $20.00', 'Tax: $2.00', 'Total to pay: $22.00', 'Credits you get: 20,000', EN['topup.review.expiry']]);
 });
 
 // The hand-off's time limit is cut to 20 ms in these tests, so none waits for the real one.
@@ -909,7 +917,7 @@ test('ignores Back while a purchase is being sent, and ends the sending at the t
   const body = shortLimit(pickerScriptBody(bare())).replace(startCheckoutLib.toString(), 'async function (a) { spy(a); return new Promise(() => {}); }');
   const dom = Object.assign(pickerDom('2000'), hangingCheckout([]));
   await priced(runPicker(body, dom));
-  submit(dom);
+  (await go(dom));
   const review = dom.doc.replaced[0].new;
   buttonOf(review, 'topup.review.confirm').click();
   buttonOf(review, 'topup.review.confirm').click();
@@ -928,7 +936,7 @@ test('drops an answer to the hand-off that comes after the time limit', async ()
   const body = shortLimit(pickerScriptBody(bare())).replace(startCheckoutLib.toString(), late);
   const dom = pickerDom('2000');
   await priced(runPicker(body, dom));
-  submit(dom);
+  (await go(dom));
   const review = dom.doc.replaced[0].new;
   buttonOf(review, 'topup.review.confirm').click();
   await sleep(100);
@@ -958,32 +966,16 @@ test('shows the refusal again when a second press is refused too', async () => {
   assert.equal(roleIn(review, 'alert').textContent, EN['topup.error.checkout'], 'the second refusal is written too');
 });
 
-test('shows the figures of a quote_changed answer after a refusal, in the review', async () => {
-  const dom = pickerDom('2000');
-  const calls = [];
-  const replies = 'async function (a) { return spy(a) === 1 ? { ok: false, code: "not_open" } : { code: "quote_changed", quote: { quote_id: "q_late", amount_minor: 2000, currency: "USD", country: "TH", credits: 20000, tax_minor: 1000, total_minor: 3000, place_known: true } }; }';
-  const body = pickerScriptBody(bare()).replace(startCheckoutLib.toString(), replies);
-  Object.assign(dom, { globals: { spy: a => calls.push({ ...a }) } });
-  await priced(runPicker(body, dom));
-  submit(dom);
-  const review = dom.doc.replaced[0].new;
-  buttonOf(review, 'topup.review.confirm').click();
-  await tick();
-  buttonOf(review, 'topup.review.confirm').click();
-  await tick();
-  assert.equal(roleIn(review, 'alert').textContent, EN['topup.total.changed']);
-  assert.ok(reviewLines(review).includes('Total to pay: $30.00'), 'the review shows the new figures');
-});
 
 test('asks for a new quote after a refusal of the hand-off', async () => {
   const dom = pickerDom('2000');
   await priced(run(dom));
-  submit(dom);
+  (await go(dom));
   const review = dom.doc.replaced[0].new;
   buttonOf(review, 'topup.review.confirm').click();
   await tick();
   const asked = dom.asked.length;
-  submit(dom);
+  (await go(dom));
   assert.equal(dom.asked.length, asked + 1, 'Continue asks the service again, not the refused quote');
 });
 
@@ -1000,7 +992,7 @@ test('empties the postal code when the country changes', async () => {
 });
 
 
-test('the country field names its autocomplete', () => {
+test('the country field names its autocomplete', async () => {
   assert.match(renderPicker({ copy: EN }), /<select id="topup-country" name="country" autocomplete="country">/);
 });
 
@@ -1017,7 +1009,7 @@ const watching = () => {
 const sent = async (body, extra) => {
   const dom = Object.assign(pickerDom('2000'), extra);
   await priced(runPicker(body, dom));
-  submit(dom);
+  (await go(dom));
   const review = dom.doc.replaced[0].new;
   buttonOf(review, 'topup.review.confirm').click();
   await tick();
@@ -1055,10 +1047,10 @@ test('asks for a new quote on Back after a refusal, and after a hand-off that wa
   await tick();
   assert.deepEqual(seen.calls[1], seen.calls[0], 'the same review keeps its order id and its quote id');
   const asked = dom.asked.length;
-  submit(dom);
+  (await go(dom));
   assert.equal(dom.asked.length, asked + 1, 'Continue asks a new quote: the accepted one is used up');
-  // Back asks by itself, after a refusal and after an accepted hand-off.
-  for (const [body, extra] of [[pickerScriptBody(bare()), {}], [accepting(pickerScriptBody(bare()), TAKEN('txn_1')), watching()]]) {
+  // Back asks by itself after a refusal; an accepted hand-off closes the review itself.
+  for (const [body, extra] of [[pickerScriptBody(bare()), {}]]) {
     const one = await sent(body, extra);
     const before = one.dom.asked.length;
     buttonOf(one.review, 'topup.review.back').click();
@@ -1113,9 +1105,9 @@ test('treats an answer handled after the limit as late, even when the timer has 
   const body = accepting(pickerScriptBody(bare()), TAKEN('txn_1'));
   const dom = Object.assign(pickerDom('2000'), seen);
   // the clock passes the limit before the answer is handled; the 10 second timer never gets a turn
-  Object.assign(dom.globals, { performance: { now: () => clock }, spy: () => { clock = 10001; } });
+  Object.assign(dom.globals, { performance: { now: () => ++clock }, spy: () => { clock = 100000; } });
   await priced(runPicker(body, dom));
-  submit(dom);
+  (await go(dom));
   const review = dom.doc.replaced[0].new;
   buttonOf(review, 'topup.review.confirm').click();
   await tick();
@@ -1154,7 +1146,7 @@ test('shows no total, and asks again on Continue, when the service refuses a cod
   assert.equal(dom.doc.byId['postal-error'], undefined, 'nothing is written to the hidden field');
   assert.equal(dom.postal.attrs['aria-invalid'], undefined);
   const asked = dom.asked.length;
-  submit(dom);
+  (await go(dom));
   assert.equal(dom.asked.length, asked + 1);
 });
 
@@ -1162,13 +1154,13 @@ test('shows no total, and asks again on Continue, when the service refuses a cod
 test('asks for the country, and for the postal code only where one is used', async () => {
   const dom = pickerDom('2000');
   dom.country.value = '';
-  submit(run(dom));
+  (await go(run(dom)));
   assert.equal(dom.doc.byId['country-error'].textContent, EN['topup.error.country']);
   assert.equal(dom.doc.focused, dom.country);
   dom.country.value = 'DE';
   await priced(dom);
   assert.equal(dom.postalRow.hidden, false);
-  submit(dom);
+  (await go(dom));
   assert.equal(dom.doc.byId['postal-error'].textContent, EN['topup.error.postal']);
   assert.equal(dom.doc.focused, dom.postal);
   assert.equal(dom.asked.length, 0, 'nothing is asked without a whole place');
@@ -1223,8 +1215,8 @@ test('sends one order id for every press of one review, and a new one for the ne
   confirm.click(); await tick(); confirm.click(); await tick();
   assert.equal(roleIn(first, 'alert').textContent, EN['topup.error.checkout']);
   buttonOf(first, 'topup.review.back').click();
-  submit(dom); await tick(); // a refused quote is asked again on Continue; the second Continue opens the review
-  submit(dom);
+  (await go(dom)); await tick(); // a refused quote is asked again on Continue; the second Continue opens the review
+  (await go(dom));
   buttonOf(dom.doc.replaced[2].new, 'topup.review.confirm').click();
   assert.deepEqual(spy.calls, [{ orderId: 'order-1', quoteId: 'q_2000' }, { orderId: 'order-1', quoteId: 'q_2000' }, { orderId: 'order-2', quoteId: 'q_2000' }]);
 });
@@ -1240,27 +1232,10 @@ test('opens nothing for an ok whose quote is missing or does not read as this ch
   }
 });
 
-test('opens nothing for an ok at another total: it shows that total and waits for a new Confirm of the same order', async () => {
-  const newer = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: 'q_new', tax_minor: 300, total_minor: 2300 });
-  const opened = [];
-  const spy = spying(async () => ({ ok: true, transactionId: 'txn_1', quote: newer }));
-  spy.over.globals.opened = id => opened.push(id);
-  const body = pickerScriptBody(bare()).replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }').replace(/function openPayment\([^)]*\) \{[^}]*\}/, 'function openPayment(id) { opened(id); }');
-  const review = submit(await priced(runPicker(body, Object.assign(pickerDom('2000'), spy.over)))).doc.replaced[0].new;
-  const confirm = buttonOf(review, 'topup.review.confirm');
-  confirm.click(); await tick();
-  assert.deepEqual(opened, [], 'a total the screen did not say opens nothing');
-  assert.equal(roleIn(review, 'alert').textContent, EN['topup.total.changed']);
-  assert.equal(reviewLines(review)[2], 'Total to pay: $23.00');
-  assert.equal(spy.calls.length, 1);
-  confirm.click(); await tick();
-  assert.deepEqual(spy.calls[1], { orderId: spy.calls[0].orderId, quoteId: 'q_new' });
-  assert.deepEqual(opened, ['txn_1']);
-});
 
 test('the review says the currency, the price before tax under a draft mark, and the charge of a bank', async () => {
   for (const copy of [EN, TH]) {
-    const dom = submit(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: false })), pickerDom('2000'))));
+    const dom = (await go(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: false })), pickerDom('2000')))));
     const review = dom.doc.replaced[0].new;
     assert.ok(review.children.some(c => c.textContent === copy['topup.currency'] && c.className !== 'draft'));
     assert.equal(reviewLines(review)[1], copy['topup.terms.mark'] + ' | ' + copy['topup.total.before-tax'].replace('[amount]', '$20.00'));
@@ -1273,31 +1248,7 @@ test('the country field carries its marked line in both languages', () => {
 });
 
 // An accepted quote already has its order, so another order may not be made on it. The quote of `quote_changed` belongs to no order yet, so the next review may use it.
-test('after Back, an accepted quote at another total is not used again, and the quote of quote_changed is', async () => {
-  const newer = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: 'q_new', tax_minor: 300, total_minor: 2300 });
-  for (const [first, next] of [[{ ok: true, transactionId: 'txn_1', quote: newer }, 'q_2000'], [{ ok: false, code: 'quote_changed', quote: newer }, 'q_new']]) {
-    const spy = spying(async n => (n === 1 ? first : { ok: false, code: 'not_open' }));
-    const dom = await spiedReview(spy);
-    const review = dom.doc.replaced[0].new;
-    buttonOf(review, 'topup.review.confirm').click(); await tick();
-    buttonOf(review, 'topup.review.back').click(); await tick();
-    submit(dom);
-    buttonOf(dom.doc.replaced[2].new, 'topup.review.confirm').click();
-    assert.deepEqual(spy.calls[1], { orderId: 'order-2', quoteId: next }, first.code || 'ok at another total');
-  }
-});
 
-test('after an accepted answer at another total, the quote of a later quote_changed is put on the first screen for Back', async () => {
-  const made = id => quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: id, tax_minor: 300, total_minor: 2300 });
-  const spy = spying(async n => [{ ok: true, transactionId: 'txn_1', quote: made('q_acc') }, { ok: false, code: 'quote_changed', quote: made('q_new') }, { ok: false, code: 'not_open' }][n - 1]);
-  const dom = await spiedReview(spy);
-  const review = dom.doc.replaced[0].new;
-  for (let i = 0; i < 2; i++) { buttonOf(review, 'topup.review.confirm').click(); await tick(); }
-  buttonOf(review, 'topup.review.back').click(); await tick();
-  submit(dom);
-  buttonOf(dom.doc.replaced[2].new, 'topup.review.confirm').click();
-  assert.deepEqual(spy.calls[2], { orderId: 'order-2', quoteId: 'q_new' });
-});
 
 // A browser restores a form's values after a reload and sends no change event, so an answer on its way may be for another pack than the one now checked.
 test('a late answer for a pack that is no longer the checked one is not shown beside it', async () => {
@@ -1312,18 +1263,6 @@ test('a late answer for a pack that is no longer the checked one is not shown be
   assert.equal(dom.asked.at(-1).amount_minor, 5000);
 });
 
-test('shows the new figures when the total has changed, and sends nothing by itself', async () => {
-  const newer = quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, { quote_id: 'q_new', tax_minor: 300, total_minor: 2300 });
-  const spy = spying(async n => (n === 1 ? { ok: false, code: 'quote_changed', quote: newer } : { ok: true }));
-  const review = (await spiedReview(spy)).doc.replaced[0].new;
-  const confirm = buttonOf(review, 'topup.review.confirm');
-  confirm.click(); await tick();
-  assert.equal(reviewLines(review)[2], 'Total to pay: $23.00');
-  assert.equal(roleIn(review, 'alert').textContent, EN['topup.total.changed']);
-  assert.equal(spy.calls.length, 1);
-  confirm.click();
-  assert.equal(spy.calls[1].quoteId, 'q_new');
-});
 
 
 test('does nothing on Continue before the script runs, and says why when scripts are off', () => {
@@ -1355,7 +1294,7 @@ for (const lang of ['en', 'th']) {
       assert.equal(dom[id].attrs['aria-describedby'], id + '-error');
       assert.equal(dom.doc.byId[id + '-error'].textContent, copy[key]);
       const asked = dom.asked.length;
-      submit(dom);
+      (await go(dom));
       assert.equal(dom.doc.focused, dom[id]);
       assert.equal(dom.doc.byId[id + '-error'].textContent, copy[key]);
       assert.deepEqual(texts(dom.alertBox), [], 'not said a second time');
@@ -1511,19 +1450,19 @@ test('the fieldset is described by the error only while nothing is chosen', asyn
   const dom = await reviewed(pickerScriptBody(builtTopup()), pickerDom(null));
   assert.equal(dom.fieldset.attrs['aria-describedby'], 'amount-choose-error', 'served script: the error describes the group');
   dom.radios.find(r => r.value === '5000').checked = true;
-  submit(dom);
+  (await go(dom));
   assert.equal(dom.fieldset.attrs['aria-describedby'] ?? null, null, 'served script: a choice clears the error');
 });
 
 test('a pack chosen after the choose error clears it, and the review shows that pack', async () => {
-  const dom = submit(runPicker(pickerScriptBody(bare()), pickerDom(null)));
+  const dom = (await go(runPicker(pickerScriptBody(bare()), pickerDom(null))));
   assert.ok(dom.doc.byId['amount-choose-error'], 'the choose error is shown first');
   dom.radios[1].checked = true;
   for (const f of dom.form.listeners.change || []) f({ target: Object.assign(dom.radios[1], { name: 'amount' }) });
   assert.equal(dom.doc.byId['amount-choose-error'] ?? null, null, 'the error goes with the choice');
   assert.equal(dom.fieldset.attrs['aria-invalid'] ?? null, null, 'the group is no longer marked invalid');
   await priced(dom);
-  submit(dom);
+  (await go(dom));
   assert.ok(reviewLines(dom.doc.replaced[0].new).includes('Total to pay: $55.00'));
 });
 
@@ -1553,16 +1492,16 @@ test('asks for the total again when the postal field is left as it was before th
   assert.equal(refused.asked.length, before, 'a refused place is not asked again by leaving a field');
 });
 
-test('names every field in error on Continue and moves focus to the first', () => {
+test('names every field in error on Continue and moves focus to the first', async () => {
   const dom = pickerDom(null);
   dom.country.value = '';
-  submit(run(dom));
+  (await go(run(dom)));
   assert.equal(dom.doc.byId['country-error'].textContent, EN['topup.error.country']);
   assert.equal(dom.doc.byId['amount-choose-error'].textContent, EN['topup.error.choose']);
   assert.equal(dom.doc.focused, dom.country);
   const unchosen = pickerDom(null);
   unchosen.country.value = 'DE';
-  submit(run(unchosen));
+  (await go(run(unchosen)));
   assert.equal(unchosen.doc.byId['postal-error'].textContent, EN['topup.error.postal']);
   assert.ok(unchosen.doc.byId['amount-choose-error'], 'the missing choice is named too');
   assert.equal(unchosen.doc.focused, unchosen.postal);
@@ -1580,10 +1519,10 @@ test('Continue with nothing chosen shows the choice message, tied to the fieldse
 
 
 const reviewDraft = async (extra = {}) => {
-  const dom = submit(await priced(runPicker(pickerScriptBody(bare()), Object.assign(pickerDom('2000'), { send: async (url, init) => ({ status: 200, json: async () => quoteFor(JSON.parse(init.body), extra) }) }))));
+  const dom = (await go(await priced(runPicker(pickerScriptBody(bare()), Object.assign(pickerDom('2000'), { send: async (url, init) => ({ status: 200, json: async () => quoteFor(JSON.parse(init.body), extra) }) })))));
   const review = dom.doc.replaced[0].new;
   const draft = review.children.find(c => c.className === 'draft');
-  assert.ok(review.children.indexOf(draft) < review.children.findIndex(c => c.textContent === EN['topup.review.confirm']), 'the draft stands above Confirm');
+  assert.ok(review.children.indexOf(draft) < review.children.findIndex(c => c.className.startsWith('keygroup')), 'the draft stands above Confirm');
   return draft.children.map(c => c.textContent);
 };
 
@@ -1597,7 +1536,7 @@ test('a planted word about going below zero, or on using credits after a charge-
 test('every slot of the review is filled, for each pack in both languages', async () => {
   for (const copy of [EN, TH]) for (const minor of ['2000', '5000', '10000', '20000']) {
     const body = pickerScriptBody(pickerScriptHtml({ copy, euOn: false }));
-    const dom = submit(await priced(runPicker(body, pickerDom(minor))));
+    const dom = (await go(await priced(runPicker(body, pickerDom(minor)))));
     const text = allUnder(dom.doc.replaced[0].new).map(e => e.textContent).join('\n').split(copy['topup.terms.mark']).join('');
     assert.doesNotMatch(text, /\[/, minor);
   }
@@ -1608,13 +1547,13 @@ test('the block of the review carries the draft mark', async () => {
 });
 
 
-test('the Thai picker shows the Thai choose-a-pack error', () => {
-  const dom = submit(runPicker(pickerScriptBody(pickerScriptHtml({ copy: TH, euOn: false })), pickerDom(null)));
+test('the Thai picker shows the Thai choose-a-pack error', async () => {
+  const dom = (await go(runPicker(pickerScriptBody(pickerScriptHtml({ copy: TH, euOn: false })), pickerDom(null))));
   assert.equal(dom.doc.byId['amount-choose-error'].textContent, TH['topup.error.choose']);
 });
 
 // The typing leg of the rendered check names elements by id; each must be one the built page has.
-test('the typing leg of the rendered check names no element the built page does not have', () => {
+test('the typing leg of the rendered check names no element the built page does not have', async () => {
   const source = readFileSync(join(ROOT, 'scripts/rendered-check.mjs'), 'utf8');
   const leg = source.slice(source.indexOf('async function typingPage'), source.indexOf('// The focus leg:'));
   const ids = [...new Set([...leg.matchAll(/getElementById\("([^"]+)"\)/g)].map(m => m[1]))];
@@ -1625,25 +1564,25 @@ test('the typing leg of the rendered check names no element the built page does 
 });
 
 // A customer who was told the postal code is missing, then types: what the typing must leave alone.
-const toldThenTyping = () => {
+const toldThenTyping = async () => {
   const dom = pickerDom('2000');
   dom.country.value = 'DE';
-  submit(run(dom));
+  (await go(run(dom)));
   assert.ok(dom.doc.byId['postal-error'], 'shown first');
   const said = () => [dom.alertBox, dom.total].map(n => allUnder(n).map(e => e.textContent).join(''));
   const type = text => { dom.postal.value = text; for (const f of dom.postal.listeners.input || []) f(); };
   return { dom, said, type };
 };
 
-test('typing that removes the postal code error adds no text to a live region', () => {
-  const { said, type } = toldThenTyping();
+test('typing that removes the postal code error adds no text to a live region', async () => {
+  const { said, type } = await toldThenTyping();
   const before = said();
   type('1');
   assert.deepEqual(said().filter((t, i) => t !== '' && t !== before[i]), []);
 });
 
-test('typing that removes the postal code error keeps focus in the field and leaves the text as typed', () => {
-  const { dom, type } = toldThenTyping();
+test('typing that removes the postal code error keeps focus in the field and leaves the text as typed', async () => {
+  const { dom, type } = await toldThenTyping();
   assert.equal(dom.doc.focused, dom.postal, 'Continue put focus on the field');
   let moved = 0;
   dom.postal.setSelectionRange = () => { moved += 1; };
@@ -1663,10 +1602,10 @@ test('typing the postal code alone shows no error before Continue', () => {
   }
 });
 
-test('the error of the postal code goes while the buyer types', () => {
+test('the error of the postal code goes while the buyer types', async () => {
   const dom = pickerDom('2000');
   dom.country.value = 'DE';
-  submit(run(dom));
+  (await go(run(dom)));
   assert.ok(dom.doc.byId['postal-error'], 'shown first');
   dom.postal.value = '1';
   for (const f of dom.postal.listeners.input || []) f();
@@ -1678,10 +1617,11 @@ const REDUCED = [/other purchases|earlier payment|taken from this pack|from this
 const saysReduced = text => REDUCED.filter(re => re.test(text)).map(String);
 test('no text of the page says a pack is reduced because of another payment, in either language', async () => {
   for (const [copy, page] of [[EN, builtTopup()], [TH, builtThai()]]) {
-    const dom = submit(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: false })), pickerDom('2000'))));
+    const dom = (await go(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: false })), pickerDom('2000')))));
     const review = allUnder(dom.doc.replaced[0].new).map(e => e.textContent).join('\n');
     // The line on a payment being checked names an earlier payment to say that it is being looked at, and that nothing of it is lost: that one signed sentence is left out.
-    const rest = [page, review, Object.values(copy).join('\n')].join('\n').split(copy['topup.notice-checking']).join('').split(JSON.stringify(copy['topup.notice-checking']).slice(1, -1)).join('').split(copy['topup.notice-checking'].replaceAll("'", '\\u0027')).join('');
+    let rest = [page, review, Object.values(copy).join('\n')].join('\n');
+    for (const signed of [copy['topup.notice-booking'], copy['topup.notice-checking']]) for (const form of [signed, JSON.stringify(signed).slice(1, -1), signed.replaceAll("'", '\\u0027')]) rest = rest.split(form).join('');
     assert.deepEqual(saysReduced(rest), []);
   }
   assert.notDeepEqual(saysReduced('Credits owed from an earlier payment: 5,000. They are taken from this pack first.'), []);
@@ -1790,7 +1730,7 @@ test('the built page names no money but the four prices, takes no amount and has
 
 test('the review names no money but the price of the pack and the figures of its quote, in both languages', async () => {
   for (const copy of [EN, TH]) for (const [i, minor] of ['2000', '5000', '10000', '20000'].entries()) {
-    const dom = submit(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: true })), pickerDom(minor))));
+    const dom = (await go(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: true })), pickerDom(minor)))));
     const price = ['20', '50', '100', '200'][i];
     const text = allUnder(dom.doc.replaced[0].new).map(e => e.textContent).join('\n');
     const inDraft = copy === EN ? [price, price] : [price];
@@ -1825,7 +1765,7 @@ test('refuses a quote with a part of a cent, although its figures add up', () =>
 
 test('Continue asks nothing more while the total is being worked out, and a code is sent without the spaces around it', async () => {
   const waiting = await priced(run(pickerDom('2000'), { send: () => new Promise(() => {}) }));
-  submit(waiting); submit(waiting);
+  (await go(waiting)); (await go(waiting));
   assert.equal(waiting.asked.length, 1);
   const dom = pickerDom('2000');
   dom.country.value = 'DE';
@@ -1837,7 +1777,7 @@ test('Continue asks nothing more while the total is being worked out, and a code
 test('the review keeps its parts in the order the design gives, its draft block named, and the page script stores nothing', async () => {
   const review = (await reviewed(pickerScriptBody(bare()), pickerDom('2000'))).doc.replaced[0].new;
   const name = c => (c.tag === 'button' ? c.textContent : c.className || c.attrs.role || (c.textContent === EN['topup.review.estimate'] ? 'estimate' : c.tag));
-  assert.deepEqual(review.children.map(name), ['h1', 'p', 'ul', 'draft', 'estimate', 'div', 'Confirm', 'Back', 'status', 'alert']);
+  assert.deepEqual(review.children.map(name), ['h1', 'p', 'ul', 'draft', 'estimate', 'div', 'keygroup', 'Back', 'status', 'alert']);
   const draft = review.children.find(c => c.className === 'draft');
   assert.deepEqual([draft.attrs.role, draft.attrs['aria-label']], ['group', EN['topup.terms.label']]);
   assert.doesNotMatch(bare(), /localStorage|sessionStorage|indexedDB|document\.cookie|\bcaches\b|history\.(push|replace)State/);
@@ -1902,22 +1842,22 @@ test('a fresh quote whose figures did not move is said to have expired, not to h
     const fresh = [{ quote_id: 'q_2' }, { quote_id: 'q_3' }, { quote_id: 'q_4', tax_minor: 300, total_minor: 2300 }, { quote_id: 'q_5', tax_minor: 300, total_minor: 2300 }].map(x => quoteFor(asked, x));
     const spy = spying(async n => ({ ok: false, code: 'quote_changed', quote: fresh[n - 1] }));
     const body = pickerScriptBody(pickerScriptHtml({ copy, euOn: false })).replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }');
-    const review = submit(await priced(runPicker(body, Object.assign(pickerDom('2000'), spy.over)))).doc.replaced[0].new;
+    const review = (await go(await priced(runPicker(body, Object.assign(pickerDom('2000'), spy.over))))).doc.replaced[0].new;
     const confirm = allUnder(review).find(e => e.tag === 'button' && e.textContent === copy['topup.review.confirm']);
     const before = reviewLines(review);
     const said = [];
-    for (const n of [1, 2, 3, 4]) {
+    for (const n of [1, 2]) {
       confirm.click(); await tick();
       said.push(roleIn(review, 'alert').textContent);
       assert.equal(spy.calls.length, n, 'one press, one hand-off');
-      if (n < 3) assert.deepEqual(reviewLines(review), before, 'no figure moved');
+      assert.deepEqual(reviewLines(review), before, 'no figure moved');
     }
-    assert.deepEqual(said, [same, same, copy['topup.total.changed'], same]);
-    assert.deepEqual(spy.calls.map(c => c.quoteId), ['q_2000', 'q_2', 'q_3', 'q_4'], 'each press sends the quote on the screen');
+    assert.deepEqual(said, [same, same]);
+    assert.deepEqual(spy.calls.map(c => c.quoteId), ['q_2000', 'q_2'], 'each press sends the quote on the screen');
   }
 });
 
-test('one line above the packs says that the prices are in US dollars, in both languages, and no label of a pack changes', () => {
+test('one line above the packs says that the prices are in US dollars, in both languages, and no label of a pack changes', async () => {
   for (const [lang, html, line, labels] of [
     ['en', builtTopup(), 'Prices are in US dollars.', ['20,000 Kolwen credits for $20', '50,000 Kolwen credits for $50', '100,000 Kolwen credits for $100', '200,000 Kolwen credits for $200']],
     ['th', builtThai(), 'ราคาเป็นดอลลาร์สหรัฐ', ['20,000 เครดิต Kolwen ราคา $20', '50,000 เครดิต Kolwen ราคา $50', '100,000 เครดิต Kolwen ราคา $100', '200,000 เครดิต Kolwen ราคา $200']],
@@ -1972,7 +1912,7 @@ test('while the page waits after a key on the country list, no old figure stands
   byKey(dom, 'SG');
   assert.deepEqual(texts(dom.total), [EN['topup.total.working']], 'the figures of the last country go at once');
   await tick();
-  submit(dom); await tick();
+  (await go(dom)); await tick();
   assert.deepEqual(dom.asked.map(a => a.country), ['TH'], 'nothing is asked while the page waits');
   assert.equal(dom.doc.replaced.length, 0, 'no review opens without a quote');
   dom.radios[1].checked = true;
@@ -2077,9 +2017,9 @@ test('the notice above the choice comes only from the quote answer: each value, 
   const body = pickerScriptBody(builtTopup());
   const show = async extra => { const dom = pickerDom('2000'); dom.send = answering(extra); await priced(runPicker(body, dom)); return dom; };
   const booking = await show({ notice: 'payment_booking' });
-  assert.deepEqual(noticeText(booking), [EN['topup.terms.mark'], EN['topup.notice-booking']]);
+  assert.deepEqual(noticeText(booking), [EN['topup.terms.mark'], EN['topup.notice-booking'], EN['topup.notice-replace-above']]);
   const checking = await show({ notice: 'payment_checking' });
-  assert.deepEqual(noticeText(checking), [EN['topup.terms.mark'], EN['topup.notice-checking'], EN['topup.notice-others']]);
+  assert.deepEqual(noticeText(checking), [EN['topup.terms.mark'], EN['topup.notice-checking'], EN['topup.notice-replace-above'], EN['topup.notice-ask'], EN['topup.notice-others']]);
   for (const extra of [{}, { notice: 'no_funds' }, { notice: '<b>x</b>' }, { notice: ['payment_booking'] }, { notice: null }, { notice: true }, { notice: '__proto__' }]) {
     const dom = await show(extra);
     assert.deepEqual(noticeText(dom), [], JSON.stringify(extra));
@@ -2112,7 +2052,7 @@ test('the notice goes with the figures of its own answer: another choice that ha
     const dom = pickerDom('2000');
     dom.send = (url, init) => (JSON.parse(init.body).amount_minor === 2000 ? noticed(url, init) : answer(url, init));
     await priced(runPicker(body, dom));
-    assert.equal(noticeText(dom).length, 2, name);
+    assert.equal(noticeText(dom).length, 3, name);
     dom.radios[1].checked = true;
     fire(dom, dom.radios[1]);
     assert.deepEqual(noticeText(dom), [], name + ': gone while the new quote is on its way');
@@ -2123,7 +2063,7 @@ test('the notice goes with the figures of its own answer: another choice that ha
     dom.radios[0].checked = true;
     fire(dom, dom.radios[0]);
     await tick();
-    assert.equal(noticeText(dom).length, 2, name + ': told again for an answer that stands');
+    assert.equal(noticeText(dom).length, 3, name + ': told again for an answer that stands');
   }
   const emptied = pickerDom('2000');
   emptied.send = noticed;
@@ -2135,12 +2075,12 @@ test('the notice goes with the figures of its own answer: another choice that ha
 
 const shownIn = node => allUnder(node).map(e => e.textContent).filter(Boolean);
 const noticed = (notice, extra = {}) => quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, notice ? { notice, ...extra } : extra);
-const handOff = async (first, answers) => {
+const handOff = async (first, answers, window) => {
   const opened = [], spy = spying(async () => answers[Math.min(spy.calls.length, answers.length) - 1]);
-  spy.over.globals.opened = id => opened.push(id);
+  spy.over.globals.opened = id => { if (window === 'throw') throw new Error('no window'); opened.push(id); };
   const body = pickerScriptBody(bare()).replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }').replace(/function openPayment\([^)]*\) \{[^}]*\}/, 'function openPayment(id) { opened(id); }');
-  const dom = Object.assign(pickerDom('2000'), spy.over, { send: async () => ({ status: 200, json: async () => first }) });
-  const review = submit(await priced(runPicker(body, dom))).doc.replaced[0].new;
+  const dom = Object.assign(pickerDom('2000'), spy.over, { send: async () => ({ status: 200, json: async () => dom.next || first }) });
+  const review = (await go(await priced(runPicker(body, dom)))).doc.replaced[0].new;
   const confirm = buttonOf(review, 'topup.review.confirm');
   return { dom, review, opened, calls: spy.calls, press: async () => { confirm.click(); await tick(); } };
 };
@@ -2148,56 +2088,10 @@ const handOff = async (first, answers) => {
 test('the notice stands on the review above Confirm, under the draft mark', async () => {
   const { review } = await handOff(noticed('payment_checking'), [null]);
   const said = shownIn(review);
-  for (const key of ['topup.notice-checking', 'topup.notice-others']) assert.ok(said.includes(EN[key]), key);
+  for (const key of ['topup.notice-checking', 'topup.notice-replace', 'topup.notice-ask', 'topup.notice-others']) assert.ok(said.includes(EN[key]), key);
   const at = review.children.findIndex(c => shownIn(c).includes(EN['topup.notice-checking']));
-  assert.ok(at >= 0 && at < review.children.findIndex(c => c.textContent === EN['topup.review.confirm']), 'above Confirm');
+  assert.ok(at >= 0 && at < review.children.findIndex(c => c.className.startsWith('keygroup')), 'above Confirm');
   assert.equal(review.children[at].getAttribute('aria-live'), 'polite');
-});
-
-test('an accepted hand-off with a notice the review has not shown holds the window until a second press; one already shown does not hold it', async () => {
-  const accepted = quote => ({ ok: true, transactionId: 'txn_1', quote });
-  const fresh = await handOff(noticed(), [accepted(noticed('payment_booking'))]);
-  await fresh.press();
-  assert.deepEqual(fresh.opened, [], 'told first');
-  assert.ok(shownIn(fresh.review).includes(EN['topup.notice-booking']));
-  assert.deepEqual(shownIn(roleIn(fresh.review, 'alert')), [EN['topup.terms.mark'], EN['topup.held-press']], 'why no window opened, under the draft mark');
-  await fresh.press();
-  assert.deepEqual(fresh.opened, ['txn_1'], 'nobody is held for good');
-  assert.deepEqual(shownIn(roleIn(fresh.review, 'alert')), [], 'gone at the next press');
-  assert.equal(fresh.calls[1].orderId, fresh.calls[0].orderId);
-
-  const shown = await handOff(noticed('payment_booking'), [accepted(noticed('payment_booking'))]);
-  await shown.press();
-  assert.deepEqual(shown.opened, ['txn_1']);
-
-  const other = await handOff(noticed('payment_booking'), [accepted(noticed('payment_checking'))]);
-  await other.press();
-  assert.deepEqual(other.opened, [], 'another notice is one the buyer has not seen');
-  assert.ok(!shownIn(other.review).includes(EN['topup.notice-booking']));
-  await other.press();
-  assert.deepEqual(other.opened, ['txn_1']);
-
-  const gone = await handOff(noticed('payment_booking'), [accepted(noticed())]);
-  await gone.press();
-  assert.deepEqual(gone.opened, ['txn_1']);
-
-  const changed = await handOff(noticed(), [{ ok: false, code: 'quote_changed', quote: noticed('payment_booking', { quote_id: 'q_new' }) }]);
-  await changed.press();
-  assert.ok(shownIn(changed.review).includes(EN['topup.notice-booking']));
-  assert.equal(roleIn(changed.review, 'alert').textContent, EN['topup.total.same-noticed']);
-});
-
-test('what is compared is what the review shows at that moment: a notice that went and comes again holds the window once more', async () => {
-  const again = await handOff(noticed('payment_booking'), [
-    { ok: false, code: 'quote_changed', quote: noticed() },
-    { ok: true, transactionId: 'txn_1', quote: noticed('payment_booking') },
-  ]);
-  await again.press();
-  assert.ok(!shownIn(again.review).includes(EN['topup.notice-booking']), 'gone with the answer that had none');
-  await again.press();
-  assert.deepEqual(again.opened, [], 'it is not on the screen, so it is read first');
-  await again.press();
-  assert.deepEqual(again.opened, ['txn_1']);
 });
 
 test('Back from a review whose quote changed shows that quote\'s notice on the first screen', async () => {
@@ -2215,30 +2109,9 @@ const enter = (button, repeat) => {
   if (!refused) button.click();
 };
 
-test('a key held on Confirm sends one press: a repeat is no press, so it never answers the notice it has just caused and opens no window twice', async () => {
-  const accepted = { ok: true, transactionId: 'txn_1', quote: noticed('payment_booking') };
-  const held = await handOff(noticed(), [accepted]);
-  const confirm = buttonOf(held.review, 'topup.review.confirm');
-  enter(confirm, false);
-  await tick();
-  for (let i = 0; i < 8; i++) { enter(confirm, true); await tick(); }
-  assert.equal(held.calls.length, 1);
-  assert.deepEqual(held.opened, []);
-  enter(confirm, false);
-  await tick();
-  assert.deepEqual(held.opened, ['txn_1'], 'a new press of the key works');
-  for (let i = 0; i < 8; i++) { enter(confirm, true); await tick(); }
-  assert.deepEqual(held.opened, ['txn_1'], 'the held key opens nothing more');
-  // a click with no key event, as a screen reader or a switch sends it
-  const click = await handOff(noticed(), [accepted]);
-  await click.press();
-  await click.press();
-  assert.deepEqual(click.opened, ['txn_1']);
-});
-
 // The sentences that say nothing was charged or ask to try or confirm again, and what stays of each once a notice was told.
 const CUT = ['topup.total.failed', 'topup.total.changed', 'topup.total.same', 'topup.error.checkout'];
-const UNTRUE = { en: /nothing has been charged|try again|confirm again|confirm the/i, th: /ยังไม่มีการเรียกเก็บเงิน|ลองอีกครั้ง|ยืนยันอีกครั้ง/ };
+const UNTRUE = { en: /nothing has been charged|try again|confirm again|confirm the|continue to check/i, th: /ยังไม่มีการเรียกเก็บเงิน|ลองอีกครั้ง|ยืนยันอีกครั้ง|กดดำเนินการต่อ/ };
 
 test('what a told buyer reads of a failure or a change is the same sentence with the untrue part left out, in both languages', () => {
   for (const lang of ['en', 'th']) {
@@ -2259,8 +2132,10 @@ test('once a notice was told, no failure or change says that nothing was charged
     for (const [answer, key] of [[fail[0], 'topup.error.checkout'], [changedAt(notice), 'topup.total.changed'], [sameAt(notice), 'topup.total.same']]) {
       const h = await handOff(noticed(notice), [answer]);
       await h.press();
-      assert.equal(roleIn(h.review, 'alert').textContent, EN[key + suffix], key + ' ' + notice);
-      if (notice) assert.ok(shownIn(h.review).includes(EN['topup.notice-booking']), key + ': the notice stands');
+      // a moved total closes the review and is told on the first screen; the others are told under the key
+      if (key === 'topup.total.changed') assert.deepEqual(backSaid(h.dom), [EN['topup.review.closed'], EN[key + suffix]], key + ' ' + notice);
+      else assert.equal(roleIn(h.review, 'alert').textContent, EN[key + suffix], key + ' ' + notice);
+      if (notice) assert.ok((key === 'topup.total.changed' ? noticeText(h.dom) : shownIn(h.review)).includes(EN['topup.notice-booking']), key + ': the notice stands');
     }
   }
   // the first screen: a buyer told on one pack, whose quote for another then fails
@@ -2288,4 +2163,301 @@ test('only a repeated Enter or Space is refused on Confirm, with or without a mo
   for (const key of ['Enter', ' ']) for (const mod of ['', 'shiftKey', 'ctrlKey', 'altKey', 'metaKey']) assert.equal(refused({ key, ...(mod ? { [mod]: true } : {}) }), true, JSON.stringify(key) + ' ' + mod);
   assert.equal(refused({ key: 'Enter', repeat: false }), false);
   for (const keys of [{ key: 'Tab' }, { key: 'Tab', shiftKey: true }, { key: 'ArrowDown' }, { key: 'ArrowUp' }, { key: 'Escape' }]) assert.equal(refused(keys), false, JSON.stringify(keys));
+});
+
+// DRAFT texts: while a notice on an earlier payment stands, the confirm button says that it buys one more pack.
+const moreWord = (copy, minor) => copy['topup.review.buy-more'].replace('[amount]', () => copy['topup.amount'].replace('[amount]', () => (minor / 100).toFixed(2)));
+const accept = quote => ({ ok: true, transactionId: 'txn_1', quote });
+const changedTo = quote => ({ ok: false, code: 'quote_changed', quote });
+const keyOf = review => buttonOf(review, 'topup.review.confirm');
+const groupOf = review => review.children.find(c => c.className.startsWith('keygroup'));
+const toldIn = review => allUnder(review.children.find(c => c.attrs['aria-live'])).filter(e => e.tag === 'p' && e.className === 'unseen').map(e => e.textContent);
+const emit = (node, type, event = {}) => { for (const f of node.listeners[type] || []) f({ preventDefault() {}, ...event }); };
+const changedLine = (key, minor) => EN[key].replace('[amount]', () => EN['topup.amount'].replace('[amount]', () => (minor / 100).toFixed(2)));
+
+test('(a)(b)(e) a review that opens with a notice has the other words from the start, with the very total of the review, and tells no change', async () => {
+  const plain = await handOff(noticed(), [null]);
+  assert.equal(keyOf(plain.review).textContent, EN['topup.review.confirm']);
+  for (const notice of ['payment_booking', 'payment_checking']) {
+    const { review } = await handOff(noticed(notice), [null]);
+    assert.equal(keyOf(review).textContent, moreWord(EN, 2200), notice);
+    assert.ok(shownIn(review).includes(EN['topup.total.pay'].replace('[amount]', () => '$22.00')) , 'the total on the review');
+    assert.ok(keyOf(review).textContent.endsWith('$22.00'));
+    assert.deepEqual(toldIn(review), []);
+  }
+  assert.ok(moreWord(TH, 2200).startsWith('ซื้อเพิ่มอีกหนึ่งแพ็ก ') && !moreWord(TH, 2200).includes('['));
+  const dom = pickerDom('2000');
+  dom.send = answering({ notice: 'payment_booking' });
+  const th = (await go(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy: TH, euOn: false })), dom)))).doc.replaced[0].new;
+  assert.equal(allUnder(th).find(e => e.attrs['data-action'] === 'confirm').textContent, moreWord(TH, 2200));
+  assert.ok(shownIn(th).includes(TH['topup.notice-booking']) && shownIn(th).includes(TH['topup.notice-replace']));
+});
+
+test('(h) case 2: another pack has its own words, by its own quote alone', async () => {
+  const dom = pickerDom('2000'), body = pickerScriptBody(bare());
+  dom.send = (url, init) => { const asked = JSON.parse(init.body); return Promise.resolve({ status: 200, json: async () => quoteFor(asked, asked.amount_minor === 2000 ? { notice: 'payment_booking' } : {}) }); };
+  const first = (await go(await priced(runPicker(body, dom)))).doc.replaced[0].new;
+  assert.equal(keyOf(first).textContent, moreWord(EN, 2200));
+  buttonOf(first, 'topup.review.back').click();
+  dom.radios[1].checked = true;
+  fire(dom, dom.radios[1]);
+  await tick();
+  const second = (await go(dom)).doc.replaced.at(-1).new;
+  assert.equal(keyOf(second).textContent, EN['topup.review.confirm']);
+});
+
+test('(f) the press held back says that the window was not opened and to read the notice first, and names no key', () => {
+  assert.equal(EN['topup.held-press'], 'The payment window has not been opened. Read the notice above before you press the button.');
+  assert.equal(TH['topup.held-press'], 'ยังไม่ได้เปิดหน้าชำระเงิน อ่านข้อความด้านบนก่อนกดปุ่ม');
+  for (const copy of [EN, TH]) assert.ok(!copy['topup.held-press'].includes(copy['topup.review.confirm']));
+});
+
+test('(d) above the choice the last sentence says a second purchase; the key there keeps its word', async () => {
+  const dom = pickerDom('2000');
+  dom.send = answering({ notice: 'payment_checking' });
+  await priced(runPicker(pickerScriptBody(builtTopup()), dom));
+  assert.ok(noticeText(dom).includes(EN['topup.notice-replace-above']) && !noticeText(dom).includes(EN['topup.notice-replace']));
+  assert.ok(builtTopup().includes('>' + EN['topup.continue'] + '<'));
+});
+
+const DRAFT_WORDS = [EN, TH].flatMap(copy => ['topup.review.buy-more', 'topup.review.closed', 'topup.notice-booking', 'topup.notice-checking', 'topup.notice-replace', 'topup.notice-replace-above', 'topup.held-press'].map(k => copy[k].split('[amount]')[0]));
+const draftWordsIn = pages => Object.entries(pages).flatMap(([name, html]) => DRAFT_WORDS.filter(w => html.includes(w)).map(w => name + ': ' + w.slice(0, 30)));
+
+test('with the page switch off, no page the builder names holds a word of the draft key or its notice', () => {
+  const names = htmlPages(join(ROOT, 'web'));
+  assert.ok(names.length > 10, 'the pages were not listed');
+  const pages = Object.fromEntries(names.map(f => [f, readFileSync(join(ROOT, 'web', f), 'utf8')]));
+  assert.deepEqual(draftWordsIn(pages), []);
+  // the same reading finds the words planted in any one of them
+  for (const word of [DRAFT_WORDS[0], DRAFT_WORDS.at(-1)]) assert.equal(draftWordsIn({ ...pages, [names[1]]: pages[names[1]] + word }).length, 1, word);
+  assert.ok(!names.some(f => f.endsWith('top-up.html')), 'the page itself is not built');
+});
+
+// WCAG 2.2 SC 1.4.3. The key keeps the browser's own button colours, and this site's dark pages get Chrome's dark ones (read in a real browser): white on #6b6b6b.
+test('the confirm button can be read, 4.5 to 1 at least, also inside its draft group, and a draft paragraph is as quiet as before', () => {
+  const page = builtTopup();
+  // this page's job is dark in both of the reader's schemes, so its own --quiet is the one of :root
+  assert.match(page, /<html lang="en" data-job="default">/);
+  assert.match(page, /html\[data-job="default"\]\{color-scheme:dark\}/);
+  const css = [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]).join('\n');
+  const quiet = [...css.matchAll(/(?:^|[}\s]):root\{[^}]*--quiet:(#[0-9a-f]{6})/g)].map(m => m[1]);
+  assert.ok(quiet.length, 'the page names no --quiet');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*color:var\(--quiet\) !important[^{}]*)\}/g)].flatMap(m => m[1].split(',')).map(s => s.trim()).filter(s => s.includes('.draft'));
+  assert.ok(rules.includes('.draft'), 'a draft is quiet');
+  const inside = rules.filter(s => /^\.draft\s+\*/.test(s));
+  assert.equal(inside.length, 1, 'one rule for what stands inside a draft');
+  const takesTheKey = !inside[0].includes(':not(button)');
+  for (const scheme of ['dark', 'light']) {
+    for (const colour of takesTheKey ? quiet : ['#ffffff']) assert.ok(ratio(parseColor(colour), parseColor('#6b6b6b')) >= 4.5, scheme + ': ' + colour + ' on the key is ' + ratio(parseColor(colour), parseColor('#6b6b6b')).toFixed(2));
+  }
+});
+
+// THE REVIEW NEVER CHANGES: what is new closes it, and the first screen tells it under Continue.
+const backNode = dom => dom.doc.inserted.find(x => x.on === dom.button).n;
+function backSaid(dom) { return shownIn(backNode(dom)).filter(t => t !== EN['topup.terms.mark']); }
+const shape = review => JSON.stringify(allUnder(review).filter(e => e.attrs.role !== 'alert' && e.attrs.role !== 'status').map(e => [e.tag, e.textContent, e.className]));
+const moved = (notice, extra = {}) => noticed(notice, { quote_id: 'q_new', tax_minor: 300, total_minor: 2300, ...extra });
+const closed = h => h.dom.doc.replaced.length === 2 && h.dom.doc.replaced[1].new === h.dom.section;
+
+test('anything new closes the review: nothing on it moves or changes, the first screen tells it once, and Continue asks anew for the next review', async () => {
+  for (const [name, first, answer, said] of [
+    ['a moved total', noticed(), changedTo(moved()), ['topup.review.closed', 'topup.total.changed']],
+    ['a moved total, accepted', noticed(), accept(moved()), ['topup.review.closed', 'topup.total.changed']],
+    ['a new notice', noticed(), accept(noticed('payment_booking')), ['topup.held-press']],
+    ['one notice for another', noticed('payment_booking'), changedTo(noticed('payment_checking')), ['topup.held-press']],
+    ['a new notice and a moved total', noticed(), changedTo(moved('payment_booking')), ['topup.total.changed-noticed', 'topup.held-press']],
+    ['a notice gone', noticed('payment_booking'), changedTo(noticed()), ['topup.review.closed', 'topup.total.same-noticed']],
+  ]) {
+    const h = await handOff(first, [answer]);
+    const before = shape(h.review);
+    await h.press();
+    assert.ok(closed(h), name);
+    assert.deepEqual(h.opened, [], name);
+    assert.equal(shape(h.review), before, name + ': the review was not rewritten');
+    assert.deepEqual(backSaid(h.dom), said.map(k => EN[k]), name);
+    assert.equal(h.dom.doc.focused, h.dom.doc.heading, name);
+    assert.equal(backNode(h.dom).getAttribute('role'), 'status', name);
+    h.dom.next = moved('payment_booking');
+    const asked = h.dom.asked.length;
+    const next = (await go(h.dom)).doc.replaced.at(-1).new;
+    assert.equal(h.dom.asked.length, asked + 1, name + ': Continue asked anew');
+    assert.notEqual(next, h.review, name);
+    assert.equal(keyOf(next).textContent, moreWord(EN, 2300), name);
+    assert.ok(reviewLines(next).includes('Total to pay: $23.00'), name);
+    assert.deepEqual(backSaid(h.dom), [], name + ': the message is gone');
+  }
+});
+
+test('accepted with nothing new closes the review and then opens the window, once; a notice gone is nothing new', async () => {
+  for (const [first, next] of [[noticed(), noticed()], [noticed('payment_booking'), noticed('payment_booking')], [noticed('payment_booking'), noticed()]]) {
+    const h = await handOff(first, [accept(next)]);
+    await h.press();
+    assert.ok(closed(h));
+    assert.deepEqual(h.opened, ['txn_1']);
+    assert.deepEqual(backSaid(h.dom), []);
+  }
+});
+
+test('the ear is told once that the review closed, only where no window opened and the message does not say so already; the words are the drafts', async () => {
+  for (const [lang, copy] of [['en', EN], ['th', TH]]) assert.ok(copy['topup.review.closed'] && copy['topup.total.changed'], lang);
+  assert.equal(EN['topup.total.changed'], 'The total has changed. Continue to check the new total.');
+  assert.equal(EN['topup.review.closed'], 'The review has closed and the payment window has not been opened.');
+  assert.equal(TH['topup.total.changed'], 'ยอดที่ต้องจ่ายเปลี่ยนไป กดดำเนินการต่อเพื่อตรวจสอบยอดใหม่');
+  assert.equal(TH['topup.review.closed'], 'ปิดหน้าตรวจสอบแล้ว และยังไม่ได้เปิดหน้าชำระเงิน');
+  for (const [answer, times] of [[changedTo(moved()), 1], [changedTo(noticed('payment_booking')), 0], [accept(noticed()), 0]]) {
+    const h = await handOff(noticed(), [answer]);
+    await h.press();
+    const ear = allUnder(backNode(h.dom)).filter(e => e.className === 'unseen').map(e => e.textContent);
+    assert.deepEqual(ear, times ? [EN['topup.review.closed']] : []);
+    assert.equal(allUnder(backNode(h.dom)).some(e => e.className === 'draft' && e.children[0].textContent === EN['topup.terms.mark']), !h.opened.length);
+  }
+});
+
+test('a window that cannot be opened is told on the first screen, and nothing there says that nothing was charged', async () => {
+  for (const notice of [undefined, 'payment_booking']) {
+    const h = await handOff(noticed(notice), [accept(noticed(notice))], 'throw');
+    await h.press();
+    assert.deepEqual(backSaid(h.dom), [EN['topup.error.checkout-noticed']], String(notice));
+    assert.ok(![...shownIn(backNode(h.dom)), ...shownIn(h.dom.total), ...noticeText(h.dom)].some(t => t.includes('Nothing has been charged')), String(notice));
+  }
+});
+
+test('a refused or missing answer and a quote that changes nothing leave the review standing', async () => {
+  for (const [answer, key] of [[{ ok: false, code: 'not_open' }, 'topup.error.checkout'], [null, 'topup.error.checkout'], [changedTo(noticed(undefined, { quote_id: 'q2' })), 'topup.total.same']]) {
+    const h = await handOff(noticed(), [answer]);
+    const before = shape(h.review);
+    await h.press();
+    assert.ok(!closed(h), key);
+    assert.equal(shape(h.review), before, key);
+    assert.equal(roleIn(h.review, 'alert').textContent, EN[key], key);
+  }
+});
+
+test('Continue opens no payment window and always asks anew; a second Continue while one is out asks nothing; a choice changed while it is out opens no review', async () => {
+  const waiting = [];
+  const dom = pickerDom('2000');
+  dom.send = (url, init) => new Promise(r => waiting.push(() => r({ status: 200, json: async () => quoteFor(JSON.parse(init.body)) })));
+  runPicker(pickerScriptBody(bare()), dom);
+  fire(dom, dom.country);
+  waiting.shift()();
+  await tick();
+  submit(dom);
+  submit(dom);
+  assert.equal(waiting.length, 1, 'one asking for the two presses, with a quote already in hand');
+  assert.equal(dom.doc.replaced.length, 0, 'no review before the answer');
+  dom.radios[1].checked = true;
+  fire(dom, dom.radios[1]);
+  for (const answer of waiting.splice(0)) answer();
+  await tick();
+  assert.equal(dom.doc.replaced.length, 0);
+});
+
+test('a choice changed puts the plain sentence in place of the message', async () => {
+  const h = await handOff(noticed(), [changedTo(moved())]);
+  await h.press();
+  assert.notDeepEqual(backSaid(h.dom), []);
+  h.dom.radios[1].checked = true;
+  fire(h.dom, h.dom.radios[1]);
+  assert.deepEqual(backSaid(h.dom), [EN['topup.review.closed']], 'the total it spoke of was the other pack\'s');
+  await go(h.dom);
+  assert.deepEqual(backSaid(h.dom), [], 'the next Continue takes it away');
+});
+
+test('where the message points at a notice and another pack takes the notice away, it says that the review closed, seen and once', async () => {
+  const h = await handOff(noticed(), [changedTo(noticed('payment_booking', { quote_id: 'q2' }))]);
+  await h.press();
+  assert.deepEqual(backSaid(h.dom), [EN['topup.held-press']]);
+  h.dom.radios[1].checked = true;
+  fire(h.dom, h.dom.radios[1]);
+  assert.deepEqual(backSaid(h.dom), [EN['topup.review.closed']]);
+  assert.ok(allUnder(backNode(h.dom)).every(e => e.className !== 'unseen'), 'seen');
+  assert.ok(shownIn(backNode(h.dom)).includes(EN['topup.terms.mark']));
+  const node = backNode(h.dom).children[0];
+  fire(h.dom, h.dom.radios[1]);
+  assert.equal(backNode(h.dom).children[0], node, 'not written again');
+});
+
+test('one review opens at most one window: two presses before the answer, and after it no key of the review stands', async () => {
+  let answer;
+  const h = await handOff(noticed(), [new Promise(r => { answer = r; })]);
+  await h.press();
+  await h.press();
+  assert.equal(h.calls.length, 1);
+  assert.deepEqual(h.opened, []);
+  answer(accept(noticed()));
+  await tick();
+  assert.deepEqual(h.opened, ['txn_1']);
+  assert.ok(closed(h), 'the review, with its key, is off the page');
+});
+
+test('random histories: the confirm button stands on a review that was whole when it opened, and nothing on it moves or changes while it stands', async () => {
+  let seed = 7;
+  const pick = list => list[(seed = (seed * 48271) % 2147483647) % list.length];
+  const seen = { closed: 0, stayed: 0, opened: 0 };
+  for (let history = 0; history < 200; history++) {
+    const make = () => {
+      const tax = pick([200, 300, 450]), id = 'q' + pick([11, 23, 47]) + '_' + history;
+      return noticed(pick([undefined, 'payment_booking', 'payment_checking']), { quote_id: id, tax_minor: tax, total_minor: 2000 + tax });
+    };
+    const first = make(), answer = make(), kind = pick([accept, changedTo, () => ({ ok: false, code: 'x' }), () => null]);
+    const h = await handOff(first, [kind(answer)]);
+    const trace = JSON.stringify([history, first, kind(answer)]);
+    const before = shape(h.review);
+    const total = 'Total to pay: $' + (first.total_minor / 100).toFixed(2);
+    assert.ok(reviewLines(h.review).includes(total), trace);
+    assert.equal(keyOf(h.review).textContent, first.notice ? moreWord(EN, first.total_minor) : EN['topup.review.confirm'], trace);
+    await h.press();
+    assert.equal(shape(h.review), before, trace);
+    seen[closed(h) ? 'closed' : 'stayed']++;
+    if (!h.opened.length) continue;
+    seen.opened++;
+    // a window opens only for the total the review showed, with no notice it did not show
+    assert.equal(answer.total_minor, first.total_minor, trace);
+    assert.ok(!answer.notice || answer.notice === first.notice, trace);
+    assert.ok(closed(h), trace);
+  }
+  assert.ok(seen.closed > 20 && seen.stayed > 20 && seen.opened > 5, JSON.stringify(seen));
+});
+
+test('the key never opens nearer to where Continue stood, when pressed or since, than its own height: room is set above the key', async () => {
+  // Continue's top on the screen at the press and after the answer, the key's top as laid out, and the room expected; a key is 40 high.
+  for (const [pressedAt, since, keyAt, room] of [[500, 500, 700, undefined], [500, 500, 300, undefined], [500, 500, 520, '60px'], [500, 500, 490, '90px'], [700, 500, 520, '260px'], [500, 700, 520, '260px']]) {
+    const dom = pickerDom('2000'), rect = top => ({ top, bottom: top + 40, height: 40 });
+    const make = dom.doc.createElement;
+    dom.doc.createElement = tag => Object.assign(make(tag), tag === 'button' ? { getBoundingClientRect: () => rect(keyAt) } : {});
+    let reads = 0;
+    dom.button.getBoundingClientRect = () => rect(reads++ ? since : pressedAt);
+    const review = (await go(await priced(runPicker(pickerScriptBody(bare()), dom)))).doc.replaced[0].new;
+    assert.equal(groupOf(review).style.marginTop, room, [pressedAt, since, keyAt].join(' '));
+  }
+});
+
+test('every place Continue was pressed at since the first screen came counts, and the place is read before the press takes its lines away', async () => {
+  const dom = pickerDom('2000'), rect = top => ({ top, bottom: top + 40, height: 40 });
+  const make = dom.doc.createElement;
+  dom.doc.createElement = tag => Object.assign(make(tag), tag === 'button' ? { getBoundingClientRect: () => rect(520) } : {});
+  let at = 500, fail = true;
+  dom.button.getBoundingClientRect = () => rect(shownIn(dom.total).includes(EN['topup.total.working']) ? 100 : at);
+  dom.send = async (url, init) => { if (fail) throw new Error('down'); return { status: 200, json: async () => quoteFor(JSON.parse(init.body)) }; };
+  await priced(runPicker(pickerScriptBody(bare()), dom));
+  await go(dom);
+  assert.equal(dom.doc.replaced.length, 0);
+  at = 300;
+  fail = false;
+  await go(dom);
+  assert.equal(groupOf(dom.doc.replaced[0].new).style.marginTop, '60px', 'clear of the first press too, at 500');
+});
+
+test('the message that points at the notice is put right in the step that takes the notice away, typing a postal code too, and once', async () => {
+  for (const [name, take] of [['typing', dom => emit(dom.postal, 'input')], ['another pack', dom => { dom.radios[1].checked = true; fire(dom, dom.radios[1]); }]]) {
+    const h = await handOff(noticed(), [changedTo(noticed('payment_booking', { quote_id: 'q2' }))]);
+    await h.press();
+    take(h.dom);
+    assert.deepEqual(noticeText(h.dom), [], name);
+    assert.deepEqual(backSaid(h.dom), [EN['topup.review.closed']], name);
+    const node = backNode(h.dom).children[0];
+    take(h.dom);
+    take(h.dom);
+    assert.equal(backNode(h.dom).children[0], node, name + ': not written again');
+  }
 });

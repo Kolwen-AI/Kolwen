@@ -18,13 +18,13 @@ export const TEXT_KEYS = [
   'topup.total.choose', 'topup.total.choose-amount', 'topup.total.enter-postal', 'topup.total.working', 'topup.total.failed', 'topup.total.changed', 'topup.total.same', 'topup.total.pay', 'topup.total.tax-included',
   'topup.total.credit', 'topup.total.before-tax', 'topup.total.tax', 'topup.total.tax-later',
   // DRAFT, waiting for a legal reading, outside the marked block: the expiry line and the estimate of the review, and the EU line below (also behind its own switch).
-  'topup.review.heading', 'topup.review.expiry', 'topup.review.estimate', 'topup.review.confirm', 'topup.review.back',
+  'topup.review.heading', 'topup.review.expiry', 'topup.review.estimate', 'topup.review.confirm', 'topup.review.back', 'topup.review.buy-more', 'topup.review.closed',
   'topup.eu.line',
   // DRAFT, waiting for a legal reading: the country field's line and the bank's charge, each under the draft mark.
   'topup.country-note', 'topup.review.bank-charge',
   // DRAFT, waiting for a legal reading: one payment holds one pack; the lines shown only where the billing service says so; two more terms lines.
   'topup.error.checkout-noticed', 'topup.total.failed-noticed', 'topup.total.changed-noticed', 'topup.total.same-noticed',
-  'topup.one-pack', 'topup.notice-booking', 'topup.notice-checking', 'topup.notice-others', 'topup.held-press', 'topup.terms.floor', 'topup.terms.counted-use',
+  'topup.one-pack', 'topup.notice-booking', 'topup.notice-checking', 'topup.notice-replace', 'topup.notice-replace-above', 'topup.notice-ask', 'topup.notice-others', 'topup.held-press', 'topup.terms.floor', 'topup.terms.counted-use',
   'topup.terms.mark', 'topup.terms.label', 'topup.terms.held', 'topup.terms.estimate', 'topup.terms.chargeback', 'topup.terms.s1', 'topup.terms.s2', 'topup.terms.s3', 'topup.terms.s4', 'topup.terms.s5', 'topup.terms.s6', 'topup.terms.s7',
 ];
 

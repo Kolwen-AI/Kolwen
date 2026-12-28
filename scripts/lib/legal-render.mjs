@@ -509,7 +509,7 @@ ${fenced('site-tokens-css')}
   .legal strong{color:var(--txt);font-weight:600}
   .legal ul,.legal ol{padding-left:22px;display:flex;flex-direction:column;gap:8px}
   .legal code{font-family:'KW Mono','KW Sans Thai',monospace;font-size:var(--kw-font-size-3);color:var(--txt);overflow-wrap:anywhere}
-  .pending,.draft,.draft *{color:var(--quiet) !important;font-style:italic}
+  .pending,.draft,.draft *:not(button){color:var(--quiet) !important;font-style:italic}
   .draft{display:flex;flex-direction:column;gap:14px}
   .bill{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .bperiod{position:relative;display:flex;flex-wrap:wrap;gap:8px;align-items:center}

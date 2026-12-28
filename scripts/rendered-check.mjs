@@ -732,7 +732,7 @@ export function focusLine(r) {
 
 // The switch-on copy: the tracked files only (as the picker tests copy them), built with KOLWEN_TOPUP=1 in the child's environment only.
 // Returns the folder to remove and the web folder to serve. The caller removes the folder in its finally.
-function switchOnCopy(root) {
+export function switchOnCopy(root) {
   const dir = makeOwnFolder(osTmp(), 'kolwen-focus-leg-');
   const home = joinPath(dir, 'home');
   makeDir(home);

@@ -21,7 +21,7 @@ import { stripComments, readsOwnPath, startsItself } from './lib/entry-scan.mjs'
 import { makeResponder } from './lib/static-server.mjs';
 import { reportField } from './lib/report-field.mjs';
 import { needWords } from './lib/language-words.mjs';
-import { renderedChecks, urlPathOf } from './rendered-check.mjs';
+import { renderedChecks, switchOnCopy, urlPathOf } from './rendered-check.mjs';
 import * as checkLib from './rendered-check.mjs'; // classifyLogs
 import { htmlPages } from './lib/web-files.mjs';
 
@@ -2016,4 +2016,39 @@ test('a folder with no page in it fails the run: nothing was measured', () => {
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stderr, /no page in the folder it was given, so nothing was measured/);
   } finally { rmSync(work, { recursive: true, force: true }); }
+});
+
+// The credit page is dark, so it is built here with its switch on; the quote service is played by the page's own fetch.
+test('the confirm button opens at least one key\'s height from where Continue was pressed: both languages, every notice the two answers can give', { skip: SKIP }, async t => {
+  const { dir, web } = switchOnCopy(ROOT);
+  let server = null, page = null;
+  try {
+    server = await browser.serve(web, { headers: true });
+    page = await browser.newPage();
+    let least = Infinity, at = '', height = 0, seen = 0;
+    for (const path of ['/top-up.html', '/th/top-up.html']) for (const [width, tall] of [[320, 568], [390, 844], [768, 1024], [1280, 900]]) {
+      await page.setViewport(width, tall);
+      for (const [first, then] of [['', ''], ['payment_booking', 'payment_booking'], ['payment_checking', 'payment_checking'], ['payment_booking', ''], ['', 'payment_booking']]) for (const block of ['center', 'end']) {
+        await page.goto(server.origin + path);
+        const r = JSON.parse(await page.evaluate(`(async () => {
+          const wait = ms => new Promise(r => setTimeout(r, ms)); let notice = '${first}';
+          window.fetch = async (u, i) => { const a = JSON.parse(i.body); return { status: 200, json: async () => Object.assign({ quote_id: 'q' + Math.random(), amount_minor: a.amount_minor, currency: a.currency, country: a.country, credits: a.amount_minor * 10, tax_minor: 100, total_minor: a.amount_minor + 100, place_known: true }, notice ? { notice } : {}) }; };
+          const c = document.getElementById('topup-country'); c.value = 'TH'; c.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('input[name=amount]').click(); await wait(50);
+          const b = document.getElementById('topup-continue'); b.scrollIntoView({ block: '${block}' }); const p = b.getBoundingClientRect();
+          notice = '${then}'; b.click(); await wait(60);
+          const k = document.querySelector('section.review [data-action=confirm]').getBoundingClientRect();
+          return JSON.stringify({ gap: Math.max(p.top - k.bottom, k.top - p.bottom, p.left - k.right, k.left - p.right), height: k.height, on: k.bottom > 0 && k.top < innerHeight });
+        })()`));
+        if (!r.on) continue; // a key off the screen meets no hand
+        seen++;
+        if (r.gap - r.height < least - height) { least = r.gap; height = r.height; at = [path, width + 'x' + tall, first || 'none', then || 'none', block].join(' '); }
+      }
+    }
+    t.diagnostic(`smallest gap ${Math.round(least)} px against a key of ${Math.round(height)} px, at ${at}; ${seen} openings with the key on the screen`);
+    assert.ok(seen > 20 && least >= height, `the key opened ${least} px from Continue's place, under its own ${height} px, at ${at} (${seen} openings)`);
+  } finally {
+    if (page) await page.close().catch(() => {});
+    if (server) await server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
