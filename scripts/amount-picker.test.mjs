@@ -2102,13 +2102,6 @@ test('Back from a review whose quote changed shows that quote\'s notice on the f
   assert.ok(noticeText(changed.dom).includes(EN['topup.notice-booking']));
 });
 
-// A key on a button, as a browser plays it: keydown, and for Enter a click unless the keydown was refused. A held key repeats both.
-const enter = (button, repeat) => {
-  let refused = false;
-  for (const f of button.listeners.keydown || []) f({ key: 'Enter', repeat, preventDefault() { refused = true; } });
-  if (!refused) button.click();
-};
-
 // The sentences that say nothing was charged or ask to try or confirm again, and what stays of each once a notice was told.
 const CUT = ['topup.total.failed', 'topup.total.changed', 'topup.total.same', 'topup.error.checkout'];
 const UNTRUE = { en: /nothing has been charged|try again|confirm again|confirm the|continue to check/i, th: /ยังไม่มีการเรียกเก็บเงิน|ลองอีกครั้ง|ยืนยันอีกครั้ง|กดดำเนินการต่อ/ };
@@ -2173,7 +2166,6 @@ const keyOf = review => buttonOf(review, 'topup.review.confirm');
 const groupOf = review => review.children.find(c => c.className.startsWith('keygroup'));
 const toldIn = review => allUnder(review.children.find(c => c.attrs['aria-live'])).filter(e => e.tag === 'p' && e.className === 'unseen').map(e => e.textContent);
 const emit = (node, type, event = {}) => { for (const f of node.listeners[type] || []) f({ preventDefault() {}, ...event }); };
-const changedLine = (key, minor) => EN[key].replace('[amount]', () => EN['topup.amount'].replace('[amount]', () => (minor / 100).toFixed(2)));
 
 test('(a)(b)(e) a review that opens with a notice has the other words from the start, with the very total of the review, and tells no change', async () => {
   const plain = await handOff(noticed(), [null]);

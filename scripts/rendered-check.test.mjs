@@ -1926,8 +1926,8 @@ test('the command line without a browser: --help says one thing and measures not
 test('the focus leg walks the picker and its review by key, and names each stop that is missing, out of order, unseen or too small, and each typing row that fails', async t => {
   t.mock.method(globalThis, 'setTimeout', f => setImmediate(f));
   const look = (focusVisible, outlineStyle) => ({ focusVisible, outlineStyle, outlineWidth: '3px', outlineColor: 'rgb(0, 0, 255)', boxShadow: 'none', opacity: 1 }), size = { x: 0, y: 0, w: 48, h: 48 };
-  const stop = (o, more) => ({ id: '', tag: 'button', type: '', value: '', text: '', action: '', near: false, box: size, focused: look(true, 'solid'), unfocused: look(false, 'none'), ...o, ...more }), radio = v => stop({ tag: 'input', type: 'radio', value: v });
-  const PACKS = ['500', '1000', '2000'], COUNTRY = stop({ id: 'topup-country', tag: 'select' }), POSTAL = stop({ id: 'topup-postal', tag: 'input' }), GO = stop({ type: 'submit', text: 'Continue' }), CONFIRM = stop({ near: true, text: 'Confirm' }), BACK = stop({ action: 'back', near: true, text: 'Back' });
+  const stop = (o, more) => ({ id: '', tag: 'button', type: '', value: '', text: '', action: '', box: size, focused: look(true, 'solid'), unfocused: look(false, 'none'), ...o, ...more }), radio = v => stop({ tag: 'input', type: 'radio', value: v });
+  const PACKS = ['500', '1000', '2000'], COUNTRY = stop({ id: 'topup-country', tag: 'select' }), POSTAL = stop({ id: 'topup-postal', tag: 'input' }), GO = stop({ type: 'submit', text: 'Continue' }), CONFIRM = stop({ action: 'confirm', text: 'Confirm' }), BACK = stop({ action: 'back', text: 'Back' });
   const PICKER = [null, stop({ tag: 'a', text: 'Skip' }), radio('1000'), radio('1000'), COUNTRY, POSTAL, GO], REVIEW = [null, stop({ tag: 'a', text: 'Mail' }), stop({ text: 'Other' }), CONFIRM, CONFIRM, BACK];
   const leg = async (how = {}) => {
     const o = { picker: PICKER, review: REVIEW, arrows: true, leaves: false, errorOn: 'continue', gone: true, live: ['', 'old'], ...how }, dir = mkdtempSync(join(tmpdir(), 'kolwen-leg-')); let served, st;
