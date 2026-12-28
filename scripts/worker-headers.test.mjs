@@ -80,7 +80,7 @@ test('a preview-host /subscribe answer and a preview-host malformed-token answer
   assert.equal(off.status, 404);
   assert.equal(off.headers.get('x-robots-tag'), 'noindex');
   const bad = await worker.fetch(new Request(PREVIEW + '/subscribe?token=x', { method: 'DELETE' }), { SUBSCRIBE: 'on', SUBSCRIBERS: kv() });
-  assert.equal(bad.status, 400);
+  assert.equal(bad.status, 200);
   assert.equal(bad.headers.get('x-robots-tag'), 'noindex');
   // The three other Worker answers on a preview host, each with the switch on.
   const post = email => new Request(PREVIEW + '/subscribe', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ email }) });
@@ -94,7 +94,7 @@ test('a preview-host /subscribe answer and a preview-host malformed-token answer
   assert.equal(shape.headers.get('x-robots-tag'), 'noindex');
   const removed = await worker.fetch(new Request(PREVIEW + '/subscribe?token=' + TOKEN, { method: 'DELETE' }), { SUBSCRIBE: 'on', SUBSCRIBERS: kv({ [TOKEN]: '{}' }) });
   assert.equal(removed.status, 200);
-  assert.equal(await removed.text(), 'removed');
+  assert.equal(await removed.text(), '');
   assert.equal(removed.headers.get('x-robots-tag'), 'noindex');
 });
 

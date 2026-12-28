@@ -224,9 +224,15 @@ async function boundedBody(request) {
 
 // /subscribe, switched off by default: while SUBSCRIBE is not "on" both methods answer 404 and the store is not touched. Returns null for any other path.
 // A subscriber is stored under a random token as { email, verified: false, created }; no mail is sent in this build.
+// A removal answers the same status and the same empty body for every token, known, unknown or malformed, so that the route tells nobody which subscriptions
+// are held. The words a reader is to see come with the page that the link in a mail opens; that page is not built.
+// One case differs: where the store refuses, a well-formed token's request fails, while a malformed one, which asks the store nothing, is answered.
+
 export async function handleSubscription(request, env) {
   const url = new URL(request.url);
   if (url.pathname !== '/subscribe') return null;
+  // Before this is switched on: an address signed up twice holds two records, and one removal takes one of them;
+  // a link in a mail sends GET while the removal here answers DELETE, so what the link opens is still to be built.
   const off = env.SUBSCRIBE !== 'on' || !env.SUBSCRIBERS;
   if (off) return secured(new Response('not found', { status: 404 }), url.hostname);
   if (request.method === 'POST') {
@@ -242,9 +248,8 @@ export async function handleSubscription(request, env) {
   }
   if (request.method === 'DELETE') {
     const token = url.searchParams.get('token') ?? '';
-    if (!TOKEN_SHAPE.test(token)) return text('bad token', 400, url.hostname);
-    await env.SUBSCRIBERS.delete(token);
-    return text('removed', 200, url.hostname);
+    if (TOKEN_SHAPE.test(token)) await env.SUBSCRIBERS.delete(token);
+    return text('', 200, url.hostname);
   }
   return secured(new Response('not found', { status: 404 }), url.hostname);
 }

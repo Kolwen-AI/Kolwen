@@ -462,3 +462,26 @@ test('the 14 days by where you live: the Terms, /refund, /pricing, the credit pa
   assert.deepEqual([...given], ['14'], 'one count of days in every text');
   assert.equal(EU_LINE_COUNTRIES.join(' '), 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB GF GP MQ RE YT MF AX', 'scripts/lib/amount-picker.mjs: the list of the line');
 });
+
+test('one payment, one pack: the credit page says it in both languages, and what the page sends holds one choice and no quantity', () => {
+  const said = { en: 'Each payment buys one credit pack. To get two packs, pay twice.', th: 'การชำระเงินหนึ่งครั้งซื้อเครดิตได้หนึ่งแพ็ก ถ้าต้องการสองแพ็ก ให้ชำระสองครั้ง' };
+  for (const lang of ['en', 'th']) {
+    const html = renderPicker({ copy: TEXT[lang] });
+    says(lang + ' credit page', html, '<p>' + said[lang] + '</p>');
+    // one choice of one pack: radios of one name, and no field that could count or list
+    const inputs = [...html.matchAll(/<input [^>]*>/g)].map(m => m[0]).filter(i => !i.includes('name="postal_code"'));
+    assert.equal(inputs.length, PACKS.length, lang);
+    for (const i of inputs) assert.match(i, /^<input type="radio" name="amount" /, lang);
+  }
+  const script = pickerScriptHtml({ copy: TEXT.en });
+  // the order is one quote, and the quote is asked for one pack's price
+  assert.deepEqual(script.match(/startCheckout\(\{[^}]*\}\)/g).filter(c => c.includes(':')), ['startCheckout({ orderId: orderId, quoteId: current.quote_id })']);
+  assert.doesNotMatch(script, /quantity|line_items|\bqty\b/);
+});
+
+test('a dark refund row is kept in the source and stands on no page', () => {
+  const rows = REFUND_ROWS.filter(r => r.dark);
+  assert.ok(rows.length, 'no dark row left: this test holds nothing');
+  const pages = readdirSync(new URL('../web/', import.meta.url), { recursive: true }).map(String).filter(f => f.endsWith('.html'));
+  for (const r of rows) for (const lang of LANGS) for (const f of pages) assert.ok(!read('web/' + f.replace(/\\/g, '/')).includes(r[lang].slice(-40)), `web/${f} shows refund row ${r.id}`);
+});
