@@ -149,11 +149,11 @@ For a clean `py-vX.Y.Z` tag the version in the tag must also be the version `py/
 
 The publish job runs in the GitHub environment `pypi`. It runs after the build job, which builds with read access only, and before the job that starts the Release; the approval is asked after the build. That environment's deployment rule allows only tags matching `py-v*`, with no branch, so a run started from `main` or from any other branch cannot reach it; the maintainer approves each run, and administrators cannot bypass the rules (read on GitHub, 24 December 2026).
 
-**Before approving a run of either publish workflow, ask three questions about its tag.** Fetch first, with `git fetch origin main tag <tag>`. The third question names the workflow of the run, `publish-npm.yml` or `publish-pypi.yml`.
+**Before approving a run of either publish workflow, ask three questions about its tag.** Fetch first, with `git fetch origin main tag <tag>`. In the third question, put the file name of the run's own workflow, `publish-npm.yml` or `publish-pypi.yml`, in place of `<workflow>`.
 
 - Is the tag signed by a key the repository trusts? Yes only when `git verify-tag <tag>` prints the line `Good "git" signature for` followed by the maintainer's address. A line that says "No principal matched" is a no, whatever stands before it. Git takes the trusted keys from the approver's own `gpg.ssh.allowedSignersFile` setting; a signature it cannot check counts as a no.
 - Does the commit stand on `main`? `git branch -r --contains <tag> --list origin/main` must print `origin/main`.
-- Is the workflow file of that commit the same as the one `main` holds now? `git ls-tree <tag> .github/workflows/publish-npm.yml` and `git ls-tree origin/main .github/workflows/publish-npm.yml` must show the same id.
+- Is the workflow file of that commit the same as the one `main` holds now? `git ls-tree <tag> .github/workflows/<workflow>` and `git ls-tree origin/main .github/workflows/<workflow>` must show the same id.
 
 A run for which one answer is no is rejected.
 

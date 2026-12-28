@@ -1,6 +1,6 @@
 # Terms—DRAFT
 
-> **DRAFT with legal gaps. Not signed, not in force, not linked from the site.** Published in the
+> **DRAFT with legal gaps. Not signed, not in force, this file not linked from the site.** Parts of its text are shown at `/terms` as a draft. Published in the
 > repository so the shape is reviewable; the clauses marked `[pending legal review]` are the ones
 > counsel decides. Companion to `PRIVACY.md`, which is published on the same footing.
 >
@@ -33,6 +33,14 @@ counsel's question and Kolwen's decision.**
 customer retains rights to its Inputs, and that Customer Content is the customer's confidential
 information. Whether Kolwen adopts that allocation verbatim is counsel's call. The allocation for
 Outputs is drafted below.
+
+## What Kolwen is
+
+[pending legal review] Kolwen is software that you use yourself. It is not a marketing, consulting or advisory service that people carry out for you.
+
+> **[รอที่ปรึกษากฎหมาย] Kolwen คืออะไร**
+>
+> [รอที่ปรึกษากฎหมาย] Kolwen เป็นซอฟต์แวร์ที่คุณใช้ด้วยตัวเอง ไม่ใช่บริการการตลาด บริการที่ปรึกษา หรือบริการให้คำแนะนำที่มีคนเป็นผู้ทำให้คุณ
 
 ## Who you are contracting with
 
