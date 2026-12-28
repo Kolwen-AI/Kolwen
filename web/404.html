@@ -203,12 +203,22 @@ img{max-width:100%;height:auto}
   // probed page as text: the numbers, paths and times come from the data, and every word on the page comes from the catalogue. It says it is asking until it has an answer, and that the result could not be loaded only after a failure or ten seconds.
   if (document.querySelector('[data-status]')) {
     showState('loading');
-    var stop = new AbortController();
-    setTimeout(function () { stop.abort(); }, 10000);
-    fetch('/status.json', { cache: 'no-store', signal: stop.signal })
-      .then(function (res) { if (!res.ok) throw new Error('status ' + res.status); return res.json(); })
-      .then(showStatus)
-      .catch(function () { showState('unavailable'); });
+    // A page left open asks again when it comes back into view and its last answer is older than fifteen minutes. The old figures stay until the new answer.
+    var answeredAt = 0, asking = false;
+    var ask = function () {
+      asking = true;
+      var stop = new AbortController();
+      setTimeout(function () { stop.abort(); }, 10000);
+      var done = function () { asking = false; answeredAt = Date.now(); };
+      fetch('/status.json', { cache: 'no-store', signal: stop.signal })
+        .then(function (res) { if (!res.ok) throw new Error('status ' + res.status); return res.json(); })
+        .then(showStatus)
+        .then(done, function () { done(); showState('unavailable'); });
+    };
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && !asking && Date.now() - answeredAt > 900000) ask();
+    });
+    ask();
   }
 
   function showState(state) {

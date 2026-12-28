@@ -63,11 +63,12 @@ for (const f of ['web/status.html', 'web/th/status.html']) test(`before the scri
 async function statusRun(fetch, slots = []) {
   const lines = STATES.map(state => ({ state, hidden: state !== 'static', getAttribute: () => state }));
   const timers = [];
-  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="checked"]' ? slots : []), createElement: tag => ({ tag, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }), getElementById: () => null, activeElement: null };
-  vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} }, fetch, AbortController, setTimeout: (f, ms) => timers.push({ f, ms }) });
+  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="checked"]' ? slots : []), createElement: tag => ({ tag, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }), getElementById: () => null, activeElement: null, visibilityState: 'visible', addEventListener(type, f) { this.on = f; } };
+  const clock = { now: 1e9 };
+  vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} }, fetch, AbortController, setTimeout: (f, ms) => timers.push({ f, ms }), Date: { now: () => clock.now } });
   const settle = () => new Promise(r => setImmediate(r));
   await settle();
-  return { timers, settle, shown: () => lines.filter(l => !l.hidden).map(l => l.state).join() };
+  return { timers, settle, clock, look: (state = 'visible') => { document.visibilityState = state; document.on(); }, shown: () => lines.filter(l => !l.hidden).map(l => l.state).join() };
 }
 const answers = (data, ok = true) => async () => ({ ok, status: ok ? 200 : 500, json: async () => data });
 
@@ -148,7 +149,7 @@ test('the script writes the path and the time taken of a checked page as left-to
   const make = tag => ({ tag, kids: [], attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { this.kids.push(c); return c; } });
   const list = { ...make('ul'), closest: () => ({ querySelector: () => ({ textContent: 'label' }) }) };
   const lines = [{ hidden: true, getAttribute: () => 'ok' }];
-  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="probes"]' ? [list] : []), createElement: make, getElementById: () => null };
+  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="probes"]' ? [list] : []), createElement: make, getElementById: () => null, addEventListener() {} };
   vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} }, fetch: answers({ checked: '2026-01-01T00:00:00Z', probes: [{ path: '/pricing', status: 200, ms: 40, ok: true }] }), AbortController, setTimeout() {} });
   await new Promise(r => setImmediate(r));
   assert.equal(list.kids.length, 1, 'one row');
@@ -218,4 +219,35 @@ for (const [f, sentence] of [['web/status.html', 'This page needs JavaScript to 
   const html = read(f);
   assert.ok(html.includes('<noscript><p class="line">' + sentence + '</p></noscript>'), 'the sentence stands inside noscript');
   assert.equal(html.split(sentence).length - 1, 1, 'and nowhere outside it');
+});
+
+test('a page left open asks again when it comes back into view and its last answer is older than fifteen minutes', async () => {
+  let asks = 0, ok = true;
+  const run = await statusRun(async () => { asks++; return { ok, status: ok ? 200 : 500, json: async () => ({ checked: '2026-01-01T00:00:00Z', probes: [{ path: '/', status: 200, ms: 1, ok: true }] }) }; });
+  assert.equal(asks, 1);
+  for (const [later, state, expected] of [[900000, 'visible', 1], [1, 'hidden', 1], [0, 'visible', 2], [0, 'visible', 2], [900001, 'visible', 3]]) {
+    run.clock.now += later;
+    run.look(state);
+    await run.settle();
+    assert.equal(asks, expected, later + ' ' + state);
+  }
+  ok = false;
+  run.clock.now += 900001;
+  run.look();
+  await run.settle();
+  assert.equal(run.shown(), 'unavailable', 'a later ask that fails says so, and the old figures are not shown as current');
+  ok = true;
+  run.clock.now += 900001;
+  run.look();
+  await run.settle();
+  assert.equal(run.shown(), 'ok');
+});
+
+test('a second look while the question is still out asks nothing more', async () => {
+  let asks = 0;
+  const run = await statusRun(() => { asks++; return new Promise(() => {}); });
+  run.clock.now += 1e7;
+  run.look();
+  run.look();
+  assert.equal(asks, 1);
 });
