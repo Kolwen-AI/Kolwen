@@ -228,12 +228,7 @@ function review(asked, first) {
   // The same notice as above the choice, above Confirm. Filled once the review is on the screen, so that it is told there too.
   var warning = el("div");
   warning.setAttribute("aria-live", "polite");
-  var told = {};
-  function tell() {
-    var keys = noticeKeys(current);
-    writeNotice(warning, keys);
-    if (keys.length) told[keys.join()] = true;
-  }
+  function tell() { writeNotice(warning, noticeKeys(current)); }
   var status = el("p");
   status.setAttribute("role", "status");
   var refusal = el("p");
@@ -252,9 +247,9 @@ function review(asked, first) {
     // Only then is the quote used up (one quote makes one order). An answer in time only.
     var accepted = Boolean(r && r.ok && typeof r.transactionId === "string" && r.transactionId);
     var next = r && (accepted || r.code === "quote_changed") ? readQuote(r.quote, asked) : null;
-    // A notice this review has not shown is read before the payment window opens: the accepted hand-off waits for a new Confirm.
+    // A notice that is not on this review at this moment is read before the payment window opens: the accepted hand-off waits for a new Confirm.
     var fresh = noticeKeys(next).join();
-    if (accepted && next && next.total_minor === current.total_minor && (!fresh || told[fresh])) {
+    if (accepted && next && next.total_minor === current.total_minor && (!fresh || fresh === warning.getAttribute("data-notice"))) {
       if (askedKey === quoteKey) dropQuote();
       openPayment(r.transactionId);
       return;

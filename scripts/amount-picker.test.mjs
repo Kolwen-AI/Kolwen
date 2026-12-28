@@ -2181,3 +2181,25 @@ test('an accepted hand-off with a notice the review has not shown holds the wind
   assert.ok(shownIn(changed.review).includes(EN['topup.notice-booking']));
   assert.equal(roleIn(changed.review, 'alert').textContent, EN['topup.total.same']);
 });
+
+test('what is compared is what the review shows at that moment: a notice that went and comes again holds the window once more', async () => {
+  const quote = (notice, total, id) => noticed(notice, { quote_id: id, tax_minor: total - 2000, total_minor: total });
+  const again = await handOff(noticed('payment_booking'), [
+    { ok: false, code: 'quote_changed', quote: noticed() },
+    { ok: true, transactionId: 'txn_1', quote: noticed('payment_booking') },
+  ]);
+  await again.press();
+  assert.ok(!shownIn(again.review).includes(EN['topup.notice-booking']), 'gone with the answer that had none');
+  await again.press();
+  assert.deepEqual(again.opened, [], 'it is not on the screen, so it is read first');
+  await again.press();
+  assert.deepEqual(again.opened, ['txn_1']);
+});
+
+test('Back from a review whose quote changed shows that quote\'s notice on the first screen', async () => {
+  const changed = await handOff(noticed(), [{ ok: false, code: 'quote_changed', quote: noticed('payment_booking', { quote_id: 'q_new' }) }]);
+  await changed.press();
+  buttonOf(changed.review, 'topup.review.back').click();
+  await tick();
+  assert.ok(noticeText(changed.dom).includes(EN['topup.notice-booking']));
+});
