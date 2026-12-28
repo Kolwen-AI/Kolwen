@@ -732,7 +732,7 @@ export function focusLine(r) {
 
 // The switch-on copy: the tracked files only (as the picker tests copy them), built with KOLWEN_TOPUP=1 in the child's environment only.
 // Returns the folder to remove and the web folder to serve. The caller removes the folder in its finally.
-function switchOnCopy(root) {
+export function switchOnCopy(root) {
   const dir = makeOwnFolder(osTmp(), 'kolwen-focus-leg-');
   const home = joinPath(dir, 'home');
   makeDir(home);
@@ -772,7 +772,7 @@ function legFocusProbe() {
   el.blur();
   const unfocused = read();
   el.focus();
-  return { id: el.id || '', tag: el.tagName.toLowerCase(), type: el.type || '', value: el.value !== undefined ? String(el.value) : '', text: (el.textContent || '').trim().slice(0, 40), action: el.getAttribute('data-action') || '', near: !!document.querySelector('[data-action="back"]') && el.parentElement === document.querySelector('[data-action="back"]').parentElement, box: { x: r.x, y: r.y, w: r.width, h: r.height }, focused, unfocused };
+  return { id: el.id || '', tag: el.tagName.toLowerCase(), type: el.type || '', value: el.value !== undefined ? String(el.value) : '', text: (el.textContent || '').trim().slice(0, 40), action: el.getAttribute('data-action') || '', box: { x: r.x, y: r.y, w: r.width, h: r.height }, focused, unfocused };
 }
 
 // Runs in the page: every visible control on the page's main column, and the index of the focused one, so the spacing exception drops only that control.
@@ -789,7 +789,7 @@ export const othersOf = (targets, active) => targets.filter((_, i) => i !== acti
 
 // The stops the design requires by Tab, by key, with the label a FAIL line names.
 const TAB_LABEL = { country: 'country', postal: 'postal code', continue: 'Continue', confirm: 'Confirm', back: 'Back' };
-const keyOf = p => (p.id === 'topup-country' ? 'country' : p.id === 'topup-postal' ? 'postal' : p.type === 'submit' ? 'continue' : p.action === 'back' ? 'back' : (p.tag === 'button' && p.near) ? 'confirm' : '');
+const keyOf = p => (p.id === 'topup-country' ? 'country' : p.id === 'topup-postal' ? 'postal' : p.type === 'submit' ? 'continue' : p.action === 'back' ? 'back' : p.action === 'confirm' ? 'confirm' : '');
 // One page, one language: Tab to the picker's radio group, walk every radio with real ArrowDown presses, Tab through the rest of the picker and submit, then Tab through the review to Confirm and Back.
 // Returns how many controls were judged. A control the arrows did not reach is a FAIL line, never a silent skip.
 async function legPage(page, lang, lines, failures, path) {
@@ -847,7 +847,7 @@ async function legPage(page, lang, lines, failures, path) {
     const p = await probe();
     if (!p || p.tag !== 'button') continue;
     if (p.action === 'back') { if (back) continue; back = true; }
-    else if (p.near) { if (confirm) continue; confirm = true; }
+    else if (p.action === 'confirm') { if (confirm) continue; confirm = true; }
     else continue;
     record('review', p, await targets());
   }

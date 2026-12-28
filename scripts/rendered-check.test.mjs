@@ -21,9 +21,10 @@ import { stripComments, readsOwnPath, startsItself } from './lib/entry-scan.mjs'
 import { makeResponder } from './lib/static-server.mjs';
 import { reportField } from './lib/report-field.mjs';
 import { needWords } from './lib/language-words.mjs';
-import { renderedChecks, urlPathOf } from './rendered-check.mjs';
+import { renderedChecks, switchOnCopy, urlPathOf } from './rendered-check.mjs';
 import * as checkLib from './rendered-check.mjs'; // classifyLogs
 import { htmlPages } from './lib/web-files.mjs';
+import { parseColor, ratio } from './lib/contrast.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE_COUNT = htmlPages(join(ROOT, 'web')).length; // the pages renderedChecks walks: the same list, never a typed number
@@ -1926,8 +1927,8 @@ test('the command line without a browser: --help says one thing and measures not
 test('the focus leg walks the picker and its review by key, and names each stop that is missing, out of order, unseen or too small, and each typing row that fails', async t => {
   t.mock.method(globalThis, 'setTimeout', f => setImmediate(f));
   const look = (focusVisible, outlineStyle) => ({ focusVisible, outlineStyle, outlineWidth: '3px', outlineColor: 'rgb(0, 0, 255)', boxShadow: 'none', opacity: 1 }), size = { x: 0, y: 0, w: 48, h: 48 };
-  const stop = (o, more) => ({ id: '', tag: 'button', type: '', value: '', text: '', action: '', near: false, box: size, focused: look(true, 'solid'), unfocused: look(false, 'none'), ...o, ...more }), radio = v => stop({ tag: 'input', type: 'radio', value: v });
-  const PACKS = ['500', '1000', '2000'], COUNTRY = stop({ id: 'topup-country', tag: 'select' }), POSTAL = stop({ id: 'topup-postal', tag: 'input' }), GO = stop({ type: 'submit', text: 'Continue' }), CONFIRM = stop({ near: true, text: 'Confirm' }), BACK = stop({ action: 'back', near: true, text: 'Back' });
+  const stop = (o, more) => ({ id: '', tag: 'button', type: '', value: '', text: '', action: '', box: size, focused: look(true, 'solid'), unfocused: look(false, 'none'), ...o, ...more }), radio = v => stop({ tag: 'input', type: 'radio', value: v });
+  const PACKS = ['500', '1000', '2000'], COUNTRY = stop({ id: 'topup-country', tag: 'select' }), POSTAL = stop({ id: 'topup-postal', tag: 'input' }), GO = stop({ type: 'submit', text: 'Continue' }), CONFIRM = stop({ action: 'confirm', text: 'Confirm' }), BACK = stop({ action: 'back', text: 'Back' });
   const PICKER = [null, stop({ tag: 'a', text: 'Skip' }), radio('1000'), radio('1000'), COUNTRY, POSTAL, GO], REVIEW = [null, stop({ tag: 'a', text: 'Mail' }), stop({ text: 'Other' }), CONFIRM, CONFIRM, BACK];
   const leg = async (how = {}) => {
     const o = { picker: PICKER, review: REVIEW, arrows: true, leaves: false, errorOn: 'continue', gone: true, live: ['', 'old'], ...how }, dir = mkdtempSync(join(tmpdir(), 'kolwen-leg-')); let served, st;
@@ -2016,4 +2017,50 @@ test('a folder with no page in it fails the run: nothing was measured', () => {
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stderr, /no page in the folder it was given, so nothing was measured/);
   } finally { rmSync(work, { recursive: true, force: true }); }
+});
+
+// The credit page is dark, so it is built here with its switch on; the quote service is played by the page's own fetch.
+test('the confirm button can be read, 4.5 to 1, and opens at least one key\'s height from where Continue was pressed: both languages, every notice the two answers can give', { skip: SKIP }, async t => {
+  const { dir, web } = switchOnCopy(ROOT);
+  let server = null, page = null;
+  try {
+    server = await browser.serve(web, { headers: true });
+    page = await browser.newPage();
+    let least = Infinity, at = '', height = 0, seen = 0;
+    for (const path of ['/top-up.html', '/th/top-up.html']) for (const [width, tall] of [[320, 568], [390, 844], [768, 1024], [1280, 900]]) {
+      await page.setViewport(width, tall);
+      for (const [first, then] of [['', ''], ['payment_booking', 'payment_booking'], ['payment_checking', 'payment_checking'], ['payment_booking', ''], ['', 'payment_booking']]) for (const block of ['center', 'end']) {
+        await page.goto(server.origin + path);
+        const r = JSON.parse(await page.evaluate(`(async () => {
+          const wait = ms => new Promise(r => setTimeout(r, ms)); let notice = '${first}';
+          window.fetch = async (u, i) => { const a = JSON.parse(i.body); return { status: 200, json: async () => Object.assign({ quote_id: 'q' + Math.random(), amount_minor: a.amount_minor, currency: a.currency, country: a.country, credits: a.amount_minor * 10, tax_minor: 100, total_minor: a.amount_minor + 100, place_known: true }, notice ? { notice } : {}) }; };
+          const c = document.getElementById('topup-country'); c.value = 'TH'; c.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('input[name=amount]').click(); await wait(50);
+          const b = document.getElementById('topup-continue'); b.scrollIntoView({ block: '${block}' }); const p = b.getBoundingClientRect();
+          notice = '${then}'; b.click(); await wait(60);
+          const k = document.querySelector('section.review [data-action=confirm]').getBoundingClientRect();
+          return JSON.stringify({ gap: Math.max(p.top - k.bottom, k.top - p.bottom, p.left - k.right, k.left - p.right), height: k.height, on: k.bottom > 0 && k.top < innerHeight });
+        })()`));
+        // the button's own computed colour on the ground it stands on, in both of the reader's schemes
+        for (const scheme of ['light', 'dark']) {
+          await page.setColorScheme(scheme);
+          const c = JSON.parse(await page.evaluate(`(() => {
+            const k = document.querySelector('section.review [data-action=confirm]');
+            let e = k; while (e.parentElement && /, 0\\)$|^transparent$/.test(getComputedStyle(e).backgroundColor)) e = e.parentElement;
+            return JSON.stringify([getComputedStyle(k).color, getComputedStyle(e).backgroundColor]);
+          })()`));
+          const got = ratio(parseColor(c[0]), parseColor(c[1]));
+          assert.ok(got >= 4.5, `${path} ${first || 'none'} ${then || 'none'} ${scheme}: ${c[0]} on ${c[1]} is ${got.toFixed(2)}`);
+        }
+        if (!r.on) continue; // a key off the screen meets no hand
+        seen++;
+        if (r.gap - r.height < least - height) { least = r.gap; height = r.height; at = [path, width + 'x' + tall, first || 'none', then || 'none', block].join(' '); }
+      }
+    }
+    t.diagnostic(`smallest gap ${Math.round(least)} px against a key of ${Math.round(height)} px, at ${at}; ${seen} openings with the key on the screen`);
+    assert.ok(seen > 20 && least >= height, `the key opened ${least} px from Continue's place, under its own ${height} px, at ${at} (${seen} openings)`);
+  } finally {
+    if (page) await page.close().catch(() => {});
+    if (server) await server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

@@ -37,6 +37,30 @@ var button = document.getElementById("topup-continue");
 var quote = null, quoteKey = "", asking = 0, pending = false;
 var refused = null; // the place the service last refused, with the error it gave
 var byKey = false; // whether the country list was last worked by the keyboard
+var wanted = 0; // the asking whose answer opens the review: the one Continue waits for
+var pressed = []; // where Continue stood on the screen at each press since the first screen came
+var toldClosed = false; // whether the message of a closed review stands under Continue
+// That message speaks of the choice the review was for, so a change of the choice puts the plain sentence in its place, once.
+function choiceChanged() {
+  if (!toldClosed) return;
+  toldClosed = false;
+  tellBack([CFG.copy["topup.review.closed"]], true);
+}
+function placeOfContinue() { return button.getBoundingClientRect ? button.getBoundingClientRect() : null; }
+// DRAFT: what a buyer is told on coming back from a review. It stands after Continue, so that Continue never moves down for it.
+var after = el("div");
+after.setAttribute("role", "status");
+button.insertAdjacentElement("afterend", after);
+// ear: a sentence for a screen reader alone, said before the message.
+function tellBack(lines, draft, ear) {
+  after.textContent = "";
+  if (!lines.length) return;
+  var box = el("div");
+  if (draft) { box.className = "draft"; box.appendChild(el("p", CFG.copy["topup.terms.mark"])); }
+  if (ear) { var said = el("p", ear); said.className = "unseen"; box.appendChild(said); }
+  lines.forEach(function (t) { box.appendChild(el("p", t)); });
+  after.appendChild(box);
+}
 
 function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
 
@@ -70,15 +94,22 @@ function figures(q, onReview) {
 
 // Emptied and filled by two calls every browser knows: a throw here would leave the buyer without a total.
 // The notice belongs to one quote: it comes with that quote's figures and goes wherever they go.
-function showTotal(lines, q) { totalPlace.textContent = ""; lines.forEach(function (t) { totalPlace.appendChild(el("p", t)); }); writeNotice(noticePlace, noticeKeys(q)); }
+function showTotal(lines, q) {
+  totalPlace.textContent = "";
+  lines.forEach(function (t) { totalPlace.appendChild(el("p", t)); });
+  var keys = noticeKeys(q, false);
+  writeNotice(noticePlace, keys);
+}
 
 // DRAFT: the line about a payment, shown only where a quote's answer says so; it never stands on a guess of this page.
 var noticePlace = document.getElementById("topup-notice");
 // Once a buyer was told of a payment, no line says that nothing was charged or asks to try again: the sentence is cut before that.
 var noticed = false;
 function sentence(key) { return CFG.copy[noticed ? key + "-noticed" : key]; }
-function noticeKeys(q) {
-  return !q ? [] : q.notice === "payment_booking" ? ["topup.notice-booking"] : q.notice === "payment_checking" ? ["topup.notice-checking", "topup.notice-others"] : [];
+// The sentence on paying again says where the confirm button is: on the review it is below the notice.
+function noticeKeys(q, onReview) {
+  var again = onReview ? "topup.notice-replace" : "topup.notice-replace-above";
+  return !q ? [] : q.notice === "payment_booking" ? ["topup.notice-booking", again] : q.notice === "payment_checking" ? ["topup.notice-checking", again, "topup.notice-ask", "topup.notice-others"] : [];
 }
 // Written only when it changes, so that a screen reader is told once for an answer that stands; the focus stays where it is.
 function writeNotice(place, keys) {
@@ -148,6 +179,7 @@ function ask(asked, mine) {
     if (r && refused) { clearPlaceError(refused.node, refused.id); refused = null; }
     quote = r;
     showTotal(r ? figures(r, false) : [sentence("topup.total.failed")], r);
+    if (r && mine === wanted) { wanted = 0; review(asked, r); }
   });
 }
 
@@ -232,13 +264,35 @@ function review(asked, first) {
   // The same notice as above the choice, above Confirm. Filled once the review is on the screen, so that it is told there too.
   var warning = el("div");
   warning.setAttribute("aria-live", "polite");
-  function tell() { writeNotice(warning, noticeKeys(current)); }
+  // The key never opens nearer to where Continue stood than its own height: room is set above it, in this task, before any paint.
+  function keepApart(places) {
+    if (!places.length || !confirm.getBoundingClientRect) return;
+    var key = confirm.getBoundingClientRect();
+    function near(p) { return key.top - p.bottom < key.height && p.top - key.bottom < key.height; }
+    if (!places.some(near)) return;
+    var lowest = Math.max.apply(null, places.map(function (p) { return p.bottom; }));
+    keyGroup.style.marginTop = Math.ceil(lowest + key.height - key.top) + "px";
+  }
   var status = el("p");
   status.setAttribute("role", "status");
   var refusal = el("p");
   refusal.setAttribute("role", "alert");
   var confirm = el("button", copy["topup.review.confirm"]);
   confirm.type = "button";
+  confirm.setAttribute("data-action", "confirm");
+  var keyGroup = el("div");
+  var keyMark = el("p", copy["topup.terms.mark"]);
+  keyMark.hidden = true;
+  keyGroup.className = "keygroup";
+  keyGroup.appendChild(keyMark);
+  keyGroup.appendChild(confirm);
+  // A review is written once: its words, total, notice and key stay until it is gone. DRAFT: under a notice the key says that it buys one more pack and what that costs.
+  if (noticeKeys(current, true).length) {
+    var money = centsText(copy["topup.amount"], current.total_minor);
+    confirm.textContent = copy["topup.review.buy-more"].replace("[amount]", function () { return money; });
+    keyGroup.className = "keygroup draft";
+    keyMark.hidden = false;
+  }
   var askedKey = JSON.stringify(asked);
   // Never disabled: a second press while one is being sent is ignored, and so is Back. Both are marked for a screen reader meanwhile.
   // Settles once: the answer or the time limit, whichever comes first; an answer after that is dropped.
@@ -251,16 +305,6 @@ function review(asked, first) {
     // Only then is the quote used up (one quote makes one order). An answer in time only.
     var accepted = Boolean(r && r.ok && typeof r.transactionId === "string" && r.transactionId);
     var next = r && (accepted || r.code === "quote_changed") ? readQuote(r.quote, asked) : null;
-    // A notice that is not on this review at this moment is read before the payment window opens: the accepted hand-off waits for a new Confirm.
-    var fresh = noticeKeys(next).join();
-    if (accepted && next && next.total_minor === current.total_minor && (!fresh || fresh === warning.getAttribute("data-notice"))) {
-      if (askedKey === quoteKey) dropQuote();
-      openPayment(r.transactionId);
-      return;
-    }
-    // The first screen is written only while this review's choice is still the one on it.
-    // The review writes its own message and figures every time; only the first screen is held to this choice.
-    // The choice is read from the form: quoteKey is empty once a quote is dropped, though the choice stays.
     var mine = askedKey === JSON.stringify(askedNow());
     if (!next) {
       // A refused hand-off drops its quote, so that Back and Continue ask the service again.
@@ -268,27 +312,42 @@ function review(asked, first) {
       refusal.textContent = sentence("topup.error.checkout");
       return;
     }
+    var had = noticeKeys(current, true).join(), has = noticeKeys(next, true).join();
     // A fresh quote for one that had expired may hold the same figures: the pack's price is fixed, so an equal total means an equal tax too.
     var moved = next.total_minor !== current.total_minor;
-    current = next;
-    fill();
-    tell();
-    // An accepted quote at the same total is held for its notice alone, which says it: "your quote had expired" would be untrue.
-    refusal.textContent = moved ? sentence("topup.total.changed") : accepted ? "" : sentence("topup.total.same");
-    // DRAFT: the press that a new notice held back is told why no window opened; the next press takes the line away.
-    if (accepted && !moved) {
-      var why = el("div");
-      why.className = "draft";
-      why.appendChild(el("p", copy["topup.terms.mark"]));
-      why.appendChild(el("p", copy["topup.held-press"]));
-      refusal.appendChild(why);
+    // Nothing the review shows would change: it stays, and says so.
+    if (!accepted && !moved && has === had) {
+      current = next;
+      refusal.textContent = sentence("topup.total.same");
+      return;
     }
-    // An accepted quote already has its order: it stays on this review, and the first screen drops it, so that Back asks a new one.
-    if (mine && accepted) dropQuote();
-    else if (mine) { quoteKey = askedKey; quote = next; showTotal(figures(next, false), next); }
+    // Anything else closes the review. A notice that is not on this review is read before any payment window opens.
+    var held = has !== "" && has !== had;
+    section.replaceWith(picker);
+    pressed = [];
+    if (mine) { quote = next; showTotal(figures(next, false), next); }
+    else refresh(false);
+    // a press that was on the key meets the heading, never a field
+    var heading = document.querySelector("h1");
+    if (heading) { heading.tabIndex = -1; heading.focus(); }
+    if (accepted && !moved && !held) {
+      // an answer that names no payment has taken the notice away already
+      // a window may have opened before the throw, so this line never says that nothing was charged
+      try { openPayment(r.transactionId); } catch (e) { tellBack([copy["topup.error.checkout-noticed"]]); }
+      return;
+    }
+    var lines = [];
+    if (moved) lines.push(sentence("topup.total.changed"));
+    if (held) lines.push(copy["topup.held-press"]);
+    if (!lines.length) lines.push(sentence("topup.total.same"));
+    // where the message does not already say that no window was opened, the ear is told that the review closed
+    toldClosed = true;
+    tellBack(lines, true, held ? "" : copy["topup.review.closed"]);
   }
-  // Enter or Space held down is one press: their repeats would answer what the first press has just put on the screen. Every other key, and a click with no key event, is untouched.
-  confirm.addEventListener("keydown", function (e) { if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); });
+  confirm.addEventListener("keydown", function (e) {
+    // one hold is one press
+    if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
+  });
   confirm.addEventListener("click", function () {
     if (sending) return;
     sending = true;
@@ -312,7 +371,7 @@ function review(asked, first) {
   section.appendChild(draft);
   section.appendChild(el("p", copy["topup.review.estimate"]));
   section.appendChild(warning);
-  section.appendChild(confirm);
+  section.appendChild(keyGroup);
   // DRAFT, pending legal review: the EU line passes a legal review before it ships. Shown only while its switch is on, for a country of its list.
   section.appendChild(back);
   section.appendChild(status);
@@ -325,12 +384,18 @@ function review(asked, first) {
     section.appendChild(eu);
   }
   var picker = form.closest("section");
+  // where the hand may still be: at Continue as it was pressed, or as it stands now
+  var places = pressed.concat(placeOfContinue() || []);
+  pressed = [];
   picker.replaceWith(section);
   h1.focus();
-  tell();
+  // filled once the review is on the screen, so that it is told there
+  writeNotice(warning, noticeKeys(current, true));
+  keepApart(places);
   back.addEventListener("click", function () {
     if (sending) return;
     section.replaceWith(picker);
+    pressed = [];
     // no quote left (a refusal or an accepted hand-off): the first screen asks again by itself
     refresh(false);
     var sel = picker.querySelector("input[name=amount]:checked");
@@ -351,6 +416,9 @@ showTotal(idlePlace());
 
 form.addEventListener("submit", function (e) {
   e.preventDefault();
+  // first of all: the press itself takes lines away, and Continue moves
+  pressed = pressed.concat(placeOfContinue() || []);
+  toldClosed = false;
   clearError();
   clearPlaceError(country, "country-error");
   clearPlaceError(postal, "postal-error");
@@ -359,19 +427,22 @@ form.addEventListener("submit", function (e) {
   if (!country.value) { placeError(country, "country-error", "topup.error.country"); first = country; }
   else if (needsPostal() && !postal.value.trim()) { placeError(postal, "postal-error", "topup.error.postal"); first = postal; }
   else if (refused && refused.place === placeNow()) { placeError(refused.node, refused.id, refused.key); first = refused.node; }
+  tellBack([]);
   var chosen = form.querySelector("input[name=amount]:checked");
   if (!chosen) { var set = showChoiceError(); first = first || set; }
   if (first) { first.focus(); return; }
   var asked = askedNow();
   var same = JSON.stringify(asked) === quoteKey;
-  if (same && quote) review(asked, quote);
-  else if (!(same && pending)) refresh(true);
+  // Continue opens no payment window and always asks anew; the review opens with that answer, unless one for this choice is already on its way
+  if (!(same && pending)) refresh(true);
+  wanted = asking;
 });
 
 postal.addEventListener("input", function () {
   clearPlaceError(postal, "postal-error");
   dropQuote();
   showTotal([]);
+  choiceChanged();
 });
 // A field left as it was before the typing sends no change event: leaving it asks again, unless its place is the one just refused.
 function askAgainOnLeave() {
@@ -385,6 +456,7 @@ country.addEventListener("pointerdown", function () { byKey = false; });
 form.addEventListener("change", function (e) {
   var t = e.target;
   if (!t) return;
+  choiceChanged();
   if (t.name === "country") {
     // A code typed for the last country is not an answer for this one.
     postal.value = "";
