@@ -1,0 +1,100 @@
+// Asks the public registry whether exactly the built files of one version stand there, before a Release is announced.
+// Run by the last job of publish-npm.yml and publish-pypi.yml: node scripts/registry-answer.mjs <npm|pypi>, with TAG and SUMS
+// (the build job's "sha256  ./name" lines) in the environment. It says yes only on the registry's own bytes or digests; silence,
+// an answer it cannot read, or any difference is a refusal.
+import { createHash } from 'node:crypto';
+import { isMainModule } from './lib/entry-guard.mjs';
+
+const PACKAGE = 'kolwen';
+const NPM_HOST = 'https://registry.npmjs.org';
+const ASK_MS = 30_000; // one request
+const TOTAL_MS = 600_000; // all asking and waiting together
+const ASKS = 15;
+const PAUSE_MS = 30_000;
+const MAX_ANSWER = 1_000_000;
+const MAX_TARBALL = 20_000_000;
+
+// The reason goes into a log line the runner reads: a line end or another control sign from the registry is made a space.
+const refuse = reason => ({ ok: false, reason: reason.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ') });
+const pause = ms => new Promise(ok => setTimeout(ok, ms));
+
+// "sha256  ./name" per line, as sha256sum prints it.
+export function builtFiles(sums) {
+  const files = new Map();
+  for (const line of String(sums).split('\n').filter(l => l.trim())) {
+    const m = /^([0-9a-f]{64}) [ *](?:\.\/)?([^/\s]+)\r?$/.exec(line);
+    if (!m || files.has(m[2])) return null;
+    files.set(m[2], m[1]);
+  }
+  return files.size ? files : null;
+}
+
+async function bytes(response, most) {
+  const parts = [];
+  let size = 0;
+  for await (const part of response.body) {
+    size += part.length;
+    if (size > most) throw new Error(`the body is over ${most} bytes`);
+    parts.push(part);
+  }
+  return Buffer.concat(parts);
+}
+
+// null when the registry does not have the address yet.
+async function get(url, most, fetchImpl) {
+  const response = await fetchImpl(url, { redirect: 'error', signal: AbortSignal.timeout(ASK_MS) });
+  if (response.status === 404) return null;
+  if (response.status !== 200) throw new Error(`${url} answered ${response.status}`);
+  return bytes(response, most);
+}
+
+// The files the registry holds for the version, name to digest; null when the version is not there yet.
+async function held(registry, version, fetchImpl) {
+  if (registry === 'pypi') {
+    const body = await get(`https://pypi.org/pypi/${PACKAGE}/${version}/json`, MAX_ANSWER, fetchImpl);
+    if (!body) return null;
+    const { urls } = JSON.parse(body);
+    if (!Array.isArray(urls) || !urls.every(u => typeof u?.filename === 'string' && typeof u?.digests?.sha256 === 'string')) throw new Error('the answer lists no files with digests');
+    return new Map(urls.map(u => [u.filename, u.digests.sha256]));
+  }
+  const body = await get(`${NPM_HOST}/${PACKAGE}/${version}`, MAX_ANSWER, fetchImpl);
+  if (!body) return null;
+  const address = JSON.parse(body)?.dist?.tarball;
+  const url = typeof address === 'string' ? new URL(address) : null;
+  if (!url || url.origin !== NPM_HOST || url.username || url.password) throw new Error('the tarball address is not on the registry: ' + address);
+  const tarball = await get(url.href, MAX_TARBALL, fetchImpl);
+  if (!tarball) return null;
+  return new Map([[url.pathname.split('/').pop(), createHash('sha256').update(tarball).digest('hex')]]);
+}
+
+export async function registryAnswer({ registry, version, sums }, { fetchImpl = fetch, sleep = pause, clock = Date.now } = {}) {
+  if (registry !== 'npm' && registry !== 'pypi') return refuse(`unknown registry '${registry}'`);
+  if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version)) return refuse(`'${version}' is not an X.Y.Z version`);
+  const built = builtFiles(sums);
+  if (!built) return refuse('the list of built files cannot be read');
+  const end = clock() + TOTAL_MS;
+  let there = null;
+  for (let ask = 1; !there; ask++) {
+    try { there = await held(registry, version, fetchImpl); } catch (e) { return refuse(`the answer from ${registry} cannot be read: ${e.message}`); }
+    if (!there) {
+      if (ask >= ASKS || clock() + PAUSE_MS >= end) return refuse(`${PACKAGE} ${version} is not on ${registry} after ${ask} asks`);
+      await sleep(PAUSE_MS);
+    }
+  }
+  for (const [name, digest] of built) {
+    if (!there.has(name)) return refuse(`the built file ${name} is missing on ${registry}`);
+    if (there.get(name) !== digest) return refuse(`${name} on ${registry} has another digest than the built one`);
+  }
+  const extra = [...there.keys()].filter(name => !built.has(name));
+  return extra.length ? refuse(`${registry} holds a file that was not built: ${extra.join(', ')}`) : { ok: true };
+}
+
+async function main() {
+  const registry = process.argv[2];
+  const tag = process.env.TAG ?? '';
+  const answer = await registryAnswer({ registry, version: tag.replace(registry === 'npm' ? /^npm-v/ : /^py-v/, ''), sums: process.env.SUMS ?? '' });
+  if (!answer.ok) { console.error(`::error::no Release is announced: ${answer.reason}`); process.exitCode = 1; return; }
+  console.log(`${registry} holds exactly the built files of ${tag}.`);
+}
+
+if (isMainModule(import.meta.url)) await main();
