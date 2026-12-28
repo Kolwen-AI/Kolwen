@@ -390,3 +390,31 @@ test('the line on a browser rule without words names the table and its file, bec
     for (const rule of ['measure', 'keys', 'focus']) assert.match(node(dir, ['scripts/rendered-check.mjs', '--only', rule]).out, /its table is CHECK_LANGUAGES in scripts\/rendered-check\.mjs/, rule);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('the pre-push checks run each short node line of ci.yml by name, end on the first red, and refuse a line they cannot read', t => {
+  const run = (yml, scripts = {}) => {
+    const dir = builtFolder(tmpdir(), 'pre-push-checks-', d => {
+      mkdirSync(join(d, '.github/workflows'), { recursive: true });
+      mkdirSync(join(d, 'scripts'), { recursive: true });
+      writeFileSync(join(d, '.github/workflows/ci.yml'), yml);
+      for (const [name, body] of Object.entries(scripts)) writeFileSync(join(d, 'scripts', name), body);
+    });
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const r = spawnSync(process.execPath, ['--max-old-space-size=256', join(ROOT, 'scripts/pre-push-checks.mjs')], { cwd: dir, env: childEnv(dir), encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL' });
+    return { status: r.status, out: r.stdout + r.stderr };
+  };
+  const files = { 'a.mjs': '', 'b.mjs': 'process.exit(process.argv[2] === "--red" ? 1 : 0)', 'c.mjs': 'console.log("ran c")' };
+  const green = run('      - run: node scripts/a.mjs\n        run: node scripts/b.mjs --ok\n      - run: node --test scripts/x.test.mjs\n# run: node scripts/none.mjs\n', files);
+  assert.equal(green.status, 0, green.out);
+  assert.deepEqual(green.out.trim().split('\n'), ['ok node scripts/a.mjs', 'ok node scripts/b.mjs --ok']);
+  const red = run('- run: node scripts/a.mjs\n- run: node scripts/b.mjs --red\n- run: node scripts/c.mjs\n', files);
+  assert.equal(red.status, 1, red.out);
+  assert.match(red.out, /node scripts\/b\.mjs --red is red/);
+  assert.doesNotMatch(red.out, /c\.mjs/);
+  for (const line of ['- run: node scripts/a.mjs && node scripts/c.mjs', '          node scripts/a.mjs "$X"', '- run: |\n    node scripts/a.mjs']) {
+    const bad = run(line + '\n', files);
+    assert.equal(bad.status, 1, line);
+    assert.match(bad.out, /cannot be read/, line);
+  }
+  assert.match(run('name: empty\n', files).out, /names no short check/);
+});

@@ -34,6 +34,8 @@ fi
 # assets, so it would write files in the middle of a commit, and the post-deploy check needs the network and a
 # deploy that has not happened yet. This hook moves the room's own laws earlier; it does not try to be CI.
 node scripts/surface-check.mjs || exit 1
+# On a push only (this line is what the pre-commit file does not have): the short checks CI runs, read from ci.yml, each told by name.
+[ "$(basename "$0")" != "pre-push" ] || node scripts/pre-push-checks.mjs < /dev/null || exit 1
 # A commit holds what is staged when this hook ends, not when it began: the tree to be committed is scanned here, and a change during that scan is refused.
 [ "$(basename "$0")" = "pre-push" ] || node scripts/secret-gate.mjs --commit || exit 1
 echo "$(basename "$0"): the gate finished, every check passed"
