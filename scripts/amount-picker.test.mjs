@@ -2183,7 +2183,6 @@ test('an accepted hand-off with a notice the review has not shown holds the wind
 });
 
 test('what is compared is what the review shows at that moment: a notice that went and comes again holds the window once more', async () => {
-  const quote = (notice, total, id) => noticed(notice, { quote_id: id, tax_minor: total - 2000, total_minor: total });
   const again = await handOff(noticed('payment_booking'), [
     { ok: false, code: 'quote_changed', quote: noticed() },
     { ok: true, transactionId: 'txn_1', quote: noticed('payment_booking') },
