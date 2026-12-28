@@ -304,6 +304,8 @@ test('/status.json is JSON in UTF-8 with no permission for another origin, and a
       assert.equal(res.headers.get('access-control-allow-origin'), null);
       assert.doesNotMatch(await res.text() + JSON.stringify([...res.headers]), /7731|srv|store\.js/);
     }
+    const body = async get => (await worker.fetch(new Request('https://kolwen.com/status.json'), { STATUS: { get } })).text();
+    assert.equal(await body(async () => { throw new Error('refused'); }), await body(async () => null), 'a store that refuses answers as an empty one does');
   } finally { console.error = quiet; }
 });
 
@@ -316,7 +318,7 @@ test('while it is off, /subscribe gives every method the same 404, which names n
 });
 
 // What a visitor sends reaches no log line and no answer, and the one record that may hold it holds the address alone. PRIVACY.md: "It does not log, keep or store a visitor's request itself".
-// What this cannot see: a value that is changed before it is logged (cut, hashed, encoded), and a new store or queue, which the stand-ins below do not hold.
+// What this cannot see: a new store or queue, which the stand-ins below do not hold, and an error that is thrown.
 const SENT = { mail: 'reader@person.example', ip: '203.0.113.77', ip6: '2001:db8::77', agent: 'MadeUpBrowser/1.0', query: 'made-up-query', referer: 'https://other.example/made-up-page', language: 'xk-MadeUp', cookie: 'made-up=cookie' };
 // One logged argument in full: a text as it is, anything else with all that it holds, so that a value inside an object, a list, an error or a request is seen too.
 const written = a => (typeof a === 'string' ? a : inspect(a, { depth: Infinity, maxArrayLength: Infinity, maxStringLength: Infinity, breakLength: Infinity, showHidden: true, getters: true }));
@@ -337,9 +339,9 @@ test('what a visitor sends is in no log line, no answer and no header, no reques
   Object.defineProperty(globalThis, 'caches', { configurable: true, value: noted('caches') });
   globalThis.fetch = async (to, init) => { sentOn.push(`${init?.method ?? to?.method ?? 'GET'} ${to?.url ?? to}`); return new Response(null, { status: 204 }); };
   try {
-    for (const SUBSCRIBE of ['off', 'on']) for (const down of [false, true]) {
-      const SUBSCRIBERS = kv(), STATUS = down ? { get: refuse, put: refuse } : kv();
-      if (down) SUBSCRIBERS.put = SUBSCRIBERS.delete = refuse;
+    for (const SUBSCRIBE of ['off', 'on']) for (const down of [false, true, 'torn']) {
+      const SUBSCRIBERS = kv(), STATUS = down === 'torn' ? { get: async () => '{"checked":"', put: async () => {} } : down ? { get: refuse, put: refuse } : kv();
+      if (down === true) SUBSCRIBERS.put = SUBSCRIBERS.delete = refuse;
       const env = { SUBSCRIBE, SUBSCRIBERS, STATUS, EMAIL: noted('EMAIL'), ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', ASSETS: { fetch: async () => new Response('from assets', { status: 404 }) } };
       stores.push(SUBSCRIBERS, STATUS);
       for (const host of ['kolwen.com', 'mta-sts.kolwen.com', 'x.previews.kolwen.com']) for (const path of ['/', '/nope', '/status.json', '/subscribe', '/.well-known/mta-sts.txt']) for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) for (const body of method === 'POST' ? bodies : ['']) {
@@ -354,7 +356,7 @@ test('what a visitor sends is in no log line, no answer and no header, no reques
   assert.deepEqual([...new Set(called)], [], "the mail binding or the cache is used on a visitor's request");
   assert.ok(answers.length > 100, `${answers.length} answers`);
   const records = stores.flatMap(s => [...(s.m ?? [])]).map(([k, v]) => [k, JSON.parse(v)]);
-  assert.equal(records.length, 3, 'one address accepted on each of the three hosts, one record each');
+  assert.equal(records.length, 6, 'one address accepted on each of the three hosts, with a sound and with a torn status record');
   for (const [, record] of records) assert.deepEqual(Object.keys(record).sort(), ['created', 'email', 'verified']);
   for (const value of Object.values(SENT)) {
     assert.deepEqual(answers.filter(a => a.includes(value)), [], `an answer holds ${value}`);
