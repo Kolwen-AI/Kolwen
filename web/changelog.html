@@ -311,20 +311,21 @@
   // probed page as text: the numbers, paths and times come from the data, and every word on the page comes from the catalogue. It says it is asking until it has an answer, and that the result could not be loaded only after a failure or ten seconds.
   if (document.querySelector('[data-status]')) {
     showState('loading');
-    // A page left open asks again when it comes back into view and its last answer is older than fifteen minutes. The old figures stay until the new answer.
-    var answeredAt = 0, asking = false;
+    // A page left open asks again when it comes back into view and its last answer is older than fifteen minutes, at most once in a minute. A question that fails is
+    // no answer: figures already shown stay, with their own time.
+    var answeredAt = 0, askedAt = 0, asking = false;
     var ask = function () {
       asking = true;
+      askedAt = Date.now();
       var stop = new AbortController();
       setTimeout(function () { stop.abort(); }, 10000);
-      var done = function () { asking = false; answeredAt = Date.now(); };
       fetch('/status.json', { cache: 'no-store', signal: stop.signal })
         .then(function (res) { if (!res.ok) throw new Error('status ' + res.status); return res.json(); })
         .then(showStatus)
-        .then(done, function () { done(); showState('unavailable'); });
+        .then(function () { asking = false; answeredAt = Date.now(); }, function () { asking = false; if (!answeredAt) showState('unavailable'); });
     };
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible' && !asking && Date.now() - answeredAt > 900000) ask();
+      if (document.visibilityState === 'visible' && !asking && Date.now() - answeredAt > 900000 && Date.now() - askedAt >= 60000) ask();
     });
     ask();
   }

@@ -235,11 +235,19 @@ test('a page left open asks again when it comes back into view and its last answ
   run.clock.now += 900001;
   run.look();
   await run.settle();
-  assert.equal(run.shown(), 'unavailable', 'a later ask that fails says so, and the old figures are not shown as current');
+  assert.equal(asks, 4);
+  assert.equal(run.shown(), 'ok', 'a question that fails leaves the figures that were shown');
+  for (const [later, expected] of [[59999, 4], [1, 5]]) {
+    run.clock.now += later;
+    run.look();
+    await run.settle();
+    assert.equal(asks, expected, 'at most once in a minute: ' + later);
+  }
   ok = true;
-  run.clock.now += 900001;
+  run.clock.now += 60000;
   run.look();
   await run.settle();
+  assert.equal(asks, 6, 'the failed question did not count as an answer');
   assert.equal(run.shown(), 'ok');
 });
 
