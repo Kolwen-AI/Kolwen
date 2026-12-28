@@ -370,7 +370,8 @@
       "country-refused": "We do not sell credit in this country. Choose another country.",
       "postal": "Enter your ZIP or postal code.",
       "postal-refused": "We do not recognise this code. Check it.",
-      "checkout": "We could not open the payment. Nothing has been charged. Try again."
+      "checkout": "We could not open the payment. Nothing has been charged. Try again.",
+      "checkout-noticed": "We could not open the payment."
     },
     "status": {
       "sending": "Opening the payment."
@@ -381,8 +382,11 @@
       "enter-postal": "Enter your ZIP or postal code to see the total to pay.",
       "working": "Working out the total.",
       "failed": "We could not work out the total. Nothing has been charged. Try again.",
+      "failed-noticed": "We could not work out the total.",
       "changed": "The total has changed. Check it, then confirm again.",
+      "changed-noticed": "The total has changed.",
       "same": "The total is the same, but your quote had expired. Confirm again.",
+      "same-noticed": "The total is the same, but your quote had expired.",
       "pay": "Total to pay: [amount]",
       "tax-included": "Tax included: [amount]",
       "credit": "Credits you get: [amount]",

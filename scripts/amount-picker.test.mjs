@@ -2081,7 +2081,9 @@ test('the notice above the choice comes only from the quote answer: each value, 
   for (const extra of [{}, { notice: 'no_funds' }, { notice: '<b>x</b>' }, { notice: ['payment_booking'] }, { notice: null }, { notice: true }, { notice: '__proto__' }]) {
     const dom = await show(extra);
     assert.deepEqual(noticeText(dom), [], JSON.stringify(extra));
-    assert.equal(dom.total.children.length > 0, true, 'the total still stands');
+    const said = dom.total.children.map(c => c.textContent);
+    if ('notice' in extra) assert.deepEqual(said, [EN['topup.total.failed']], JSON.stringify(extra) + ': an answer with a value nobody knows cannot be read');
+    else assert.equal(said.length > 1, true, 'the figures stand');
   }
   // an answer that stands is written once, so a screen reader is told once: the same choice asks nothing and writes nothing
   const node = booking.notice.children[0];
@@ -2179,7 +2181,7 @@ test('an accepted hand-off with a notice the review has not shown holds the wind
   const changed = await handOff(noticed(), [{ ok: false, code: 'quote_changed', quote: noticed('payment_booking', { quote_id: 'q_new' }) }]);
   await changed.press();
   assert.ok(shownIn(changed.review).includes(EN['topup.notice-booking']));
-  assert.equal(roleIn(changed.review, 'alert').textContent, EN['topup.total.same']);
+  assert.equal(roleIn(changed.review, 'alert').textContent, EN['topup.total.same-noticed']);
 });
 
 test('what is compared is what the review shows at that moment: a notice that went and comes again holds the window once more', async () => {
@@ -2201,4 +2203,73 @@ test('Back from a review whose quote changed shows that quote\'s notice on the f
   buttonOf(changed.review, 'topup.review.back').click();
   await tick();
   assert.ok(noticeText(changed.dom).includes(EN['topup.notice-booking']));
+});
+
+// A key on a button, as a browser plays it: keydown, and for Enter a click unless the keydown was refused. A held key repeats both.
+const enter = (button, repeat) => {
+  let refused = false;
+  for (const f of button.listeners.keydown || []) f({ key: 'Enter', repeat, preventDefault() { refused = true; } });
+  if (!refused) button.click();
+};
+
+test('a key held on Confirm sends one press: a repeat is no press, so it never answers the notice it has just caused and opens no window twice', async () => {
+  const accepted = { ok: true, transactionId: 'txn_1', quote: noticed('payment_booking') };
+  const held = await handOff(noticed(), [accepted]);
+  const confirm = buttonOf(held.review, 'topup.review.confirm');
+  enter(confirm, false);
+  await tick();
+  for (let i = 0; i < 8; i++) { enter(confirm, true); await tick(); }
+  assert.equal(held.calls.length, 1);
+  assert.deepEqual(held.opened, []);
+  enter(confirm, false);
+  await tick();
+  assert.deepEqual(held.opened, ['txn_1'], 'a new press of the key works');
+  for (let i = 0; i < 8; i++) { enter(confirm, true); await tick(); }
+  assert.deepEqual(held.opened, ['txn_1'], 'the held key opens nothing more');
+  // a click with no key event, as a screen reader or a switch sends it
+  const click = await handOff(noticed(), [accepted]);
+  await click.press();
+  await click.press();
+  assert.deepEqual(click.opened, ['txn_1']);
+});
+
+// The sentences that say nothing was charged or ask to try or confirm again, and what stays of each once a notice was told.
+const CUT = ['topup.total.failed', 'topup.total.changed', 'topup.total.same', 'topup.error.checkout'];
+const UNTRUE = { en: /nothing has been charged|try again|confirm again|confirm the/i, th: /ยังไม่มีการเรียกเก็บเงิน|ลองอีกครั้ง|ยืนยันอีกครั้ง/ };
+
+test('what a told buyer reads of a failure or a change is the same sentence with the untrue part left out, in both languages', () => {
+  for (const lang of ['en', 'th']) {
+    const copy = copyOf(lang);
+    for (const key of CUT) {
+      const full = copy[key], short = copy[key + '-noticed'];
+      assert.ok(full.startsWith(short) && short.length < full.length, lang + ' ' + key + ': a beginning of the sentence, nothing new');
+      assert.match(full, UNTRUE[lang], lang + ' ' + key);
+      assert.doesNotMatch(short, UNTRUE[lang], lang + ' ' + key);
+    }
+  }
+});
+
+test('once a notice was told, no failure or change says that nothing was charged or asks to try again; before it, the sentences stand whole', async () => {
+  const fail = [null], changedAt = notice => ({ ok: false, code: 'quote_changed', quote: noticed(notice, { quote_id: 'q2', tax_minor: 300, total_minor: 2300 }) });
+  const sameAt = notice => ({ ok: false, code: 'quote_changed', quote: noticed(notice, { quote_id: 'q2' }) });
+  for (const [notice, suffix] of [['payment_booking', '-noticed'], [undefined, '']]) {
+    for (const [answer, key] of [[fail[0], 'topup.error.checkout'], [changedAt(notice), 'topup.total.changed'], [sameAt(notice), 'topup.total.same']]) {
+      const h = await handOff(noticed(notice), [answer]);
+      await h.press();
+      assert.equal(roleIn(h.review, 'alert').textContent, EN[key + suffix], key + ' ' + notice);
+      if (notice) assert.ok(shownIn(h.review).includes(EN['topup.notice-booking']), key + ': the notice stands');
+    }
+  }
+  // the first screen: a buyer told on one pack, whose quote for another then fails
+  const body = pickerScriptBody(builtTopup());
+  for (const [notice, key] of [['payment_booking', 'topup.total.failed-noticed'], [undefined, 'topup.total.failed']]) {
+    const dom = pickerDom('2000');
+    const ok = answering(notice ? { notice } : {});
+    dom.send = (url, init) => (JSON.parse(init.body).amount_minor === 2000 ? ok(url, init) : Promise.reject(new Error('down')));
+    await priced(runPicker(body, dom));
+    dom.radios[1].checked = true;
+    fire(dom, dom.radios[1]);
+    await tick();
+    assert.deepEqual(dom.total.children.map(c => c.textContent), [EN[key]], String(notice));
+  }
 });

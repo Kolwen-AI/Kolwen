@@ -23,6 +23,7 @@ export const TEXT_KEYS = [
   // DRAFT, waiting for a legal reading: the country field's line and the bank's charge, each under the draft mark.
   'topup.country-note', 'topup.review.bank-charge',
   // DRAFT, waiting for a legal reading: one payment holds one pack; the lines shown only where the billing service says so; two more terms lines.
+  'topup.error.checkout-noticed', 'topup.total.failed-noticed', 'topup.total.changed-noticed', 'topup.total.same-noticed',
   'topup.one-pack', 'topup.notice-booking', 'topup.notice-checking', 'topup.notice-others', 'topup.terms.floor', 'topup.terms.counted-use',
   'topup.terms.mark', 'topup.terms.label', 'topup.terms.held', 'topup.terms.estimate', 'topup.terms.chargeback', 'topup.terms.s1', 'topup.terms.s2', 'topup.terms.s3', 'topup.terms.s4', 'topup.terms.s5', 'topup.terms.s6', 'topup.terms.s7',
 ];
@@ -75,6 +76,8 @@ export function readQuote(answer, asked) {
   if (![answer.amount_minor, answer.tax_minor, answer.total_minor].every(money)) return null;
   if (answer.amount_minor !== asked.amount_minor || answer.currency !== asked.currency || answer.country !== asked.country) return null;
   if (answer.credits !== pack.credits || answer.place_known !== true) return null;
+  // A notice the page does not know makes the answer unreadable: it is a warning about a payment, so nothing opens over it.
+  if ('notice' in answer && answer.notice !== 'payment_booking' && answer.notice !== 'payment_checking') return null;
   // The total is the amount plus the tax: a quote whose figures do not add up is refused, never shown.
   if (answer.total_minor !== answer.amount_minor + answer.tax_minor) return null;
   // A whole quote is a quote whatever else it carries; the refusal's own field is not passed on, so no caller takes it for one.

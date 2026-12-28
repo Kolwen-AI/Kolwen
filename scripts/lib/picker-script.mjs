@@ -74,6 +74,9 @@ function showTotal(lines, q) { totalPlace.textContent = ""; lines.forEach(functi
 
 // DRAFT: the line about a payment, shown only where a quote's answer says so; it never stands on a guess of this page.
 var noticePlace = document.getElementById("topup-notice");
+// Once a buyer was told of a payment, no line says that nothing was charged or asks to try again: the sentence is cut before that.
+var noticed = false;
+function sentence(key) { return CFG.copy[noticed ? key + "-noticed" : key]; }
 function noticeKeys(q) {
   return !q ? [] : q.notice === "payment_booking" ? ["topup.notice-booking"] : q.notice === "payment_checking" ? ["topup.notice-checking", "topup.notice-others"] : [];
 }
@@ -83,6 +86,7 @@ function writeNotice(place, keys) {
   place.setAttribute("data-notice", keys.join());
   place.textContent = "";
   if (!keys.length) return;
+  noticed = true;
   var box = el("div");
   box.className = "draft";
   box.appendChild(el("p", CFG.copy["topup.terms.mark"]));
@@ -143,7 +147,7 @@ function ask(asked, mine) {
     }
     if (r && refused) { clearPlaceError(refused.node, refused.id); refused = null; }
     quote = r;
-    showTotal(r ? figures(r, false) : [CFG.copy["topup.total.failed"]], r);
+    showTotal(r ? figures(r, false) : [sentence("topup.total.failed")], r);
   });
 }
 
@@ -261,7 +265,7 @@ function review(asked, first) {
     if (!next) {
       // A refused hand-off drops its quote, so that Back and Continue ask the service again.
       if (mine) dropQuote();
-      refusal.textContent = copy["topup.error.checkout"];
+      refusal.textContent = sentence("topup.error.checkout");
       return;
     }
     // A fresh quote for one that had expired may hold the same figures: the pack's price is fixed, so an equal total means an equal tax too.
@@ -270,11 +274,13 @@ function review(asked, first) {
     fill();
     tell();
     // An accepted quote at the same total is held for its notice alone, which says it: "your quote had expired" would be untrue.
-    refusal.textContent = moved ? copy["topup.total.changed"] : accepted ? "" : copy["topup.total.same"];
+    refusal.textContent = moved ? sentence("topup.total.changed") : accepted ? "" : sentence("topup.total.same");
     // An accepted quote already has its order: it stays on this review, and the first screen drops it, so that Back asks a new one.
     if (mine && accepted) dropQuote();
     else if (mine) { quoteKey = askedKey; quote = next; showTotal(figures(next, false), next); }
   }
+  // A key held down is one press: its repeats would answer what the first press has just put on the screen. A click with no key event is untouched.
+  confirm.addEventListener("keydown", function (e) { if (e.repeat) e.preventDefault(); });
   confirm.addEventListener("click", function () {
     if (sending) return;
     sending = true;
