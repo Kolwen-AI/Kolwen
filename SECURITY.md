@@ -101,6 +101,16 @@ checkable rather than asserted:
   force-push. Neither gives the repository's own role a bypass (`governance/access-control.md`). No
   workflow merges a Dependabot pull request, except one whose only change is a patch or minor bump of `wrangler`, which merges once the checks the `main` ruleset requires have passed; each other patch or minor bump is reviewed and merged by AI agents under the maintainer's rules, once the checks pass and the review leaves no finding open, and a major bump waits for the maintainer. The link checks (`link-check`, and `front-door-links` when a front door or its script changes) also run on pull requests, as advisory checks and not required ones.
 
+## How to check a release
+
+- The publish workflows publish a package only from a signed, annotated tag whose signature GitHub reports as verified.
+  GitHub shows a **Verified** label beside such a tag on the repository's Tags page. The manual npm publish that
+  `CONTRIBUTING.md` keeps as a fallback does not go through that check.
+- For a version the workflow published to npm, npm generates a provenance statement. A manual publish has none.
+- For PyPI, the workflow publishes with Trusted Publishing over OIDC. This file claims nothing more about what PyPI
+  shows beside a version.
+- A digest beside a file shows that the file is not damaged. It does not show who made it.
+
 ## Independent Scanning—NVIDIA SkillSpector
 
 Not applicable: this repository ships no skill and runs no SkillSpector scan, so this file carries no scan result.
