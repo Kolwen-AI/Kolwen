@@ -231,11 +231,20 @@ export function renderSource(file, md, lang, opts) {
     if (block !== null) out.push(`<div class="draft" role="group" aria-label="${lang === 'th' ? 'ฉบับร่าง รอที่ปรึกษากฎหมายตรวจสอบ' : 'Draft, waiting for legal review'}">`);
     draftBlock = block;
   };
-  for (const it of c.items) {
-    if (it.only && it.only !== lang) continue;
+  const items = c.items.filter(it => !it.only || it.only === lang);
+  // A list whose every line is held is no list on the page: its lines join the held paragraphs round it. One that also speaks keeps each line's place.
+  const speaking = new Set();
+  for (let i = 0, run = []; i <= items.length; i++) {
+    const it = items[i];
+    if (run.length && !(it && it.kind === 'passage' && it.list === run[0].list)) { if (run.some(r => !r.held)) run.forEach(r => speaking.add(r)); run = []; }
+    if (it && it.kind === 'passage' && it.list) run.push(it);
+  }
+  let heldLine = null; // the line last written, while it stands for held text
+  for (const it of items) {
     enterDraft(it.draft ? it.block : null);
     if (it.kind === 'heading') {
       if (it.level === 1) continue; // the page carries its own title
+      heldLine = null;
       flush();
       const tag = 'h' + Math.min(it.level, 3);
       out.push(`<${tag}${enAttr}>${inline(it.text)}</${tag}>`);
@@ -250,7 +259,12 @@ export function renderSource(file, md, lang, opts) {
       if (twin && plain(it.text) !== twin.en) errors.push(`the Thai twin for "${twin.anchor}" is out of step with the source passage`);
       if (twin && lang === 'th') { body = inline(twin.th); } else { body = inline(it.text); attr = it.only ? '' : enAttr; }
     }
-    if (it.list) {
+    // Held passages that follow one another are one line. A numbered list keeps every line, or its numbers would move.
+    const inList = it.list && (!it.held || speaking.has(it)) ? it.list : null;
+    const line = it.held && inList !== 'ol' ? (inList || 'p') + body : null;
+    if (line !== null && line === heldLine) continue;
+    heldLine = line;
+    if (inList) {
       if (!list || list.kind !== it.list) { flush(); list = { kind: it.list, rows: [] }; }
       list.rows.push(`<li${cls && ` class="${cls}"`}${attr}>${body}</li>`);
     } else { flush(); out.push(`<p${cls && ` class="${cls}"`}${attr}>${body}</p>`); }
