@@ -259,7 +259,7 @@ export function renderSource(file, md, lang, opts) {
       if (twin && plain(it.text) !== twin.en) errors.push(`the Thai twin for "${twin.anchor}" is out of step with the source passage`);
       if (twin && lang === 'th') { body = inline(twin.th); } else { body = inline(it.text); attr = it.only ? '' : enAttr; }
     }
-    // Held passages that follow one another are one line. A numbered list keeps every line, or its numbers would move.
+    // Held passages that follow one another are one line. A numbered list that also speaks keeps every line, or its numbers would move; one held whole is one line.
     const inList = it.list && (!it.held || speaking.has(it)) ? it.list : null;
     const line = it.held && inList !== 'ol' ? (inList || 'p') + body : null;
     if (line !== null && line === heldLine) continue;

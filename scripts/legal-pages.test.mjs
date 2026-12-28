@@ -191,7 +191,9 @@ test('held passages that follow one another are one line; a spoken one or a head
   assert.deepEqual(linesOf([H(1), '', '- ' + H(2), '- ' + H(3), '', H(4)]), ['held'], 'a list that is held whole joins them');
   assert.deepEqual(linesOf(['- One.', '- ' + H(1), '- ' + H(2), '- Two.', '- ' + H(3)]), ['li One.', 'li held', 'li Two.', 'li held']);
   assert.deepEqual(linesOf([H(1), '', '- ' + H(2), '- Two.']), ['held', 'li held', 'li Two.'], 'a held line in a list that speaks keeps its place');
-  assert.deepEqual(linesOf(['1. ' + H(1), '2. ' + H(2), '3. Three.']), ['li held', 'li held', 'li Three.'], 'a numbered list keeps its numbers');
+  assert.deepEqual(linesOf(['1. ' + H(1), '2. ' + H(2), '3. Three.']), ['li held', 'li held', 'li Three.'], 'a numbered list that also speaks keeps its numbers');
+  assert.deepEqual(linesOf(['1. ' + H(1), '2. ' + H(2)]), ['held'], 'a numbered list that is held whole is one line and no list');
+  assert.deepEqual(linesOf(['1. ' + H(1), '2. Two.']), ['li held', 'li Two.']);
   const th = renderSource(SOURCES.terms, [H(1), '', H(2)].join('\n'), 'th', { holds: [] }).html;
   assert.equal(th, '<p class="pending">' + PENDING.th + '</p>');
 });
