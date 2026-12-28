@@ -1,7 +1,7 @@
 // Renders web/terms.html, web/privacy.html and web/refund.html from TERMS.md, PRIVACY.md and legal/thai-7day-clause.md (a library for
 // scripts/legal-pages.mjs and its test; the pure functions take texts and return texts, nothing here reads or writes a file).
 //
-// WHAT IT RENDERS, in one sentence: every PASSAGE of a source is either shown as written (TEXT) or replaced by one pending line (HELD),
+// WHAT IT RENDERS, in one sentence: every PASSAGE of a source is either shown as written (TEXT) or stood for by a pending line (HELD; held passages that follow one another share one),
 // and none is dropped, so for every source: passages = TEXT + HELD + DRAFT.
 //
 // LANGUAGE PAIRS (LANGUAGE_PAIRS in legal-page-text.mjs): a member is shown on its own language page only and its partner on the other one. A DRAFT pair
@@ -888,7 +888,7 @@ export function renderPages(inputs) {
     return lines.en.stats;
   };
 
-  const say = (page, src, s, extra) => report.push(`${page}: ${src} ${s.passages} passages = ${s.text} shown as written + ${s.held} pending lines${s.draft ? ` + ${s.draft} shown as a marked draft` : ''}${extra || ''}`);
+  const say = (page, src, s, extra) => report.push(`${page}: ${src} ${s.passages} passages = ${s.text} shown as written + ${s.held} held${s.draft ? ` + ${s.draft} shown as a marked draft` : ''}${extra || ''}`);
   for (const [key, srcKey, mdText] of [['terms', 'terms', terms], ['privacy', 'privacy', privacy]]) {
     const file = SOURCES[srcKey];
     const en = renderSource(file, mdText, 'en', opts), th = renderSource(file, mdText, 'th', opts);

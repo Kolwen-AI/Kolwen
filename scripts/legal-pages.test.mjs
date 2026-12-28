@@ -291,7 +291,7 @@ test('refund row R2 is the TERMS.md passage: a changed passage is reported, and 
   assert.ok(!doc.includes('unused credits at the price paid.'), 'a held passage is not promised on the refund page');
   assert.equal(count(doc, 'class="t"'), 1);
   assert.equal(count(doc, 'class="pending"'), 9);
-  assert.match(held.report.join('\n'), /refund rows 9 passages = 1 shown as written \+ 8 pending lines/);
+  assert.match(held.report.join('\n'), /refund rows 9 passages = 1 shown as written \+ 8 held/);
 });
 
 test('the pages carry no raw {{token}}, no marker-less pending line, and nothing a production page must not have', () => {
@@ -542,7 +542,7 @@ test('the changelog page shows every passage of CHANGELOG.md as written, with no
     assert.equal(count(doc, 'class="t"'), c.stats.passages, f + ': passages on the page = passages in CHANGELOG.md');
     assert.equal(count(doc, 'class="pending"'), 0);
   }
-  assert.match(report.join('\n'), new RegExp('web/changelog\\.html: CHANGELOG\\.md ' + c.stats.passages + ' passages = ' + c.stats.passages + ' shown as written \\+ 0 pending lines'));
+  assert.match(report.join('\n'), new RegExp('web/changelog\\.html: CHANGELOG\\.md ' + c.stats.passages + ' passages = ' + c.stats.passages + ' shown as written \\+ 0 held'));
   assert.ok(!/class="banner"/.test(html), 'the changelog is not a draft legal page, so it carries no draft banner');
   const shown = [...docEn(html).matchAll(/<(?:p|li) class="t"[^>]*>([\s\S]*?)<\/(?:p|li)>/g)].map(m => textOf(m[1]));
   assert.deepEqual(shown, c.items.filter(x => x.kind === 'passage').map(p => escText(plain(p.text))));
