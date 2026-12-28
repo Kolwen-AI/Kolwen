@@ -8,10 +8,11 @@
 4. End other sessions (card 2, step A1), then replace every credential the pipeline held, from the second device on your sheet.
 5. Tell users which versions. Uninstalling may not be enough.
 6. If you took the site down: bring it back **only when** the whole of Playbook 9, step 3, and step A4 above are done. One act at a time:
-   1. Put back the last good version by its "Version ID" (card 2, step A5, says where to find it).
-   2. Put back the Cron Trigger: `wrangler triggers deploy` (marked experimental), in a clean checkout of the good commit.
-   3. Put back every address you wrote down.
-   4. For the rest (the workflows, the reverts, the builds), follow "Switching on again" in the plan.
+   1. Close every open Dependabot pull request (GitHub: Pull requests > the pull request > Close pull request), so that no bump can put `main` out over the good version.
+   2. Put back the last good version by its "Version ID" (card 2, step A5, says where to find it).
+   3. Put back the Cron Trigger: `wrangler triggers deploy` (marked experimental), in a clean checkout of the good commit.
+   4. Put back every address you wrote down.
+   5. For the rest (the workflows, the reverts, the builds), follow "Switching on again" in the plan.
 
    Pin `wrangler`: `docs/DEPLOY.md`, "Always pin the version".
 ### B. It is just over
@@ -57,10 +58,11 @@
 4. ยกเลิกเซสชันอื่น (การ์ดที่ 2 ข้อ ก.1) แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากอุปกรณ์เครื่องที่สองในแผ่นพิมพ์
 5. บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ
 6. ถ้าเอาเว็บไซต์ลงไว้: คืนกลับได้**ก็ต่อเมื่อ**ทำ Playbook 9 ขั้นที่ 3 ครบทั้งหมด และทำข้อ ก.4 ข้างบนแล้ว ทำทีละอย่าง:
-   1. คืนเวอร์ชันดีล่าสุดด้วย "Version ID" ของเวอร์ชันนั้น (การ์ดที่ 2 ข้อ ก.5 บอกว่าหาได้จากไหน)
-   2. คืน Cron Trigger ด้วย `wrangler triggers deploy` (เครื่องมือระบุว่า experimental) ใน checkout ที่สะอาดของคอมมิตที่ดี
-   3. ใส่ที่อยู่ที่จดไว้กลับคืนให้ครบ
-   4. ขั้นที่เหลือ (เวิร์กโฟลว์ การ revert และบิลด์) ทำตาม “Switching on again” ในแผน
+   1. ปิด pull request ของ Dependabot ที่เปิดอยู่ทุกรายการ (GitHub: Pull requests > the pull request > Close pull request) เพื่อไม่ให้การอัปเดตใดนำ `main` ขึ้นทับเวอร์ชันดี
+   2. คืนเวอร์ชันดีล่าสุดด้วย "Version ID" ของเวอร์ชันนั้น (การ์ดที่ 2 ข้อ ก.5 บอกว่าหาได้จากไหน)
+   3. คืน Cron Trigger ด้วย `wrangler triggers deploy` (เครื่องมือระบุว่า experimental) ใน checkout ที่สะอาดของคอมมิตที่ดี
+   4. ใส่ที่อยู่ที่จดไว้กลับคืนให้ครบ
+   5. ขั้นที่เหลือ (เวิร์กโฟลว์ การ revert และบิลด์) ทำตาม “Switching on again” ในแผน
 
    เรียก `wrangler` แบบระบุเวอร์ชันตาม “Always pin the version” ใน `docs/DEPLOY.md`
 ### ข. เพิ่งจบไป

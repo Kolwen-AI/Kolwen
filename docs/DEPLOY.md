@@ -128,7 +128,7 @@ serve two policies instead of one.
 - **HSTS and nosniff are not set in `_headers`.** The Cloudflare zone sets `Strict-Transport-Security`
   and `X-Content-Type-Options: nosniff` on `kolwen.com` (measured 2026-09-25). A preview or
   `workers.dev` host does not pass through the zone, so it carries neither. `deploy-check` asserts
-  both are present on `kolwen.com` and does not ask for them elsewhere. That assert runs only when
+  both are present on `kolwen.com` and `www.kolwen.com` and does not ask for them elsewhere. That assert runs only when
   the check reads a production host, `kolwen.com` (its default origin, first reached from a CI runner on 2026-10-02)
   or `www.kolwen.com`; it is skipped on any other host given with `--origin`.
 - **Cloudflare's injected script is refused on `kolwen.com`.** The edge appends an inline
