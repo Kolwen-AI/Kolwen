@@ -394,9 +394,9 @@
   // probed page as text: the numbers, paths and times come from the data, and every word on the page comes from the catalogue. It says it is asking until it has an answer, and that the result could not be loaded only after a failure or ten seconds.
   if (document.querySelector('[data-status]')) {
     showState('loading');
-    // A page left open asks again when it comes back into view and its last answer is older than fifteen minutes, at most once in a minute. A question that fails is
-    // no answer: figures already shown stay, with their own time.
-    var answeredAt = 0, askedAt = 0, asking = false;
+    // The page shows the Worker's last answer and nothing of an older one. A page left open asks again when it comes back into view, at most once in a minute: after
+    // a current result only when that answer is older than fifteen minutes. A question that fails is no answer: what is shown stays, with its own time.
+    var answered = false, currentAt = 0, askedAt = 0, asking = false;
     var ask = function () {
       asking = true;
       askedAt = Date.now();
@@ -405,10 +405,10 @@
       fetch('/status.json', { cache: 'no-store', signal: stop.signal })
         .then(function (res) { if (!res.ok) throw new Error('status ' + res.status); return res.json(); })
         .then(showStatus)
-        .then(function () { asking = false; answeredAt = Date.now(); }, function () { asking = false; if (!answeredAt) showState('unavailable'); });
+        .then(function (current) { asking = false; answered = true; currentAt = current ? Date.now() : 0; }, function () { asking = false; if (!answered) showState('unavailable'); });
     };
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible' && !asking && Date.now() - answeredAt > 900000 && Date.now() - askedAt >= 60000) ask();
+      if (document.visibilityState === 'visible' && !asking && Date.now() - currentAt > 900000 && Date.now() - askedAt >= 60000) ask();
     });
     ask();
   }
@@ -420,20 +420,27 @@
 
   function showStatus(data) {
     // A record with no probes, or an ok that is not true or false, is not a good check.
-    if (data.checked && !(data.probes.length && data.probes.every(function (p) { return typeof p.ok === 'boolean'; }))) throw new Error('bad record');
+    // "none stored" and "no longer current" (stale) show no result
+    var current = Boolean(data.checked) && !data.stale;
+    if (current && !(data.probes.length && data.probes.every(function (p) { return typeof p.ok === 'boolean'; }))) throw new Error('bad record');
     var state = 'none';
-    if (data.checked) state = data.probes.every(function (p) { return p.ok; }) ? 'ok' : 'failing';
+    if (current) state = data.probes.every(function (p) { return p.ok; }) ? 'ok' : 'failing';
     showState(state);
-    if (!data.checked) return;
     var times = document.querySelectorAll('[data-fill="checked"]');
     // The markup ships an empty span: an empty time element is not valid HTML, so the time element exists only here, with its value.
-    for (var j = 0; j < times.length; j++) { var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].textContent = ''; times[j].appendChild(when); }
+    for (var j = 0; j < times.length; j++) {
+      times[j].textContent = '';
+      if (!current) continue;
+      var when = document.createElement('time'); when.setAttribute('datetime', data.checked); when.textContent = data.checked; times[j].appendChild(when);
+    }
     var lists = document.querySelectorAll('[data-fill="probes"]');
     for (var k = 0; k < lists.length; k++) {
       lists[k].textContent = '';
+      if (!current) continue;
       var labels = marks(lists[k]);
       for (var m = 0; m < data.probes.length; m++) lists[k].appendChild(probeRow(data.probes[m], labels));
     }
+    return current;
   }
 
   // A row's OK and FAIL labels come from the language section that holds its list, so a Thai row says ผ่าน or ไม่ผ่าน.

@@ -270,7 +270,8 @@ else if (started) {
         fail(`SELF-DECAP not run to the end: ${replies.failures.length} item(s) did not answer; the answers collected are saved in ${out}`);
       } else {
         const v = assertChipMatchesLabel(replies, lbl);
-        if (v.ok === false) fail(`SELF-DECAP FAILED: ${v.why}`); else console.log(replies.skipped ? `SELF-DECAP ran with ${replies.skipped} item(s) skipped and not measured; of the rest: ${v.why}` : `SELF-DECAP passed: ${v.why}`);
+        if (!replies.length) fail(`SELF-DECAP measured nothing: ${replies.skipped} item(s) skipped`);
+        else if (v.ok === false) fail(`SELF-DECAP FAILED: ${v.why}`); else console.log(replies.skipped ? `SELF-DECAP ran with ${replies.skipped} item(s) skipped and not measured; of the rest: ${v.why}` : `SELF-DECAP passed: ${v.why}`);
       }
     }
   }

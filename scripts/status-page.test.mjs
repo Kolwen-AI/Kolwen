@@ -60,10 +60,10 @@ for (const f of ['web/status.html', 'web/th/status.html']) test(`before the scri
 });
 
 // The page script in node:vm against a stub that holds the six lines; fetch and setTimeout are handed in.
-async function statusRun(fetch, slots = []) {
+async function statusRun(fetch, slots = [], lists = []) {
   const lines = STATES.map(state => ({ state, hidden: state !== 'static', getAttribute: () => state }));
   const timers = [];
-  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="checked"]' ? slots : []), createElement: tag => ({ tag, attrs: {}, setAttribute(k, v) { this.attrs[k] = v; } }), getElementById: () => null, activeElement: null, visibilityState: 'visible', addEventListener(type, f) { this.on = f; } };
+  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="checked"]' ? slots : s === '[data-fill="probes"]' ? lists : []), createElement: tag => ({ tag, attrs: {}, appendChild() {}, setAttribute(k, v) { this.attrs[k] = v; } }), getElementById: () => null, activeElement: null, visibilityState: 'visible', addEventListener(type, f) { this.on = f; } };
   const clock = { now: 1e9 };
   vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} }, fetch, AbortController, setTimeout: (f, ms) => timers.push({ f, ms }), Date: { now: () => clock.now } });
   const settle = () => new Promise(r => setImmediate(r));
@@ -221,34 +221,49 @@ for (const [f, sentence] of [['web/status.html', 'This page needs JavaScript to 
   assert.equal(html.split(sentence).length - 1, 1, 'and nowhere outside it');
 });
 
-test('a page left open asks again when it comes back into view and its last answer is older than fifteen minutes', async () => {
-  let asks = 0, ok = true;
-  const run = await statusRun(async () => { asks++; return { ok, status: ok ? 200 : 500, json: async () => ({ checked: '2026-01-01T00:00:00Z', probes: [{ path: '/', status: 200, ms: 1, ok: true }] }) }; });
-  assert.equal(asks, 1);
-  for (const [later, state, expected] of [[900000, 'visible', 1], [1, 'hidden', 1], [0, 'visible', 2], [0, 'visible', 2], [900001, 'visible', 3]]) {
-    run.clock.now += later;
-    run.look(state);
-    await run.settle();
-    assert.equal(asks, expected, later + ' ' + state);
-  }
-  ok = false;
-  run.clock.now += 900001;
-  run.look();
-  await run.settle();
-  assert.equal(asks, 4);
-  assert.equal(run.shown(), 'ok', 'a question that fails leaves the figures that were shown');
-  for (const [later, expected] of [[59999, 4], [1, 5]]) {
-    run.clock.now += later;
+// Every answer the Worker can give (worker/index.mjs publicState), and no answer at all (a transport failure or a status that is not 2xx).
+const PROBE = { path: '/', status: 200, ms: 1, ok: true };
+const ANSWERS = {
+  ok: { checked: '2026-01-01T00:00:00Z', probes: [PROBE] },
+  failing: { checked: '2026-01-02T00:00:00Z', probes: [PROBE, { ...PROBE, path: '/pricing', status: 500, ok: false }] },
+  stale: { checked: '2026-01-03T00:00:00Z', stale: true, probes: [], message: 'The last stored check result is not current.' },
+  none: { checked: null, message: 'No stored check result is available yet.' },
+  silent: null,
+};
+// What the page says, how many rows and whether a time stand, and after how long a look asks again.
+const SHOWN = { ok: ['ok', 1, true, 900001], failing: ['failing', 2, true, 900001], stale: ['none', 0, false, 60000], none: ['none', 0, false, 60000] };
+
+test('the page shows the Worker\'s last answer and nothing of an older one; only no answer keeps what stands', async () => {
+  for (const first of Object.keys(ANSWERS)) for (const second of Object.keys(ANSWERS)) {
+    const pair = first + ' then ' + second;
+    let answer = first, asks = 0;
+    const node = () => ({ textContent: '', kids: [], appendChild(c) { this.kids.push(c); }, setAttribute() {} });
+    const time = node(), list = node();
+    // setting textContent empties an element
+    for (const n of [time, list]) Object.defineProperty(n, 'textContent', { get: () => '', set() { n.kids = []; } });
+    list.closest = () => ({ querySelector: () => ({ textContent: 'x' }) });
+    const run = await statusRun(async () => { asks++; const a = ANSWERS[answer]; if (!a) throw new Error('offline'); return { ok: true, json: async () => a }; }, [time], [list]);
+    const stands = () => [run.shown(), list.kids.length, time.kids.length > 0];
+    const expect = name => SHOWN[name].slice(0, 3);
+    assert.deepEqual(stands(), first === 'silent' ? ['unavailable', 0, false] : expect(first), pair);
+    const wait = first === 'silent' ? 60000 : SHOWN[first][3];
+    answer = second;
+    run.clock.now += wait - 1;
     run.look();
     await run.settle();
-    assert.equal(asks, expected, 'at most once in a minute: ' + later);
+    assert.equal(asks, 1, pair + ': asked too soon');
+    run.clock.now += 1;
+    run.look();
+    await run.settle();
+    assert.equal(asks, 2, pair + ': not asked again');
+    const kept = first === 'silent' ? ['unavailable', 0, false] : expect(first);
+    assert.deepEqual(stands(), second === 'silent' ? kept : expect(second), pair);
+    // and the next look: after no answer, a minute
+    run.clock.now += second === 'silent' ? 60000 : SHOWN[second][3];
+    run.look();
+    await run.settle();
+    assert.equal(asks, 3, pair + ': the third question');
   }
-  ok = true;
-  run.clock.now += 60000;
-  run.look();
-  await run.settle();
-  assert.equal(asks, 6, 'the failed question did not count as an answer');
-  assert.equal(run.shown(), 'ok');
 });
 
 test('a second look while the question is still out asks nothing more', async () => {
