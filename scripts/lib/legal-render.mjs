@@ -234,8 +234,8 @@ export function renderSource(file, md, lang, opts) {
   const items = c.items.filter(it => !it.only || it.only === lang);
   // A list whose every line is held is no list on the page: its lines join the held paragraphs round it. One that also speaks keeps each line's place.
   const speaking = new Set();
-  for (let i = 0, run = []; i <= items.length; i++) {
-    const it = items[i];
+  let run = [];
+  for (const it of [...items, null]) { // the empty item at the end closes the last run
     if (run.length && !(it && it.kind === 'passage' && it.list === run[0].list)) { if (run.some(r => !r.held)) run.forEach(r => speaking.add(r)); run = []; }
     if (it && it.kind === 'passage' && it.list) run.push(it);
   }
