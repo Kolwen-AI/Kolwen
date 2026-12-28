@@ -22,6 +22,8 @@ export const TEXT_KEYS = [
   'topup.eu.line',
   // DRAFT, waiting for a legal reading: the country field's line and the bank's charge, each under the draft mark.
   'topup.country-note', 'topup.review.bank-charge',
+  // DRAFT, waiting for a legal reading: one payment holds one pack; the lines shown only where the billing service says so; two more terms lines.
+  'topup.one-pack', 'topup.notice-booking', 'topup.notice-checking', 'topup.notice-others', 'topup.terms.floor', 'topup.terms.counted-use',
   'topup.terms.mark', 'topup.terms.label', 'topup.terms.held', 'topup.terms.estimate', 'topup.terms.chargeback', 'topup.terms.s1', 'topup.terms.s2', 'topup.terms.s3', 'topup.terms.s4', 'topup.terms.s5', 'topup.terms.s6', 'topup.terms.s7',
 ];
 
@@ -132,7 +134,7 @@ export function renderPicker({ chosen = null, error = null, copy } = {}) {
   const choiceHtml = errKey ? `\n      <p id="amount-choose-error" class="error">${x(errKey)}</p>` : '';
   const presets = PACKS.map(p => `\n      <label><input type="radio" name="amount" value="${p.minor}"${presetChecked(p.minor)}> ${esc(packText(copy, p))}</label>`).join('');
   // The terms are a marked draft. Sentence 2 names one pack, so it stands on the review only; "[top-up page]" is this page's own name; the estimate is held.
-  const draft = [1, 3, 4, 5, 6, 7].map(n => `\n    <p>${x('topup.terms.s' + n).replace('[top-up page]', () => x('topup.heading'))}</p>`).join('');
+  const draft = ['s1', 's3', 's4', 's5', 'floor', 's6', 's7', 'counted-use'].map(n => `\n    <p>${x('topup.terms.' + n).replace('[top-up page]', () => x('topup.heading'))}</p>`).join('');
   return `<section class="amount-picker">
   <form method="dialog" novalidate>
     <label for="topup-country">${x('topup.country')}</label>
@@ -145,10 +147,15 @@ export function renderPicker({ chosen = null, error = null, copy } = {}) {
       <label for="topup-postal">${x('topup.postal')}</label>
       <input id="topup-postal" name="postal_code" type="text" autocomplete="postal-code">
     </div>
+    <div id="topup-notice" role="status"></div>
     <fieldset${fieldsetAttrs}>
       <legend>${x('topup.legend')}</legend>
       <p class="instruction">${x('topup.currency')}</p>
 ${presets}${choiceHtml}
+      <div class="draft" role="group" aria-label="${x('topup.terms.label')}">
+        <p>${x('topup.terms.mark')}</p>
+        <p>${x('topup.one-pack')}</p>
+      </div>
       <div id="amount-alert" role="alert"></div>
     </fieldset>
     <div id="topup-total" role="status"><p>${x('topup.no-script')}</p></div>

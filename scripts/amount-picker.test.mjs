@@ -210,7 +210,10 @@ test('with the EU line switch on, the built top-up page carries the EU line text
 function pickerDom(radioValue) {
   const doc = { byId: {}, inserted: [], replaced: [], focused: null };
   const mk = tag => {
-    const e = { tag, attrs: {}, children: [], listeners: {}, textContent: '', id: '', className: '', tabIndex: 0 };
+    const e = { tag, attrs: {}, children: [], listeners: {}, id: '', className: '', tabIndex: 0 };
+    // Writing textContent takes the children away, as it does in a browser.
+    let said = '';
+    Object.defineProperty(e, 'textContent', { get: () => said, set: v => { said = String(v); e.children = []; }, enumerable: true });
     e.setAttribute = (k, v) => { e.attrs[k] = String(v); };
     e.getAttribute = k => (k in e.attrs ? e.attrs[k] : null);
     e.removeAttribute = k => { delete e.attrs[k]; };
@@ -251,9 +254,10 @@ function pickerDom(radioValue) {
   const postalRow = named('div', 'topup-postal-row', { hidden: true });
   const postal = named('input', 'topup-postal', { value: '', name: 'postal_code' });
   const total = named('div', 'topup-total');
+  const notice = named('div', 'topup-notice');
   const button = named('button', 'topup-continue', { type: 'button' });
   const alertBox = named('div', 'amount-alert');
-  return { doc, form, section, fieldset, radios, country, postalRow, postal, total, button, alertBox, asked: [] };
+  return { doc, form, section, fieldset, radios, country, postalRow, postal, total, notice, button, alertBox, asked: [] };
 }
 
 // Every element under a node, depth first.
@@ -1426,7 +1430,7 @@ const bannedIn = (page, lang) => {
   const t = termsOf(lang);
   const heading = JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/' + lang + '.json'), 'utf8')).topup.heading;
   let rest = page;
-  for (const s of [t.chargeback, t.s1, t.s2, t.s3, t.s4, t.s5, t.s6, t.s6.replace('[top-up page]', heading), t.s7]) rest = rest.split(s).join('');
+  for (const s of [t.chargeback, t.s1, t.s2, t.s3, t.s4, t.s5, t.s6, t.s6.replace('[top-up page]', heading), t.s7, t.floor]) rest = rest.split(s).join('');
   return BANNED.filter(re => re.test(rest)).map(String);
 };
 test('the built top-up page says none of the money words outside the signed sentences', () => {
@@ -1698,7 +1702,7 @@ test('a quote with a field the page does not know is read as before, and the rev
 });
 
 // Every sentence that waits for a legal reading, and where it stands.
-const WAITING = { first: [1, 3, 4, 5, 6, 7].map(n => 's' + n), review: ['s2', 'chargeback'], held: ['estimate'], outside: ['topup.review.expiry', 'topup.review.estimate', 'topup.eu.line'] };
+const WAITING = { first: ['s1', 's3', 's4', 's5', 'floor', 's6', 's7', 'counted-use'], review: ['s2', 'chargeback'], held: ['estimate'], outside: ['topup.review.expiry', 'topup.review.estimate', 'topup.eu.line'] };
 // The text and attribute values of a built page, read from its tokens: a script's body is not in it. With `dropDraft`, the draft block is left out too.
 const shownText = (html, dropDraft = false) => {
   const tokens = htmlTokens(html);
@@ -1831,7 +1835,7 @@ test('Continue asks nothing more while the total is being worked out, and a code
 test('the review keeps its parts in the order the design gives, its draft block named, and the page script stores nothing', async () => {
   const review = (await reviewed(pickerScriptBody(bare()), pickerDom('2000'))).doc.replaced[0].new;
   const name = c => (c.tag === 'button' ? c.textContent : c.className || c.attrs.role || (c.textContent === EN['topup.review.estimate'] ? 'estimate' : c.tag));
-  assert.deepEqual(review.children.map(name), ['h1', 'p', 'ul', 'draft', 'estimate', 'Confirm', 'Back', 'status', 'alert']);
+  assert.deepEqual(review.children.map(name), ['h1', 'p', 'ul', 'draft', 'estimate', 'div', 'Confirm', 'Back', 'status', 'alert']);
   const draft = review.children.find(c => c.className === 'draft');
   assert.deepEqual([draft.attrs.role, draft.attrs['aria-label']], ['group', EN['topup.terms.label']]);
   assert.doesNotMatch(bare(), /localStorage|sessionStorage|indexedDB|document\.cookie|\bcaches\b|history\.(push|replace)State/);
@@ -2037,4 +2041,143 @@ test('with the EU line switch on, the page builds no box, field or setting that 
   assert.deepEqual(calls, [['orderId', 'quoteId']], 'the hand-off carries the order and the quote, and no setting');
   assert.ok(opened.every(args => args.length === 1), 'the payment window is opened with the transaction and no setting');
   assert.equal(opened.length, 1);
+});
+
+// The draft texts about a payment: shown under the mark, in both languages, and the notice only where the quote's answer says so.
+const noticeText = dom => allUnder(dom.notice).map(e => e.textContent).filter(Boolean);
+
+test('a switch-on build shows the draft texts on a payment in both languages, under the draft mark; a switch-off build holds none', () => {
+  const keys = ['topup.one-pack', 'topup.terms.floor', 'topup.terms.counted-use'], served = ['topup.notice-booking', 'topup.notice-checking', 'topup.notice-others'];
+  const dir = copyTree();
+  try {
+    assert.equal(build(dir, { KOLWEN_TOPUP: '1' }).status, 0);
+    for (const [lang, file] of [['en', 'web/top-up.html'], ['th', 'web/th/top-up.html']]) {
+      const html = readFileSync(join(dir, file), 'utf8'), copy = copyOf(lang);
+      for (const k of keys) assert.ok(renderPicker({ copy }).includes(copy[k].replaceAll("'", '&#39;')) || renderPicker({ copy }).includes(copy[k]), lang + ' ' + k);
+      assert.ok(renderPicker({ copy }).includes('<p>' + copy['topup.terms.mark'] + '</p>\n        <p>' + copy['topup.one-pack'] + '</p>'), lang + ': one pack under the mark, by the choice');
+      for (const k of served) assert.ok(html.includes(JSON.stringify(copy[k]).slice(1, -1)), lang + ' ' + k + ': in the page data');
+      assert.ok(!html.split('<script>')[0].includes(copy['topup.notice-booking']), lang + ': no notice stands in the built page');
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  const off = copyTree();
+  try {
+    assert.equal(build(off, {}).status, 0);
+    const pages = readdirSync(join(off, 'web'), { recursive: true }).map(String).filter(f => f.endsWith('.html') || f.endsWith('.json') || f.endsWith('.js'));
+    assert.ok(pages.length > 8);
+    for (const f of pages) {
+      const body = readFileSync(join(off, 'web', f), 'utf8');
+      for (const copy of [copyOf('en'), copyOf('th')]) for (const k of [...keys, ...served]) assert.ok(!body.includes(copy[k]), f + ' holds ' + k + ' with the switch off');
+    }
+  } finally { rmSync(off, { recursive: true, force: true }); }
+});
+
+test('the notice above the choice comes only from the quote answer: each value, no value, a value nobody knows; it is written once and moves no focus', async () => {
+  const body = pickerScriptBody(builtTopup());
+  const show = async extra => { const dom = pickerDom('2000'); dom.send = answering(extra); await priced(runPicker(body, dom)); return dom; };
+  const booking = await show({ notice: 'payment_booking' });
+  assert.deepEqual(noticeText(booking), [EN['topup.terms.mark'], EN['topup.notice-booking']]);
+  const checking = await show({ notice: 'payment_checking' });
+  assert.deepEqual(noticeText(checking), [EN['topup.terms.mark'], EN['topup.notice-checking'], EN['topup.notice-others']]);
+  for (const extra of [{}, { notice: 'no_funds' }, { notice: '<b>x</b>' }, { notice: ['payment_booking'] }, { notice: null }, { notice: true }, { notice: '__proto__' }]) {
+    const dom = await show(extra);
+    assert.deepEqual(noticeText(dom), [], JSON.stringify(extra));
+    assert.equal(dom.total.children.length > 0, true, 'the total still stands');
+  }
+  // an answer that stands is written once, so a screen reader is told once: the same choice asks nothing and writes nothing
+  const node = booking.notice.children[0];
+  fire(booking, booking.country);
+  await tick();
+  assert.equal(booking.notice.children[0], node);
+  assert.equal(booking.doc.focused, null);
+  // a request that fails puts no notice up
+  const failed = pickerDom('2000');
+  failed.send = async () => { throw new Error('down'); };
+  await priced(runPicker(body, failed));
+  assert.deepEqual(noticeText(failed), []);
+});
+
+test('the notice goes with the figures of its own answer: another choice that hangs, fails or is refused, and an emptied choice, leave none; it is told again where the place was emptied', async () => {
+  const body = pickerScriptBody(builtTopup());
+  const noticed = answering({ notice: 'payment_booking' });
+  const second = {
+    'hangs': () => new Promise(() => {}),
+    'throws': async () => { throw new Error('down'); },
+    'refused place': async () => ({ status: 422, json: async () => ({ code: 'country_not_offered' }) }),
+  };
+  for (const [name, answer] of Object.entries(second)) {
+    const dom = pickerDom('2000');
+    dom.send = (url, init) => (JSON.parse(init.body).amount_minor === 2000 ? noticed(url, init) : answer(url, init));
+    await priced(runPicker(body, dom));
+    assert.equal(noticeText(dom).length, 2, name);
+    dom.radios[1].checked = true;
+    fire(dom, dom.radios[1]);
+    assert.deepEqual(noticeText(dom), [], name + ': gone while the new quote is on its way');
+    await tick();
+    assert.deepEqual(noticeText(dom), [], name);
+    assert.equal(dom.doc.focused, null, name);
+    if (name === 'refused place') continue;
+    dom.radios[0].checked = true;
+    fire(dom, dom.radios[0]);
+    await tick();
+    assert.equal(noticeText(dom).length, 2, name + ': told again for an answer that stands');
+  }
+  const emptied = pickerDom('2000');
+  emptied.send = noticed;
+  await priced(runPicker(body, emptied));
+  emptied.country.value = '';
+  fire(emptied, emptied.country);
+  assert.deepEqual(noticeText(emptied), []);
+});
+
+const shownIn = node => allUnder(node).map(e => e.textContent).filter(Boolean);
+const noticed = (notice, extra = {}) => quoteFor({ amount_minor: 2000, currency: 'USD', country: 'TH' }, notice ? { notice, ...extra } : extra);
+const handOff = async (first, answers) => {
+  const opened = [], spy = spying(async () => answers[Math.min(spy.calls.length, answers.length) - 1]);
+  spy.over.globals.opened = id => opened.push(id);
+  const body = pickerScriptBody(bare()).replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }').replace(/function openPayment\([^)]*\) \{[^}]*\}/, 'function openPayment(id) { opened(id); }');
+  const dom = Object.assign(pickerDom('2000'), spy.over, { send: async () => ({ status: 200, json: async () => first }) });
+  const review = submit(await priced(runPicker(body, dom))).doc.replaced[0].new;
+  const confirm = buttonOf(review, 'topup.review.confirm');
+  return { dom, review, opened, calls: spy.calls, press: async () => { confirm.click(); await tick(); } };
+};
+
+test('the notice stands on the review above Confirm, under the draft mark', async () => {
+  const { review } = await handOff(noticed('payment_checking'), [null]);
+  const said = shownIn(review);
+  for (const key of ['topup.notice-checking', 'topup.notice-others']) assert.ok(said.includes(EN[key]), key);
+  const at = review.children.findIndex(c => shownIn(c).includes(EN['topup.notice-checking']));
+  assert.ok(at >= 0 && at < review.children.findIndex(c => c.textContent === EN['topup.review.confirm']), 'above Confirm');
+  assert.equal(review.children[at].getAttribute('aria-live'), 'polite');
+});
+
+test('an accepted hand-off with a notice the review has not shown holds the window until a second press; one already shown does not hold it', async () => {
+  const accepted = quote => ({ ok: true, transactionId: 'txn_1', quote });
+  const fresh = await handOff(noticed(), [accepted(noticed('payment_booking'))]);
+  await fresh.press();
+  assert.deepEqual(fresh.opened, [], 'told first');
+  assert.ok(shownIn(fresh.review).includes(EN['topup.notice-booking']));
+  assert.equal(roleIn(fresh.review, 'alert').textContent, '', 'no word but the notice');
+  await fresh.press();
+  assert.deepEqual(fresh.opened, ['txn_1'], 'nobody is held for good');
+  assert.equal(fresh.calls[1].orderId, fresh.calls[0].orderId);
+
+  const shown = await handOff(noticed('payment_booking'), [accepted(noticed('payment_booking'))]);
+  await shown.press();
+  assert.deepEqual(shown.opened, ['txn_1']);
+
+  const other = await handOff(noticed('payment_booking'), [accepted(noticed('payment_checking'))]);
+  await other.press();
+  assert.deepEqual(other.opened, [], 'another notice is one the buyer has not seen');
+  assert.ok(!shownIn(other.review).includes(EN['topup.notice-booking']));
+  await other.press();
+  assert.deepEqual(other.opened, ['txn_1']);
+
+  const gone = await handOff(noticed('payment_booking'), [accepted(noticed())]);
+  await gone.press();
+  assert.deepEqual(gone.opened, ['txn_1']);
+
+  const changed = await handOff(noticed(), [{ ok: false, code: 'quote_changed', quote: noticed('payment_booking', { quote_id: 'q_new' }) }]);
+  await changed.press();
+  assert.ok(shownIn(changed.review).includes(EN['topup.notice-booking']));
+  assert.equal(roleIn(changed.review, 'alert').textContent, EN['topup.total.same']);
 });

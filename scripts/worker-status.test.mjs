@@ -249,13 +249,27 @@ test('/subscribe answers 400 to a body that is not a form, and does not throw', 
   assert.equal(subs.ops.length, 0);
 });
 
+test('a removal answers the same bytes for a known, an unknown and a malformed token, so it tells nobody which subscriptions are held', async () => {
+  const subs = kv(), env = { SUBSCRIBE: 'on', SUBSCRIBERS: subs };
+  await handleSubscription(form('reader@example.com'), env);
+  const known = [...subs.m.keys()][0];
+  const answers = [];
+  for (const token of [known, 'a'.repeat(48), 'x', '']) {
+    const res = await handleSubscription(new Request('https://kolwen.com/subscribe?token=' + token, { method: 'DELETE' }), env);
+    answers.push([res.status, [...res.headers], Buffer.from(await res.arrayBuffer()).toString('base64')]);
+  }
+  for (const a of answers.slice(1)) assert.deepEqual(a, answers[0]);
+  assert.match(Buffer.from(answers[0][2], 'base64').toString('utf8'), /^\[pending legal review\] If this link is valid,[^\n]*\n\[รอที่ปรึกษากฎหมาย\] [^\n]*\n$/);
+  assert.equal(subs.m.size, 0);
+});
+
 test('each subscriber gets a token of their own, and only DELETE with exactly that token removes a record', async () => {
   const subs = kv(), env = { SUBSCRIBE: 'on', SUBSCRIBERS: subs };
   for (let i = 0; i < 20; i++) await handleSubscription(form(`reader${i}@example.com`), env);
   assert.equal(subs.m.size, 20, 'twenty people, twenty records');
   const token = [...subs.m.keys()][0], ask = (method, t) => handleSubscription(new Request('https://kolwen.com/subscribe?token=' + encodeURIComponent(t), { method }), env);
   assert.equal((await ask('GET', token)).status, 404, 'a link that is only opened removes nothing');
-  for (const near of [token + '0', '0' + token, token + ' ', token.slice(1), token.toUpperCase() + 'G', 'A'.repeat(48)]) assert.equal((await ask('DELETE', near)).status, 400, JSON.stringify(near));
+  for (const near of [token + '0', '0' + token, token + ' ', token.slice(1), token.toUpperCase() + 'G', 'A'.repeat(48)]) assert.equal((await ask('DELETE', near)).status, 200, JSON.stringify(near));
   assert.equal(subs.m.size, 20);
   assert.equal(subs.ops.filter(([op]) => op === 'delete').length, 0, 'the store was never asked to delete');
   assert.equal((await ask('DELETE', token)).status, 200);

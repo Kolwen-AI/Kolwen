@@ -68,7 +68,27 @@ function figures(q, onReview) {
   return onReview ? [before, line("topup.total.tax", q.tax_minor), pay, credit] : [before, CFG.copy["topup.total.tax-later"]];
 }
 
-function showTotal(lines) { totalPlace.replaceChildren.apply(totalPlace, lines.map(function (t) { return el("p", t); })); }
+// Emptied and filled by two calls every browser knows: a throw here would leave the buyer without a total.
+// The notice belongs to one quote: it comes with that quote's figures and goes wherever they go.
+function showTotal(lines, q) { totalPlace.textContent = ""; lines.forEach(function (t) { totalPlace.appendChild(el("p", t)); }); writeNotice(noticePlace, noticeKeys(q)); }
+
+// DRAFT: the line about a payment, shown only where a quote's answer says so; it never stands on a guess of this page.
+var noticePlace = document.getElementById("topup-notice");
+function noticeKeys(q) {
+  return !q ? [] : q.notice === "payment_booking" ? ["topup.notice-booking"] : q.notice === "payment_checking" ? ["topup.notice-checking", "topup.notice-others"] : [];
+}
+// Written only when it changes, so that a screen reader is told once for an answer that stands; the focus stays where it is.
+function writeNotice(place, keys) {
+  if ((place.getAttribute("data-notice") || "") === keys.join()) return;
+  place.setAttribute("data-notice", keys.join());
+  place.textContent = "";
+  if (!keys.length) return;
+  var box = el("div");
+  box.className = "draft";
+  box.appendChild(el("p", CFG.copy["topup.terms.mark"]));
+  keys.forEach(function (k) { box.appendChild(el("p", CFG.copy[k])); });
+  place.appendChild(box);
+}
 
 // The figures of an earlier choice go at once.
 function dropQuote() {
@@ -123,7 +143,7 @@ function ask(asked, mine) {
     }
     if (r && refused) { clearPlaceError(refused.node, refused.id); refused = null; }
     quote = r;
-    showTotal(r ? figures(r, false) : [CFG.copy["topup.total.failed"]]);
+    showTotal(r ? figures(r, false) : [CFG.copy["topup.total.failed"]], r);
   });
 }
 
@@ -205,6 +225,15 @@ function review(asked, first) {
     ul.replaceChildren.apply(ul, rows);
   }
   fill();
+  // The same notice as above the choice, above Confirm. Filled once the review is on the screen, so that it is told there too.
+  var warning = el("div");
+  warning.setAttribute("aria-live", "polite");
+  var told = {};
+  function tell() {
+    var keys = noticeKeys(current);
+    writeNotice(warning, keys);
+    if (keys.length) told[keys.join()] = true;
+  }
   var status = el("p");
   status.setAttribute("role", "status");
   var refusal = el("p");
@@ -223,7 +252,9 @@ function review(asked, first) {
     // Only then is the quote used up (one quote makes one order). An answer in time only.
     var accepted = Boolean(r && r.ok && typeof r.transactionId === "string" && r.transactionId);
     var next = r && (accepted || r.code === "quote_changed") ? readQuote(r.quote, asked) : null;
-    if (accepted && next && next.total_minor === current.total_minor) {
+    // A notice this review has not shown is read before the payment window opens: the accepted hand-off waits for a new Confirm.
+    var fresh = noticeKeys(next).join();
+    if (accepted && next && next.total_minor === current.total_minor && (!fresh || told[fresh])) {
       if (askedKey === quoteKey) dropQuote();
       openPayment(r.transactionId);
       return;
@@ -242,10 +273,12 @@ function review(asked, first) {
     var moved = next.total_minor !== current.total_minor;
     current = next;
     fill();
-    refusal.textContent = copy[moved ? "topup.total.changed" : "topup.total.same"];
+    tell();
+    // An accepted quote at the same total is held for its notice alone, which says it: "your quote had expired" would be untrue.
+    refusal.textContent = moved ? copy["topup.total.changed"] : accepted ? "" : copy["topup.total.same"];
     // An accepted quote already has its order: it stays on this review, and the first screen drops it, so that Back asks a new one.
     if (mine && accepted) dropQuote();
-    else if (mine) { quoteKey = askedKey; quote = next; showTotal(figures(next, false)); }
+    else if (mine) { quoteKey = askedKey; quote = next; showTotal(figures(next, false), next); }
   }
   confirm.addEventListener("click", function () {
     if (sending) return;
@@ -269,6 +302,7 @@ function review(asked, first) {
   section.appendChild(ul);
   section.appendChild(draft);
   section.appendChild(el("p", copy["topup.review.estimate"]));
+  section.appendChild(warning);
   section.appendChild(confirm);
   // DRAFT, pending legal review: the EU line passes a legal review before it ships. Shown only while its switch is on, for a country of its list.
   section.appendChild(back);
@@ -284,6 +318,7 @@ function review(asked, first) {
   var picker = form.closest("section");
   picker.replaceWith(section);
   h1.focus();
+  tell();
   back.addEventListener("click", function () {
     if (sending) return;
     section.replaceWith(picker);
