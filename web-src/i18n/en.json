@@ -5,11 +5,10 @@
     },
     "hero": {
       "title": "A {#hl}verifiable{/hl} AI assistant—answers will ship with their sources, showing which statements are in those sources and which are not.",
-      "sub": "A statement no source is found for will be marked, never hidden. Some may be missed, and a source shows where a statement comes from, not that it is right.",
-      "software": "[pending legal review] Kolwen is software: an AI assistant that you use yourself."
+      "sub": "A statement no source is found for will be marked, never hidden. Some may be missed, and a source shows where a statement comes from, not that it is right."
     },
     "origin": "Made in Thailand · {#th}สร้างในประเทศไทย{/th}",
-    "disclosure": "In development · not yet available—this is Kolwen’s official page until it launches.",
+    "disclosure": "Software in development · not yet available—this is Kolwen’s official page until it launches.",
     "channels": {
       "title": "Official channels",
       "email": "info@kolwen.com"
