@@ -16,7 +16,9 @@ const MAX_ANSWER = 1_000_000;
 const MAX_TARBALL = 20_000_000;
 
 // The reason goes into a log line the runner reads: a line end or another control sign from the registry is made a space.
-const refuse = reason => ({ ok: false, reason: reason.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ') });
+const oneLine = text => text.replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ');
+// "failed" is the list of files the refusal is about, each with its own reason; empty where no file list was read.
+const refuse = (reason, failed = []) => ({ ok: false, reason: oneLine(reason), failed: failed.map(([file, why]) => [oneLine(file), oneLine(why)]) });
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
 
 // "sha256  ./name" per line, as sha256sum prints it.
@@ -75,22 +77,30 @@ export async function registryAnswer({ registry, version, sums }, { fetchImpl = 
   if (!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version)) return refuse(`'${version}' is not an X.Y.Z version`);
   const built = builtFiles(sums);
   if (!built) return refuse('the list of built files cannot be read');
+  const all = why => refuse(why, [...built.keys()].map(name => [name, why]));
   const end = clock() + TOTAL_MS;
   const left = () => Math.min(ASK_MS, end - clock());
   let there = null;
   for (let ask = 1; !there; ask++) {
-    try { there = await held(registry, version, fetchImpl, left, signal); } catch (e) { return refuse(`the answer from ${registry} cannot be read: ${e.message}`); }
+    try { there = await held(registry, version, fetchImpl, left, signal); } catch (e) { return all(`the answer from ${registry} cannot be read: ${e.message}`); }
     if (!there) {
-      if (ask >= ASKS || clock() + PAUSE_MS >= end) return refuse(`${PACKAGE} ${version} is not on ${registry} after ${ask} asks`);
+      if (ask >= ASKS || clock() + PAUSE_MS >= end) return all(`${PACKAGE} ${version} is not on ${registry} after ${ask} asks`);
       await sleep(PAUSE_MS);
     }
   }
+  const failed = [];
   for (const [name, digest] of built) {
-    if (!there.has(name)) return refuse(`the built file ${name} is missing on ${registry}`);
-    if (there.get(name) !== digest) return refuse(`${name} on ${registry} has another digest than the built one`);
+    if (!there.has(name)) failed.push([name, `the built file ${name} is missing on ${registry}`]);
+    else if (there.get(name) !== digest) failed.push([name, `${name} on ${registry} has another digest than the built one`]);
   }
-  const extra = [...there.keys()].filter(name => !built.has(name));
-  return extra.length ? refuse(`${registry} holds a file that was not built: ${extra.join(', ')}`) : { ok: true };
+  for (const name of there.keys()) if (!built.has(name)) failed.push([name, `${registry} holds a file that was not built: ${name}`]);
+  return failed.length ? refuse(failed[0][1], failed) : { ok: true, failed };
+}
+
+// The lines a run ends with: one per failed file, then how many failed. A refusal that names no file fails the tag itself.
+export function report(answer, tag) {
+  const failed = answer.ok ? [] : answer.failed.length ? answer.failed : [[oneLine(tag), answer.reason]];
+  return [...failed.map(([file, why]) => `FAIL ${file}: ${why}`), `${failed.length} failed: the files of ${oneLine(tag)}.`];
 }
 
 // Does the version of a package tag stand on its registry? One ask: not there, and an answer that cannot be read, are both no.
@@ -113,13 +123,15 @@ async function main() {
   const tag = process.env.TAG ?? '';
   if (registry === 'standing') {
     const stands = await standsThere(tag);
-    if (!stands.ok) { console.error(`::error::no Release is posted: ${stands.reason}`); process.exitCode = 1; return; }
-    console.log(`the version of ${tag} stands on its registry.`);
+    if (!stands.ok) { console.error(`::error::no Release is posted: ${stands.reason}`); process.exitCode = 1; }
+    else console.log(`the version of ${tag} stands on its registry.`);
+    for (const line of report(stands, tag)) console.log(line);
     return;
   }
   const answer = await registryAnswer({ registry, version: tag.replace(registry === 'npm' ? /^npm-v/ : /^py-v/, ''), sums: process.env.SUMS ?? '' });
-  if (!answer.ok) { console.error(`::error::no Release is announced: ${answer.reason}`); process.exitCode = 1; return; }
-  console.log(`${registry} holds exactly the built files of ${tag}.`);
+  if (!answer.ok) { console.error(`::error::no Release is announced: ${answer.reason}`); process.exitCode = 1; }
+  else console.log(`${registry} holds exactly the built files of ${tag}.`);
+  for (const line of report(answer, tag)) console.log(line);
 }
 
 if (isMainModule(import.meta.url)) await main();

@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { registryAnswer, standsThere } from './registry-answer.mjs';
+import { registryAnswer, standsThere, report } from './registry-answer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fwd = p => p.replaceAll('\\', '/');
@@ -584,6 +584,22 @@ test('the announcing job waits for the publish, asks the registry first, and onl
   }
   assert.match(announceOf('pypi'), /^ {4}if: needs\.publish\.outputs\.chosen == 'pypi'$/m, 'what goes to TestPyPI announces nothing');
   assert.match(workflow('pypi'), /^ {6}chosen: \$\{\{ steps\.target\.outputs\.chosen \}\}$/m);
+});
+
+test('every built file is compared: each one missing, differing or not built gets its own FAIL line, and the last line says how many failed', async () => {
+  const two = await ask('pypi', pypiSite({ 'a.whl': 'other', 'b\n.zip': 'b' }));
+  assert.equal(two.ok, false);
+  assert.deepEqual(report(two, 'py-v9.8.7'), [
+    'FAIL a.whl: a.whl on pypi has another digest than the built one',
+    'FAIL a.tar.gz: the built file a.tar.gz is missing on pypi',
+    'FAIL b .zip: pypi holds a file that was not built: b .zip',
+    '3 failed: the files of py-v9.8.7.',
+  ]);
+  assert.deepEqual(report(await ask('npm', npmSite()), 'npm-v9.8.7'), ['0 failed: the files of npm-v9.8.7.']);
+  const late = await ask('pypi', {});
+  assert.deepEqual(report(late, 'py-v9.8.7').map(l => l.split(':')[0]), ['FAIL a.whl', 'FAIL a.tar.gz', '2 failed'], 'a version still not there when the time is over fails every built file, once');
+  assert.deepEqual(report(await ask('npm', npmSite(), { sums: '' }), 'npm-v9.8.7'), ['FAIL npm-v9.8.7: the list of built files cannot be read', '1 failed: the files of npm-v9.8.7.']);
+  assert.deepEqual(report(await standsThere('npm-v9.8.7', { fetchImpl: async () => new Response('', { status: 404 }) }), 'npm-v9.8.7'), ['FAIL npm-v9.8.7: kolwen 9.8.7 is not on npm', '1 failed: the files of npm-v9.8.7.']);
 });
 
 test('slow answers end at the total, before the asks run out', async () => {
