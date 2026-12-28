@@ -287,8 +287,8 @@ function review(asked, first) {
     if (mine && accepted) dropQuote();
     else if (mine) { quoteKey = askedKey; quote = next; showTotal(figures(next, false), next); }
   }
-  // A key held down is one press: its repeats would answer what the first press has just put on the screen. A click with no key event is untouched.
-  confirm.addEventListener("keydown", function (e) { if (e.repeat) e.preventDefault(); });
+  // Enter or Space held down is one press: their repeats would answer what the first press has just put on the screen. Every other key, and a click with no key event, is untouched.
+  confirm.addEventListener("keydown", function (e) { if (e.repeat && (e.key === "Enter" || e.key === " ") && !(e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)) e.preventDefault(); });
   confirm.addEventListener("click", function () {
     if (sending) return;
     sending = true;
