@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The incident cards fit one page a side again: the United States rules are on a new card 10, read before the people affected are told, the clock stands at the top of each card, and the plan puts the offices to be told first in the same order.
 - A held part of the Terms and the privacy page now shows one line for paragraphs that follow one another, and no longer one line for each.
 - The incident cards and the plan now put the way back after a tampered build after the step that replaces the credentials, name the id that the rollback takes, and say to close open Dependabot pull requests before anything goes back and to switch the workflows back on before the reverts. The deploy guide names both production hosts, the contributing guide’s release questions name the run’s own workflow file, and the trust page and the risk register say which workflow files the signed-tag rule speaks of.
 - The draft terms have a new section on what Kolwen is. It is held until legal review, so the Terms page shows its heading and not its words. The banner of the file now says where parts of its text are shown.
