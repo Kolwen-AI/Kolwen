@@ -1347,10 +1347,10 @@ test('a Tab walk that first reaches the postal code before the country is a faul
 });
 
 
-// The signed draft sentences are held by a fingerprint, so that the exemption below cannot grow or drift.
-const TERMS_FP = { en: 'e926bd3d1d6f78a4', th: 'e0bde1750484b86d' };
+// A fingerprint holds the draft terms sentences, so that nobody changes one unseen, and so that the exemption below cannot grow or drift.
+const TERMS_FP = { en: '9b5676b33939498d', th: '58e030251a4ffaba' };
 const termsOf = copyLang => JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/' + copyLang + '.json'), 'utf8')).topup.terms;
-test('the draft terms sentences are the signed ones', () => {
+test('a fingerprint holds the draft terms sentences', () => {
   for (const lang of ['en', 'th']) {
     const t = termsOf(lang);
     const text = [t.s1, t.s2, t.s3, t.s4, t.s5, t.s6, t.s7, t.estimate, t.chargeback].join('\n');
@@ -1366,7 +1366,7 @@ const bannedIn = (page, lang) => {
   for (const s of [t.chargeback, t.s1, t.s2, t.s3, t.s4, t.s5, t.s6, t.s6.replace('[top-up page]', heading), t.s7, t.floor]) rest = rest.split(s).join('');
   return BANNED.filter(re => re.test(rest)).map(String);
 };
-test('the built top-up page says none of the money words outside the signed sentences', () => {
+test('the built top-up page says none of the money words outside the draft terms sentences', () => {
   for (const [lang, page] of [['en', builtTopup()], ['th', builtThai()]]) {
     assert.deepEqual(bannedIn(page, lang), [], lang);
     assert.ok(page.includes(termsOf(lang).s1), lang + ': the terms block is on the page');

@@ -1123,7 +1123,7 @@ test("the TH/EN switch is also in the footer's bottom bar, beside the copyright 
   for (const lang of ['en', 'th']) {
     const b = siteFooterHtml({ lang, path: '/' });
     const bar = b.slice(b.indexOf('<div class="fbar">'));
-    assert.match(bar, /<p class="fine">© 2026 Kolwen · (trademark application pending|เครื่องหมายการค้าอยู่ระหว่างการจดทะเบียน)<\/p>/, lang + ': the status wording is the one CLAUDE.md fixes');
+    assert.match(bar, /<p class="fine">© 2026 Kolwen · (trademark application pending|คำขอจดทะเบียนเครื่องหมายการค้าอยู่ระหว่างรอผลการพิจารณา)<\/p>/, lang + ': the status wording is the one CLAUDE.md fixes');
     assert.equal(count(bar, 'class="lang-link"'), 1, lang + ': the switch link is in the bar');
     assert.equal(count(bar, '<button'), 0, lang + ': no button in the bar');
     assert.ok(bar.indexOf('class="fine"') < bar.indexOf('class="lswitch"'), lang + ': the switch follows the copyright');
