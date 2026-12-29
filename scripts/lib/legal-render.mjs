@@ -155,7 +155,9 @@ export function classify(file, md, opts) {
       const head = passages.find(p => p.anchor === pair[lang]);
       if (!head) { problems.push(`${file}: the ${lang} anchor of a language pair matches no passage: ${pair[lang]}`); continue; }
       if (pair.draft && !(head.block > 0 && hasMarker(head.text))) { problems.push(`${file}: the head of a draft quote carries no pending mark: ${pair[lang]}`); continue; }
-      if (pair.draft && head !== passages.find(p => p.block === head.block)) { problems.push(`${file}: a draft quote starts at its head, and another passage stands before it: ${pair[lang]}`); continue; }
+      const first = passages.find(p => p.block === head.block);
+      // the pair's other head standing first means two quotes joined; the message below says that, with its line
+      if (pair.draft && head !== first && first.anchor !== pair[lang === 'en' ? 'th' : 'en']) { problems.push(`${file} line ${head.line}: a draft quote starts at its head, and another passage stands before it: ${pair[lang]}`); continue; }
       if (!pair.draft && head.byMarker) { problems.push(`${file}: a member of a language pair that is no draft carries a pending mark: ${pair[lang]}`); continue; }
       for (const p of pair.draft ? passages.filter(x => x.block === head.block) : [head]) {
         // one block for two languages: the second would take the first one's passages, and its own page would lose them

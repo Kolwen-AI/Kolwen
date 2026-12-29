@@ -1838,7 +1838,7 @@ test('a comment that is never closed stops the build, and is not printed without
 
 test('a bracket that speaks of legal review and is no mark the reader knows stops the build, with the file and the line', () => {
   const said = md => lib.classify('TERMS.md', md, { pairs: [] }).problems;
-  for (const bad of ['[pending legal reviews]', '[pending  LegalReview]', '[Legal Review]', '[pending legal review', '[waiting: legal review]', '[รอ ที่ปรึกษา กฎหมาย ตรวจ]', '[ที่ปรึกษากฎหมาย]', '[pending legal-review]', '[pending **legal** review]', '[รอที่ปรึกษากฏหมาย]', '[รอที่ปรึกษา]']) {
+  for (const bad of ['[pending legal reviews]', '[pending  LegalReview]', '[Legal Review]', '[pending legal review', '[waiting: legal review]', '[รอ ที่ปรึกษา กฎหมาย ตรวจ]', '[ที่ปรึกษากฎหมาย]', '[pending legal-review]', '[pending **legal** review]', '[รอที่ปรึกษากฏหมาย]', '[รอที่ปรึกษา]', '[pending le**gal** review]']) {
     for (const md of ['# T\n\nA sentence ' + bad + ' here.', '# T\n\n## Part ' + bad]) {
       const problems = said(md);
       assert.equal(problems.length, 1, md);
@@ -1859,7 +1859,7 @@ test('a draft quote whose head is not its first passage stops the build', () => 
   const md = '# T\n\n> Before it. [pending legal review]\n>\n> The head here. [pending legal review]\n\n> หัวข้อ ของ เรา [รอที่ปรึกษากฎหมาย]';
   const pairs = [{ file: 'TERMS.md', en: lib.anchorOf('The head here. [pending legal review]'), th: lib.anchorOf('หัวข้อ ของ เรา [รอที่ปรึกษากฎหมาย]'), draft: true }];
   const c = lib.classify('TERMS.md', md, { pairs });
-  assert.match(c.problems.join('\n'), /TERMS\.md: .*another passage stands before/);
+  assert.match(c.problems.join('\n'), /TERMS\.md line \d+: .*another passage stands before/);
   assert.equal(c.items.find(i => i.text?.startsWith('Before it')).held, true);
 });
 
