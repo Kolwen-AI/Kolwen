@@ -1,6 +1,6 @@
 # Card 6: A fake call or message
 **Draft, not yet signed off by counsel.** **Second device in doubt** (plan A2 says when). Number taken over: its operator blocks it first. Device lost: block any number in it first. Then, in both cases, end its sessions. Nothing run or opened on the computer: work there, ask for no code. Both in doubt: use neither. Ask each provider to block the account. Last, borrow a clean device (plan A2).
-**Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
+- **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. End the call or chat. Run **NOTHING**, open **NOTHING**.
@@ -32,7 +32,7 @@
 
 # การ์ดที่ 6: สายโทรศัพท์หรือข้อความปลอม
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม** **ถ้าสงสัยเครื่องที่สอง** (เมื่อใด: แผน A2) เบอร์ถูกยึด: ให้ค่ายมือถือของเบอร์นั้นระงับก่อน เครื่องหาย: ถ้ามีเบอร์ในเครื่อง ระงับเบอร์ก่อน จากนั้นทั้งสองกรณี: ยกเลิกเซสชันของเครื่องนั้น คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร: ทำจากเครื่องนั้น อย่าขอรหัส สงสัยทั้งสองเครื่อง: อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการแต่ละรายระงับบัญชี ทางสุดท้าย: ยืมเครื่องสะอาด (แผน A2)
-**นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. วางสายหรือปิดแชต **อย่า**รันอะไร **อย่า**เปิดอะไร

@@ -192,7 +192,7 @@ test('the nine incident cards carry the same number of bold marks on each line i
   assert.deepEqual(cards.flatMap(f => cardMarkProblems(f, read(f))), []);
 
   // The check fires: faults planted in memory on a real card. `add` puts `count` marks at the end of the nth list line of one side.
-  const card = cards[2];
+  const card = cards.find(f => f.startsWith('3-')); // by number: a card 10 sorts before card 2
   const add = (text, side, nth, count) => {
     let past = 0, seen = 0;
     return text.split(/\r?\n/).map(l => {

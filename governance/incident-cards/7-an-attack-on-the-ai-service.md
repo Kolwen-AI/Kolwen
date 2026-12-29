@@ -1,6 +1,6 @@
 # Card 7: An attack on the AI service
 **Draft, not yet signed off by counsel.** For the day the AI service runs; none runs today.
-**Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
+- **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. Switch the tool or the agent off.
@@ -11,13 +11,13 @@
 ### B. It is just over
 1. Save the logs. Handle prompts as private.
 2. List the inputs, the tools and the outputs.
-3. List whose data the output showed. Then card 2.
-4. Narrow the permissions. Replace the keys.
+3. Narrow the permissions. Replace the keys.
+4. List whose data the output showed. Then card 2.
 5. Tell those who rely on the service.
 ### C. We found it late
 1. Save the logs that are left. Write down which are gone.
-2. Take what the output showed as read by someone: card 2.
-3. Check the same input no longer works. If it still works, do steps A1 to A3 now.
+2. Check the same input no longer works. If it still works, do steps A1 to A3 now.
+3. Take what the output showed as read by someone: card 2.
 4. Work back to the first such input.
 5. Tell those who rely on the service.
 ## On every card
@@ -33,7 +33,7 @@
 
 # การ์ดที่ 7: การโจมตีบริการ AI
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม** ใช้ในวันที่บริการ AI เปิดแล้ว วันนี้ยังไม่เปิด
-**นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ปิดเครื่องมือหรือตัวแทน AI
@@ -44,13 +44,13 @@
 ### ข. เพิ่งจบไป
 1. เก็บบันทึก ถือว่าพรอมป์ตเป็นความลับ
 2. ลิสต์อินพุต เครื่องมือ และเอาต์พุต
-3. ลิสต์ว่าข้อมูลของใครปรากฏในเอาต์พุต แล้วไปการ์ดที่ 2
-4. ลดสิทธิ์ลง เปลี่ยนกุญแจ
+3. ลดสิทธิ์ลง เปลี่ยนกุญแจ
+4. ลิสต์ว่าข้อมูลของใครปรากฏในเอาต์พุต แล้วไปการ์ดที่ 2
 5. แจ้งผู้ที่พึ่งพาบริการ
 ### ค. พบช้า
 1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
-2. ถือว่าเอาต์พุตถูกคนอ่านแล้ว ไปการ์ดที่ 2
-3. ตรวจว่าอินพุตเดิมยังใช้ได้หรือไม่ ถ้ายังได้ ทำข้อ ก.1 ถึง ก.3 ทันที
+2. ตรวจว่าอินพุตเดิมยังใช้ได้หรือไม่ ถ้ายังได้ ทำข้อ ก.1 ถึง ก.3 ทันที
+3. ถือว่าเอาต์พุตถูกคนอ่านแล้ว ไปการ์ดที่ 2
 4. ย้อนกลับไปหาอินพุตแรกแบบนี้
 5. แจ้งผู้ที่พึ่งพาบริการ
 ## ทุกการ์ด

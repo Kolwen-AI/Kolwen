@@ -1,24 +1,24 @@
 # Card 9: A tampered build
 **Draft, not yet signed off by counsel.**
-**Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
+- **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. Write down the time, the version and the channel. Keep one copy of the bad build and its fingerprint.
-2. Pull it. PyPI: the project's Releases page > Options > Delete (it **cannot be undone**; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"` (only a warning: it still installs). If it is the site: Cloudflare: the Worker > Settings > Builds > Disconnect, then Domains & Routes: delete each (write all down first), and the Cron Trigger. Put **NOTHING** back yet (step A6).
-3. Freeze publishing on every path: stop the workflows (GitHub: repository Settings > Actions > General > Actions permissions), disconnect the site's builds (Cloudflare: the Worker > Settings > Builds > Disconnect), and remove the trusted publisher (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher).
+2. Freeze publishing on every path: stop the workflows (GitHub: repository Settings > Actions > General > Actions permissions), disconnect the site's builds (Cloudflare: the Worker > Settings > Builds > Disconnect), and remove the trusted publisher (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher).
+3. Pull it. PyPI: the project's Releases page > Options > Delete (it **cannot be undone**; you kept a copy in step A1). npm: `npm unpublish kolwen@<version>`; if that is not allowed, `npm deprecate kolwen@<version> "<message>"` (only a warning: it still installs). If it is the site: Cloudflare: the Worker > Settings > Domains & Routes: delete each (write all down first), and the Cron Trigger. Put **NOTHING** back yet (step A6).
 4. End other sessions (card 2, step A1), then replace every credential the pipeline held, from the second device on your sheet.
 5. Tell users which versions. Uninstalling may not be enough.
 6. If you took the site down: bring it back **only when** step A4 and the whole of Playbook 9, step 3, are done. First close every open Dependabot pull request, then follow “Switching on again” in the plan.
 ### B. It is just over
 1. Save the logs and the bad build.
-2. Pull it, as in step A2. List the versions, the channels and the times.
-3. Freeze publishing until the way in is found and closed.
+2. Freeze publishing until the way in is found and closed.
+3. Pull it, as in step A3. List the versions, the channels and the times.
 4. End other sessions, then replace every credential the pipeline held (step A4).
-5. Publish the fingerprints and what to look for. Tell users.
+5. Publish the fingerprints and what to look for. Tell users. Uninstalling may not be enough.
 6. If you took the site down, bring it back as in step A6.
 ### C. We found it late
 1. Save the logs that are left, and one copy of each bad build with its fingerprint. Write down which logs are gone.
-2. Pull any bad version still up (step A2). Freeze publishing (step A3). End sessions, then replace credentials (step A4).
+2. Freeze publishing (step A2). Pull any bad version still up (step A3). End other sessions, then replace credentials (step A4).
 3. Check every version published since the first bad one, not only the last.
 4. Write down the time. Publish the bad versions' hashes.
 5. Tell users which versions. Uninstalling may not be enough.
@@ -36,25 +36,25 @@
 
 # การ์ดที่ 9: ซอฟต์แวร์ที่ถูกดัดแปลง
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลา เวอร์ชัน และช่องทาง เก็บสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลง และลายนิ้วมือของมัน
-2. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (**กู้คืนไม่ได้** คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Builds > Disconnect แล้ว Domains & Routes: ลบทุกที่อยู่ (จดให้ครบก่อน) และลบ Cron Trigger ของ Worker ตอนนี้**ห้าม**คืนอะไรกลับ (ข้อ ก.6)
-3. หยุดการเผยแพร่ทุกทาง: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) ตัดการเชื่อมต่อบิลด์ของเว็บไซต์ (Cloudflare: the Worker > Settings > Builds > Disconnect) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
+2. หยุดการเผยแพร่ทุกทาง: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) ตัดการเชื่อมต่อบิลด์ของเว็บไซต์ (Cloudflare: the Worker > Settings > Builds > Disconnect) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
+3. ถอนออก PyPI: หน้า Releases ของโปรเจกต์ > Options > Delete (**กู้คืนไม่ได้** คุณเก็บสำเนาไว้ในข้อ ก.1 แล้ว) npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Domains & Routes: ลบทุกที่อยู่ (จดให้ครบก่อน) และลบ Cron Trigger ของ Worker ตอนนี้**ห้าม**คืนอะไรกลับ (ข้อ ก.6)
 4. ยกเลิกเซสชันอื่น (การ์ดที่ 2 ข้อ ก.1) แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากอุปกรณ์เครื่องที่สองในแผ่นพิมพ์
 5. บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ
 6. ถ้าเอาเว็บไซต์ลงไว้: คืนกลับได้**ก็ต่อเมื่อ**ทำข้อ ก.4 และ Playbook 9 ขั้นที่ 3 ครบแล้ว ปิด pull request ของ Dependabot ที่เปิดอยู่ทุกรายการก่อน แล้วทำตาม “Switching on again” ในแผน
 ### ข. เพิ่งจบไป
 1. เก็บบันทึกและบิลด์ที่ถูกดัดแปลง
-2. ถอนออกตามข้อ ก.2 ลิสต์เวอร์ชัน ช่องทาง และเวลา
-3. หยุดการเผยแพร่จนกว่าจะพบและปิดทางเข้า
+2. หยุดการเผยแพร่จนกว่าจะพบและปิดทางเข้า
+3. ถอนออกตามข้อ ก.3 ลิสต์เวอร์ชัน ช่องทาง และเวลา
 4. ยกเลิกเซสชันอื่น (การ์ดที่ 2 ข้อ ก.1) แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากอุปกรณ์เครื่องที่สองในแผ่นพิมพ์
-5. เผยแพร่ค่าลายนิ้วมือ และบอกผู้ใช้ว่าให้มองหาอะไร
+5. เผยแพร่ค่าลายนิ้วมือ และบอกผู้ใช้ว่าให้มองหาอะไร การถอนการติดตั้งอาจไม่พอ
 6. ถ้าเอาเว็บไซต์ลงไว้ คืนกลับตามข้อ ก.6
 ### ค. พบช้า
 1. เก็บบันทึกที่ยังเหลืออยู่ และสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลงทุกตัวพร้อมลายนิ้วมือ แล้วจดไว้ว่าบันทึกส่วนไหนหายไปแล้ว
-2. ถอนเวอร์ชันที่ถูกดัดแปลงที่ยังเผยแพร่อยู่ (ข้อ ก.2) หยุดการเผยแพร่ (ข้อ ก.3) และยกเลิกเซสชันอื่น แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ (ข้อ ก.4)
+2. หยุดการเผยแพร่ (ข้อ ก.2) ถอนเวอร์ชันที่ถูกดัดแปลงที่ยังเผยแพร่อยู่ (ข้อ ก.3) และยกเลิกเซสชันอื่น แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ (ข้อ ก.4)
 3. ตรวจทุกเวอร์ชันที่เผยแพร่ตั้งแต่เวอร์ชันที่ถูกดัดแปลงแรก ไม่ใช่เฉพาะเวอร์ชันล่าสุด
 4. จดเวลา และเผยแพร่ค่าแฮชของเวอร์ชันที่ถูกดัดแปลง
 5. บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ

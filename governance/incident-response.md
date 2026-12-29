@@ -353,7 +353,9 @@ By when it was noticed:
 
 **A machine under attack: off the network first, then left on or powered off.**
 1. Cut the machine from the network, always first.
-2. Then look whether files still change (card 8, part A, holds the lines to look with). If they have stopped, leave it on. If they are still changing, or the network cannot be cut, power it off. Where nobody can tell, or the look takes too long, a stop is not found, so power it off.
+2. Then look whether files still change (the lines to look with are below). If they have stopped, leave it on. If they are still changing, or the network cannot be cut, power it off. Where nobody can tell, or the look takes too long, a stop is not found, so power it off.
+   - Windows, in that folder (and below), twice, 10 s apart, the same five lines = stopped: `"clock $((Get-Date).ToString('HH:mm:ss'))"; Get-ChildItem -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 5 | ForEach-Object { "$($_.LastWriteTime.ToString('HH:mm:ss')) $($_.FullName)" }`
+   - Linux (tried in Git Bash, while changing): `find "$D" -mmin -1 -type f | wc -l`.
 3. A powered-off machine loses what is only in its memory: what ran, what it was connected to, perhaps a key. So the choice, its minute and why go into the register (A9).
 
 The reason: while the attack still runs, a machine left on keeps losing files; once it has stopped, powering off saves no file and loses the memory. The numbers behind this are from our own drill and are not a measure of a real attack: a scratch tree of 200 small files, overwritten by a stand-in program on one Windows machine. Left running to the end, all 200 were lost (5 runs). Ended after 20 seconds, a median of 96 were lost (3 runs). With the stand-in stopping by itself after 50 files and the machine left on, 50 were lost and 150 untouched (3 runs). A real power cut was not tried. A look by time does not show a change that sets the old time back (1 run: all 200 were lost in the end, and the rewritten file that was looked for was not among the five newest), so "nothing new" is not proof; the drill's one sign that still showed it was a file that no longer reads as itself.
@@ -367,7 +369,7 @@ By when it was noticed:
 
 **Playbook 9: a tampered build of Kolwen's own product reaches users (a package, an extension, a download or a deploy that carries code Kolwen did not write or release).**
 1. Write down the time it was found, how it was found, and which artifact, version and channel it is.
-2. Pull the build and stop the channel: remove the bad versions where the registry or store allows it, and take down the download or the deploy, after writing down every address it answered on. If it is the site, delete the Worker's Cron Trigger too (`triggers.crons` in `wrangler.jsonc`): it runs every 15 minutes whether or not an address answers. The addresses, and the Cron Trigger before them, go back only when steps 3 and 4 are done and the last good version is the one deployed ("Switching on again", above).
+2. Freeze publishing first (the freeze in step 3), or do both in one step: whoever holds the pipeline puts up another meanwhile. Then pull the build and stop the channel: remove the bad versions where the registry or store allows it, and take down the download or the deploy, after writing down every address it answered on. If it is the site, delete the Worker's Cron Trigger too (`triggers.crons` in `wrangler.jsonc`): it runs every 15 minutes whether or not an address answers. The addresses, and the Cron Trigger before them, go back only when steps 3 and 4 are done and the last good version is the one deployed ("Switching on again", above).
 3. Freeze publishing on every path until the way in is found and closed; audit who and what could publish, and confirm that no other artifact was changed. Suspend or remove the registry's trusted-publisher record for the affected project (PyPI, and npm for `kolwen`) until the way in is found and closed; re-create it only after the publishing workflow has been reviewed. The PyPI and npm publish workflows use Trusted Publishing with no stored token (`SECURITY.md`; `governance/access-control.md`; `CONTRIBUTING.md`), so rotating credentials (step 4) does not end the trust the registry places in the workflow.
 4. End the other sessions, then rotate every credential the build and publishing pipeline held, from the second device named on your printed sheet, and treat anything the pipeline's environment could read as exposed.
 5. Publish the bad versions' hashes, a check script users can run, and the indicators of compromise.
@@ -376,9 +378,9 @@ By when it was noticed:
 8. Record each decision and its time, and write the after-action report (A10).
 
 By when it was noticed:
-- (a) Step 2 first: keep one copy of the bad build and its fingerprint, then pull it. Then steps 1 and 3 to 8.
-- (b) Step 1 first, then save the publishing run's log and the bad build. Then steps 2 to 8.
-- (c) Save the logs that are left and one copy of each bad build with its fingerprint, and write down which are gone; then steps 2 and 3 at once, with step 4: pull the bad versions, freeze publishing, end the other sessions, then take every credential the pipeline held as used and replace it. Then check every version published since the first bad one, not only the last; then steps 1 and 5 to 8.
+- (a) Keep one copy of the bad build and its fingerprint, then freeze publishing (step 3), then pull it (step 2). Then steps 1 and 3 to 8.
+- (b) Step 1 first, then save the publishing run's log and the bad build. Then the freeze of step 3, then step 2, then steps 3 to 8.
+- (c) Save the logs that are left and one copy of each bad build with its fingerprint, and write down which are gone; then steps 2 and 3 at once, with step 4: freeze publishing, pull the bad versions, end the other sessions, then take every credential the pipeline held as used and replace it. Then check every version published since the first bad one, not only the last; then steps 1 and 5 to 8.
 
 *Sources: Cursor, "Security notice — malicious version of Anthropic.claude-code (2.1.312 and 2.1.313) identified in the Cursor VS Code Extension Marketplace" (29 October 2026, updated 30 October 2026); Codecov's security update on its Bash Uploader (15 April 2021); CISA's alert on the supply chain compromise of the npm ecosystem (23 September 2025); Regulation (EU) 2024/2847 (Cyber Resilience Act), Art. 14.*
 
