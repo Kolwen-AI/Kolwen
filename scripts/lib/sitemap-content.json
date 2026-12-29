@@ -22,22 +22,22 @@
   "https://kolwen.com/terms": {
     "page": "web/terms.html",
     "sha256": "67dcb416dea3a7cf3bda26553c2a59f89266197b3c68a7c1ce4534c255eb1223",
-    "lastmod": "2026-12-29"
+    "lastmod": "2026-12-28"
   },
   "https://kolwen.com/th/terms": {
     "page": "web/th/terms.html",
     "sha256": "550bb53a5af7f93b544686e3349a45d702397dd15e57d41fdd3a26a08eca07a0",
-    "lastmod": "2026-12-29"
+    "lastmod": "2026-12-28"
   },
   "https://kolwen.com/privacy": {
     "page": "web/privacy.html",
     "sha256": "8bbd204ec3cc626115c03c7fb7795efd5f81f5cfba709f864f36701bab8e84a6",
-    "lastmod": "2026-12-29"
+    "lastmod": "2026-12-28"
   },
   "https://kolwen.com/th/privacy": {
     "page": "web/th/privacy.html",
     "sha256": "8099dfe6f581932940d17703299e0d4bd570e076386560a2ad06c9351d22845a",
-    "lastmod": "2026-12-29"
+    "lastmod": "2026-12-28"
   },
   "https://kolwen.com/refund": {
     "page": "web/refund.html",
