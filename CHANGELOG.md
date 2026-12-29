@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- New draft words wait for legal review: a pack’s last day can move while a refund or a chargeback of its payment is open, and a moved day that leaves too little time for the warning emails is told by email when it stops moving. Nothing is on sale.
 - The design note of the credit page now follows the page's code. The page is served to nobody.
 - The row on Supabase follows the agreement now in force.
 - Wording on the served and draft pages is corrected, mostly in Thai, so that each line says what is so and the two languages agree.
