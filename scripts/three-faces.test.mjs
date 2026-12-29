@@ -232,7 +232,7 @@ test('the status record, the alert mail and the closed subscriber store are what
 
   const STATUS = store();
   await monitor({ STATUS, EMAIL, ALERT_TO: 'owner@example.test' }, { now, fetchImpl: async () => { throw new TypeError('no route'); } });
-  both("The status record holds only the time, each page check's result, and which result Kolwen was last told of.", 'บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่ Kolwen ได้รับแจ้งครั้งล่าสุด');
+  both("The status record holds only the time, each page check's result, and which result Kolwen was last told of, or that this is not known.", 'บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่ Kolwen ได้รับแจ้งครั้งล่าสุด หรือข้อความว่าไม่ทราบ');
   assert.deepEqual([...STATUS.m.keys()], ['state']);
   const record = JSON.parse(STATUS.m.get('state'));
   assert.deepEqual(Object.keys(record), ['checked', 'notified', 'probes']);
