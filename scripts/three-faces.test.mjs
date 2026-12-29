@@ -59,7 +59,7 @@ const QUOTED_MARKS = {
   'topup.error.postal': 'b4b3d8e9fb',
   'topup.error.postal-refused': 'bc76f9b532',
   'topup.error.refused': 'd1e3e942a0',
-  'topup.eu.line': 'c5205563db',
+  'topup.eu.line': 'bce395f4d2',
   'topup.no-script': 'e8dcc5b6e1',
   'topup.pack': 'b20a895292',
   'topup.postal': '882efb3f2b',
@@ -295,7 +295,7 @@ test('the periods of the credit are one in the Terms, on the refund and pricing 
       places: ['terms:0', 'pricing.buy.credits', 'topup.review.expiry', 'topup.terms.s3'],
     },
     'days to ask for a refund': {
-      en: /(\d+)-day refund|[Ww]ithin (\d+) days|no (\d+)-day limit|After (\d+) days unused/g, th: /ภายใน (\d+) วัน|ไม่มีกำหนด (\d+) วัน|หลัง (\d+) วันเครดิต/g,
+      en: /(\d+)-day refund|[Ww]ithin (\d+) days|[Yy]ou have (\d+) days from buying|no (\d+)-day limit|After (\d+) days unused/g, th: /ภายใน (\d+) วัน|ไม่มีกำหนด (\d+) วัน|หลัง (\d+) วันเครดิต/g,
       places: ['terms:1', 'terms:2', 'refund', 'refund-note', 'pricing.buy.credits', 'topup.terms.s7', 'topup.eu.line'],
     },
     'days of warning before expiry': {
@@ -318,15 +318,19 @@ test('the periods of the credit are one in the Terms, on the refund and pricing 
   }
 });
 
-test('a pack\'s last day: the draft sentences on a moved day stand in the Terms and, for the warning mail, in every place that names 30 and 7 days', () => {
+test('a pack\'s last day: the draft sentences on a moved day stand in the Terms and, for the warning mail, in every place that names 30 and 7 days, and the pricing page promises no mail about a day it does not say can move', () => {
   const moved = { en: "If, before a pack's last day, we ask for a refund of its payment or hear of a chargeback of it, that day moves later for the whole pack by the time until we hear how it ended; time that two of them share counts once, and for a chargeback whose end we never hear, the time stops at a limit. Your account shows the day as it then stands.", th: "หากก่อนถึงวันสุดท้ายของแพ็ก เรายื่นคำขอคืนเงินของการชำระเงินสำหรับแพ็กนั้น หรือได้รับแจ้ง chargeback ของการชำระเงินนั้น วันสุดท้ายของทั้งแพ็กจะเลื่อนออกไปเท่ากับเวลาตั้งแต่นั้นจนกว่าเราจะทราบผล ช่วงเวลาที่สองเรื่องซ้อนกันนับครั้งเดียว ส่วน chargeback ที่เราไม่ได้ทราบผลเลย จะหยุดนับเวลาเมื่อถึงเพดาน บัญชีของคุณแสดงวันสุดท้ายตามที่เป็นอยู่ในขณะนั้น" };
   const late = { en: "; where a day that moved leaves less time than that, we email you when it stops moving.", th: "หากวันสุดท้ายเลื่อนแล้วเหลือเวลาน้อยกว่านั้น เราจะส่งอีเมลแจ้งเมื่อวันนั้นหยุดเลื่อน" };
+  const movedDay = { en: 'a day that moved', th: 'วันสุดท้ายเลื่อน' };
   const heading = { en: '**When credit expires.**', th: '**เครดิตหมดอายุเมื่อใด**' };
   for (const lang of LANGS) {
     const terms = lineOf('TERMS.md', heading[lang]);
     says('TERMS.md ' + heading[lang], terms, moved[lang]);
     says('TERMS.md ' + heading[lang], terms, late[lang]);
-    for (const key of ['pricing.buy.credits', 'topup.terms.s3']) says(lang + ' ' + key, TEXT[lang][key], late[lang]);
+    says(lang + ' topup.terms.s3', TEXT[lang]['topup.terms.s3'], late[lang]);
+    says(lang + ' topup.terms.s3', TEXT[lang]['topup.terms.s3'], movedDay[lang]);
+    const pricing = TEXT[lang]['pricing.buy.credits'];
+    assert.ok(pricing.includes(moved[lang]) || !pricing.includes(movedDay[lang]), lang + ' pricing.buy.credits speaks of a moved day and nowhere says that a day can move');
   }
 });
 
@@ -439,8 +443,8 @@ test('counted use as used credit: the passage keeps its mark until a page of the
 
 test('the 14 days by where you live: the Terms, /refund, /pricing, the credit page, its line and the list name the same places, in both languages', () => {
   const places = { en: 'the European Union, another state of the European Economic Area or the United Kingdom', th: 'สหภาพยุโรป รัฐอื่นในเขตเศรษฐกิจยุโรป หรือสหราชอาณาจักร' };
-  const sentence = { en: /[Ii]f you live in (.+?),? you can have a full refund/, th: /หากคุณอาศัยอยู่ใน(.+?) (?:ภายใน \d+ วัน )?คุณ/ };
-  const days = { en: /within (\d+) days/, th: /ภายใน (\d+) วัน/ };
+  const sentence = { en: /[Ii]f you live in (.+?),? you have \d+ days from buying(?: credit| a pack| it)? to ask for a full refund/, th: /หากคุณอาศัยอยู่ใน(.+?) (?:ภายใน \d+ วัน )?คุณ/ };
+  const days = { en: /you have (\d+) days from buying/, th: /ภายใน (\d+) วัน/ };
   const unless = { en: 'unless at the checkout you asked us to start at once', th: 'เว้นแต่ตอนชำระเงินคุณได้ขอให้เราเริ่ม' };
   const full = { en: 'a full refund', th: 'เต็มจำนวน' };
   const tax = { en: 'tax included', th: 'รวมภาษี' };

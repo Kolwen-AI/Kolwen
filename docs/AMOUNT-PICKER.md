@@ -131,7 +131,7 @@ Tax: section 3.6.
 
 EU line, shown under the confirm button only while its switch is on. The key's value is the line itself, with no prefix. The DRAFT marker is stated here and, in the build, as a source comment, never inside the value. DRAFT, pending legal review:
 
-- **"If you live in the European Union, another state of the European Economic Area or the United Kingdom, you can have a full refund within 14 days of buying."**
+- **"If you live in the European Union, another state of the European Economic Area or the United Kingdom, you have 14 days from buying to ask for a full refund."**
 
 While the switch is on, the line is shown for the countries of one list in the code, `EU_LINE_COUNTRIES` in `scripts/lib/amount-picker.mjs`: the 27 states of the European Union, the three other states of the European Economic Area, the United Kingdom, and the seven places with a code of their own that belong to a state of the Union (GF, GP, MQ, RE, YT, MF, AX), 38 codes. The country is the one of the review's quote, so going back and choosing another shows or drops the line, and the Confirm and Back row keeps its place either way. With the switch off the page data carries neither the text nor the list. Switzerland is in none of the four groups and stays out; BL (Saint Barthelemy) is not read and stays out.
 
@@ -353,7 +353,7 @@ A pack's price is a whole number of dollars.
 
 ### (f) The EU refund line
 
-Decided: under the confirm button of the review page, one short DRAFT line tells buyers who live in the European Union, another state of the European Economic Area or the United Kingdom that they can have a full refund within 14 days. It is shown for the countries of the list in section 3.2. It is a removable piece behind its own switch, the EU line switch, off by default. With that switch off, the line disappears with no page change and no other element moves.
+Decided: under the confirm button of the review page, one short DRAFT line tells buyers who live in the European Union, another state of the European Economic Area or the United Kingdom that they have 14 days from buying to ask for a full refund. It is shown for the countries of the list in section 3.2. It is a removable piece behind its own switch, the EU line switch, off by default. With that switch off, the line disappears with no page change and no other element moves.
 
 The EU line's wording passes a legal review before it ships.
 

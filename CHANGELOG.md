@@ -31,6 +31,8 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The privacy page says more exactly when the Worker writes its line about the alert.
+- The English draft words on the time to ask for a refund and the draft words on the warning mail before credit expires are worded anew, on the pricing page and the refund page among others. They wait for legal review, and nothing is on sale.
 - New draft words on when a credit pack ends wait for legal review. Nothing is on sale.
 - The design note of the credit page now follows the page's code. The page is served to nobody.
 - The row on Supabase follows the agreement now in force.
@@ -95,7 +97,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The `ws` override is removed from `package.json`, and Wrangler is pinned at 4.172.1. Its `miniflare` now declares `ws` 8.23.1 itself, so the override had no work left.
 - The pricing page and the refund page say, in both languages, when credit bought with money is refunded and how each refund is rounded; the pricing page also says when credit expires and in which order it is used, and the refund page when promotional credit expires, all as the draft Terms do. The wording stays marked as waiting for legal review. It gives a held draft by its rules, which is an exception to the topic-only rule below.
 - The security, threat-model, trust, deploy and governance pages say who merges a dependency bump today: a lone `wrangler` patch or minor bump merges by its workflow, each other patch or minor bump is reviewed and merged by AI agents under the maintainer's rules, and a major bump waits for the maintainer.
-- The pricing page says that a refund of credit that Kolwen gives when it closes an account or shuts the service down is rounded up once, on its total, to the whole cent. The text stays marked pending counsel.
+- The pricing page's draft words on how a refund is rounded are worded anew. They stay marked as waiting for legal review.
 - The privacy notice says that Cloudflare's network is worldwide, so a request may be processed on servers outside Thailand. The incident plan's line on the public provider list now names the transfer terms each agreement offers.
 - The subprocessors page's transfer column states the transfer terms each provider's own agreement offers, and says it is not the basis Kolwen relies on.
 - The chargeback paragraph of the Terms now waits for legal review, in English and Thai, and so does the chargeback ground under "Ending the contract". The public terms pages show a pending line in the place of each.
