@@ -34,6 +34,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The row on Supabase follows the agreement now in force.
 - Wording on the served and draft pages is corrected, mostly in Thai, so that each line says what is so and the two languages agree.
 - The Worker no longer writes a log line while it answers `/status.json`; a store that refuses the read of the status record is still logged by its scheduled check.
+- The incident cards fit one page a side again: the United States rules are on a new card 10, read before the people affected are told, the clock stands at the top of each card, and the plan puts the offices to be told first in the same order.
 - A held part of the Terms and the privacy page now shows one line for paragraphs that follow one another, and no longer one line for each.
 - The incident cards and the plan now put the way back after a tampered build after the step that replaces the credentials, name the id that the rollback takes, and say to close open Dependabot pull requests before anything goes back and to switch the workflows back on before the reverts. The deploy guide names both production hosts, the contributing guide’s release questions name the run’s own workflow file, and the trust page and the risk register say which workflow files the signed-tag rule speaks of.
 - The draft terms have a new section on what Kolwen is. It is held until legal review, so the Terms page shows its heading and not its words. The banner of the file now says where parts of its text are shown.
@@ -215,6 +216,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Fixed
 
+- A status store or a mail service that does not answer no longer stops the scheduled check or keeps a visitor of `/status.json` waiting: a store call counts as refused after five seconds, a mail as not sent after ten. When a run cannot know what the owner was last told, a later run mails how the pages are, so some mails are extra. Not every outage or end of one is sure to be told. The privacy notice says when these mails are sent.
 - In older browsers, the skip link now shows when it takes the keyboard focus, and the time of the last check fills in instead of the status page saying the status could not be loaded.
 - The list of legal pages on `/legal` now names the subprocessors page too, in English and in Thai.
 - A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge. Two headings of the
