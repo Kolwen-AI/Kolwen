@@ -184,15 +184,15 @@ function cardMarkProblems(card, text) {
   return problems;
 }
 
-test('the nine incident cards carry the same number of bold marks on each line in English and Thai', t => {
+test('the ten incident cards carry the same number of bold marks on each line in English and Thai', t => {
   const dir = join(ROOT, 'governance', 'incident-cards');
   const read = f => readFileSync(join(dir, f), 'utf8');
   const cards = readdirSync(dir).filter(f => f.endsWith('.md') && f !== 'README.md').sort();
-  assert.equal(cards.length, 9, 'nine cards: ' + cards.join(', '));
+  assert.equal(cards.length, 10, 'ten cards: ' + cards.join(', '));
   assert.deepEqual(cards.flatMap(f => cardMarkProblems(f, read(f))), []);
 
   // The check fires: faults planted in memory on a real card. `add` puts `count` marks at the end of the nth list line of one side.
-  const card = cards[2];
+  const card = cards.find(f => f.startsWith('3-')); // by number: a card 10 sorts before card 2
   const add = (text, side, nth, count) => {
     let past = 0, seen = 0;
     return text.split(/\r?\n/).map(l => {
@@ -219,6 +219,24 @@ test('the nine incident cards carry the same number of bold marks on each line i
   }).join('\n');
   fires('a plain line loses its Thai mark', bare, [uneven]);
   fires('a mark before a bracket on one side only', real.replace(/^1\. (\S+)/m, '1. **$1** (now)'), [uneven]);
+});
+
+// A side of a card must fit one A4 page: sides of 50 rows in English and 43 in Thai were printed at 9 point with 10 mm margins and fit one page.
+// A row is a source line that is not empty, wrapped at 118 signs less two for each space of indent; the Thai marks above and below a letter take none.
+function cardRowProblems(card, text) {
+  const sides = text.split(/^---\r?$/m);
+  if (sides.length !== 2) return [`${card}: needs exactly two sides, found ${sides.length}`];
+  const cells = s => [...s.replace(/\*\*|`/g, '').replace(/^#+ /, '')].filter(c => !/\p{Mn}/u.test(c)).length;
+  return [['English', 50], ['Thai', 43]].flatMap(([name, most], i) => {
+    const rows = sides[i].split(/\r?\n/).filter(l => l.trim()).reduce((n, l) => n + Math.max(1, Math.ceil(cells(l.trim()) / (118 - l.match(/^\s*/)[0].length * 2))), 0);
+    return rows > most ? [`${card}: the ${name} side is ${rows} rows, more than ${most}`] : [];
+  });
+}
+
+test('each side of each incident card fits one page', () => {
+  const dir = join(ROOT, 'governance', 'incident-cards');
+  const cards = readdirSync(dir).filter(f => f.endsWith('.md') && f !== 'README.md').sort();
+  assert.deepEqual(cards.flatMap(f => cardRowProblems(f, readFileSync(join(dir, f), 'utf8'))), []);
 });
 
 test('the CLI exits 1 and prints one FAIL line per broken link, and 0 on a clean tree', () => {

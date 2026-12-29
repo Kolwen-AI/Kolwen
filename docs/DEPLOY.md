@@ -41,7 +41,7 @@ Two checks report on it:
   would be the one commit the gate never runs on—and can also be started by hand from the
   Actions tab.
 
-A push is not finished until both have answered. Read the verdict; do not assume it.
+A push is not finished until both have answered. Read the verdict; do not assume it. A merge made by the auto-merge workflow starts no push run, so there is none to wait for: its checks are those of its pull request.
 
 ## Previews: a pull request can get a URL
 
