@@ -281,7 +281,7 @@ It only asks the service. It resolves to `{ ok: true, transactionId, quote }`, o
 
 Until the provider's checkout is wired, the function is a stub. It sends nothing, resolves to `{ ok: false, code: 'not_open' }`, and the page says that the payment could not be opened.
 
-An answer to Confirm is one thing: a yes, "the quote changed", a named stop or a refusal. An answer that is two at once is no answer that can be used: a yes whose quote carries a place code, or a "the quote changed" beside a yes or a transaction id. A field that has nothing to say is absent from the answer, never null: the page reads a null as a warning that it does not know.
+An answer to Confirm is one thing: a yes, "the quote changed", a named stop or a refusal. An answer that is two at once is no answer that can be used: a yes whose quote carries a place code, or a "the quote changed" beside a yes or a transaction id; one that names a stop shows the stop's own words instead. A field that has nothing to say is absent from the answer, never null: the page reads a null as a warning that it does not know, and lets one pass, a transaction id of null in "the quote changed", read as none.
 
 ### 4.4 The quote
 

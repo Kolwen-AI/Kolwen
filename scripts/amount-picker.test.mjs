@@ -2466,7 +2466,7 @@ const bodyIn = lang => pickerScriptBody(pickerScriptHtml({ copy: COPY[lang], euO
 const sending = (status, body) => async () => ({ status, json: async () => body });
 const asked2000 = { amount_minor: 2000, currency: 'USD', country: 'TH', postal_code: null };
 const quoteShown = async (lang, send) => { const dom = pickerDom('2000'); dom.send = send; await priced(runPicker(bodyIn(lang), dom)); return dom; };
-const unmarkedField = dom => [dom.country, dom.postal].every(n => !n.getAttribute('aria-invalid')) && !shownIn(dom.doc.alert || { children: [] }).length;
+const unmarkedField = dom => [dom.country, dom.postal].every(n => !n.getAttribute('aria-invalid')) && !shownIn(dom.alertBox).length;
 const confirmed = async (lang, first, answer) => {
   const opened = [], spy = spying(async () => answer);
   spy.over.globals.opened = id => opened.push(id);
@@ -2532,10 +2532,10 @@ test('after a stop, leaving the postal field asks nothing, a change of the choic
     for (const f of dom.postal.listeners.blur || []) f({});
     assert.equal(dom.asked.length, 1, name + ': leaving the field asks nothing');
     dom.send = () => new Promise(() => {});
-    const held = dom.send;
     change(dom);
     assert.ok(!shownIn(dom.total).includes(WORDS.en['topup.payment-unknown']), name);
-    assert.ok(held);
+    assert.equal(dom.asked.length, name === 'pack' ? 2 : 1, name + ': the request that is out');
+    assert.equal(dom.doc.replaced.length, 0, name + ': nothing opened');
   }
   let next = stop;
   const dom = await quoteShown('en', async (url, init) => ({ status: 200, json: async () => next || quoteFor(JSON.parse(init.body)) }));
