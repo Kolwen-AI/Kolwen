@@ -512,3 +512,198 @@ test('a try made after a newer run stored does not replace its record', async ()
   assert.equal(env.STATUS.raw, newer);
   assert.equal(env.STATUS.puts, 0);
 });
+
+// A store or a mail that never answers: every wait on it ends after five seconds (the mail after ten in all) and counts as a refusal. The clock below is
+// driven by the test, so nothing here waits for real time; the probes answer at once.
+const driven = t => {
+  const real = [globalThis.setTimeout, globalThis.clearTimeout], out = [console.log, console.error];
+  const due = new Map();
+  let now = 0, id = 0;
+  globalThis.setTimeout = (f, ms = 0, ...a) => { due.set(++id, { at: now + ms, f: () => f(...a) }); return id; };
+  globalThis.clearTimeout = i => { due.delete(i); };
+  t.after(() => { [globalThis.setTimeout, globalThis.clearTimeout] = real; [console.log, console.error] = out; });
+  const turn = async () => { for (let i = 0; i < 20; i++) await new Promise(r => setImmediate(r)); };
+  return {
+    now: () => now,
+    pending: () => due.size,
+    // fire every timer due by `to`, in order, letting the program go on between them
+    async run(to) {
+      await turn();
+      for (;;) {
+        const next = [...due].filter(([, v]) => v.at <= to).sort((a, b) => a[1].at - b[1].at)[0];
+        if (!next) break;
+        due.delete(next[0]);
+        now = next[1].at;
+        next[1].f();
+        await turn();
+      }
+      now = to;
+    },
+  };
+};
+const never = () => new Promise(() => {});
+const owner = (STATUS, send) => { const box = mailbox(); return { box, env: { ALERT_TO: 'owner@example.com', ALERT_FROM: 'info@kolwen.com', EMAIL: send ? { send } : box.EMAIL, STATUS } }; };
+const DOWN = { '/pricing': { status: 503 } };
+// starts a run and says when it ended, in the driven clock's time; a run that never ends leaves `ended` null
+const watched = (clock, env, over = {}, opts = {}) => {
+  const state = { ended: null, errors: [], logs: [] };
+  const log = console.log, error = console.error;
+  console.log = (...a) => state.logs.push(a.join(' '));
+  console.error = (...a) => state.errors.push(a.join(' '));
+  state.run = monitor(env, { fetchImpl: stubFetch(over), now: new Date(AT), clock: () => AT + clock.now(), ...opts }).then(() => { state.ended = clock.now(); state.left = clock.pending(); }).finally(() => { console.log = log; console.error = error; });
+  state.done = async to => { await clock.run(to); return state; };
+  return state;
+};
+
+test('a read that never answers ends after five seconds as a refused read: one line, and the result is stored', async t => {
+  const clock = driven(t), kv = kvOf();
+  kv.get = never;
+  const { env, box } = owner(kv);
+  const run = await watched(clock, env).done(60_000);
+  assert.ok(run.ended !== null && run.ended <= 10_000, 'ended at ' + run.ended);
+  assert.deepEqual(run.errors, ['state read failed: TimeoutError']);
+  assert.equal(kv.puts, 1);
+  assert.equal(box.sent.length, 0, 'all pages pass: nothing is told yet');
+  assert.equal(JSON.parse(kv.raw).notified, 'unknown');
+});
+
+test('with the pages down and the read hung, the alert still goes out', async t => {
+  const clock = driven(t), kv = kvOf();
+  kv.get = never;
+  const { env, box } = owner(kv);
+  await watched(clock, env, DOWN).done(60_000);
+  assert.equal(box.sent.length, 1);
+  assert.equal(JSON.parse(kv.raw).notified, 'failing');
+});
+
+test('a write that never answers is tried four times and given up once, and the alert is out', async t => {
+  const clock = driven(t), kv = kvOf();
+  let tries = 0;
+  kv.put = () => { tries++; return never(); };
+  const { env, box } = owner(kv);
+  const run = await watched(clock, env, DOWN).done(60_000);
+  assert.ok(run.ended !== null, 'the run ended');
+  assert.equal(tries, 4);
+  assert.deepEqual(run.errors, ['state write failed: TimeoutError', 'state write given up after 4 tries']);
+  assert.equal(box.sent.length, 1);
+});
+
+test('a hung read inside the write adds no line, and the result is written', async t => {
+  const clock = driven(t), kv = kvOf();
+  let reads = 0;
+  const get = kv.get;
+  kv.get = k => (++reads === 1 ? get(k) : never());
+  const run = await watched(clock, owner(kv).env).done(60_000);
+  assert.ok(run.ended !== null, 'the run ended');
+  assert.deepEqual(run.errors, []);
+  assert.equal(kv.puts, 1);
+});
+
+test('a mail that never answers holds the result back two seconds and the run ten; the next run mails again', async t => {
+  const clock = driven(t), kv = kvOf(), put = kv.put;
+  let storedAt = null;
+  kv.put = async (k, v) => { storedAt ??= clock.now(); await put(k, v); };
+  const { env } = owner(kv, never);
+  const first = watched(clock, env, DOWN);
+  await first.done(9_999);
+  assert.equal(storedAt, 2_000);
+  assert.equal(first.ended, null);
+  await first.done(60_000);
+  assert.ok(first.ended >= 10_000 && first.ended <= 12_000, 'ended at ' + first.ended);
+  assert.deepEqual(first.errors, ['alert send failed: TimeoutError']);
+  assert.equal(JSON.parse(kv.raw).notified, 'ok');
+  const box = mailbox();
+  env.EMAIL = box.EMAIL;
+  await watched(clock, env, DOWN).done(120_000);
+  assert.equal(box.sent.length, 1);
+});
+
+test('with the read, the write and the mail all hung and the pages down, the run ends inside a minute and a half', async t => {
+  const clock = driven(t);
+  const { env } = owner({ get: never, put: never }, never);
+  const run = await watched(clock, env, DOWN).done(90_000);
+  assert.ok(run.ended !== null, 'the run ended');
+  assert.deepEqual(run.errors, ['state read failed: TimeoutError', 'state write failed: TimeoutError', 'alert send failed: TimeoutError', 'state write given up after 4 tries']);
+});
+
+test('a visitor is answered within five seconds of a store that never answers, with no line written, on GET and HEAD', async t => {
+  const clock = driven(t);
+  for (const method of ['GET', 'HEAD']) {
+    let res = null, at = null;
+    const { logs, errors } = await captureBoth(async () => {
+      const from = clock.now();
+      worker.fetch(new Request('https://kolwen.com/status.json', { method }), { STATUS: { get: never } }).then(r => { res = r; at = clock.now() - from; });
+      await clock.run(from + 4_999);
+      assert.equal(res, null, method + ': not before the five seconds');
+      await clock.run(from + 5_000);
+    });
+    assert.equal(res?.status, 200, method);
+    assert.equal(at, 5_000, method);
+    if (method === 'GET') assert.equal((await res.json()).message, 'No stored check result is available yet.');
+    assert.deepEqual([...logs, ...errors], [], method);
+  }
+});
+
+test('a call that answers just before its deadline counts, and no timer is left behind', async t => {
+  const clock = driven(t);
+  const after = (ms, value) => () => new Promise(ok => setTimeout(ok, ms, value));
+  const kv = { get: after(4_999, JSON.stringify({ notified: 'ok', probes: [] })), put: after(4_999) };
+  const { env } = owner(kv, after(9_999));
+  const run = await watched(clock, env, DOWN).done(60_000);
+  assert.ok(run.ended !== null, 'the run ended');
+  assert.deepEqual(run.errors, []);
+  assert.equal(run.left, 0, 'timers still set when the run ended');
+});
+
+test('a read, a write and a mail that fail after their deadline become no error nobody catches', async t => {
+  const clock = driven(t), loose = [];
+  const seen = e => loose.push(e);
+  process.on('unhandledRejection', seen);
+  t.after(() => process.off('unhandledRejection', seen));
+  const fails = () => new Promise((_, no) => setTimeout(no, 30_000, new Error('late')));
+  const { env } = owner({ get: fails, put: fails }, fails);
+  await watched(clock, env, DOWN).done(200_000);
+  assert.deepEqual(loose, []);
+});
+
+test('a write that lands late over a newer record costs at most one more mail', async t => {
+  const clock = driven(t), kv = kvOf(), put = kv.put;
+  let land;
+  kv.put = (k, v) => new Promise(() => { land = () => put(k, v); });
+  const { env, box } = owner(kv);
+  await watched(clock, env, {}).done(60_000);
+  const older = land;
+  kv.put = put;
+  await watched(clock, env, DOWN).done(120_000);
+  assert.equal(box.sent.length, 1);
+  await older();
+  await watched(clock, env, DOWN).done(180_000);
+  assert.equal(box.sent.length, 2, 'one mail twice, never a silence');
+});
+
+// A read that is refused or late knows not what stood before: the record says so, and the next run that reads it mails how things are.
+const hiccup = async (first, pattern) => {
+  const kv = kvOf(), get = kv.get;
+  kv.raw = JSON.stringify({ checked: new Date(AT - 900_000).toISOString(), notified: first, probes: [] });
+  const { env, box } = owner(kv);
+  await captureBoth(async () => {
+    for (const [i, step] of [...pattern].entries()) {
+      kv.get = step === 'x' ? async () => { throw new Error('refused'); } : get;
+      await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + i * 900_000), clock: () => AT + i * 900_000, sleep: noWait });
+    }
+  });
+  return { box, stored: JSON.parse(kv.raw) };
+};
+
+test('one refused read in the run where the pages are back does not lose the mail that all is well again', async () => {
+  const { box, stored } = await hiccup('failing', 'x...');
+  assert.deepEqual(box.sent.map(m => m.subject), ['Kolwen: all 16 page checks pass again']);
+  assert.equal(stored.notified, 'ok');
+});
+
+test('a refused read costs at most one mail that all is well, never a second one for the same refusal', async () => {
+  assert.equal((await hiccup('ok', 'x....')).box.sent.length, 1);
+  assert.equal((await hiccup('ok', 'xxxx...')).box.sent.length, 1);
+  assert.equal((await hiccup('ok', 'x..x..')).box.sent.length, 2);
+  assert.equal((await hiccup('ok', '....')).box.sent.length, 0);
+});
