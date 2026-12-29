@@ -318,6 +318,18 @@ test('the periods of the credit are one in the Terms, on the refund and pricing 
   }
 });
 
+test('a pack\'s last day: the draft sentences on a moved day stand in the Terms and, for the warning mail, in every place that names 30 and 7 days', () => {
+  const moved = { en: "If, before a pack's last day, we ask for a refund of its payment or hear of a chargeback of it, that day moves later for the whole pack by the time until we hear how it ended; time that two of them share counts once, and for a chargeback whose end we never hear, the time stops at a limit. Your account shows the day as it then stands.", th: "หากก่อนถึงวันสุดท้ายของแพ็ก เรายื่นคำขอคืนเงินของการชำระเงินสำหรับแพ็กนั้น หรือได้รับแจ้ง chargeback ของการชำระเงินนั้น วันสุดท้ายของทั้งแพ็กจะเลื่อนออกไปเท่ากับเวลาตั้งแต่นั้นจนกว่าเราจะทราบผล ช่วงเวลาที่สองเรื่องซ้อนกันนับครั้งเดียว ส่วน chargeback ที่เราไม่ได้ทราบผลเลย จะหยุดนับเวลาเมื่อถึงเพดาน บัญชีของคุณแสดงวันสุดท้ายตามที่เป็นอยู่ในขณะนั้น" };
+  const late = { en: "; where a day that moved leaves less time than that, we email you when it stops moving.", th: "หากวันสุดท้ายเลื่อนแล้วเหลือเวลาน้อยกว่านั้น เราจะส่งอีเมลแจ้งเมื่อวันนั้นหยุดเลื่อน" };
+  const heading = { en: '**When credit expires.**', th: '**เครดิตหมดอายุเมื่อใด**' };
+  for (const lang of LANGS) {
+    const terms = lineOf('TERMS.md', heading[lang]);
+    says('TERMS.md ' + heading[lang], terms, moved[lang]);
+    says('TERMS.md ' + heading[lang], terms, late[lang]);
+    for (const key of ['pricing.buy.credits', 'topup.terms.s3']) says(lang + ' ' + key, TEXT[lang][key], late[lang]);
+  }
+});
+
 test('the plans: the multiples are one everywhere they stand, and a year costs ten times the month', () => {
   const plans = ['Lite', 'Standard', 'Premium', 'Exclusive'];
   says('governance/OWNER-RULINGS.md', flatText('governance/OWNER-RULINGS.md'), 'a yearly price of ten times the monthly one');
