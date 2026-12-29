@@ -1,12 +1,13 @@
 # Card 3: A leaked key
 **Draft, not yet signed off by counsel.**
+**FIRST, if it is still going on or you cannot tell:** revoke the key at its issuer (step A1), end the sessions it could have opened, then make the new key. Delete nothing else. Cannot do it? Call ________________.
 **Sign-in code goes to a second device in doubt?** Ask for none. Computer with nothing run or opened on it: revoke there, by recovery code if signed out. Both in doubt: use neither; ask providers to block; borrow a trusted clean device (plan A2).
 Write the key's name, **NEVER** its value.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
-1. Revoke the key at its issuer, at once (for another issuer: plan A5). GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (this also makes the new key).
-2. End the sessions it could have opened.
+1. If you have not yet, revoke the key at its issuer (for another issuer: plan A5). GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (this also makes the new key).
+2. End the sessions it could have opened, if you have not yet.
 3. Make a new key and put it in place. At Cloudflare, Roll again: the key from A1 was made before the sessions ended.
 4. Cut access, but do **NOT** destroy evidence. Save the issuer's log: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs.
 5. If the key could read people's data, go to card 2.
@@ -35,13 +36,14 @@ Write the key's name, **NEVER** its value.
 
 # การ์ดที่ 3: กุญแจรั่ว
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกกุญแจที่ผู้ออกกุญแจ (ข้อ ก.1) ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ แล้วจึงสร้างกุญแจใหม่ ห้ามลบอย่างอื่น ทำไม่ได้ โทร ________________
 **รหัสลงชื่อเข้าใช้ส่งไปอุปกรณ์เครื่องที่สองที่น่าสงสัย:** อย่าขอรหัส คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร ยกเลิกกุญแจจากเครื่องนั้น (ถ้าไม่ได้ลงชื่อค้างไว้ ใช้รหัสกู้คืน) สงสัยทั้งสองเครื่อง อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการระงับบัญชี ยืมเครื่องสะอาดจากคนที่ไว้ใจ (แผน A2)
 จดชื่อกุญแจไว้ **อย่า**จดค่าของกุญแจ
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
-1. ยกเลิกกุญแจที่ผู้ออกกุญแจนั้นตอนนี้เลย (ผู้ออกรายอื่น: แผน A5) GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (ข้อนี้ได้กุญแจใหม่ด้วย)
-2. ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้
+1. ถ้ายังไม่ได้ทำ ยกเลิกกุญแจที่ผู้ออกกุญแจนั้น (ผู้ออกรายอื่น: แผน A5) GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (ข้อนี้ได้กุญแจใหม่ด้วย)
+2. ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ ถ้ายังไม่ได้ทำ
 3. สร้างกุญแจใหม่และนำไปใช้แทน ที่ Cloudflare ให้ Roll อีกครั้ง เพราะกุญแจจากข้อ ก.1 สร้างก่อนยกเลิกเซสชัน
 4. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บบันทึกของผู้ออกกุญแจ: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs
 5. ถ้ากุญแจนั้นอ่านข้อมูลคนได้ ไปการ์ดที่ 2

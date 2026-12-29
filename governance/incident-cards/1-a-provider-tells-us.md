@@ -1,11 +1,12 @@
 # Card 1: A provider tells us
 **Draft, not yet signed off by counsel.**
+**FIRST, if it is still going on or you cannot tell:** at the provider’s own site (never a link in the message), end your sessions and switch off what sends it data. Delete nothing. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew (for a provider's notice, when you read it, unless you already knew): ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. Check the notice is real: reach the provider by a contact you already hold (plan A5). Do not wait for the reply: go on, through the provider's own site. Click **NOTHING** in the message.
-2. End the sessions it could use (card 2, step A1).
-3. Replace every key the provider holds or could see (card 2, step A2). Switch the affected feature off if needed.
+2. If you have not yet, end the sessions it could use (card 2, step A1).
+3. Replace every key the provider holds or could see (card 2, step A2). Switch the affected feature off if you have not yet.
 4. Cut access, but do **NOT** destroy evidence. Keep the notice as it came.
 5. Open the register entry (plan A9) and start the clock sheet (plan A6).
 ### B. It is just over
@@ -18,7 +19,7 @@
 1. Check it is real (plan A5).
 2. Take the data and the keys as used; end the sessions and replace the keys now (card 2, steps A1 and A2).
 3. Save the logs that are left, and write down which are gone (card 2, step A4).
-4. Ask when it began and whether it has stopped. If not, do step A3 now.
+4. Ask when it began and whether it has stopped.
 5. Read the logs that are left, from today back to that day.
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
@@ -33,12 +34,13 @@
 
 # การ์ดที่ 1: ผู้ให้บริการแจ้งเรา
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ที่เว็บไซต์ของผู้ให้บริการเอง (ห้ามใช้ลิงก์ในข้อความ) ยกเลิกเซสชันของเรา และปิดสิ่งที่ส่งข้อมูลให้เขา ห้ามลบอะไร ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร (กรณีผู้ให้บริการแจ้ง คือเวลาที่เราอ่านข้อความแจ้ง เว้นแต่เรารู้มาก่อนแล้ว) ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ตรวจว่าการแจ้งนั้นจริง ติดต่อผู้ให้บริการด้วยช่องทางที่เรามีอยู่แล้ว (แผน A5) อย่ารอคำตอบ ให้ดำเนินการต่อผ่านเว็บไซต์ของผู้ให้บริการเอง **อย่า**กดอะไรในข้อความ
-2. ยกเลิกเซสชันที่เขาใช้ได้ (การ์ดที่ 2 ข้อ ก.1)
-3. เปลี่ยนกุญแจทุกดอกที่ผู้ให้บริการถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2) ปิดฟีเจอร์ที่เกี่ยวข้องถ้าจำเป็น
+2. ถ้ายังไม่ได้ทำ ยกเลิกเซสชันที่เขาใช้ได้ (การ์ดที่ 2 ข้อ ก.1)
+3. เปลี่ยนกุญแจทุกดอกที่ผู้ให้บริการถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2) ปิดฟีเจอร์ที่เกี่ยวข้องถ้ายังไม่ได้ปิด
 4. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บการแจ้งไว้ตามที่ได้รับ
 5. เปิดรายการในทะเบียน (แผน A9) และเริ่มแผ่นนับเวลา (แผน A6)
 ### ข. เพิ่งจบไป
@@ -51,7 +53,7 @@
 1. ตรวจว่าจริง (แผน A5)
 2. ถือว่าข้อมูลและกุญแจถูกใช้ไปแล้ว ยกเลิกเซสชันและเปลี่ยนกุญแจตอนนี้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2)
 3. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว (การ์ดที่ 2 ข้อ ก.4)
-4. ถามว่าเริ่มเมื่อไร และหยุดหรือยัง ถ้ายังไม่หยุด ทำข้อ ก.3 ตอนนี้
+4. ถามว่าเริ่มเมื่อไร และหยุดหรือยัง
 5. อ่านบันทึกที่ยังเหลืออยู่ ตั้งแต่วันนี้ย้อนกลับไปถึงวันนั้น
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):

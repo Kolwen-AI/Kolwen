@@ -184,11 +184,11 @@ function cardMarkProblems(card, text) {
   return problems;
 }
 
-test('the nine incident cards carry the same number of bold marks on each line in English and Thai', t => {
+test('the ten incident cards carry the same number of bold marks on each line in English and Thai', t => {
   const dir = join(ROOT, 'governance', 'incident-cards');
   const read = f => readFileSync(join(dir, f), 'utf8');
   const cards = readdirSync(dir).filter(f => f.endsWith('.md') && f !== 'README.md').sort();
-  assert.equal(cards.length, 10, 'nine cards: ' + cards.join(', '));
+  assert.equal(cards.length, 10, 'ten cards: ' + cards.join(', '));
   assert.deepEqual(cards.flatMap(f => cardMarkProblems(f, read(f))), []);
 
   // The check fires: faults planted in memory on a real card. `add` puts `count` marks at the end of the nth list line of one side.

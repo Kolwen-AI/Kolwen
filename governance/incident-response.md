@@ -182,8 +182,9 @@ Each is a numbered checklist; in the register entry each step carries who did it
 - **(a) It is happening now.** Stop the harm first: cut the access, revoke the key, switch the part off. Do not destroy evidence.
 - **(b) It is just over, caught in time.** Save the logs before they roll away; then find who and what was touched.
 - **(c) It was found late.** Take the data or the key as used, end the sessions, then replace the key; save the logs that are left and write down which are gone; then check that it is not still going on; work back to the start.
+- **Still going on, whichever answer, or you cannot tell:** one act stops the harm before anything is written, checked or listed, and it deletes nothing; then the order of the answer. Each card names that act at its top; where it cannot be done, call the number written there.
 - One exception to (b): a leaked key is revoked first in all three answers, because Playbook 3 does not wait to learn whether it was used.
-- Where a playbook below gives its own order for an answer, that order stands: Playbooks 4, 5, 7, 8 and 9 save first when found late, because stopping a job, isolating a machine, updating a component or pulling a build can lose the evidence.
+- Where a playbook below gives its own order for an answer, that order stands: Playbooks 4, 5, 7, 8 and 9 save first when found late, where the harm has stopped, because stopping a job, isolating a machine, updating a component or pulling a build can lose the evidence.
 - In all three, clock 1 (A6) runs from the time Kolwen first knew (A3); for a provider's notice, the time the notice was read, or earlier if Kolwen already knew. Finding it late does not move that start and does not shorten what is owed; clock 5 is the late path.
 - "Do not destroy evidence" never means leaving exposed data online: cutting access, or taking a public copy down, stops the harm; keep one copy as evidence. It does not switch off every scheduled deletion either: keep what is evidence of this incident, write down why, and let the rest run on its published periods (PDPA s 37(3)).
 - After the steps for the answer, the numbered checklist of the playbook is still followed to its end.
@@ -316,8 +317,9 @@ By when it was noticed:
 
 By when it was noticed:
 - (a) Step 1, then end the call or chat. Before step 4: if anything was run or opened, close it and take the computer off the network. Then step 4, straight after: if a secret was shared, Playbook 3 at once (from the second device named on your printed sheet, if anything was run or opened). Then steps 2, 3, 5 and 6.
-- (b) Step 1, then keep the message, the number and the time, and list everything said, opened, run or shared. If anything was run or opened, close it and take the computer off the network. Then step 4 (from the second device named on your printed sheet, if anything was run or opened), then steps 2, 3, 5 and 6.
+- (b) First, if anything was run or opened, close it and take the computer off the network. Then step 1, keep the message, the number and the time, and list everything said, opened, run or shared. Then step 4 (from the second device named on your printed sheet, if anything was run or opened), then steps 2, 3, 5 and 6.
 - (c) Step 1, then, if anything was run or opened, close it and take the computer off the network first; then take what was shared as used (Playbook 3 at once, from the second device named on your printed sheet if anything was run or opened) and what was run as still there; save the logs that are left and write down which are gone; look for sessions and keys made since that day. Then steps 2, 3, 5 and 6.
+- In all three, where a one-time code or a password was given away, call the bank or the service it belongs to on a number you already had.
 
 *Sources: Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" (May 2026).*
 
@@ -378,7 +380,7 @@ By when it was noticed:
 8. Record each decision and its time, and write the after-action report (A10).
 
 By when it was noticed:
-- (a) Keep one copy of the bad build and its fingerprint, then freeze publishing (step 3), then pull it (step 2). Then steps 1 and 3 to 8.
+- (a) Freeze publishing (step 3), keep one copy of the bad build and its fingerprint, then pull it (step 2). Then steps 1 and 3 to 8.
 - (b) Step 1 first, then save the publishing run's log and the bad build. Then the freeze of step 3, then step 2, then steps 3 to 8.
 - (c) Save the logs that are left and one copy of each bad build with its fingerprint, and write down which are gone; then steps 2 and 3 at once, with step 4: freeze publishing, pull the bad versions, end the other sessions, then take every credential the pipeline held as used and replace it. Then check every version published since the first bad one, not only the last; then steps 1 and 5 to 8.
 

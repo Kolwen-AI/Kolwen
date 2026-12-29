@@ -1,21 +1,23 @@
 # Card 6: A fake call or message
 **Draft, not yet signed off by counsel.** **Second device in doubt** (plan A2 says when). Number taken over: its operator blocks it first. Device lost: block any number in it first. Then, in both cases, end its sessions. Nothing run or opened on the computer: work there, ask for no code. Both in doubt: use neither. Ask each provider to block the account. Last, borrow a clean device (plan A2).
+**FIRST, if it is still going on or you cannot tell:** take the computer off the network. Gave a code or password? Call its bank or service on a number you already had. Delete nothing. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. End the call or chat. Run **NOTHING**, open **NOTHING**.
-2. If anything was run or opened, close it and take the computer off the network **FIRST**. If a secret was shared: card 3, now (from the second device on your sheet, if anything was run or opened).
+2. If anything was run or opened and you have not yet, close it and take the computer off the network **FIRST**. If a secret was shared: card 3, now (from the second device on your sheet, if anything was run or opened).
 3. Cut access, but do **NOT** destroy evidence. Keep the message and the number.
 4. Call the real person on a number you already had.
 5. Account or file touched: card 2.
 ### B. It is just over
-1. Write down the time, the channel and the number. Keep the original.
-2. List what you said, opened, ran or shared.
-3. If anything was run or opened, close it and take the computer off the network first. Secret: card 3 (from the second device on your sheet, if anything was run or opened). Account or file: card 2.
-4. Call the real person on a number you already had.
-5. Record it in the register (plan A9), even if nothing was lost.
+1. If anything was run or opened and you have not yet, close it and take the computer off the network.
+2. Write down the time, the channel and the number. Keep the original.
+3. List what you said, opened, ran or shared.
+4. Secret: card 3 (from the second device on your sheet, if anything was run or opened). Account or file: card 2.
+5. Call the real person on a number you already had.
+6. Record it in the register (plan A9), even if nothing was lost.
 ### C. We found it late
-1. If anything was run or opened, close it and take the computer off the network first. Take what was shared as used: card 3, now (from the second device on your sheet, if anything was run or opened). Find what was run, and whether it is still there.
+1. If anything was run or opened and you have not yet, close it and take the computer off the network first. Take what was shared as used: card 3, now (from the second device on your sheet, if anything was run or opened). Find what was run, and whether it is still there.
 2. Save the logs that are left. Write down which are gone.
 3. Look for sessions and keys made since that day.
 4. Work back to the first message. List what was done.
@@ -32,22 +34,24 @@
 
 # การ์ดที่ 6: สายโทรศัพท์หรือข้อความปลอม
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม** **ถ้าสงสัยเครื่องที่สอง** (เมื่อใด: แผน A2) เบอร์ถูกยึด: ให้ค่ายมือถือของเบอร์นั้นระงับก่อน เครื่องหาย: ถ้ามีเบอร์ในเครื่อง ระงับเบอร์ก่อน จากนั้นทั้งสองกรณี: ยกเลิกเซสชันของเครื่องนั้น คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร: ทำจากเครื่องนั้น อย่าขอรหัส สงสัยทั้งสองเครื่อง: อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการแต่ละรายระงับบัญชี ทางสุดท้าย: ยืมเครื่องสะอาด (แผน A2)
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ถอดคอมพิวเตอร์ออกจากเครือข่าย ให้รหัสใช้ครั้งเดียวหรือรหัสผ่านไปแล้ว โทรหาธนาคารหรือผู้ให้บริการนั้นด้วยเบอร์ที่มีอยู่แล้ว ห้ามลบอะไร ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. วางสายหรือปิดแชต **อย่า**รันอะไร **อย่า**เปิดอะไร
-2. ถ้ารันหรือเปิดอะไรไปแล้ว ปิดมันและถอดคอมพิวเตอร์ออกจากเครือข่าย**ก่อน** ถ้าแชร์ความลับไปแล้ว ทำการ์ดที่ 3 ตอนนี้ (ถ้ารันหรือเปิดอะไรไปแล้ว ทำจากเครื่องที่สองในแผ่นพิมพ์)
+2. ถ้ารันหรือเปิดอะไรไปแล้วและยังไม่ได้ทำ ปิดมันและถอดคอมพิวเตอร์ออกจากเครือข่าย**ก่อน** ถ้าแชร์ความลับไปแล้ว ทำการ์ดที่ 3 ตอนนี้ (ถ้ารันหรือเปิดอะไรไปแล้ว ทำจากเครื่องที่สองในแผ่นพิมพ์)
 3. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บข้อความและเบอร์ไว้
 4. โทรหาคนจริงที่เบอร์ที่คุณมีอยู่แล้ว
 5. บัญชีหรือไฟล์ถูกแตะต้อง: การ์ดที่ 2
 ### ข. เพิ่งจบไป
-1. จดเวลา ช่องทาง และเบอร์ เก็บต้นฉบับไว้
-2. ลิสต์ว่าคุณพูด เปิด รัน หรือแชร์อะไรไปบ้าง
-3. ถ้ารันหรือเปิดอะไรไปแล้ว ปิดมันและถอดคอมพิวเตอร์ออกจากเครือข่ายก่อน ความลับ: การ์ดที่ 3 (ถ้ารันหรือเปิดอะไรไปแล้ว ทำจากเครื่องที่สองในแผ่นพิมพ์) บัญชีหรือไฟล์: การ์ดที่ 2
-4. โทรหาคนจริงที่เบอร์ที่คุณมีอยู่แล้ว
-5. จดไว้ในทะเบียน (แผน A9) แม้ไม่มีอะไรหาย
+1. ถ้ารันหรือเปิดอะไรไปแล้วและยังไม่ได้ทำ ปิดมันและถอดคอมพิวเตอร์ออกจากเครือข่าย
+2. จดเวลา ช่องทาง และเบอร์ เก็บต้นฉบับไว้
+3. ลิสต์ว่าคุณพูด เปิด รัน หรือแชร์อะไรไปบ้าง
+4. ความลับ: การ์ดที่ 3 (ถ้ารันหรือเปิดอะไรไปแล้ว ทำจากเครื่องที่สองในแผ่นพิมพ์) บัญชีหรือไฟล์: การ์ดที่ 2
+5. โทรหาคนจริงที่เบอร์ที่คุณมีอยู่แล้ว
+6. จดไว้ในทะเบียน (แผน A9) แม้ไม่มีอะไรหาย
 ### ค. พบช้า
-1. ถ้ารันหรือเปิดอะไรไปแล้ว ปิดมันและถอดคอมพิวเตอร์ออกจากเครือข่ายก่อน ถือว่าสิ่งที่แชร์ถูกใช้แล้ว ทำการ์ดที่ 3 ตอนนี้ (ถ้ารันหรือเปิดอะไรไปแล้ว ทำจากเครื่องที่สองในแผ่นพิมพ์) แล้วหาว่ามีอะไรถูกรัน และยังอยู่หรือไม่
+1. ถ้ารันหรือเปิดอะไรไปแล้วและยังไม่ได้ทำ ปิดมันและถอดคอมพิวเตอร์ออกจากเครือข่ายก่อน ถือว่าสิ่งที่แชร์ถูกใช้แล้ว ทำการ์ดที่ 3 ตอนนี้ (ถ้ารันหรือเปิดอะไรไปแล้ว ทำจากเครื่องที่สองในแผ่นพิมพ์) แล้วหาว่ามีอะไรถูกรัน และยังอยู่หรือไม่
 2. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
 3. หาเซสชันและกุญแจที่ถูกสร้างตั้งแต่วันนั้น
 4. ย้อนกลับไปหาข้อความแรก ลิสต์ว่ามีอะไรถูกทำ

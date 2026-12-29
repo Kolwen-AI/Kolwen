@@ -1,9 +1,10 @@
 # Card 5: A critical flaw
 **Draft, not yet signed off by counsel.**
+**FIRST, if it is still going on or you cannot tell:** isolate the component, or switch it off. Delete nothing. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
-1. Isolate the component, or switch it off.
+1. Isolate the component or switch it off, if you have not yet.
 2. Cut access, but do **NOT** destroy evidence. Save the logs.
 3. Update what faces the internet first, then the rest.
 4. Replace any key it held (card 3).
@@ -16,7 +17,7 @@
 5. Read the logs for signs of use. If you find any, go to card 2.
 ### C. We found it late
 1. Save the logs that are left. Write down which are gone.
-2. Take it as used against us: isolate it, then update.
+2. Take it as used against us: isolate it if you have not yet, then update.
 3. Check nobody is still in: sessions, tokens, deploys. If you find any, go to card 2.
 4. Replace every key it held.
 5. Read the logs back to the day the flaw became public.
@@ -33,10 +34,11 @@
 
 # การ์ดที่ 5: ช่องโหว่ร้ายแรง
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** แยกส่วนที่มีช่องโหว่ออก หรือปิดมัน ห้ามลบอะไร ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
-1. แยกส่วนที่มีช่องโหว่ออก หรือปิดมัน
+1. แยกส่วนที่มีช่องโหว่ออก หรือปิดมัน ถ้ายังไม่ได้ทำ
 2. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บบันทึก
 3. อัปเดตส่วนที่หันหน้าสู่อินเทอร์เน็ตก่อน แล้วส่วนที่เหลือ
 4. เปลี่ยนกุญแจที่ส่วนนั้นถืออยู่ (การ์ดที่ 3)
@@ -49,7 +51,7 @@
 5. อ่านบันทึกหาร่องรอยการใช้งาน ถ้าพบ ไปการ์ดที่ 2
 ### ค. พบช้า
 1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
-2. ถือว่าถูกใช้โจมตีเราแล้ว แยกส่วนนั้นออก แล้วอัปเดต
+2. ถือว่าถูกใช้โจมตีเราแล้ว แยกส่วนนั้นออกถ้ายังไม่ได้ทำ แล้วอัปเดต
 3. ตรวจว่าไม่มีใครยังอยู่ข้างใน: เซสชัน โทเค็น การนำขึ้นใช้งาน ถ้าพบ ไปการ์ดที่ 2
 4. เปลี่ยนกุญแจทุกดอกที่ส่วนนั้นถืออยู่
 5. อ่านบันทึกย้อนกลับไปถึงวันที่ช่องโหว่เป็นที่รู้ทั่วไป

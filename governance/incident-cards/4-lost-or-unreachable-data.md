@@ -1,10 +1,11 @@
 # Card 4: Lost or unreachable data
 **Draft, not yet signed off by counsel.**
+**FIRST, if it is still going on or you cannot tell:** stop what deletes or overwrites (step A2), or block all writing. Delete nothing. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. Write down the start time and what is unavailable.
-2. Stop what is deleting or overwriting: the workflow, the deploy or the job. GitHub: Actions > the run > Cancel workflow.
+2. If you have not yet, stop what is deleting or overwriting: the workflow, the deploy or the job. GitHub: Actions > the run > Cancel workflow.
 3. Cut access, but do **NOT** destroy evidence. Restore over **NOTHING** until it has stopped.
 4. If people's data is lost or out of reach for long, do card 2 as well.
 5. Restore from the last tested backup (none yet: use GitHub or a clean clone), and check it **before** use.
@@ -16,7 +17,7 @@
 5. No usable backup: write it down. That is a likely notifiable breach.
 ### C. We found it late
 1. Save the logs that are left. Write down which are gone.
-2. Take the data as lost since the last day it was seen whole. Check nothing is still deleting; if something is, do step A2 now.
+2. Take the data as lost since the last day it was seen whole. Check nothing is still deleting.
 3. Choose the newest backup from before the loss, check it is whole, then restore from it.
 4. Write down which backups are gone.
 5. If people's data is missing, do card 2 as well.
@@ -33,11 +34,12 @@
 
 # การ์ดที่ 4: ข้อมูลหายหรือเข้าไม่ได้
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** หยุดสิ่งที่ลบหรือเขียนทับ (ข้อ ก.2) หรือปิดการเขียนทั้งหมด ห้ามลบอะไร ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลาที่เริ่ม และสิ่งที่ใช้ไม่ได้
-2. หยุดสิ่งที่กำลังลบหรือเขียนทับ: เวิร์กโฟลว์ การนำขึ้นใช้งาน หรืองาน GitHub: Actions > the run > Cancel workflow
+2. ถ้ายังไม่ได้ทำ หยุดสิ่งที่กำลังลบหรือเขียนทับ: เวิร์กโฟลว์ การนำขึ้นใช้งาน หรืองาน GitHub: Actions > the run > Cancel workflow
 3. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน **ห้าม**คืนค่าทับอะไรจนกว่าจะหยุดแล้ว
 4. ถ้าข้อมูลคนหายหรือเข้าไม่ได้นาน ทำการ์ดที่ 2 ด้วย
 5. คืนค่าจากสำเนาสำรองล่าสุดที่เคยทดสอบ (ตอนนี้ยังไม่มี ให้ใช้ GitHub หรือ clone ที่สะอาด) แล้วตรวจ**ก่อน**ใช้
@@ -49,7 +51,7 @@
 5. ไม่มีสำเนาสำรองที่ใช้ได้: จดไว้ นั่นคือการละเมิดที่น่าจะต้องแจ้ง
 ### ค. พบช้า
 1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
-2. ถือว่าข้อมูลหายตั้งแต่วันสุดท้ายที่เห็นว่าครบ ตรวจว่าไม่มีอะไรยังลบอยู่ ถ้ายังมี ทำข้อ ก.2 ตอนนี้
+2. ถือว่าข้อมูลหายตั้งแต่วันสุดท้ายที่เห็นว่าครบ ตรวจว่าไม่มีอะไรยังลบอยู่
 3. เลือกสำเนาสำรองล่าสุดจากก่อนข้อมูลหาย ตรวจว่าครบ แล้วจึงคืนค่าจากสำเนานั้น
 4. จดไว้ว่าสำเนาสำรองใดหายไปแล้ว
 5. ถ้าข้อมูลคนหาย ทำการ์ดที่ 2 ด้วย

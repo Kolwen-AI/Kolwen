@@ -1,9 +1,10 @@
 # Card 7: An attack on the AI service
 **Draft, not yet signed off by counsel.** For the day the AI service runs; none runs today.
+**FIRST, if it is still going on or you cannot tell:** switch the tool or the agent off. Delete nothing. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
-1. Switch the tool or the agent off.
+1. Switch the tool or the agent off, if you have not yet.
 2. Replace the keys it used.
 3. Narrow its permissions and tighten the rate limits.
 4. Cut access, but do **NOT** destroy evidence. Save the logs; handle prompts as private.
@@ -33,10 +34,11 @@
 
 # การ์ดที่ 7: การโจมตีบริการ AI
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม** ใช้ในวันที่บริการ AI เปิดแล้ว วันนี้ยังไม่เปิด
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ปิดเครื่องมือหรือตัวแทน AI ห้ามลบอะไร ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
-1. ปิดเครื่องมือหรือตัวแทน AI
+1. ปิดเครื่องมือหรือตัวแทน AI ถ้ายังไม่ได้ทำ
 2. เปลี่ยนกุญแจที่ใช้
 3. ลดสิทธิ์ลง และจำกัดอัตราการเรียกใช้ให้เข้มขึ้น
 4. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บบันทึก ถือว่าพรอมป์ตเป็นความลับ
