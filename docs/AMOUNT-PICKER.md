@@ -107,7 +107,7 @@ Each text below becomes a key in both language files, following the rule in `CON
 - One line above the packs (`topup.currency`), because "$" is also the sign of other dollars: **"Prices are in US dollars."**
 - Server-refused message: **"We could not use this amount. Choose again."** Every refusal code about the amount shows it.
 - Submitting status: **"Opening the payment."**
-- Country and postal code: **"Country"** and **"ZIP or postal code"**; the errors of an empty field **"Choose your country."** and **"Enter your ZIP or postal code."**; the errors of a place the service refuses **"We do not sell credit in this country. Choose another country."** and **"We do not recognise this code. Check it."**
+- Country and postal code: **"Country"** and **"ZIP or postal code"**; the errors of an empty field **"Choose your country."** and **"Enter your ZIP or postal code."**; the errors of a place the service refuses **"We do not sell credit in this country. If you chose the wrong country, choose your own."** and **"We do not recognise this code. Check it."**
 - Under the country field, a marked draft (`topup.country-note`): **"Credit is not sold in every country. If a country is not in this list, we do not sell credit there."**
 - The place of the total: **"Choose your country to see the total to pay."**, **"Choose an amount to see the total to pay."**, **"Enter your ZIP or postal code to see the total to pay."**, **"Working out the total."**, **"We could not work out the total. Nothing has been charged. Try again."**
 - The refused hand-off: **"We could not open the payment. Nothing has been charged. Try again."**

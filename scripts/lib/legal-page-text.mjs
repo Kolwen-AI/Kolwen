@@ -19,10 +19,10 @@ export const PAGES = {
   },
   privacy: {
     file: 'web/privacy.html', path: '/privacy', job: 'prose',
-    metaTitleEn: 'Kolwen privacy notice: what the site does today (draft)', metaTitleTh: 'นโยบายความเป็นส่วนตัวของ Kolwen: เว็บไซต์ทำอะไรในวันนี้ (ฉบับร่าง)',
+    metaTitleEn: 'Kolwen privacy notice: what the site does today (draft)', metaTitleTh: 'ประกาศความเป็นส่วนตัวของ Kolwen: เว็บไซต์ทำอะไรในวันนี้ (ฉบับร่าง)',
     titleEn: 'Privacy', titleTh: 'ความเป็นส่วนตัว',
     descEn: 'Kolwen privacy notice: a draft. It states what this site does today, and parts of it wait for review by counsel.',
-    descTh: 'นโยบายความเป็นส่วนตัวของ Kolwen: ฉบับร่าง ระบุสิ่งที่เว็บไซต์ทำในวันนี้ และบางส่วนรอที่ปรึกษากฎหมายตรวจสอบ',
+    descTh: 'ประกาศความเป็นส่วนตัวของ Kolwen: ฉบับร่าง ระบุสิ่งที่เว็บไซต์ทำในวันนี้ และบางส่วนรอที่ปรึกษากฎหมายตรวจสอบ',
   },
   refund: {
     file: 'web/refund.html', path: '/refund', job: 'prose',
