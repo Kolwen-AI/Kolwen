@@ -87,7 +87,7 @@ Before the page switch is turned on, each of these is done. The first is done be
 | Postal code needed | For a country that uses one (section 3.6), the postal code field shows under the country. A change of country empties it. | Type the code. Continue asks for it while it is empty. |
 | A country chosen, no pack | The total's place says "Choose an amount to see the total to pay." | Choose a pack. |
 | Postal code needed, none typed, a pack chosen | The total's place says "Enter your ZIP or postal code to see the total to pay." | Type the code. |
-| Place refused by the service | The refused-country or the refused-code message stands at its field, is tied to it, and is announced once without moving focus. | Choose another country, or correct the code. |
+| Place refused by the service | The refused-country or the refused-code message stands at its field, is tied to it, and is announced once without moving focus. | Choose your own country if you chose the wrong one, or correct the code. |
 | Total being worked out | The place of the total says "Working out the total." The figures of an earlier choice are gone at once. | Wait, or change the choice. |
 | Total shown | The figures of section 3.6, from the quote. | Continue, which asks the service anew and opens the review, or change the choice. |
 | No total | "We could not work out the total. Nothing has been charged. Try again." No figure is shown, not even an old one. | Continue asks for the quote again. The review page does not open without a quote. |

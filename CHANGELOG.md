@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The row on Supabase follows the agreement now in force.
 - Wording on the served and draft pages is corrected, mostly in Thai, so that each line says what is so and the two languages agree.
 - The Worker no longer writes a log line while it answers `/status.json`; a store that refuses the read of the status record is still logged by its scheduled check.
 - A held part of the Terms and the privacy page now shows one line for paragraphs that follow one another, and no longer one line for each.
