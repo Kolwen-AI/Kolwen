@@ -228,7 +228,7 @@ function cardRowProblems(card, text) {
   const sides = text.split(/^---\r?$/m);
   if (sides.length !== 2) return [`${card}: needs exactly two sides, found ${sides.length}`];
   const cells = s => [...s.replace(/\*\*|`/g, '').replace(/^#+ /, '')].filter(c => !/\p{Mn}/u.test(c)).length;
-  return [['English', 63, 133], ['Thai', 63.5, 107]].flatMap(([name, most, wide], i) => {
+  return [['English', 62, 133], ['Thai', 63.5, 107]].flatMap(([name, most, wide], i) => {
     const rows = sides[i].split(/\r?\n/).filter(l => l.trim()).reduce((n, l) => n + 0.5 + Math.max(1, Math.ceil(cells(l.trim()) / (wide - l.match(/^\s*/)[0].length * 2))), 0);
     return rows > most ? [`${card}: the ${name} side is ${rows} rows of size, more than ${most}`] : [];
   });
