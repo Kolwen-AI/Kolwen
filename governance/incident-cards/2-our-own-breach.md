@@ -1,7 +1,7 @@
 # Card 2: Our own breach
 **Draft, not yet signed off by counsel.**
 **FIRST, if it is still going on or you cannot tell:** end every session that is not yours: go to step A1 now, then come back. Then switch off a part only if that part itself still does harm (a tampered site: card 9). Delete no file, log or build; after that, anything exposed in public: keep one copy, then take it down. Cannot do it? Call the person who has the logins: ________________.
-- **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
+- **Clock:** write down now the day, date and hour when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. End the other sessions. GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke.
@@ -10,17 +10,14 @@
 4. Do **NOT** destroy evidence. Save the logs (GitHub: Actions > the run > the job > Download log archive). If mail we send is touched, tell the mail provider now.
 5. **Only then** close every open Dependabot pull request (GitHub: Pull requests > the pull request > Close pull request), so that no bump can put `main` out over the good version. Then put the last good version back, by its id. Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback <version-id>`. `wrangler deployments list` shows the ids. On GitHub, the check `Workers Builds: kolwen` on a commit of `main` shows that commit's "Version ID". Then put the schedule back: `wrangler triggers deploy` (marked experimental), in a clean checkout of the good commit. Then put back every address you took off. Then revert on `main` every commit after the good one that carries the fault (`git revert <commit>`), all in one pull request. Merge nothing else first, or the bad version goes up again. Last, if you disconnected the builds, connect them again (the Worker > Settings > Builds) and look that a build of `main` ran and is live (the check `Workers Builds: kolwen`); if none ran, the next merge starts one. Pin `wrangler`: `docs/DEPLOY.md`, "Always pin the version".
 ### B. It is just over
-1. Save the logs (GitHub: Actions > the run > the job > Download log archive).
-2. Write down the deployed commit and the times.
-3. End the other sessions, then replace the keys. Close the way in.
-4. List who and what was touched. Look beyond the first place.
-5. Set the level (plan A4). Start the clock sheet (plan A6).
+1. Save the logs (GitHub: Actions > the run > the job > Download log archive). Write down the deployed commit and the times.
+2. End the other sessions, then replace the keys. Close the way in.
+3. List who and what was touched. Look beyond the first place. Set the level (plan A4). Start the clock sheet (plan A6).
 ### C. We found it late
 1. Take the data as read and the keys as used. End the other sessions, then replace the keys.
 2. Save the logs that are left. Write down which are gone.
 3. Look for sessions, tokens and deploys that are not ours. End them; for a deploy, card 9 first.
-4. Work back to the first sign.
-5. List who was touched. Set the level (plan A4).
+4. Work back to the first sign. List who was touched. Set the level (plan A4).
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
@@ -35,27 +32,24 @@
 
 # การ์ดที่ 2: การละเมิดของเราเอง
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกเซสชันทุกอันที่ไม่ใช่ของคุณ: ไปข้อ ก.1 เดี๋ยวนี้ แล้วกลับมา จากนั้นปิดเฉพาะส่วนที่ยังก่อความเสียหาย (เว็บถูกดัดแปลง: การ์ด 9) ห้ามลบไฟล์ บันทึก บิลด์ แต่ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทรคนที่ถือบัญชีเข้าระบบ ________________
-- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกเซสชันทุกอันที่ไม่ใช่ของคุณ: ไปข้อ ก.1 เดี๋ยวนี้ แล้วกลับมา จากนั้นปิดเฉพาะส่วนที่ยังก่อความเสียหาย (ถ้าเว็บถูกดัดแปลง: การ์ด 9) ห้ามลบไฟล์ บันทึก บิลด์ แต่ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ถ้าทำไม่ได้ ให้โทรคนที่ถือบัญชีเข้าระบบ ________________
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกวันอะไร วันที่เท่าไร กี่โมง ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ยกเลิกเซสชันอื่น GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke
 2. เปลี่ยนหรือลบกุญแจ GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll
 3. จดคอมมิตที่นำขึ้นใช้งานอยู่ ถ้าการนำขึ้นที่ผิดพลาดไม่ใช่ของเรา ไปการ์ดที่ 9
-4. **ห้าม**ลบหลักฐาน เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive) เมลที่เราส่งถูกแตะ: แจ้งผู้ให้บริการเมลเลย
+4. **ห้าม**ลบหลักฐาน เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive) ถ้าเมลที่เราส่งถูกแตะ แจ้งผู้ให้บริการเมลเลย
 5. **หลังจากนั้นเท่านั้น** จึงปิด pull request ของ Dependabot ที่เปิดอยู่ทุกรายการ (GitHub: Pull requests > the pull request > Close pull request) เพื่อไม่ให้การอัปเดตใดนำ `main` ขึ้นทับเวอร์ชันดี จากนั้นคืนเวอร์ชันดีล่าสุดด้วยรหัสของเวอร์ชันนั้น Cloudflare: Workers & Pages > the Worker > Deployments > Rollback หรือ `wrangler rollback <version-id>` คำสั่ง `wrangler deployments list` แสดงรหัสเวอร์ชัน บน GitHub การตรวจ `Workers Builds: kolwen` บนคอมมิตของ `main` แสดง "Version ID" ของคอมมิตนั้น จากนั้นคืนตารางเวลาด้วย `wrangler triggers deploy` (เครื่องมือระบุว่า experimental) ใน checkout ที่สะอาดของคอมมิตที่ดี จากนั้นใส่ที่อยู่ที่ถอดออกกลับคืนให้ครบ จากนั้น revert บน `main` ทุกคอมมิตหลังคอมมิตที่ดีซึ่งมีข้อผิดพลาด (`git revert <commit>`) รวมใน pull request เดียว ห้าม merge อย่างอื่นก่อน ไม่อย่างนั้นเวอร์ชันที่ผิดจะขึ้นอีก สุดท้าย ถ้าตัดการเชื่อมต่อบิลด์ไว้ ให้เชื่อมต่อใหม่ (the Worker > Settings > Builds) แล้วดูว่ามีบิลด์ของ `main` ทำงานและขึ้นใช้งานจริง (การตรวจ `Workers Builds: kolwen`) ถ้าไม่มีบิลด์ใดทำงาน การ merge ครั้งถัดไปจะเริ่มให้ เรียก `wrangler` แบบระบุเวอร์ชันตาม “Always pin the version” ใน `docs/DEPLOY.md`
 ### ข. เพิ่งจบไป
-1. เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive)
-2. จดคอมมิตที่นำขึ้นใช้งานและเวลา
-3. ยกเลิกเซสชันอื่นก่อน แล้วเปลี่ยนกุญแจ ปิดทางเข้า
-4. ลิสต์ว่าใครและอะไรถูกแตะต้อง ดูให้เกินจุดแรกที่พบ
-5. ตั้งระดับ (แผน A4) และเริ่มแผ่นนับเวลา (แผน A6)
+1. เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive) จดคอมมิตที่นำขึ้นใช้งานและเวลา
+2. ยกเลิกเซสชันอื่นก่อน แล้วเปลี่ยนกุญแจ ปิดทางเข้า
+3. ลิสต์ว่าใครและอะไรถูกแตะต้อง ดูให้เกินจุดแรกที่พบ ตั้งระดับ (แผน A4) และเริ่มแผ่นนับเวลา (แผน A6)
 ### ค. พบช้า
 1. ถือว่าข้อมูลถูกอ่านและกุญแจถูกใช้ไปแล้ว ยกเลิกเซสชันอื่นก่อน แล้วเปลี่ยนกุญแจ
 2. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
 3. หาเซสชัน โทเค็น และการนำขึ้นใช้งานที่ไม่ใช่ของเรา แล้วยกเลิก ถ้าเป็นการนำขึ้นใช้งาน ทำการ์ดที่ 9 ก่อน
-4. ย้อนกลับไปหาสัญญาณแรก
-5. ลิสต์ว่าใครถูกแตะต้อง แล้วตั้งระดับ (แผน A4)
+4. ย้อนกลับไปหาสัญญาณแรก ลิสต์ว่าใครถูกแตะต้อง แล้วตั้งระดับ (แผน A4)
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ส่งคือ maintainer คนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)

@@ -1,7 +1,7 @@
 # Card 7: An attack on the AI service
 **Draft, not yet signed off by counsel.** For the day the AI service runs; none runs today.
 **FIRST, if it is still going on or you cannot tell:** switch the tool or the agent off. Delete no file, log or build. Cannot do it? Call the person who has the logins: ________________.
-- **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
+- **Clock:** write down now the day, date and hour when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. Switch the tool or the agent off, if you have not yet.
@@ -35,8 +35,8 @@
 
 # การ์ดที่ 7: การโจมตีบริการ AI
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม** ใช้ในวันที่บริการ AI เปิดแล้ว วันนี้ยังไม่เปิด
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ปิดเครื่องมือหรือตัวแทน AI ห้ามลบไฟล์ บันทึก บิลด์ ทำไม่ได้ โทรคนที่ถือบัญชีเข้าระบบ ________________
-- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ปิดเครื่องมือหรือตัวแทน AI ห้ามลบไฟล์ บันทึก บิลด์ ถ้าทำไม่ได้ ให้โทรคนที่ถือบัญชีเข้าระบบ ________________
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกวันอะไร วันที่เท่าไร กี่โมง ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ปิดเครื่องมือหรือตัวแทน AI ถ้ายังไม่ได้ทำ
