@@ -1,6 +1,6 @@
 # Card 4: Lost or unreachable data
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** stop what deletes or overwrites (step A2), or block all writing. Delete no file, log or build; anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** stop what deletes or overwrites (step A2), or block all writing. Delete no file, log or build. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
@@ -35,7 +35,7 @@
 
 # การ์ดที่ 4: ข้อมูลหายหรือเข้าไม่ได้
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** หยุดสิ่งที่ลบหรือเขียนทับ (ข้อ ก.2) หรือปิดการเขียนทั้งหมด ห้ามลบไฟล์ บันทึก บิลด์ ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** หยุดสิ่งที่ลบหรือเขียนทับ (ข้อ ก.2) หรือปิดการเขียนทั้งหมด ห้ามลบไฟล์ บันทึก บิลด์ ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้

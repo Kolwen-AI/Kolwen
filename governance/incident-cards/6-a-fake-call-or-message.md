@@ -1,6 +1,6 @@
 # Card 6: A fake call or message
 **Draft, not yet signed off by counsel.** **Second device in doubt** (plan A2 says when). Number taken over: its operator blocks it first. Device lost: block any number in it first. Then, in both cases, end its sessions. Nothing run or opened on the computer: work there, ask for no code. Both in doubt: use neither. Ask each provider to block the account. Last, borrow a clean device (plan A2).
-**FIRST, if it is still going on or you cannot tell:** end the call or chat. If anything was run or opened, take the computer off the network. A key, code or password given away: card 3 at once (a bank's code: the bank, on a number you already had). Delete no file, log or build; anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** end the call or chat. If anything was run or opened, take the computer off the network. A key, code or password given away: card 3 at once (a bank's code: the bank, on a number you already had). Delete no file, log or build. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
@@ -35,7 +35,7 @@
 
 # การ์ดที่ 6: สายโทรศัพท์หรือข้อความปลอม
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม** **ถ้าสงสัยเครื่องที่สอง** (เมื่อใด: แผน A2) เบอร์ถูกยึด: ให้ค่ายมือถือของเบอร์นั้นระงับก่อน เครื่องหาย: ถ้ามีเบอร์ในเครื่อง ระงับเบอร์ก่อน จากนั้นทั้งสองกรณี: ยกเลิกเซสชันของเครื่องนั้น คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร: ทำจากเครื่องนั้น อย่าขอรหัส สงสัยทั้งสองเครื่อง: อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการแต่ละรายระงับบัญชี ทางสุดท้าย: ยืมเครื่องสะอาด (แผน A2)
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** วางสายหรือปิดแชต ถ้ารันหรือเปิดอะไรไปแล้ว ถอดคอมพิวเตอร์ออกจากเครือข่าย ให้กุญแจ รหัส หรือรหัสผ่านไปแล้ว: ทำการ์ดที่ 3 ทันที (รหัสของธนาคาร: โทรหาธนาคารด้วยเบอร์ที่มีอยู่แล้ว) ห้ามลบไฟล์ บันทึก บิลด์ ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** วางสายหรือปิดแชต ถ้ารันหรือเปิดอะไรไปแล้ว ถอดคอมพิวเตอร์ออกจากเครือข่าย ให้กุญแจ รหัส หรือรหัสผ่านไปแล้ว: ทำการ์ดที่ 3 ทันที (รหัสของธนาคาร: โทรหาธนาคารด้วยเบอร์ที่มีอยู่แล้ว) ห้ามลบไฟล์ บันทึก บิลด์ ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้

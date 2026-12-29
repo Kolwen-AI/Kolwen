@@ -1,6 +1,6 @@
 # Card 8: Ransomware or destruction
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** take the machine off the network and unplug the backup. Files still changing, or it cannot be cut off: power off (step A2). Delete no file, log or build; anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** take the machine off the network and unplug the backup. Files still changing, or it cannot be cut off: power off (step A2). Delete no file, log or build. Cannot do it? Call ________________.
 
 Channel (write it on the printed copy, never in this file): ________________________
 
@@ -38,7 +38,7 @@ Channel (write it on the printed copy, never in this file): ____________________
 
 # การ์ดที่ 8: แรนซัมแวร์หรือการทำลาย
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ถอดเครื่องออกจากเครือข่าย และตัดสำเนาสำรองออก ถ้าไฟล์ยังเปลี่ยน หรือตัดเครือข่ายไม่ได้ ปิดเครื่อง (ข้อ ก.2) ห้ามลบไฟล์ บันทึก บิลด์ ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ถอดเครื่องออกจากเครือข่าย และตัดสำเนาสำรองออก ถ้าไฟล์ยังเปลี่ยน หรือตัดเครือข่ายไม่ได้ ปิดเครื่อง (ข้อ ก.2) ห้ามลบไฟล์ บันทึก บิลด์ ทำไม่ได้ โทร ________________
 
 ช่องทาง (เขียนลงบนฉบับที่พิมพ์แล้วเท่านั้น ห้ามเขียนในไฟล์นี้): ________________________
 

@@ -1,8 +1,8 @@
 # Card 3: A leaked key
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** revoke the key at its issuer (step A1) and end the sessions it could have opened. Delete no file, log or build; anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** revoke the key at its issuer (step A1) and end the sessions it could have opened. Delete no file, log or build; after that, anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
 **Sign-in code goes to a second device in doubt?** Ask for none. Computer with nothing run or opened on it: revoke there, by recovery code if signed out. Both in doubt: use neither; ask providers to block; borrow a trusted clean device (plan A2).
-A leaked password: change it at its service, end the sessions, set the new one from the second device.
+A leaked password: change it at its service from the second device, then end the sessions.
 Write the key's name, **NEVER** its value.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
@@ -20,7 +20,7 @@ Write the key's name, **NEVER** its value.
 4. Find how it leaked, and close that way.
 5. If people's data was in reach, go to card 2.
 ### C. We found it late
-1. Take it as used since the day it was exposed: revoke it, end the sessions it could have opened, then make a new key (steps A1 to A3).
+1. Take it as used since the day it was exposed: revoke it, end the sessions it could have opened, then make a new key (steps A1 to A3, if you have not yet).
 2. Save the logs that are left. Write down which are gone.
 3. Look for other keys and sessions made with it (step A4).
 4. Find the day it was exposed (`git log -S"<text>" --all`, with the first characters of a key only).
@@ -39,9 +39,9 @@ Write the key's name, **NEVER** its value.
 
 # การ์ดที่ 3: กุญแจรั่ว
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกกุญแจที่ผู้ออกกุญแจ (ข้อ ก.1) และยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ ห้ามลบไฟล์ บันทึก บิลด์ ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกกุญแจที่ผู้ออกกุญแจ (ข้อ ก.1) และยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ ห้ามลบไฟล์ บันทึก บิลด์ แต่ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
 **รหัสลงชื่อเข้าใช้ส่งไปอุปกรณ์เครื่องที่สองที่น่าสงสัย:** อย่าขอรหัส คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร ยกเลิกกุญแจจากเครื่องนั้น (ถ้าไม่ได้ลงชื่อค้างไว้ ใช้รหัสกู้คืน) สงสัยทั้งสองเครื่อง อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการระงับบัญชี ยืมเครื่องสะอาดจากคนที่ไว้ใจ (แผน A2)
-รหัสผ่านรั่ว: เปลี่ยนที่บริการนั้น ยกเลิกเซสชัน ตั้งรหัสใหม่จากอุปกรณ์เครื่องที่สอง
+รหัสผ่านรั่ว: เปลี่ยนที่บริการนั้นจากอุปกรณ์เครื่องที่สอง แล้วยกเลิกเซสชัน
 จดชื่อกุญแจไว้ **อย่า**จดค่าของกุญแจ
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
@@ -59,7 +59,7 @@ Write the key's name, **NEVER** its value.
 4. หาว่ารั่วไปได้อย่างไร แล้วปิดทางนั้น
 5. ถ้าข้อมูลคนอยู่ในวงเข้าถึง ไปการ์ดที่ 2
 ### ค. พบช้า
-1. ถือว่ากุญแจถูกใช้ตั้งแต่วันที่รั่ว ยกเลิกกุญแจ ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ แล้วจึงสร้างกุญแจใหม่ (ข้อ ก.1 ถึง ก.3)
+1. ถือว่ากุญแจถูกใช้ตั้งแต่วันที่รั่ว ยกเลิกกุญแจ ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ แล้วจึงสร้างกุญแจใหม่ (ข้อ ก.1 ถึง ก.3 ถ้ายังไม่ได้ทำ)
 2. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
 3. หากุญแจอื่นและเซสชันที่ถูกสร้างด้วยกุญแจนี้ (ข้อ ก.4)
 4. หาวันที่รั่ว (`git log -S"<text>" --all` ใช้เฉพาะตัวอักษรไม่กี่ตัวแรกของกุญแจ)

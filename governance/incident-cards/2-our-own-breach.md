@@ -1,6 +1,6 @@
 # Card 2: Our own breach
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** end every session that is not yours (step A1). Then switch off a part only if that part itself still does harm (a tampered site: card 9). Delete no file, log or build; anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** end every session that is not yours (step A1). Then switch off a part only if that part itself still does harm (a tampered site: card 9). Delete no file, log or build; after that, anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
@@ -35,7 +35,7 @@
 
 # การ์ดที่ 2: การละเมิดของเราเอง
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกเซสชันทุกอันที่ไม่ใช่ของคุณ (ข้อ ก.1) แล้วปิดเฉพาะส่วนที่ยังก่อความเสียหาย (เว็บถูกดัดแปลง: การ์ด 9) ห้ามลบไฟล์ บันทึก บิลด์ ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกเซสชันทุกอันที่ไม่ใช่ของคุณ (ข้อ ก.1) แล้วปิดเฉพาะส่วนที่ยังก่อความเสียหาย (เว็บถูกดัดแปลง: การ์ด 9) ห้ามลบไฟล์ บันทึก บิลด์ แต่ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้

@@ -1,6 +1,6 @@
 # Card 1: A provider tells us
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** at the provider’s own site (never a link in the message), end your sessions and switch off what sends it data. Delete no file, log or build; anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** at the provider’s own site (never a link in the message), end your sessions and switch off what sends it data. Delete no file, log or build. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew (for a provider's notice, when you read it, unless you already knew): ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
@@ -35,7 +35,7 @@
 
 # การ์ดที่ 1: ผู้ให้บริการแจ้งเรา
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ที่เว็บไซต์ของผู้ให้บริการเอง (ห้ามใช้ลิงก์ในข้อความ) ยกเลิกเซสชันของเรา และปิดสิ่งที่ส่งข้อมูลให้เขา ห้ามลบไฟล์ บันทึก บิลด์ ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ที่เว็บไซต์ของผู้ให้บริการเอง (ห้ามใช้ลิงก์ในข้อความ) ยกเลิกเซสชันของเรา และปิดสิ่งที่ส่งข้อมูลให้เขา ห้ามลบไฟล์ บันทึก บิลด์ ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร (กรณีผู้ให้บริการแจ้ง คือเวลาที่เราอ่านข้อความแจ้ง เว้นแต่เรารู้มาก่อนแล้ว) ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
