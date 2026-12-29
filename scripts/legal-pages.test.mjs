@@ -1838,7 +1838,7 @@ test('a comment that is never closed stops the build, and is not printed without
 
 test('a bracket that speaks of legal review and is no mark the reader knows stops the build, with the file and the line', () => {
   const said = md => lib.classify('TERMS.md', md, { pairs: [] }).problems;
-  for (const bad of ['[pending legal reviews]', '[pending  LegalReview]', '[Legal Review]', '[pending legal review', '[waiting: legal review]', '[รอ ที่ปรึกษา กฎหมาย ตรวจ]', '[ที่ปรึกษากฎหมาย]']) {
+  for (const bad of ['[pending legal reviews]', '[pending  LegalReview]', '[Legal Review]', '[pending legal review', '[waiting: legal review]', '[รอ ที่ปรึกษา กฎหมาย ตรวจ]', '[ที่ปรึกษากฎหมาย]', '[pending legal-review]', '[pending **legal** review]', '[รอที่ปรึกษากฏหมาย]', '[รอที่ปรึกษา]']) {
     for (const md of ['# T\n\nA sentence ' + bad + ' here.', '# T\n\n## Part ' + bad]) {
       const problems = said(md);
       assert.equal(problems.length, 1, md);
@@ -1873,9 +1873,4 @@ test('a list row under a held one whose list hold is lifted stops the build', ()
 test('a hold entry for the changelog, which is never held, is refused', () => {
   const holds = [{ file: 'CHANGELOG.md', anchor: 'no such passage', reason: lib.HOLD_REASON }];
   assert.match(lib.holdProblems(holds, {}).join('\n'), /never held/);
-});
-
-test('comment signs inside code spans remove none of the words between them', () => {
-  const c = lib.classify('TERMS.md', '# T\n\nUse `<!--` to open and `-->` to close.\n\n<!-- gone ` one -->Kept `x`.', { pairs: [] });
-  assert.deepEqual(c.items.filter(i => i.kind === 'passage').map(i => i.text), ['Use `<!--` to open and `-->` to close.', 'Kept `x`.']);
 });

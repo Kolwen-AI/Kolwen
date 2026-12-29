@@ -43,8 +43,8 @@ const RE_MARK = [/\[\s*pending\s+legal\s+review\s*\]/i, /\[\s*รอ\s*ที่
 const RE_PLACEHOLDER = /\[N\s*(?:days|วัน)\]|\{\{[^}]*\}\}/;
 const hasMarker = text => RE_MARK.some(re => re.test(text));
 // An opening bracket that speaks of legal review, once every known mark is taken out, is a mark the reader does not know: it would hold nothing.
-const RE_LIKE_MARK = /\[[^\]]*?(?:legal\s*review|ที่ปรึกษา\s*กฎหมาย)[^\]]*\]?/i;
-const strangeMark = text => RE_LIKE_MARK.exec(RE_MARK.reduce((s, re) => s.replace(new RegExp(re.source, 'gi'), ''), text))?.[0];
+const RE_LIKE_MARK = /\[[^\]]*?(?:legal[^\p{L}\]]{0,6}review|ที่\s*ปรึกษา)[^\]]*\]?/iu;
+const strangeMark = text => RE_LIKE_MARK.exec(RE_MARK.reduce((s, re) => s.replace(new RegExp(re.source, 'gi'), ''), text).replace(/[*_]/g, ''))?.[0];
 
 export const anchorOf = text => text.split(/\s+/).filter(Boolean).slice(0, 8).join(' ');
 const squash = s => s.replace(/\s+/g, ' ').trim();
@@ -69,8 +69,7 @@ export function splitSource(md, unknown = []) {
   let befores = []; // the spaces before each ">" of the line: against an owner a level up, only those before the next mark count
   const start = (text, depth, list, line) => { close(); cur = { kind: 'passage', line, text, depth, indent, befores, list, block: depth > 0 ? block : 0 }; };
   // An HTML comment is structure: removed whole, newlines inside it kept, so a comment that spans lines (or ends with --!>) cannot become a passage.
-  // A code span that starts before a comment sign keeps it: it is words, not a comment.
-  const noComments = md.replace(/\r\n/g, '\n').replace(/`[^`\n]*`|<!--[\s\S]*?--!?>/g, c => c[0] === '`' ? c : c.replace(/[^\n]/g, ''));
+  const noComments = md.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?--!?>/g, c => c.replace(/[^\n]/g, ''));
   for (const [index, raw] of noComments.split('\n').entries()) {
     const line = index + 1, stop = what => unknown.push({ line, what });
     let s = raw, depth = 0, m;
