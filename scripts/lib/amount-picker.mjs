@@ -23,8 +23,8 @@ export const TEXT_KEYS = [
   // DRAFT, waiting for a legal reading: the country field's line and the bank's charge, each under the draft mark.
   'topup.country-note', 'topup.review.bank-charge',
   // DRAFT, waiting for a legal reading: one payment holds one pack; the lines shown only where the billing service says so; two more terms lines.
-  'topup.error.checkout-noticed', 'topup.total.failed-noticed', 'topup.total.changed-noticed', 'topup.total.same-noticed',
-  'topup.one-pack', 'topup.notice-booking', 'topup.notice-checking', 'topup.notice-replace', 'topup.notice-replace-above', 'topup.notice-ask', 'topup.notice-others', 'topup.held-press', 'topup.terms.floor', 'topup.terms.counted-use',
+  'topup.total.changed-noticed', 'topup.total.same-noticed',
+  'topup.one-pack', 'topup.notice-booking', 'topup.notice-open', 'topup.notice-replace', 'topup.notice-replace-above', 'topup.payment-held', 'topup.payment-under-way', 'topup.payment-unknown', 'topup.order-paid', 'topup.held-press', 'topup.terms.floor', 'topup.terms.counted-use',
   'topup.terms.mark', 'topup.terms.label', 'topup.terms.held', 'topup.terms.estimate', 'topup.terms.chargeback', 'topup.terms.s1', 'topup.terms.s2', 'topup.terms.s3', 'topup.terms.s4', 'topup.terms.s5', 'topup.terms.s6', 'topup.terms.s7',
 ];
 
@@ -77,11 +77,13 @@ export function readQuote(answer, asked) {
   if (answer.amount_minor !== asked.amount_minor || answer.currency !== asked.currency || answer.country !== asked.country) return null;
   if (answer.credits !== pack.credits || answer.place_known !== true) return null;
   // A notice the page does not know makes the answer unreadable: it is a warning about a payment, so nothing opens over it.
-  if ('notice' in answer && answer.notice !== 'payment_booking' && answer.notice !== 'payment_checking') return null;
+  if ('notice' in answer && answer.notice !== 'payment_booking' && answer.notice !== 'payment_open') return null;
   // The total is the amount plus the tax: a quote whose figures do not add up is refused, never shown.
   if (answer.total_minor !== answer.amount_minor + answer.tax_minor) return null;
-  // A whole quote is a quote whatever else it carries; the refusal's own field is not passed on, so no caller takes it for one.
+  // A whole quote may carry a refusal of the place, which is dropped: the field is not passed on, so no caller takes it for one.
+  // Under any other name it is no quote: a stop on a payment, or a name nobody knows, and nothing may open over either.
   if (!('code' in answer)) return answer;
+  if (answer.code !== 'country_not_offered' && answer.code !== 'postal_code_unknown') return null;
   const { code, ...quote } = answer;
   return quote;
 }
@@ -90,14 +92,14 @@ export const QUOTE_TIMEOUT_MS = 10000;
 // How long the page waits after the last country reached by the keyboard before it asks for that country's total (section 3.6).
 export const COUNTRY_WAIT_MS = 500;
 
-// Ask the billing service for the total (section 4.4). Resolves to the quote, to { code } for a place it refuses, or to null. It never rejects.
+// Ask the billing service for the total (section 4.4). Resolves to the quote, to { code } for a place it refuses or a stop on a payment, or to null. It never rejects.
 export async function getQuote(asked, send = fetch) {
   try {
     const res = await send('/top-up/quote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(asked), signal: AbortSignal.timeout(QUOTE_TIMEOUT_MS) });
     const body = await res.json();
     const quote = res.status === 200 ? readQuote(body, asked) : null;
     if (quote) return quote;
-    return body && (body.code === 'country_not_offered' || body.code === 'postal_code_unknown') ? { code: body.code } : null;
+    return body && ['country_not_offered', 'postal_code_unknown', 'payment_held', 'payment_under_way', 'payment_unknown'].indexOf(body.code) >= 0 ? { code: body.code } : null;
   } catch {
     return null;
   }
