@@ -1,11 +1,13 @@
 # Card 2: Our own breach
 **Draft, not yet signed off by counsel.**
+**FIRST, if it is still going on or you cannot tell:** end every session that is not yours (step A1). Then switch off a part only if that part itself still does harm (a tampered site: card 9). Delete no file, log or build; after that, anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
+- **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. End the other sessions. GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke.
-2. Replace or delete the keys. GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll. Switch off the part that still does harm. If it is the site, write down every address, then take them off (Cloudflare: the Worker > Settings > Domains & Routes).
+2. Replace or delete the keys. GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll.
 3. Write down the commit that is deployed. If the bad deploy is not ours, go to card 9.
-4. Cut access, but do **NOT** destroy evidence. Save the logs (GitHub: Actions > the run > the job > Download log archive). If mail we send is touched, tell the mail provider now.
+4. Do **NOT** destroy evidence. Save the logs (GitHub: Actions > the run > the job > Download log archive). If mail we send is touched, tell the mail provider now.
 5. **Only then** close every open Dependabot pull request (GitHub: Pull requests > the pull request > Close pull request), so that no bump can put `main` out over the good version. Then put the last good version back, by its id. Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback <version-id>`. `wrangler deployments list` shows the ids. On GitHub, the check `Workers Builds: kolwen` on a commit of `main` shows that commit's "Version ID". Then put the schedule back: `wrangler triggers deploy` (marked experimental), in a clean checkout of the good commit. Then put back every address you took off. Then revert on `main` every commit after the good one that carries the fault (`git revert <commit>`), all in one pull request. Merge nothing else first, or the bad version goes up again. Last, if you disconnected the builds, connect them again (the Worker > Settings > Builds) and look that a build of `main` ran and is live (the check `Workers Builds: kolwen`); if none ran, the next merge starts one. Pin `wrangler`: `docs/DEPLOY.md`, "Always pin the version".
 ### B. It is just over
 1. Save the logs (GitHub: Actions > the run > the job > Download log archive).
@@ -20,19 +22,12 @@
 4. Work back to the first sign.
 5. List who was touched. Set the level (plan A4).
 ## On every card
-- **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
-  2. The people affected, without delay, if the risk is high.
-  3. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
-  4. The provider whose system or key is involved.
-- **US (if anyone affected lives there):** call counsel on day one; every other state has its own rules.
-  - Tell the people affected within **30 days** of finding the breach. For New York, count from the day of the breach for now.
-  - Vermont: tell the attorney general within **14 business days, or sooner** if the people affected are told sooner.
-  - Maryland (attorney general) and New Jersey (State Police): tell them **before** the people affected.
-  - Minnesota: **within 48 hours** of discovering that more than 500 people must be told, tell the credit reporting agencies.
-  - Massachusetts: a separate notice. It must not give the nature of the breach or the number of people; Rhode Island requires both.
-  - Health, ID, card or financial account details, or a login with its password, typed into a chat can trigger a notice. A card or account number can, even without its code.
+  2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**: one clock there is 48 hours.
+  3. The people affected, without delay, if the risk is high.
+  4. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
+  5. The provider whose system or key is involved.
 - Unsure? Ask counsel; the clock keeps running while you wait.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 2; the register is plan A9.
 
@@ -40,12 +35,14 @@
 
 # การ์ดที่ 2: การละเมิดของเราเอง
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกเซสชันทุกอันที่ไม่ใช่ของคุณ (ข้อ ก.1) แล้วปิดเฉพาะส่วนที่ยังก่อความเสียหาย (เว็บถูกดัดแปลง: การ์ด 9) ห้ามลบไฟล์ บันทึก บิลด์ แต่ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
-1. ยกเลิกเซสชันอื่นทั้งหมด GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke
-2. เปลี่ยนหรือลบกุญแจ GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll ปิดส่วนที่ยังก่อความเสียหายอยู่ ถ้าเป็นเว็บไซต์ ให้จดที่อยู่ทุกรายการก่อน แล้วจึงถอดออก (Cloudflare: the Worker > Settings > Domains & Routes)
+1. ยกเลิกเซสชันอื่น GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke
+2. เปลี่ยนหรือลบกุญแจ GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll
 3. จดคอมมิตที่นำขึ้นใช้งานอยู่ ถ้าการนำขึ้นที่ผิดพลาดไม่ใช่ของเรา ไปการ์ดที่ 9
-4. ตัดการเข้าถึงได้ แต่**ห้าม**ลบหลักฐาน เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive) ถ้าอีเมลที่เราส่งถูกแตะต้อง แจ้งผู้ให้บริการส่งอีเมลตอนนี้
+4. **ห้าม**ลบหลักฐาน เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive) เมลที่เราส่งถูกแตะ: แจ้งผู้ให้บริการเมลเลย
 5. **หลังจากนั้นเท่านั้น** จึงปิด pull request ของ Dependabot ที่เปิดอยู่ทุกรายการ (GitHub: Pull requests > the pull request > Close pull request) เพื่อไม่ให้การอัปเดตใดนำ `main` ขึ้นทับเวอร์ชันดี จากนั้นคืนเวอร์ชันดีล่าสุดด้วยรหัสของเวอร์ชันนั้น Cloudflare: Workers & Pages > the Worker > Deployments > Rollback หรือ `wrangler rollback <version-id>` คำสั่ง `wrangler deployments list` แสดงรหัสเวอร์ชัน บน GitHub การตรวจ `Workers Builds: kolwen` บนคอมมิตของ `main` แสดง "Version ID" ของคอมมิตนั้น จากนั้นคืนตารางเวลาด้วย `wrangler triggers deploy` (เครื่องมือระบุว่า experimental) ใน checkout ที่สะอาดของคอมมิตที่ดี จากนั้นใส่ที่อยู่ที่ถอดออกกลับคืนให้ครบ จากนั้น revert บน `main` ทุกคอมมิตหลังคอมมิตที่ดีซึ่งมีข้อผิดพลาด (`git revert <commit>`) รวมใน pull request เดียว ห้าม merge อย่างอื่นก่อน ไม่อย่างนั้นเวอร์ชันที่ผิดจะขึ้นอีก สุดท้าย ถ้าตัดการเชื่อมต่อบิลด์ไว้ ให้เชื่อมต่อใหม่ (the Worker > Settings > Builds) แล้วดูว่ามีบิลด์ของ `main` ทำงานและขึ้นใช้งานจริง (การตรวจ `Workers Builds: kolwen`) ถ้าไม่มีบิลด์ใดทำงาน การ merge ครั้งถัดไปจะเริ่มให้ เรียก `wrangler` แบบระบุเวอร์ชันตาม “Always pin the version” ใน `docs/DEPLOY.md`
 ### ข. เพิ่งจบไป
 1. เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive)
@@ -60,18 +57,11 @@
 4. ย้อนกลับไปหาสัญญาณแรก
 5. ลิสต์ว่าใครถูกแตะต้อง แล้วตั้งระดับ (แผน A4)
 ## ทุกการ์ด
-- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลานี้ ทั้งในกรณี ก. ข. และ ค.
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
-  2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
-  3. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
-  4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
-- **สหรัฐฯ (ถ้ามีผู้ได้รับผลกระทบอาศัยอยู่ที่นั่น):** เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก รัฐอื่นทุกรัฐมีข้อกำหนดของตัวเอง
-  - แจ้งผู้ได้รับผลกระทบภายใน **30 วัน**นับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
-  - เวอร์มอนต์: แจ้งอัยการรัฐภายใน **14 วันทำการ หรือเร็วกว่านั้น**ถ้าแจ้งผู้ได้รับผลกระทบก่อน
-  - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงาน**ก่อน**แจ้งผู้ได้รับผลกระทบ
-  - มินนิโซตา: **ภายใน 48 ชั่วโมง**นับจากที่พบว่าต้องแจ้งเกิน 500 คน แจ้งบริษัทข้อมูลเครดิต
-  - แมสซาชูเซตส์: ใช้หนังสือแจ้งแยกฉบับ ห้ามบอกลักษณะของเหตุและจำนวนคน ส่วนโรดไอแลนด์บังคับให้บอกทั้งสองอย่าง
-  - ข้อมูลสุขภาพ เลขประจำตัวหรือข้อมูลเอกสารประจำตัว ข้อมูลบัตรชำระเงินหรือบัญชีการเงิน หรือชื่อผู้ใช้หรืออีเมลกับรหัสผ่านที่พิมพ์ไว้ในแชต อาจทำให้ต้องแจ้ง เลขบัตรชำระเงินหรือเลขบัญชี แม้ไม่มีรหัสประกอบ ก็อาจทำให้ต้องแจ้ง
+  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน** (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
+  3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
+  4. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+  5. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
 - **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 2 ทะเบียนคือแผน A9

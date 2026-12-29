@@ -35,7 +35,7 @@ The same controls mapped to the other market frameworks: [CROSSWALK.md](CROSSWAL
 | Data processing agreement | A.5.20 | 8.1 | planned |
 | AI impact assessment | — | 6.1.4 | planned |
 | Supplier security assessment | A.5.21 | 8.1 | planned |
-| Business continuity | A.5.29 | — | planned |
+| Business continuity | A.5.29 | — | planned (only access continuity is written: `continuity.md`) |
 | Awareness and training | A.6.3 | 7.3 | planned |
 
-**11 exist · 5 planned · 16 rows.**
+**12 exist · 5 planned · 17 rows.**
