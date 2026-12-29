@@ -2068,7 +2068,7 @@ test('the confirm button can be read, 4.5 to 1, and opens at least one key\'s he
     let least = Infinity, at = '', height = 0, seen = 0;
     for (const path of ['/top-up.html', '/th/top-up.html']) for (const [width, tall] of [[320, 568], [390, 844], [768, 1024], [1280, 900]]) {
       await page.setViewport(width, tall);
-      for (const [first, then] of [['', ''], ['payment_booking', 'payment_booking'], ['payment_checking', 'payment_checking'], ['payment_booking', ''], ['', 'payment_booking']]) for (const block of ['center', 'end']) {
+      for (const [first, then] of [['', ''], ['payment_booking', 'payment_booking'], ['payment_open', 'payment_open'], ['payment_booking', ''], ['', 'payment_booking']]) for (const block of ['center', 'end']) {
         await page.goto(server.origin + path);
         const r = JSON.parse(await page.evaluate(`(async () => {
           const wait = ms => new Promise(r => setTimeout(r, ms)); let notice = '${first}';

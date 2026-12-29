@@ -360,9 +360,11 @@
     "notice-booking": "An earlier payment for this pack is still being booked, and you need to do nothing for it now.",
     "notice-replace": "Do not pay again to replace it: the button below buys one more pack, paid separately.",
     "notice-replace-above": "Do not pay again to replace it: buying this pack now is one more purchase, paid separately.",
-    "notice-checking": "We are still checking an earlier payment for this pack, and you need to do nothing for it now; the credits from it are waiting.",
-    "notice-ask": "To ask about it, write to support@kolwen.com with your Paddle receipt.",
-    "notice-others": "The wait on that payment does not stop your other credit packs.",
+    "notice-open": "A payment you started has not reached us yet. You can pay here. If your bank's app shows it as approved, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.",
+    "payment-held": "Paddle is still checking an earlier payment for this pack, and its credits are added only if the payment passes that check. You need to do nothing for it now; if you hear nothing more about it, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.",
+    "payment-under-way": "An earlier payment for this pack has not finished yet; you can buy this pack again only after it has. If nothing changes, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.",
+    "payment-unknown": "We cannot say at the moment how a payment for this pack stands, so no total is shown. Press Continue to check again. If you have tried to pay and it stays like this, write to support@kolwen.com with the date and time you tried and the email address you used for the payment.",
+    "order-paid": "This order has already been paid, so nothing new was opened and nothing more was bought. Its credits may not be in your balance yet. Do not pay again to replace it.",
     "held-press": "The payment window has not been opened. Read the notice above before you press the button.",
     "country-choose": "Choose a country",
     "postal": "ZIP or postal code",
@@ -375,8 +377,7 @@
       "country-refused": "We do not sell credit in this country. If you chose the wrong country, choose your own.",
       "postal": "Enter your ZIP or postal code.",
       "postal-refused": "We do not recognise this code. Check it.",
-      "checkout": "We could not open the payment. Nothing has been charged. Try again.",
-      "checkout-noticed": "We could not open the payment."
+      "checkout": "We could not open the payment."
     },
     "status": {
       "sending": "Opening the payment."
@@ -386,8 +387,7 @@
       "choose-amount": "Choose an amount to see the total to pay.",
       "enter-postal": "Enter your ZIP or postal code to see the total to pay.",
       "working": "Working out the total.",
-      "failed": "We could not work out the total. Nothing has been charged. Try again.",
-      "failed-noticed": "We could not work out the total.",
+      "failed": "We could not work out the total.",
       "changed": "The total has changed. Continue to check the new total.",
       "changed-noticed": "The total has changed.",
       "same": "The total is the same, but your quote had expired. Confirm again.",
