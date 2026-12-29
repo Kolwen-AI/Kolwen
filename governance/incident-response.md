@@ -356,7 +356,7 @@ By when it was noticed:
 **A machine under attack: off the network first, then left on or powered off.**
 1. Cut the machine from the network, always first.
 2. Then look whether files still change (the lines to look with are below). If they have stopped, leave it on. If they are still changing, or the network cannot be cut, power it off. Where nobody can tell, or the look takes too long, a stop is not found, so power it off.
-   - Windows, in that folder (and below), twice, 10 s apart, the same five lines = stopped: `"clock $((Get-Date).ToString('HH:mm:ss'))"; Get-ChildItem -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 5 | ForEach-Object { "$($_.LastWriteTime.ToString('HH:mm:ss')) $($_.FullName)" }`
+   - Windows, in that folder (and below), twice, 10 s apart, the same five lines = no change seen: `"clock $((Get-Date).ToString('HH:mm:ss'))"; Get-ChildItem -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 5 | ForEach-Object { "$($_.LastWriteTime.ToString('HH:mm:ss')) $($_.FullName)" }`
    - Linux (tried in Git Bash, while changing): `find . -mmin -1 -type f | wc -l`.
 3. A powered-off machine loses what is only in its memory: what ran, what it was connected to, perhaps a key. So the choice, its minute and why go into the register (A9).
 

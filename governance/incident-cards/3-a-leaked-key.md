@@ -2,7 +2,7 @@
 **Draft, not yet signed off by counsel.**
 **FIRST, if it is still going on or you cannot tell:** revoke the key at its issuer (step A1) and end the sessions it could have opened. Delete no file, log or build; after that, anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
 **Sign-in code goes to a second device in doubt?** Ask for none. Computer with nothing run or opened on it: revoke there, by recovery code if signed out. Both in doubt: use neither; ask providers to block; borrow a trusted clean device (plan A2).
-A leaked password: change it at its service from the second device, then end the sessions.
+A leaked password: change it at its service from a device that is not in doubt, then end the sessions.
 Write the key's name, **NEVER** its value.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
@@ -41,7 +41,7 @@ Write the key's name, **NEVER** its value.
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
 **ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกกุญแจที่ผู้ออกกุญแจ (ข้อ ก.1) และยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ ห้ามลบไฟล์ บันทึก บิลด์ แต่ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
 **รหัสลงชื่อเข้าใช้ส่งไปอุปกรณ์เครื่องที่สองที่น่าสงสัย:** อย่าขอรหัส คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร ยกเลิกกุญแจจากเครื่องนั้น (ถ้าไม่ได้ลงชื่อค้างไว้ ใช้รหัสกู้คืน) สงสัยทั้งสองเครื่อง อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการระงับบัญชี ยืมเครื่องสะอาดจากคนที่ไว้ใจ (แผน A2)
-รหัสผ่านรั่ว: เปลี่ยนที่บริการนั้นจากอุปกรณ์เครื่องที่สอง แล้วยกเลิกเซสชัน
+รหัสผ่านรั่ว: เปลี่ยนที่บริการนั้นจากอุปกรณ์ที่ไม่น่าสงสัย แล้วยกเลิกเซสชัน
 จดชื่อกุญแจไว้ **อย่า**จดค่าของกุญแจ
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?

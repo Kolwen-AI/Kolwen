@@ -17,7 +17,7 @@
 5. Tell those who rely on the service.
 ### C. We found it late
 1. Save the logs that are left. Write down which are gone.
-2. Check the same input no longer works. If it still works, do steps A1 to A3 now.
+2. Do steps A1 to A3 if not yet done, whatever a test says. Before the service is switched on again, check the same input no longer works.
 3. Take what the output showed as read by someone: card 2.
 4. Work back to the first such input.
 5. Tell those who rely on the service.
@@ -52,7 +52,7 @@
 5. แจ้งผู้ที่พึ่งพาบริการ
 ### ค. พบช้า
 1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
-2. ตรวจว่าอินพุตเดิมยังใช้ได้หรือไม่ ถ้ายังได้ ทำข้อ ก.1 ถึง ก.3 ทันที
+2. ทำข้อ ก.1 ถึง ก.3 ถ้ายังไม่ได้ทำ ไม่ว่าผลทดสอบจะเป็นอย่างไร ก่อนเปิดบริการอีกครั้ง ตรวจว่าอินพุตเดิมใช้ไม่ได้แล้ว
 3. ถือว่าเอาต์พุตถูกคนอ่านแล้ว ไปการ์ดที่ 2
 4. ย้อนกลับไปหาอินพุตแรกแบบนี้
 5. แจ้งผู้ที่พึ่งพาบริการ
