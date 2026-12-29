@@ -64,7 +64,7 @@
 		{ "name": "EMAIL", "allowed_sender_addresses": ["info@kolwen.com"], "remote": true }
 	],
 	// The status record: one object under the key `state`, written once per scheduled run (the last run's time, each page's path, status, timing and result, and which result
-	// the owner was last told of; no personal data). GET /status.json serves it publicly. The maintainer created the namespace through the Cloudflare API; the id is not a secret
+	// the owner was last told of, or that this is not known; no personal data). GET /status.json serves it publicly. The maintainer created the namespace through the Cloudflare API; the id is not a secret
 	// (it grants no access by itself; reading or writing the namespace needs an API token for the account). Preview audit: the record is public data already, so a preview that reads it exposes nothing new. A preview never writes it:
 	// Cloudflare's Previews resources page says the scheduler does not call a Preview's scheduled() handler, and previews bind a namespace of their own (see `previews` below).
 	"kv_namespaces": [

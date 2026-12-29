@@ -1621,10 +1621,10 @@ test('the home page names its four places in its structured data, in both langua
   }
 });
 
-// With no readable record no recovery note is sent; while the record cannot be written, the Worker compares each run with the result the owner was last told of, as last stored. The privacy notice says so in both languages.
-test('the privacy page says what alert mail does while the status record cannot be written', () => {
-  const en = 'whenever the record cannot be read, every failing check run is mailed, and no recovery note is sent; while the record cannot be written, each run is compared with the result Kolwen was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says Kolwen was told of a failure';
-  const th = 'ทุกครั้งที่อ่านบันทึกไม่ได้ ทุกการตรวจที่ล้มเหลวจะถูกส่งอีเมล และจะไม่มีอีเมลแจ้งว่ากลับมาปกติ ส่วนระหว่างที่เขียนบันทึกไม่ได้ แต่ละรอบจะถูกเทียบกับผลที่ Kolwen ได้รับแจ้งล่าสุดตามที่เก็บไว้ครั้งสุดท้าย อีเมลเดิมจึงอาจถูกส่งซ้ำทุกรอบ และความล้มเหลวใหม่จะไม่ถูกส่งอีเมลขณะที่ผลที่เก็บไว้ยังระบุว่า Kolwen ได้รับแจ้งความล้มเหลวแล้ว';
+// The Worker mails when the result changes, or when it cannot know what it last told. The privacy notice says so in both languages.
+test('the privacy page says when the alert mail is sent', () => {
+  const en = 'the Worker tries to mail Kolwen when the result of its checks changes, or when it cannot know what it last told Kolwen.';
+  const th = 'Worker พยายามส่งอีเมลถึง Kolwen เมื่อผลการตรวจเปลี่ยน หรือเมื่อ Worker ไม่อาจรู้ได้ว่าครั้งล่าสุดแจ้ง Kolwen ไว้อย่างไร';
   assert.ok(readFileSync(join(ROOT, 'PRIVACY.md'), 'utf8').includes(en), 'PRIVACY.md');
   assert.ok(readFileSync(join(ROOT, 'web/privacy.html'), 'utf8').includes(en), 'web/privacy.html');
   assert.ok(readFileSync(join(ROOT, 'web/th/privacy.html'), 'utf8').includes(th), 'web/th/privacy.html');
