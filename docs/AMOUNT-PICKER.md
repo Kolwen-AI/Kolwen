@@ -281,6 +281,8 @@ It only asks the service. It resolves to `{ ok: true, transactionId, quote }`, o
 
 Until the provider's checkout is wired, the function is a stub. It sends nothing, resolves to `{ ok: false, code: 'not_open' }`, and the page says that the payment could not be opened.
 
+An answer to Confirm is one thing: a yes, "the quote changed", a named stop or a refusal. An answer that is two at once is no answer that can be used: a yes whose quote carries a place code, or a "the quote changed" beside a yes or a transaction id. A field that has nothing to say is absent from the answer, never null: the page reads a null as a warning that it does not know.
+
 ### 4.4 The quote
 
 **A notice about a payment (drafts, under the legal mark).** The quote's answer may carry `notice`, with the value `payment_booking` or `payment_open`. The quote names no buyer, so the service sends one only for the signed-in buyer's own payment and only for the pack that was asked, and else leaves it out. The page shows the text for that value, with its mark, above the choice and on the review above the button. A `notice` with any other value makes the whole answer unreadable: the page shows no total and opens nothing. A notice goes with the figures of its own answer, and a notice that a refusal itself carries is not shown.
@@ -309,6 +311,8 @@ The page sends:
 - A refusal is `{ "code": "..." }`, whatever its status. The codes are those of section 4.2 and two more: `country_not_offered` and `postal_code_unknown`. The first shows the refused-country error, the second the refused-code error, each at its field and announced. `postal_code_unknown` for a country that uses no code is shown as "no total", because no field is there to correct. Every other code shows "no total", because the page has already checked the amount.
 - The service keeps no record of the place from a quote that is not bought.
 - The route owes a rate limit before it is switched on, because each request makes one at the provider.
+
+In the quote's answer too, a field that has nothing to say is absent, never null: the page reads a null as a warning that it does not know.
 
 ## 5. What the three switches need from this component
 
