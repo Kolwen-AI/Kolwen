@@ -1613,9 +1613,9 @@ test('no text of the page says a pack is reduced because of another payment, in 
   for (const [copy, page] of [[EN, builtTopup()], [TH, builtThai()]]) {
     const dom = (await go(await priced(runPicker(pickerScriptBody(pickerScriptHtml({ copy, euOn: false })), pickerDom('2000')))));
     const review = allUnder(dom.doc.replaced[0].new).map(e => e.textContent).join('\n');
-    // The line on a payment being checked names an earlier payment to say that it is being looked at, and that nothing of it is lost: that one signed sentence is left out.
+    // The line on a payment Paddle is checking names an earlier payment to say that it is being looked at, and that nothing of it is lost: those signed sentences are left out.
     let rest = [page, review, Object.values(copy).join('\n')].join('\n');
-    for (const signed of [copy['topup.notice-booking'], copy['topup.notice-checking']]) for (const form of [signed, JSON.stringify(signed).slice(1, -1), signed.replaceAll("'", '\\u0027')]) rest = rest.split(form).join('');
+    for (const signed of [copy['topup.notice-booking'], copy['topup.payment-held'], copy['topup.payment-under-way']]) for (const form of [signed, JSON.stringify(signed).slice(1, -1), signed.replaceAll("'", '\\u0027')]) rest = rest.split(form).join('');
     assert.deepEqual(saysReduced(rest), []);
   }
   assert.notDeepEqual(saysReduced('Credits owed from an earlier payment: 5,000. They are taken from this pack first.'), []);
@@ -1983,7 +1983,7 @@ test('with the EU line switch on, the page builds no box, field or setting that 
 const noticeText = dom => allUnder(dom.notice).map(e => e.textContent).filter(Boolean);
 
 test('a switch-on build shows the draft texts on a payment in both languages, under the draft mark; a switch-off build holds none', () => {
-  const keys = ['topup.one-pack', 'topup.terms.floor', 'topup.terms.counted-use'], served = ['topup.notice-booking', 'topup.notice-checking', 'topup.notice-others', 'topup.held-press'];
+  const keys = ['topup.one-pack', 'topup.terms.floor', 'topup.terms.counted-use'], served = ['topup.notice-booking', 'topup.notice-open', 'topup.payment-held', 'topup.payment-under-way', 'topup.payment-unknown', 'topup.order-paid', 'topup.held-press'];
   const dir = copyTree();
   try {
     assert.equal(build(dir, { KOLWEN_TOPUP: '1' }).status, 0);
@@ -2012,8 +2012,8 @@ test('the notice above the choice comes only from the quote answer: each value, 
   const show = async extra => { const dom = pickerDom('2000'); dom.send = answering(extra); await priced(runPicker(body, dom)); return dom; };
   const booking = await show({ notice: 'payment_booking' });
   assert.deepEqual(noticeText(booking), [EN['topup.terms.mark'], EN['topup.notice-booking'], EN['topup.notice-replace-above']]);
-  const checking = await show({ notice: 'payment_checking' });
-  assert.deepEqual(noticeText(checking), [EN['topup.terms.mark'], EN['topup.notice-checking'], EN['topup.notice-replace-above'], EN['topup.notice-ask'], EN['topup.notice-others']]);
+  const open = await show({ notice: 'payment_open' });
+  assert.deepEqual(noticeText(open), [EN['topup.terms.mark'], EN['topup.notice-open']]);
   for (const extra of [{}, { notice: 'no_funds' }, { notice: '<b>x</b>' }, { notice: ['payment_booking'] }, { notice: null }, { notice: true }, { notice: '__proto__' }]) {
     const dom = await show(extra);
     assert.deepEqual(noticeText(dom), [], JSON.stringify(extra));
@@ -2080,10 +2080,10 @@ const handOff = async (first, answers, window) => {
 };
 
 test('the notice stands on the review above Confirm, under the draft mark', async () => {
-  const { review } = await handOff(noticed('payment_checking'), [null]);
+  const { review } = await handOff(noticed('payment_open'), [null]);
   const said = shownIn(review);
-  for (const key of ['topup.notice-checking', 'topup.notice-replace', 'topup.notice-ask', 'topup.notice-others']) assert.ok(said.includes(EN[key]), key);
-  const at = review.children.findIndex(c => shownIn(c).includes(EN['topup.notice-checking']));
+  assert.ok(said.includes(EN['topup.notice-open']));
+  const at = review.children.findIndex(c => shownIn(c).includes(EN['topup.notice-open']));
   assert.ok(at >= 0 && at < review.children.findIndex(c => c.className.startsWith('keygroup')), 'above Confirm');
   assert.equal(review.children[at].getAttribute('aria-live'), 'polite');
 });
@@ -2096,8 +2096,8 @@ test('Back from a review whose quote changed shows that quote\'s notice on the f
   assert.ok(noticeText(changed.dom).includes(EN['topup.notice-booking']));
 });
 
-// The sentences that say nothing was charged or ask to try or confirm again, and what stays of each once a notice was told.
-const CUT = ['topup.total.failed', 'topup.total.changed', 'topup.total.same', 'topup.error.checkout'];
+// The sentences that ask to check or confirm again, and what stays of each once a notice was told.
+const CUT = ['topup.total.changed', 'topup.total.same'];
 const UNTRUE = { en: /nothing has been charged|try again|confirm again|confirm the|continue to check/i, th: /ยังไม่มีการเรียกเก็บเงิน|ลองอีกครั้ง|ยืนยันอีกครั้ง|กดดำเนินการต่อ/ };
 
 test('what a told buyer reads of a failure or a change is the same sentence with the untrue part left out, in both languages', () => {
@@ -2121,13 +2121,13 @@ test('once a notice was told, no failure or change says that nothing was charged
       await h.press();
       // a moved total closes the review and is told on the first screen; the others are told under the key
       if (key === 'topup.total.changed') assert.deepEqual(backSaid(h.dom), [EN['topup.review.closed'], EN[key + suffix]], key + ' ' + notice);
-      else assert.equal(roleIn(h.review, 'alert').textContent, EN[key + suffix], key + ' ' + notice);
+      else assert.equal(roleIn(h.review, 'alert').textContent, EN[CUT.includes(key) ? key + suffix : key], key + ' ' + notice);
       if (notice) assert.ok((key === 'topup.total.changed' ? noticeText(h.dom) : shownIn(h.review)).includes(EN['topup.notice-booking']), key + ': the notice stands');
     }
   }
   // the first screen: a buyer told on one pack, whose quote for another then fails
   const body = pickerScriptBody(builtTopup());
-  for (const [notice, key] of [['payment_booking', 'topup.total.failed-noticed'], [undefined, 'topup.total.failed']]) {
+  for (const [notice, key] of [['payment_booking', 'topup.total.failed'], [undefined, 'topup.total.failed']]) {
     const dom = pickerDom('2000');
     const ok = answering(notice ? { notice } : {});
     dom.send = (url, init) => (JSON.parse(init.body).amount_minor === 2000 ? ok(url, init) : Promise.reject(new Error('down')));
@@ -2164,7 +2164,7 @@ const emit = (node, type, event = {}) => { for (const f of node.listeners[type] 
 test('(a)(b)(e) a review that opens with a notice has the other words from the start, with the very total of the review, and tells no change', async () => {
   const plain = await handOff(noticed(), [null]);
   assert.equal(keyOf(plain.review).textContent, EN['topup.review.confirm']);
-  for (const notice of ['payment_booking', 'payment_checking']) {
+  for (const notice of ['payment_booking']) {
     const { review } = await handOff(noticed(notice), [null]);
     assert.equal(keyOf(review).textContent, moreWord(EN, 2200), notice);
     assert.ok(shownIn(review).includes(EN['topup.total.pay'].replace('[amount]', () => '$22.00')) , 'the total on the review');
@@ -2200,13 +2200,13 @@ test('(f) the press held back says that the window was not opened and to read th
 
 test('(d) above the choice the last sentence says a second purchase; the key there keeps its word', async () => {
   const dom = pickerDom('2000');
-  dom.send = answering({ notice: 'payment_checking' });
+  dom.send = answering({ notice: 'payment_booking' });
   await priced(runPicker(pickerScriptBody(builtTopup()), dom));
   assert.ok(noticeText(dom).includes(EN['topup.notice-replace-above']) && !noticeText(dom).includes(EN['topup.notice-replace']));
   assert.ok(builtTopup().includes('>' + EN['topup.continue'] + '<'));
 });
 
-const DRAFT_WORDS = [EN, TH].flatMap(copy => ['topup.review.buy-more', 'topup.review.closed', 'topup.notice-booking', 'topup.notice-checking', 'topup.notice-replace', 'topup.notice-replace-above', 'topup.held-press'].map(k => copy[k].split('[amount]')[0]));
+const DRAFT_WORDS = [EN, TH].flatMap(copy => ['topup.review.buy-more', 'topup.review.closed', 'topup.notice-booking', 'topup.notice-open', 'topup.payment-held', 'topup.payment-under-way', 'topup.payment-unknown', 'topup.order-paid', 'topup.notice-replace', 'topup.notice-replace-above', 'topup.held-press'].map(k => copy[k].split('[amount]')[0]));
 const draftWordsIn = pages => Object.entries(pages).flatMap(([name, html]) => DRAFT_WORDS.filter(w => html.includes(w)).map(w => name + ': ' + w.slice(0, 30)));
 
 test('with the page switch off, no page the builder names holds a word of the draft key or its notice', () => {
@@ -2241,7 +2241,7 @@ test('anything new closes the review: nothing on it moves or changes, the first 
     ['a moved total', noticed(), changedTo(moved()), ['topup.review.closed', 'topup.total.changed']],
     ['a moved total, accepted', noticed(), accept(moved()), ['topup.review.closed', 'topup.total.changed']],
     ['a new notice', noticed(), accept(noticed('payment_booking')), ['topup.held-press']],
-    ['one notice for another', noticed('payment_booking'), changedTo(noticed('payment_checking')), ['topup.held-press']],
+    ['one notice for another', noticed('payment_booking'), changedTo(noticed('payment_open')), ['topup.held-press']],
     ['a new notice and a moved total', noticed(), changedTo(moved('payment_booking')), ['topup.total.changed-noticed', 'topup.held-press']],
     ['a notice gone', noticed('payment_booking'), changedTo(noticed()), ['topup.review.closed', 'topup.total.same-noticed']],
   ]) {
@@ -2294,7 +2294,7 @@ test('a window that cannot be opened is told on the first screen, and nothing th
   for (const notice of [undefined, 'payment_booking']) {
     const h = await handOff(noticed(notice), [accept(noticed(notice))], 'throw');
     await h.press();
-    assert.deepEqual(backSaid(h.dom), [EN['topup.error.checkout-noticed']], String(notice));
+    assert.deepEqual(backSaid(h.dom), [EN['topup.error.checkout']], String(notice));
     assert.ok(![...shownIn(backNode(h.dom)), ...shownIn(h.dom.total), ...noticeText(h.dom)].some(t => t.includes('Nothing has been charged')), String(notice));
   }
 });
@@ -2374,7 +2374,7 @@ test('random histories: the confirm button stands on a review that was whole whe
   for (let history = 0; history < 200; history++) {
     const make = () => {
       const tax = pick([200, 300, 450]), id = 'q' + pick([11, 23, 47]) + '_' + history;
-      return noticed(pick([undefined, 'payment_booking', 'payment_checking']), { quote_id: id, tax_minor: tax, total_minor: 2000 + tax });
+      return noticed(pick([undefined, 'payment_booking', 'payment_open']), { quote_id: id, tax_minor: tax, total_minor: 2000 + tax });
     };
     const first = make(), answer = make(), kind = pick([accept, changedTo, () => ({ ok: false, code: 'x' }), () => null]);
     const h = await handOff(first, [kind(answer)]);
@@ -2382,7 +2382,7 @@ test('random histories: the confirm button stands on a review that was whole whe
     const before = shape(h.review);
     const total = 'Total to pay: $' + (first.total_minor / 100).toFixed(2);
     assert.ok(reviewLines(h.review).includes(total), trace);
-    assert.equal(keyOf(h.review).textContent, first.notice ? moreWord(EN, first.total_minor) : EN['topup.review.confirm'], trace);
+    assert.equal(keyOf(h.review).textContent, first.notice === 'payment_booking' ? moreWord(EN, first.total_minor) : EN['topup.review.confirm'], trace);
     await h.press();
     assert.equal(shape(h.review), before, trace);
     seen[closed(h) ? 'closed' : 'stayed']++;
@@ -2436,5 +2436,164 @@ test('the message that points at the notice is put right in the step that takes 
     take(h.dom);
     take(h.dom);
     assert.equal(backNode(h.dom).children[0], node, name + ': not written again');
+  }
+});
+
+// An earlier payment, as the service names it (docs/AMOUNT-PICKER.md 4.4): three stops at the quote, a fourth name at Confirm, two notices beside a total.
+const WORDS = {
+  en: {
+    'topup.payment-held': 'Paddle is still checking an earlier payment for this pack, and its credits are added only if the payment passes that check. You need to do nothing for it now; if you hear nothing more about it, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.',
+    'topup.payment-under-way': 'An earlier payment for this pack has not finished yet; you can buy this pack again only after it has. If nothing changes, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.',
+    'topup.payment-unknown': 'We cannot say at the moment how a payment for this pack stands, so no total is shown. Press Continue to check again. If you have tried to pay and it stays like this, write to support@kolwen.com with the date and time you tried and the email address you used for the payment.',
+    'topup.order-paid': 'This order has already been paid, so nothing new was opened and nothing more was bought. Its credits may not be in your balance yet. Do not pay again to replace it.',
+    'topup.notice-open': "We have not received a payment for this pack yet. You can pay here. If your bank's app shows a payment as approved, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.",
+  },
+  th: {
+    'topup.payment-held': 'Paddle กำลังตรวจสอบการชำระเงินครั้งก่อนสำหรับแพ็กนี้อยู่ เครดิตจากรายการนั้นจะเพิ่มให้ก็ต่อเมื่อรายการผ่านการตรวจสอบเท่านั้น ตอนนี้คุณไม่ต้องทำอะไรกับรายการนั้น หากไม่ทราบความคืบหน้าใด ๆ เพิ่มเติม โปรดเขียนถึง support@kolwen.com พร้อมวันและเวลาที่พยายามชำระ และอีเมลที่ใช้ตอนชำระ',
+    'topup.payment-under-way': 'การชำระเงินครั้งก่อนสำหรับแพ็กนี้ยังไม่จบ คุณจะซื้อแพ็กนี้ได้อีกก็ต่อเมื่อรายการนั้นจบแล้วเท่านั้น หากไม่มีอะไรเปลี่ยนแปลง โปรดเขียนถึง support@kolwen.com พร้อมวันและเวลาที่พยายามชำระ และอีเมลที่ใช้ตอนชำระ',
+    'topup.payment-unknown': 'ตอนนี้เรายังบอกไม่ได้ว่าการชำระเงินสำหรับแพ็กนี้อยู่ในสถานะใด จึงยังไม่แสดงยอด กด “ดำเนินการต่อ” เพื่อตรวจสอบอีกครั้ง หากคุณพยายามชำระแล้วและยังเป็นแบบนี้อยู่ โปรดเขียนถึง support@kolwen.com พร้อมวันและเวลาที่พยายามชำระ และอีเมลที่ใช้ตอนชำระ',
+    'topup.order-paid': 'รายการนี้ชำระแล้ว จึงไม่ได้เปิดรายการใหม่ และไม่มีการซื้อเพิ่ม เครดิตของรายการนี้อาจยังไม่เข้ายอดคงเหลือ ไม่ต้องชำระใหม่แทนรายการเดิม',
+    'topup.notice-open': 'เรายังไม่ได้รับการชำระเงินสำหรับแพ็กนี้ คุณชำระได้ที่นี่ หากแอปธนาคารของคุณแสดงว่าอนุมัติการชำระแล้ว โปรดเขียนถึง support@kolwen.com พร้อมวันและเวลาที่พยายามชำระ และอีเมลที่ใช้ตอนชำระ',
+  },
+};
+const COPY = { en: EN, th: TH };
+const STOPS = ['payment_held', 'payment_under_way', 'payment_unknown'];
+const keyFor = code => 'topup.' + code.replaceAll('_', '-');
+const stopSaid = (lang, code) => [COPY[lang]['topup.terms.mark'], WORDS[lang][keyFor(code)]];
+const bodyIn = lang => pickerScriptBody(pickerScriptHtml({ copy: COPY[lang], euOn: false }));
+const sending = (status, body) => async () => ({ status, json: async () => body });
+const asked2000 = { amount_minor: 2000, currency: 'USD', country: 'TH', postal_code: null };
+const quoteShown = async (lang, send) => { const dom = pickerDom('2000'); dom.send = send; await priced(runPicker(bodyIn(lang), dom)); return dom; };
+const unmarkedField = dom => [dom.country, dom.postal].every(n => !n.getAttribute('aria-invalid')) && !shownIn(dom.doc.alert || { children: [] }).length;
+const confirmed = async (lang, first, answer) => {
+  const opened = [], spy = spying(async () => answer);
+  spy.over.globals.opened = id => opened.push(id);
+  const body = bodyIn(lang).replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }').replace(/function openPayment\([^)]*\) \{[^}]*\}/, 'function openPayment(id) { opened(id); }');
+  const dom = Object.assign(pickerDom('2000'), spy.over, { send: sending(200, first) });
+  const review = (await go(await priced(runPicker(body, dom)))).doc.replaced[0].new;
+  const asks = dom.asked.length;
+  allUnder(review).find(e => e.attrs['data-action'] === 'confirm').click();
+  await tick();
+  return { dom, review, opened, asks };
+};
+
+test('a stop at the quote shows its own marked words and no total, at any status and beside a whole quote; no field is in error and Continue opens no review', async () => {
+  for (const lang of ['en', 'th']) for (const code of STOPS) {
+    for (const [status, body] of [[200, { code }], [409, { code }], [200, quoteFor(asked2000, { code })]]) {
+      const dom = await quoteShown(lang, sending(status, body)), trace = `${lang} ${code} ${status} ${JSON.stringify(body)}`;
+      assert.deepEqual(shownIn(dom.total), stopSaid(lang, code), trace);
+      assert.ok(unmarkedField(dom), trace);
+      await go(dom);
+      assert.equal(dom.doc.replaced.length, 0, trace);
+      assert.deepEqual(shownIn(dom.total), stopSaid(lang, code), trace + ' told again');
+    }
+  }
+});
+
+test('a stop or a paid order at Confirm closes the review, opens nothing, asks nothing by itself, and stands once on the first screen with the heading focused', async () => {
+  const txn = { ok: true, transactionId: 'txn_1' };
+  for (const lang of ['en', 'th']) for (const code of [...STOPS, 'order_paid']) {
+    for (const answer of [{ ok: false, code }, { ...txn, code, quote: noticed() }, { ok: false, code: 'quote_changed', quote: noticed(undefined, { code }) }, { ...txn, quote: noticed(undefined, { code }) }]) {
+      const h = await confirmed(lang, noticed(), answer), trace = `${lang} ${code} ${JSON.stringify(answer)}`;
+      assert.ok(closed(h), trace);
+      assert.deepEqual(h.opened, [], trace);
+      assert.equal(h.dom.asked.length, h.asks, trace);
+      assert.deepEqual(shownIn(h.dom.total), stopSaid(lang, code), trace);
+      assert.deepEqual(shownIn(backNode(h.dom)), [], trace);
+      assert.equal(h.dom.doc.focused, h.dom.doc.heading, trace);
+    }
+  }
+});
+
+test('a name the page does not know, and a paid order named at the quote, give the short sentence and no word of a payment; nothing opens', async () => {
+  for (const lang of ['en', 'th']) {
+    for (const extra of [{ code: 'order_paid' }, { code: 'payment_no_pack' }, { code: 'zz' }, { notice: 'payment_checking' }, { notice: 'payment_no_pack' }]) {
+      for (const body of [extra, quoteFor(asked2000, extra)]) {
+        if (!('notice' in body) && !('code' in body)) continue;
+        const dom = await quoteShown(lang, sending(200, body));
+        assert.deepEqual(shownIn(dom.total), [COPY[lang]['topup.total.failed']], lang + ' ' + JSON.stringify(body));
+        assert.deepEqual(noticeText(dom), []);
+      }
+    }
+    for (const answer of [{ ok: false, code: 'payment_no_pack' }, { ok: true, transactionId: 'txn_1', code: 'zz', quote: noticed() }]) {
+      const h = await confirmed(lang, noticed(), answer);
+      assert.deepEqual(h.opened, [], JSON.stringify(answer));
+      assert.equal(roleIn(h.review, 'alert').textContent, COPY[lang]['topup.error.checkout'], JSON.stringify(answer));
+    }
+  }
+});
+
+test('after a stop, leaving the postal field asks nothing, a change of the choice takes the words away at once, and a good answer opens the review', async () => {
+  const stop = { code: 'payment_unknown' };
+  for (const [name, change] of [['pack', dom => { dom.radios[1].checked = true; fire(dom, dom.radios[1]); }], ['country', dom => { dom.country.value = 'GB'; fire(dom, dom.country); }], ['letter', dom => { dom.postal.value = '1'; for (const f of dom.postal.listeners.input || []) f({}); }]]) {
+    const dom = await quoteShown('en', sending(200, stop));
+    for (const f of dom.postal.listeners.blur || []) f({});
+    assert.equal(dom.asked.length, 1, name + ': leaving the field asks nothing');
+    dom.send = () => new Promise(() => {});
+    const held = dom.send;
+    change(dom);
+    assert.ok(!shownIn(dom.total).includes(WORDS.en['topup.payment-unknown']), name);
+    assert.ok(held);
+  }
+  let next = stop;
+  const dom = await quoteShown('en', async (url, init) => ({ status: 200, json: async () => next || quoteFor(JSON.parse(init.body)) }));
+  next = null;
+  await go(dom);
+  assert.equal(dom.asked.length, 2, 'one asking anew');
+  assert.equal(dom.doc.replaced.length, 1, 'the review opens');
+  assert.ok(!shownIn(dom.total).includes(WORDS.en['topup.payment-unknown']));
+});
+
+test('a late answer for an earlier choice shows no stop', async () => {
+  let late;
+  const dom = pickerDom('2000');
+  dom.send = (url, init) => (JSON.parse(init.body).amount_minor === 2000 ? new Promise(r => { late = r; }) : answering()(url, init));
+  await priced(runPicker(bodyIn('en'), dom));
+  dom.radios[1].checked = true;
+  fire(dom, dom.radios[1]);
+  await tick();
+  late({ status: 200, json: async () => ({ code: 'payment_held' }) });
+  await tick();
+  assert.ok(!shownIn(dom.total).includes(WORDS.en['topup.payment-held']));
+});
+
+test('payment_open stands beside the total with its own words alone, keeps the word Confirm, and closes a review only where it is new', async () => {
+  for (const lang of ['en', 'th']) {
+    const copy = COPY[lang], words = [copy['topup.terms.mark'], WORDS[lang]['topup.notice-open']];
+    const dom = await quoteShown(lang, answering({ notice: 'payment_open' }));
+    assert.deepEqual(noticeText(dom), words, lang);
+    await go(dom);
+    const review = dom.doc.replaced[0].new;
+    const key = allUnder(review).find(e => e.attrs['data-action'] === 'confirm');
+    assert.equal(key.textContent, copy['topup.review.confirm'], lang);
+    assert.ok(shownIn(review).includes(words[1]), lang);
+    assert.ok(![copy['topup.notice-replace'], copy['topup.notice-replace-above']].some(t => shownIn(review).includes(t)), lang);
+  }
+  for (const [first, next, shuts] of [[noticed(), noticed('payment_open'), true], [noticed('payment_booking'), noticed('payment_open'), true], [noticed('payment_open'), noticed('payment_open'), false]]) {
+    const h = await confirmed('en', first, { ok: true, transactionId: 'txn_1', quote: next });
+    assert.deepEqual(h.opened, shuts ? [] : ['txn_1'], JSON.stringify([first.notice, next.notice]));
+  }
+});
+
+test('after a stop or payment_open, a changed and an unchanged total are told in their short forms', async () => {
+  let next = { code: 'payment_held' };
+  const spy = spying(async () => ({ ok: false, code: 'quote_changed', quote: noticed(undefined, { quote_id: 'q2' }) }));
+  const dom = Object.assign(pickerDom('2000'), spy.over, { send: async (url, init) => ({ status: 200, json: async () => next || quoteFor(JSON.parse(init.body)) }) });
+  await priced(runPicker(bodyIn('en').replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }'), dom));
+  next = null;
+  const review = (await go(dom)).doc.replaced[0].new;
+  allUnder(review).find(e => e.attrs['data-action'] === 'confirm').click();
+  await tick();
+  assert.equal(roleIn(review, 'alert').textContent, EN['topup.total.same-noticed']);
+  const h = await confirmed('en', noticed('payment_open'), { ok: false, code: 'quote_changed', quote: noticed('payment_open', { quote_id: 'q2' }) });
+  assert.equal(roleIn(h.review, 'alert').textContent, EN['topup.total.same-noticed']);
+});
+
+test('no text of the page says that nothing was charged or asks to try again, in either language, and the keys that went are in no catalogue', () => {
+  for (const lang of ['en', 'th']) {
+    const copy = copyOf(lang);
+    for (const [key, value] of Object.entries(copy)) assert.doesNotMatch(value, /nothing has been charged|try again|ยังไม่มีการเรียกเก็บเงิน|ลองอีกครั้ง/i, lang + ' ' + key);
+    for (const key of ['topup.notice-checking', 'topup.notice-ask', 'topup.notice-others', 'topup.total.failed-noticed', 'topup.error.checkout-noticed']) assert.ok(!(key in copy), lang + ' ' + key);
+    for (const [key, value] of Object.entries(WORDS[lang])) assert.equal(copy[key], value, lang + ' ' + key);
   }
 });

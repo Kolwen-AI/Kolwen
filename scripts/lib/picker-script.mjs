@@ -101,15 +101,26 @@ function showTotal(lines, q) {
   writeNotice(noticePlace, keys);
 }
 
+// DRAFT: a stop the service names: its words stand where the total would, with no figure, until the choice changes or Continue asks again.
+function showStop(code) {
+  showTotal([]);
+  noticed = true;
+  var box = el("div");
+  box.className = "draft";
+  box.appendChild(el("p", CFG.copy["topup.terms.mark"]));
+  box.appendChild(el("p", CFG.copy["topup." + code.split("_").join("-")]));
+  totalPlace.appendChild(box);
+}
+
 // DRAFT: the line about a payment, shown only where a quote's answer says so; it never stands on a guess of this page.
 var noticePlace = document.getElementById("topup-notice");
-// Once a buyer was told of a payment, no line says that nothing was charged or asks to try again: the sentence is cut before that.
+// Once a buyer was told of a payment, no line asks to confirm or check again: the sentence is cut before that.
 var noticed = false;
 function sentence(key) { return CFG.copy[noticed ? key + "-noticed" : key]; }
 // The sentence on paying again says where the confirm button is: on the review it is below the notice.
 function noticeKeys(q, onReview) {
   var again = onReview ? "topup.notice-replace" : "topup.notice-replace-above";
-  return !q ? [] : q.notice === "payment_booking" ? ["topup.notice-booking", again] : q.notice === "payment_checking" ? ["topup.notice-checking", again, "topup.notice-ask", "topup.notice-others"] : [];
+  return !q ? [] : q.notice === "payment_booking" ? ["topup.notice-booking", again] : q.notice === "payment_open" ? ["topup.notice-open"] : [];
 }
 // Written only when it changes, so that a screen reader is told once for an answer that stands; the focus stays where it is.
 function writeNotice(place, keys) {
@@ -161,6 +172,7 @@ function ask(asked, mine) {
     if (JSON.stringify(askedNow()) !== quoteKey) { refresh(false); return; }
     // A code refused for a country that uses none names no field on the screen: the total has failed.
     if (r && r.code === "postal_code_unknown" && !needsPostal()) r = null;
+    if (r && r.code && r.code.indexOf("payment_") === 0) { quoteKey = ""; showStop(r.code); return; }
     if (r && r.code) {
       quoteKey = ""; showTotal([]);
       // the last refusal's error goes first: it may stand at the other field
@@ -178,7 +190,7 @@ function ask(asked, mine) {
     }
     if (r && refused) { clearPlaceError(refused.node, refused.id); refused = null; }
     quote = r;
-    showTotal(r ? figures(r, false) : [sentence("topup.total.failed")], r);
+    showTotal(r ? figures(r, false) : [CFG.copy["topup.total.failed"]], r);
     if (r && mine === wanted) { wanted = 0; review(asked, r); }
   });
 }
@@ -286,14 +298,19 @@ function review(asked, first) {
   keyGroup.className = "keygroup";
   keyGroup.appendChild(keyMark);
   keyGroup.appendChild(confirm);
-  // A review is written once: its words, total, notice and key stay until it is gone. DRAFT: under a notice the key says that it buys one more pack and what that costs.
-  if (noticeKeys(current, true).length) {
+  // A review is written once: its words, total, notice and key stay until it is gone. DRAFT: beside a payment being booked the key says that it buys one more pack and what that costs.
+  if (current.notice === "payment_booking") {
     var money = centsText(copy["topup.amount"], current.total_minor);
     confirm.textContent = copy["topup.review.buy-more"].replace("[amount]", function () { return money; });
     keyGroup.className = "keygroup draft";
     keyMark.hidden = false;
   }
   var askedKey = JSON.stringify(asked);
+  // a press that was on the key meets the heading, never a field
+  function headingFocus() {
+    var heading = document.querySelector("h1");
+    if (heading) { heading.tabIndex = -1; heading.focus(); }
+  }
   // Never disabled: a second press while one is being sent is ignored, and so is Back. Both are marked for a screen reader meanwhile.
   // Settles once: the answer or the time limit, whichever comes first; an answer after that is dropped.
   function settle(r) {
@@ -303,13 +320,23 @@ function review(asked, first) {
     status.textContent = "";
     // An accepted hand-off opens the payment only when the quote it accepted reads as this choice and has the total on the screen.
     // Only then is the quote used up (one quote makes one order). An answer in time only.
-    var accepted = Boolean(r && r.ok && typeof r.transactionId === "string" && r.transactionId);
+    var accepted = Boolean(r && r.ok && typeof r.transactionId === "string" && r.transactionId && !("code" in r));
+    // A stop on a payment, or an order already paid: the review closes, the first screen says it, and nothing asks again by itself.
+    var stop = [r && r.code, r && r.quote && r.quote.code].filter(function (c) { return ["payment_held", "payment_under_way", "payment_unknown", "order_paid"].indexOf(c) >= 0; })[0];
+    if (stop) {
+      section.replaceWith(picker);
+      pressed = [];
+      quoteKey = ""; quote = null; pending = false; asking++;
+      showStop(stop);
+      headingFocus();
+      return;
+    }
     var next = r && (accepted || r.code === "quote_changed") ? readQuote(r.quote, asked) : null;
     var mine = askedKey === JSON.stringify(askedNow());
     if (!next) {
       // A refused hand-off drops its quote, so that Back and Continue ask the service again.
       if (mine) dropQuote();
-      refusal.textContent = sentence("topup.error.checkout");
+      refusal.textContent = copy["topup.error.checkout"];
       return;
     }
     var had = noticeKeys(current, true).join(), has = noticeKeys(next, true).join();
@@ -327,13 +354,11 @@ function review(asked, first) {
     pressed = [];
     if (mine) { quote = next; showTotal(figures(next, false), next); }
     else refresh(false);
-    // a press that was on the key meets the heading, never a field
-    var heading = document.querySelector("h1");
-    if (heading) { heading.tabIndex = -1; heading.focus(); }
+    headingFocus();
     if (accepted && !moved && !held) {
       // an answer that names no payment has taken the notice away already
       // a window may have opened before the throw, so this line never says that nothing was charged
-      try { openPayment(r.transactionId); } catch (e) { tellBack([copy["topup.error.checkout-noticed"]]); }
+      try { openPayment(r.transactionId); } catch (e) { tellBack([copy["topup.error.checkout"]]); }
       return;
     }
     var lines = [];
