@@ -1835,3 +1835,42 @@ test('a comment that is never closed stops the build, and is not printed without
   stops(['Text <!-- a private note'], 1, 'comment');
   assert.deepEqual(problemsOf(['The sign `<!--` in code.']), []);
 });
+
+test('a bracket that speaks of legal review and is no mark the reader knows stops the build, with the file and the line', () => {
+  const said = md => lib.classify('TERMS.md', md, { pairs: [] }).problems;
+  for (const bad of ['[pending legal reviews]', '[pending  LegalReview]', '[Legal Review]', '[pending legal review', '[waiting: legal review]', '[รอ ที่ปรึกษา กฎหมาย ตรวจ]', '[ที่ปรึกษากฎหมาย]', '[pending legal-review]', '[pending **legal** review]', '[รอที่ปรึกษากฏหมาย]', '[รอที่ปรึกษา]', '[pending le**gal** review]']) {
+    for (const md of ['# T\n\nA sentence ' + bad + ' here.', '# T\n\n## Part ' + bad]) {
+      const problems = said(md);
+      assert.equal(problems.length, 1, md);
+      assert.match(problems[0], /^TERMS\.md line 3: .*not a mark/, md);
+    }
+  }
+  for (const good of ['[pending legal review]', '[ Pending  Legal Review ]', '[รอที่ปรึกษากฎหมาย]', '[ รอ ที่ปรึกษา กฎหมาย ]', 'legal review without brackets', 'a [link](https://example.org/a) then legal review']) assert.deepEqual(said('# T\n\nA sentence ' + good + '.'), [], good);
+  assert.equal(lib.classify('TERMS.md', '# T\n\nA [ pending legal review ] sentence.', { pairs: [] }).stats.held, 1);
+});
+
+test('a heading inside a held list item takes no hold away, and a heading beside it ends the item', () => {
+  const held = md => lib.classify('TERMS.md', md, { pairs: [] }).items.filter(i => i.kind === 'passage' && i.held).map(i => i.text);
+  assert.deepEqual(held('# T\n\n- Parent [pending legal review]\n\n  ## Scope\n\n  The child.'), ['Parent [pending legal review]', 'The child.']);
+  assert.deepEqual(held('# T\n\n- Parent [pending legal review]\n\n## Scope\n\n  Not a child.'), ['Parent [pending legal review]']);
+});
+
+test('a draft quote whose head is not its first passage stops the build', () => {
+  const md = '# T\n\n> Before it. [pending legal review]\n>\n> The head here. [pending legal review]\n\n> หัวข้อ ของ เรา [รอที่ปรึกษากฎหมาย]';
+  const pairs = [{ file: 'TERMS.md', en: lib.anchorOf('The head here. [pending legal review]'), th: lib.anchorOf('หัวข้อ ของ เรา [รอที่ปรึกษากฎหมาย]'), draft: true }];
+  const c = lib.classify('TERMS.md', md, { pairs });
+  assert.match(c.problems.join('\n'), /TERMS\.md line \d+: .*another passage stands before/);
+  assert.equal(c.items.find(i => i.text?.startsWith('Before it')).held, true);
+});
+
+test('a list row under a held one whose list hold is lifted stops the build', () => {
+  const file = lib.SOURCES.clause, md = '# T\n\n- Parent [pending legal review]\n  - The child row.';
+  const holds = [{ file, anchor: 'The child row.', reason: lib.HOLD_REASON }];
+  assert.deepEqual(lib.classify(file, md, { holds, pairs: [] }).problems, []);
+  assert.match(lib.classify(file, md, { holds, active: true, pairs: [] }).problems.join('\n'), /line 4: a list item under a marked item/);
+});
+
+test('a hold entry for the changelog, which is never held, is refused', () => {
+  const holds = [{ file: 'CHANGELOG.md', anchor: 'no such passage', reason: lib.HOLD_REASON }];
+  assert.match(lib.holdProblems(holds, {}).join('\n'), /never held/);
+});
