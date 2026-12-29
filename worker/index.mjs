@@ -3,7 +3,7 @@ import { MTA_STS_HOST, MTA_STS_PATH, MTA_STS_POLICY } from './mta-sts.mjs';
 // when it exists), and /subscribe answers 404 unless SUBSCRIBE is "on" (binding SUBSCRIBERS). The routes are WORKER_ROUTES (the policy path too); wrangler.jsonc's assets.run_worker_first
 // lists the same paths, so a browser's navigation to them reaches this function too (scripts/worker-routes.test.mjs holds the two lists equal).
 // scheduled runs every 15 minutes (triggers.crons in wrangler.jsonc): it probes the sitemap pages on kolwen.com, writes ONE state object to STATUS (96 a day
-// against Free's 1,000 writes; one more in a run whose mail is slow and still goes out; up to three more tries where the store refuses the last write), and mails an alert only when the result changes: all-OK to failing, and one recovery note from failing back to all-OK.
+// against Free's 1,000 writes; one more in a run whose mail is slow and still goes out; up to three more tries where the store refuses the last write), and mails an alert when the result changes (all-OK to failing, and one recovery note from failing back to all-OK), or when it cannot know what it last told (below).
 // Every wait on the store or the mail has a deadline (STORE_WAIT_MS, MAIL_END_MS); past it the call counts as refused. After a refused or late read the run does not know what
 // the owner was told, so it stores "unknown", and the next run that can read mails how things are (at most one more mail for each refused read; while the store takes no write, one mail each run).
 // Rules kept here: a probe reads no response body; the state, the alert and the log lines hold only paths, status codes, timings, ok flags and the UTC time (never a body,
