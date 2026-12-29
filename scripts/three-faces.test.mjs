@@ -55,7 +55,7 @@ const QUOTED_MARKS = {
   'topup.currency': '0070caecec',
   'topup.error.checkout': '808582d77c',
   'topup.error.country': 'a2aba6fc62',
-  'topup.error.country-refused': '73966c0654',
+  'topup.error.country-refused': '5b7184b8b3',
   'topup.error.postal': 'b4b3d8e9fb',
   'topup.error.postal-refused': 'bc76f9b532',
   'topup.error.refused': 'd1e3e942a0',
@@ -232,7 +232,7 @@ test('the status record, the alert mail and the closed subscriber store are what
 
   const STATUS = store();
   await monitor({ STATUS, EMAIL, ALERT_TO: 'owner@example.test' }, { now, fetchImpl: async () => { throw new TypeError('no route'); } });
-  both("The status record holds only the time, each page check's result, and which result Kolwen was last told of.", 'บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่ Kolwen ได้รับแจ้งครั้งล่าสุด');
+  both("The status record holds only the time, each page check's result, and which result Kolwen was last told of, or that this is not known.", 'บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่ Kolwen ได้รับแจ้งครั้งล่าสุด หรือข้อความว่าไม่ทราบ');
   assert.deepEqual([...STATUS.m.keys()], ['state']);
   const record = JSON.parse(STATUS.m.get('state'));
   assert.deepEqual(Object.keys(record), ['checked', 'notified', 'probes']);
