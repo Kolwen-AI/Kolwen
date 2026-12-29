@@ -2599,3 +2599,125 @@ test('no text of the page says that nothing was charged or asks to try again, in
     for (const [key, value] of Object.entries(WORDS[lang])) assert.equal(copy[key], value, lang + ' ' + key);
   }
 });
+
+// A sitting at the page: quotes come from `quote(asked)`, the hand-off answers one by one from `hands`.
+const sitting = async (lang, quote, hands = []) => {
+  const opened = [], spy = spying(async n => hands[n - 1]);
+  spy.over.globals.opened = id => { opened.push(id); if (h.blocked) throw new Error('blocked'); };
+  const body = bodyIn(lang).replace(startCheckoutLib.toString(), 'async function (a) { return spy(a); }').replace(/function openPayment\([^)]*\) \{[^}]*\}/, 'function openPayment(id) { opened(id); }');
+  const dom = Object.assign(pickerDom('2000'), spy.over, { send: async (url, init) => { const asked = JSON.parse(init.body); return { status: 200, json: async () => quote(asked) }; } });
+  const h = { dom, opened, blocked: false };
+  h.review = () => dom.doc.replaced.at(-1).new;
+  h.said = () => roleIn(h.review(), 'alert').textContent;
+  h.cont = async () => { await go(dom); return h; };
+  h.press = async () => { allUnder(h.review()).find(e => e.attrs['data-action'] === 'confirm').click(); await tick(); };
+  h.pack = async i => { dom.radios[i].checked = true; fire(dom, dom.radios[i]); await tick(); };
+  await priced(runPicker(body, dom));
+  return h;
+};
+const good = asked => quoteFor(asked);
+const yes = quote => ({ ok: true, transactionId: 'txn_1', quote });
+
+test('an acceptance that names a notice or a code beside its quote, or whose yes is not true or whose id is spaces, opens nothing', async () => {
+  const answers = [{ ...yes(noticed()), notice: 'payment_booking' }, { ...yes(noticed()), notice: 'payment_zz' }, { ...yes(noticed()), code: '' }, { ...yes(noticed()), ok: 'false' }, { ...yes(noticed()), ok: 1 }, { ...yes(noticed()), transactionId: ' ' }];
+  for (const lang of ['en', 'th']) for (const answer of answers) {
+    const h = await (await sitting(lang, good, [answer])).cont();
+    await h.press();
+    assert.deepEqual(h.opened, [], lang + ' ' + JSON.stringify(answer));
+    assert.equal(h.said(), COPY[lang]['topup.error.checkout'], lang + ' ' + JSON.stringify(answer));
+  }
+});
+
+test('after a refused place, a stop or an unreadable answer for another pack leaves no field in error, and Continue asks again', async () => {
+  for (const lang of ['en', 'th']) for (const [second, said] of [[{ code: 'payment_unknown' }, stopSaid(lang, 'payment_unknown')], [{}, [COPY[lang]['topup.total.failed']]]]) {
+    const h = await sitting(lang, asked => (asked.amount_minor === 2000 ? { code: 'country_not_offered' } : second));
+    await h.pack(1);
+    assert.deepEqual(shownIn(h.dom.total), said, lang);
+    assert.ok(unmarkedField(h.dom), lang);
+    const asks = h.dom.asked.length;
+    await h.cont();
+    assert.equal(h.dom.asked.length, asks + 1, lang + ' ' + JSON.stringify(second));
+  }
+});
+
+test('after a refused place on one pack, Continue on another before its answer opens the review', async () => {
+  let release;
+  const h = await sitting('en', asked => (asked.amount_minor === 2000 ? { code: 'country_not_offered' } : new Promise(r => { release = () => r(quoteFor(asked)); })));
+  await h.pack(1);
+  await h.cont();
+  release();
+  await tick();
+  assert.equal(h.dom.doc.replaced.length, 1);
+});
+
+test('a place refused twice for one pack is not asked about again', async () => {
+  const h = await sitting('en', () => ({ code: 'country_not_offered' }));
+  const asks = h.dom.asked.length;
+  await h.cont();
+  await h.cont();
+  assert.equal(h.dom.asked.length, asks);
+  assert.equal(h.dom.country.getAttribute('aria-invalid'), 'true');
+});
+
+test('a stop stands alone: the message of a closed review goes, after a moved total and after a window that did not open', async () => {
+  for (const lang of ['en', 'th']) for (const [answer, blocked] of [[{ ok: false, code: 'quote_changed', quote: noticed(undefined, { quote_id: 'q2', tax_minor: 300, total_minor: 2300 }) }, false], [yes(noticed()), true]]) {
+    const h = await (await sitting(lang, asked => (asked.amount_minor === 2000 ? quoteFor(asked) : { code: 'payment_held' }), [answer])).cont();
+    h.blocked = blocked;
+    await h.press();
+    assert.notDeepEqual(shownIn(backNode(h.dom)), [], lang);
+    await h.pack(1);
+    assert.deepEqual(shownIn(h.dom.total), stopSaid(lang, 'payment_held'), lang);
+    assert.deepEqual(shownIn(backNode(h.dom)), [], lang);
+  }
+});
+
+test('after a window was opened, or a Confirm went unanswered, an expired quote asks nobody to confirm again; at a first press it does', async () => {
+  const same = { ok: false, code: 'quote_changed', quote: noticed(undefined, { quote_id: 'q2' }) };
+  for (const lang of ['en', 'th']) {
+    const first = await (await sitting(lang, good, [same])).cont();
+    await first.press();
+    assert.equal(first.said(), COPY[lang]['topup.total.same'], lang);
+    const after = await (await sitting(lang, good, [yes(noticed()), same])).cont();
+    await after.press();
+    assert.deepEqual(after.opened, ['txn_1'], lang);
+    await after.cont();
+    await after.press();
+    assert.equal(after.said(), COPY[lang]['topup.total.same-noticed'], lang + ' after a window');
+    for (const none of [null, { ok: true }]) {
+      const h = await (await sitting(lang, good, [none, same])).cont();
+      await h.press();
+      allUnder(h.review()).find(e => e.attrs['data-action'] === 'back').click();
+      await tick();
+      await h.cont();
+      await h.press();
+      assert.equal(h.said(), COPY[lang]['topup.total.same-noticed'], lang + ' after ' + JSON.stringify(none));
+    }
+  }
+});
+
+test('a refused postal code typed away and taken back shows its error again on leaving the field, and asks nothing', async () => {
+  for (const lang of ['en', 'th']) {
+    const h = await sitting(lang, asked => (asked.country === 'US' ? { code: 'postal_code_unknown' } : quoteFor(asked)));
+    const { dom } = h;
+    dom.country.value = 'US';
+    fire(dom, dom.country);
+    const type = value => { dom.postal.value = value; for (const f of dom.postal.listeners.input || []) f({}); };
+    type('99999');
+    fire(dom, dom.postal);
+    await tick();
+    assert.equal(dom.postal.getAttribute('aria-invalid'), 'true', lang);
+    const asks = dom.asked.length;
+    type('9999');
+    type('99999');
+    assert.equal(dom.postal.getAttribute('aria-invalid'), null, lang);
+    for (const f of dom.postal.listeners.blur || []) f({});
+    await tick();
+    assert.equal(dom.postal.getAttribute('aria-invalid'), 'true', lang + ': shown again');
+    assert.equal(dom.asked.length, asks, lang);
+  }
+});
+
+test('the two short sentences of a failure stand whole, in both languages', () => {
+  assert.deepEqual([EN['topup.total.failed'], EN['topup.error.checkout']], ['We could not work out the total.', 'We could not open the payment.']);
+  assert.deepEqual([TH['topup.total.failed'], TH['topup.error.checkout']], ['คำนวณยอดที่ต้องจ่ายไม่ได้', 'เปิดหน้าชำระเงินไม่ได้']);
+});

@@ -65,7 +65,8 @@ function tellBack(lines, draft, ear) {
 function el(tag, text) { var n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; }
 
 function needsPostal() { return CFG.postal.indexOf(country.value) >= 0; }
-function placeNow() { return country.value + " " + (needsPostal() ? postal.value.trim() : ""); }
+// the place and the pack a refusal is about
+function placeNow() { return country.value + " " + (needsPostal() ? postal.value.trim() : "") + " " + amountNow(); }
 
 // The amount chosen right now in cents, or null while there is none.
 function amountNow() {
@@ -104,6 +105,8 @@ function showTotal(lines, q) {
 // DRAFT: a stop the service names: its words stand where the total would, with no figure, until the choice changes or Continue asks again.
 function showStop(code) {
   showTotal([]);
+  toldClosed = false;
+  tellBack([]);
   noticed = true;
   var box = el("div");
   box.className = "draft";
@@ -170,13 +173,12 @@ function ask(asked, mine) {
     pending = false;
     // a value the browser restores sends no change event: the answer is for the choice that was asked, so it is shown only while that is still the choice
     if (JSON.stringify(askedNow()) !== quoteKey) { refresh(false); return; }
+    if (refused) { clearPlaceError(refused.node, refused.id); refused = null; }
     // A code refused for a country that uses none names no field on the screen: the total has failed.
     if (r && r.code === "postal_code_unknown" && !needsPostal()) r = null;
     if (r && r.code && r.code.indexOf("payment_") === 0) { quoteKey = ""; showStop(r.code); return; }
     if (r && r.code) {
       quoteKey = ""; showTotal([]);
-      // the last refusal's error goes first: it may stand at the other field
-      if (refused) clearPlaceError(refused.node, refused.id);
       refused = r.code === "country_not_offered"
         ? { place: placeNow(), node: country, id: "country-error", key: "topup.error.country-refused" }
         : { place: placeNow(), node: postal, id: "postal-error", key: "topup.error.postal-refused" };
@@ -188,7 +190,6 @@ function ask(asked, mine) {
       alertBox.replaceChildren(said);
       return;
     }
-    if (r && refused) { clearPlaceError(refused.node, refused.id); refused = null; }
     quote = r;
     showTotal(r ? figures(r, false) : [CFG.copy["topup.total.failed"]], r);
     if (r && mine === wanted) { wanted = 0; review(asked, r); }
@@ -320,7 +321,7 @@ function review(asked, first) {
     status.textContent = "";
     // An accepted hand-off opens the payment only when the quote it accepted reads as this choice and has the total on the screen.
     // Only then is the quote used up (one quote makes one order). An answer in time only.
-    var accepted = Boolean(r && r.ok && typeof r.transactionId === "string" && r.transactionId && !("code" in r));
+    var accepted = Boolean(r && r.ok === true && typeof r.transactionId === "string" && r.transactionId.trim() && !("code" in r) && !("notice" in r));
     // A stop on a payment, or an order already paid: the review closes, the first screen says it, and nothing asks again by itself.
     var stop = [r && r.code, r && r.quote && r.quote.code].filter(function (c) { return ["payment_held", "payment_under_way", "payment_unknown", "order_paid"].indexOf(c) >= 0; })[0];
     if (stop) {
@@ -336,6 +337,7 @@ function review(asked, first) {
     if (!next) {
       // A refused hand-off drops its quote, so that Back and Continue ask the service again.
       if (mine) dropQuote();
+      if (!r || r.ok !== false) noticed = true;
       refusal.textContent = copy["topup.error.checkout"];
       return;
     }
@@ -358,6 +360,7 @@ function review(asked, first) {
     if (accepted && !moved && !held) {
       // an answer that names no payment has taken the notice away already
       // a window may have opened before the throw, so this line never says that nothing was charged
+      noticed = true;
       try { openPayment(r.transactionId); } catch (e) { tellBack([copy["topup.error.checkout"]]); }
       return;
     }
@@ -469,9 +472,11 @@ postal.addEventListener("input", function () {
   showTotal([]);
   choiceChanged();
 });
-// A field left as it was before the typing sends no change event: leaving it asks again, unless its place is the one just refused.
+// A field left as it was before the typing sends no change event: leaving it asks again, unless its place is the one just refused: that one shows its error again.
 function askAgainOnLeave() {
-  if (!totalPlace.children.length && !(refused && refused.place === placeNow())) refresh(false);
+  if (totalPlace.children.length) return;
+  if (refused && refused.place === placeNow()) placeError(refused.node, refused.id, refused.key);
+  else refresh(false);
 }
 postal.addEventListener("blur", askAgainOnLeave);
 // The arrow keys and the letters change a closed list at each press, so a country may only be passed by; a pointer chooses one.
