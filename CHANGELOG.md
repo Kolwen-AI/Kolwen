@@ -215,6 +215,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Fixed
 
+- The build of the legal pages refuses more of what could show as finished a passage that still waits for legal review.
 - In older browsers, the skip link now shows when it takes the keyboard focus, and the time of the last check fills in instead of the status page saying the status could not be loaded.
 - The list of legal pages on `/legal` now names the subprocessors page too, in English and in Thai.
 - A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge. Two headings of the

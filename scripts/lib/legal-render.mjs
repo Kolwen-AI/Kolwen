@@ -11,7 +11,8 @@
 //
 // A PASSAGE is a paragraph, a list item, or one paragraph of a block quote. Headings and HTML comments are structure, not passages.
 // A passage is HELD when ANY of these holds:
-//   1. it carries a counsel-pending marker, [pending legal review] or [รอที่ปรึกษากฎหมาย] (spaces inside tolerated);
+//   1. it carries a counsel-pending marker, [pending legal review] or [รอที่ปรึกษากฎหมาย] (spaces inside tolerated; any other bracket
+//      that speaks of legal review stops the build);
 //   2. it sits in a block quote whose FIRST passage carries a marker (a marker on a quote's head covers the whole quote, as in the Thai blocks);
 //   3. it carries an unset placeholder: [N days], [N วัน] or a {{...}} token;
 //   4. its anchor (its first eight words) is in the tracked hold list, scripts/lib/legal-holds.json.
@@ -38,9 +39,12 @@ export { escText, escAttr };
 export const SOURCES = { terms: 'TERMS.md', privacy: 'PRIVACY.md', clause: 'legal/thai-7day-clause.md', changelog: 'CHANGELOG.md' };
 export const HOLD_REASON = 'awaits counsel';
 
-const RE_MARK = [/\[pending\s+legal\s+review\]/i, /\[\s*รอ\s*ที่ปรึกษา\s*กฎหมาย\s*\]/];
+const RE_MARK = [/\[\s*pending\s+legal\s+review\s*\]/i, /\[\s*รอ\s*ที่ปรึกษา\s*กฎหมาย\s*\]/];
 const RE_PLACEHOLDER = /\[N\s*(?:days|วัน)\]|\{\{[^}]*\}\}/;
 const hasMarker = text => RE_MARK.some(re => re.test(text));
+// An opening bracket that speaks of legal review, once every known mark is taken out, is a mark the reader does not know: it would hold nothing.
+const RE_LIKE_MARK = /\[[^\]]*?(?:legal\s*review|ที่ปรึกษา\s*กฎหมาย)[^\]]*\]?/i;
+const strangeMark = text => RE_LIKE_MARK.exec(RE_MARK.reduce((s, re) => s.replace(new RegExp(re.source, 'gi'), ''), text))?.[0];
 
 export const anchorOf = text => text.split(/\s+/).filter(Boolean).slice(0, 8).join(' ');
 const squash = s => s.replace(/\s+/g, ' ').trim();
@@ -65,7 +69,8 @@ export function splitSource(md, unknown = []) {
   let befores = []; // the spaces before each ">" of the line: against an owner a level up, only those before the next mark count
   const start = (text, depth, list, line) => { close(); cur = { kind: 'passage', line, text, depth, indent, befores, list, block: depth > 0 ? block : 0 }; };
   // An HTML comment is structure: removed whole, newlines inside it kept, so a comment that spans lines (or ends with --!>) cannot become a passage.
-  const noComments = md.replace(/\r\n/g, '\n').replace(/<!--[\s\S]*?--!?>/g, c => c.replace(/[^\n]/g, ''));
+  // A code span that starts before a comment sign keeps it: it is words, not a comment.
+  const noComments = md.replace(/\r\n/g, '\n').replace(/`[^`\n]*`|<!--[\s\S]*?--!?>/g, c => c[0] === '`' ? c : c.replace(/[^\n]/g, ''));
   for (const [index, raw] of noComments.split('\n').entries()) {
     const line = index + 1, stop = what => unknown.push({ line, what });
     let s = raw, depth = 0, m;
@@ -82,7 +87,7 @@ export function splitSource(md, unknown = []) {
       number = 0;
       if (heading[1] === '#' && (items.length || cur)) stop('a second "# " heading is not understood, for the page has its own title; write "## " before a section');
     }
-    if (heading) { close(); items.push({ kind: 'heading', level: heading[1].length, text: heading[2].trim() }); continue; }
+    if (heading) { close(); items.push({ kind: 'heading', level: heading[1].length, text: heading[2].trim(), line, depth, indent, befores }); continue; }
     const item = /^([-*+]|[0-9]+[.)])\s+(.*)$/.exec(t);
     if (item) {
       const ordered = /^[0-9]/.test(item[1]);
@@ -109,7 +114,8 @@ export function splitSource(md, unknown = []) {
   // What stands deeper than a marked list item is a part of it.
   let owner = null;
   for (const it of items) {
-    if (it.kind !== 'passage' || (owner && (it.depth > owner.depth ? it.befores[owner.depth] : it.indent) <= owner.indent)) owner = null;
+    // a heading that stands deeper than the item is a part of it too, and ends nothing
+    if (owner && (it.depth > owner.depth ? it.befores[owner.depth] : it.indent) <= owner.indent) owner = null;
     if (it.kind !== 'passage') continue;
     if (owner) it.under = true;
     else if (it.list && it.byMarker) owner = it;
@@ -137,7 +143,11 @@ export function classify(file, md, opts) {
     else if (listed.has(it.anchor) && !useList) used.add(it.anchor); // a lifted list hold still names a real passage, so it is not stale
     // a paragraph or quote under a marked item takes its hold; a list item there says for itself, by a mark or a hold entry
     it.held = !noHold && (auto || byList || (it.under === true && !it.list));
-    if (!noHold && it.under && it.list && !auto && !listed.has(it.anchor)) unknown.push({ line: it.line, what: 'a list item under a marked item is not understood, and would be shown as finished; give it the pending mark to hold it. Only if it is no part of that item, move it out: it is then shown as finished text' });
+    if (!noHold && it.under && it.list && !auto && !byList) unknown.push({ line: it.line, what: 'a list item under a marked item is not understood, and would be shown as finished; give it the pending mark to hold it. Only if it is no part of that item, move it out: it is then shown as finished text' });
+  }
+  for (const it of items) {
+    const found = strangeMark(it.text);
+    if (found) unknown.push({ line: it.line, what: `"${found}" is not a mark the builder knows, and would hold nothing; write ${MARK_EN} or ${MARK_TH}` });
   }
   const passages = items.filter(i => i.kind === 'passage');
   const problems = unknown.map(u => `${file} line ${u.line}: ${u.what}`);
@@ -146,6 +156,7 @@ export function classify(file, md, opts) {
       const head = passages.find(p => p.anchor === pair[lang]);
       if (!head) { problems.push(`${file}: the ${lang} anchor of a language pair matches no passage: ${pair[lang]}`); continue; }
       if (pair.draft && !(head.block > 0 && hasMarker(head.text))) { problems.push(`${file}: the head of a draft quote carries no pending mark: ${pair[lang]}`); continue; }
+      if (pair.draft && head !== passages.find(p => p.block === head.block)) { problems.push(`${file}: a draft quote starts at its head, and another passage stands before it: ${pair[lang]}`); continue; }
       if (!pair.draft && head.byMarker) { problems.push(`${file}: a member of a language pair that is no draft carries a pending mark: ${pair[lang]}`); continue; }
       for (const p of pair.draft ? passages.filter(x => x.block === head.block) : [head]) {
         // one block for two languages: the second would take the first one's passages, and its own page would lose them
@@ -170,6 +181,7 @@ export function holdProblems(holds, perFile) {
     const id = h.file + ' :: ' + h.anchor;
     if (!files.includes(h.file)) { out.push(`hold entry names an unknown file: ${id}`); continue; }
     if (typeof h.anchor !== 'string' || !h.anchor.trim()) { out.push(`hold entry has no anchor (${h.file})`); continue; }
+    if (h.file === SOURCES.changelog) { out.push(`hold entry names a file that is never held: ${id}`); continue; }
     if (h.reason !== HOLD_REASON) out.push(`hold entry reason must be exactly "${HOLD_REASON}" (no tool, lane, sheet or ticket name): ${id}`);
     if (seen.has(id)) out.push(`hold entry is listed twice: ${id}`);
     seen.add(id);
