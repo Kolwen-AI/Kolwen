@@ -359,7 +359,7 @@
     "notice-booking": "An earlier payment for this pack is still being booked, and you need to do nothing for it now.",
     "notice-replace": "Do not pay again to replace it: the button below buys one more pack, paid separately.",
     "notice-replace-above": "Do not pay again to replace it: buying this pack now is one more purchase, paid separately.",
-    "notice-open": "We have not received a payment for this pack yet. You can pay here. If your bank's app shows a payment as approved, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.",
+    "notice-open": "A payment you started has not reached us yet. You can pay here. If your bank's app shows it as approved, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.",
     "payment-held": "Paddle is still checking an earlier payment for this pack, and its credits are added only if the payment passes that check. You need to do nothing for it now; if you hear nothing more about it, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.",
     "payment-under-way": "An earlier payment for this pack has not finished yet; you can buy this pack again only after it has. If nothing changes, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.",
     "payment-unknown": "We cannot say at the moment how a payment for this pack stands, so no total is shown. Press Continue to check again. If you have tried to pay and it stays like this, write to support@kolwen.com with the date and time you tried and the email address you used for the payment.",

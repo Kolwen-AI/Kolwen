@@ -2446,14 +2446,16 @@ const WORDS = {
     'topup.payment-under-way': 'An earlier payment for this pack has not finished yet; you can buy this pack again only after it has. If nothing changes, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.',
     'topup.payment-unknown': 'We cannot say at the moment how a payment for this pack stands, so no total is shown. Press Continue to check again. If you have tried to pay and it stays like this, write to support@kolwen.com with the date and time you tried and the email address you used for the payment.',
     'topup.order-paid': 'This order has already been paid, so nothing new was opened and nothing more was bought. Its credits may not be in your balance yet. Do not pay again to replace it.',
-    'topup.notice-open': "We have not received a payment for this pack yet. You can pay here. If your bank's app shows a payment as approved, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.",
+    'topup.notice-open': "A payment you started has not reached us yet. You can pay here. If your bank's app shows it as approved, write to support@kolwen.com with the date and time you tried to pay and the email address you used for the payment.",
   },
   th: {
     'topup.payment-held': 'Paddle กำลังตรวจสอบการชำระเงินครั้งก่อนสำหรับแพ็กนี้อยู่ เครดิตจากรายการนั้นจะเพิ่มให้ก็ต่อเมื่อรายการผ่านการตรวจสอบเท่านั้น ตอนนี้คุณไม่ต้องทำอะไรกับรายการนั้น หากไม่ทราบความคืบหน้าใด ๆ เพิ่มเติม โปรดเขียนถึง support@kolwen.com พร้อมวันและเวลาที่พยายามชำระ และอีเมลที่ใช้ตอนชำระ',
     'topup.payment-under-way': 'การชำระเงินครั้งก่อนสำหรับแพ็กนี้ยังไม่จบ คุณจะซื้อแพ็กนี้ได้อีกก็ต่อเมื่อรายการนั้นจบแล้วเท่านั้น หากไม่มีอะไรเปลี่ยนแปลง โปรดเขียนถึง support@kolwen.com พร้อมวันและเวลาที่พยายามชำระ และอีเมลที่ใช้ตอนชำระ',
     'topup.payment-unknown': 'ตอนนี้เรายังบอกไม่ได้ว่าการชำระเงินสำหรับแพ็กนี้อยู่ในสถานะใด จึงยังไม่แสดงยอด กด “ดำเนินการต่อ” เพื่อตรวจสอบอีกครั้ง หากคุณพยายามชำระแล้วและยังเป็นแบบนี้อยู่ โปรดเขียนถึง support@kolwen.com พร้อมวันและเวลาที่พยายามชำระ และอีเมลที่ใช้ตอนชำระ',
-    'topup.order-paid': 'รายการนี้ชำระแล้ว จึงไม่ได้เปิดรายการใหม่ และไม่มีการซื้อเพิ่ม เครดิตของรายการนี้อาจยังไม่เข้ายอดคงเหลือ ไม่ต้องชำระใหม่แทนรายการเดิม',
-    'topup.notice-open': 'เรายังไม่ได้รับการชำระเงินสำหรับแพ็กนี้ คุณชำระได้ที่นี่ หากแอปธนาคารของคุณแสดงว่าอนุมัติการชำระแล้ว โปรดเขียนถึง support@kolwen.com พร้อมวันและเวลาที่พยายามชำระ และอีเมลที่ใช้ตอนชำระ',
+    'topup.order-paid': "รายการนี้ชำระแล้ว จึงไม่ได้เปิดรายการใหม่ และไม่มีการซื้อเพิ่ม เครดิตของรายการนี้อาจยังไม่เข้ายอดคงเหลือ กรุณาอย่าชำระใหม่แทนรายการเดิม",
+    'topup.notice-open': "การชำระเงินที่คุณเริ่มไว้รายการหนึ่งยังมาไม่ถึงเรา คุณชำระได้ที่นี่ หากแอปธนาคารของคุณแสดงว่าอนุมัติรายการนั้นแล้ว โปรดเขียนถึง support@kolwen.com พร้อมวันและเวลาที่พยายามชำระ และอีเมลที่ใช้ตอนชำระ",
+    'topup.notice-replace': "กรุณาอย่าชำระใหม่แทนรายการเดิม ปุ่มด้านล่างคือการซื้อเพิ่มอีกหนึ่งแพ็ก ชำระแยกต่างหาก",
+    'topup.notice-replace-above': "กรุณาอย่าชำระใหม่แทนรายการเดิม การซื้อแพ็กนี้ตอนนี้คือการซื้อเพิ่มอีกหนึ่งครั้ง ชำระแยกต่างหาก",
   },
 };
 const COPY = { en: EN, th: TH };
