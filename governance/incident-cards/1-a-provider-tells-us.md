@@ -1,6 +1,6 @@
 # Card 1: A provider tells us
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** at the provider’s own site (never a link in the message), end your sessions and switch off what sends it data. Delete no file, log or build. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** at the provider’s own site (never a link in the message), end your sessions and switch off what sends it data. Delete no file, log or build. Cannot do it? Call the person who has the logins: ________________.
 - **Clock:** write down now when you first knew (for a provider's notice, when you read it, unless you already knew): ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
@@ -24,7 +24,7 @@
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
-  2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**: one clock there is 48 hours.
+  2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The people affected, without delay, if the risk is high.
   4. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
   5. The provider whose system or key is involved.
@@ -35,12 +35,12 @@
 
 # การ์ดที่ 1: ผู้ให้บริการแจ้งเรา
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ที่เว็บไซต์ของผู้ให้บริการเอง (ห้ามใช้ลิงก์ในข้อความ) ยกเลิกเซสชันของเรา และปิดสิ่งที่ส่งข้อมูลให้เขา ห้ามลบไฟล์ บันทึก บิลด์ ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ที่เว็บไซต์ของผู้ให้บริการเอง (ห้ามใช้ลิงก์ในข้อความ) ยกเลิกเซสชันของเรา และปิดสิ่งที่ส่งข้อมูลให้เขา ห้ามลบไฟล์ บันทึก บิลด์ ทำไม่ได้ โทรคนที่ถือบัญชีเข้าระบบ ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร (กรณีผู้ให้บริการแจ้ง คือเวลาที่เราอ่านข้อความแจ้ง เว้นแต่เรารู้มาก่อนแล้ว) ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ตรวจว่าการแจ้งนั้นจริง ติดต่อผู้ให้บริการด้วยช่องทางที่เรามีอยู่แล้ว (แผน A5) อย่ารอคำตอบ ให้ดำเนินการต่อผ่านเว็บไซต์ของผู้ให้บริการเอง **อย่า**กดอะไรในข้อความ
-2. ถ้ายังไม่ได้ทำ ยกเลิกเซสชันที่เขาใช้ได้ (การ์ดที่ 2 ข้อ ก.1)
+2. ถ้ายังไม่ได้ทำ ยกเลิกเซสชันของเราที่ผู้ให้บริการใช้ได้ (การ์ดที่ 2 ข้อ ก.1)
 3. เปลี่ยนกุญแจทุกดอกที่ผู้ให้บริการถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2) ปิดฟีเจอร์ที่เกี่ยวข้องถ้ายังไม่ได้ปิด
 4. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บการแจ้งไว้ตามที่ได้รับ
 5. เปิดรายการในทะเบียน (แผน A9) และเริ่มแผ่นนับเวลา (แผน A6)
@@ -57,9 +57,9 @@
 4. ถามว่าเริ่มเมื่อไร และหยุดหรือยัง
 5. อ่านบันทึกที่ยังเหลืออยู่ ตั้งแต่วันนี้ย้อนกลับไปถึงวันนั้น
 ## ทุกการ์ด
-- **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+- **แจ้งใคร** (maintainer คนตัดสินใจและส่ง เป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
-  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน** (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
+  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งประชาชน (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
   3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
   4. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
   5. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
