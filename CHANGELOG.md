@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The row on Supabase follows the agreement now in force.
 - The Worker no longer writes a log line while it answers `/status.json`; a store that refuses the read of the status record is still logged by its scheduled check.
 - A held part of the Terms and the privacy page now shows one line for paragraphs that follow one another, and no longer one line for each.
 - The incident cards and the plan now put the way back after a tampered build after the step that replaces the credentials, name the id that the rollback takes, and say to close open Dependabot pull requests before anything goes back and to switch the workflows back on before the reverts. The deploy guide names both production hosts, the contributing guide’s release questions name the run’s own workflow file, and the trust page and the risk register say which workflow files the signed-tag rule speaks of.
@@ -213,7 +214,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Fixed
 
-- A status store or a mail service that does not answer no longer stops the scheduled check or keeps a visitor of `/status.json` waiting: a store call counts as refused after five seconds, a mail as not sent after ten. When a run cannot know what the owner was last told, a later run mails how the pages are, so some mails are extra. Not every outage or end of one is sure to be told.
+- A status store or a mail service that does not answer no longer stops the scheduled check or keeps a visitor of `/status.json` waiting: a store call counts as refused after five seconds, a mail as not sent after ten. When a run cannot know what the owner was last told, a later run mails how the pages are, so some mails are extra. Not every outage or end of one is sure to be told. The privacy notice says when these mails are sent.
 - In older browsers, the skip link now shows when it takes the keyboard focus, and the time of the last check fills in instead of the status page saying the status could not be loaded.
 - The list of legal pages on `/legal` now names the subprocessors page too, in English and in Thai.
 - A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge. Two headings of the

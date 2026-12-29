@@ -5,7 +5,7 @@ import { MTA_STS_HOST, MTA_STS_PATH, MTA_STS_POLICY } from './mta-sts.mjs';
 // scheduled runs every 15 minutes (triggers.crons in wrangler.jsonc): it probes the sitemap pages on kolwen.com, writes ONE state object to STATUS (96 a day
 // against Free's 1,000 writes; one more in a run whose mail is slow and still goes out; up to three more tries where the store refuses the last write), and mails an alert only when the result changes: all-OK to failing, and one recovery note from failing back to all-OK.
 // Every wait on the store or the mail has a deadline (STORE_WAIT_MS, MAIL_END_MS); past it the call counts as refused. After a refused or late read the run does not know what
-// the owner was told, so it stores "unknown", and the next run that can read mails how things are (at most one more mail for each refusal).
+// the owner was told, so it stores "unknown", and the next run that can read mails how things are (at most one more mail for each refused read; while the store takes no write, one mail each run).
 // Rules kept here: a probe reads no response body; the state, the alert and the log lines hold only paths, status codes, timings, ok flags and the UTC time (never a body,
 // a header, an IP, an address or a secret); with ALERT_TO unset nothing is sent and the log line holds no address.
 // The change rule compares this run with the last result the owner was told about (notified), which moves only after a send succeeds; the 15-minute schedule bounds the rate. With STATUS unbound nothing is remembered, so a failing run alerts on every run.
