@@ -213,6 +213,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Fixed
 
+- A status store or a mail service that does not answer no longer stops the scheduled check or keeps a visitor of `/status.json` waiting: a store call counts as refused after five seconds, a mail as not sent after ten. When a run cannot know what the owner was last told, a later run mails how the pages are, so some mails are extra. Not every outage or end of one is sure to be told.
 - In older browsers, the skip link now shows when it takes the keyboard focus, and the time of the last check fills in instead of the status page saying the status could not be loaded.
 - The list of legal pages on `/legal` now names the subprocessors page too, in English and in Thai.
 - A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge. Two headings of the
