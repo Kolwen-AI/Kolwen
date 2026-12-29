@@ -152,6 +152,18 @@ test('a failed status read is caught, logged at error level with the class only,
   assert.doesNotMatch(errors.join('\n'), new RegExp(SECRET + '|@'));
 });
 
+// A line written in a visitor's request may be stored with that request, so the read a visitor causes says nothing; the scheduled run says the same fault.
+test("a failed status read on a visitor's request writes no line", async () => {
+  const env = { STATUS: { get: async () => { throw new Error('get refused for owner@example.com ' + SECRET); } } };
+  const { logs, errors } = await captureBoth(async () => {
+    const warn = console.warn; console.warn = console.log;
+    try {
+      for (const method of ['GET', 'HEAD']) assert.equal((await worker.fetch(new Request('https://kolwen.com/status.json', { method }), env)).status, 200);
+    } finally { console.warn = warn; }
+  });
+  assert.deepEqual([logs, errors], [[], []]);
+});
+
 test('the probe lines stay information lines, and a run with every probe OK logs no error', async () => {
   const env = { STATUS: { get: async () => null, put: async () => {} } };
   const { logs, errors } = await captureBoth(async () => { await monitor(env, { fetchImpl: stubFetch() }); });
@@ -341,10 +353,9 @@ test('a stored record is read field by field: only what the page needs goes out,
 
 test('an error class that is on no list is logged as "error"', async () => {
   const env = { STATUS: { get: async () => { throw Object.assign(new Error('x'), { name: 'Error private-731' }); } } };
-  const said = [], real = console.error;
-  console.error = line => said.push(line);
-  try { await statusResponse(env); } finally { console.error = real; }
-  assert.deepEqual(said, ['state read failed: error']);
+  const { errors } = await captureBoth(() => monitor(env, { fetchImpl: stubFetch(), sleep: noWait }));
+  assert.ok(errors.includes('state read failed: error'), errors.join('\n'));
+  assert.doesNotMatch(errors.join('\n'), /private-731/);
 });
 
 test('a record dated far ahead of the clock does not stop the monitor from storing', async () => {

@@ -90,6 +90,7 @@ export function composeRecovery(results, when) {
   };
 }
 
+// quiet: set where a visitor's request reads, because a line written in it may be stored with that request.
 async function readState(env, quiet = false) {
   if (!env.STATUS) return null;
   let raw;
@@ -177,7 +178,7 @@ export function publicState(record, now) {
 
 // GET /status.json: what publicState makes of the stored record.
 export async function statusResponse(env, host = '', now = Date.now()) {
-  const state = publicState(await readState(env), now);
+  const state = publicState(await readState(env, true), now);
   const body = JSON.stringify(state);
   // The byte length of THIS body, computed here, never a constant: HEAD copies these headers and sends no body.
   const length = String(new TextEncoder().encode(body).length);
