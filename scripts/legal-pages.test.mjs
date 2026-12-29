@@ -10,6 +10,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reEscape } from './lib/re-escape.mjs';
 import { READING } from './lib/layout-tokens.mjs';
+import { PENDING } from './lib/legal-page-text.mjs';
 import { sectionIds, sectionIdsFor, headingText, fileOf, urlOf, localizeLinks } from './lib/legal-render.mjs';
 import { builtFolder } from './lib/temp-copy.mjs';
 import { parseHeadersFile, resolveHeaders } from './lib/headers-file.mjs';
@@ -174,8 +175,44 @@ test('no passage is dropped: for each source, passages = shown as written + held
       const doc = mainOf(pages[f]);
       const other = f === file ? 'th' : 'en';
       assert.equal(count(doc, 'class="t"'), c.items.filter(p => p.kind === 'passage' && !p.held && !p.draft && p.only !== other).length, f + ' shown as written');
-      assert.equal(count(doc, 'class="pending"'), c.stats.held + 1, f + ' pending lines (the held passages and the one Thai-versions line)');
     }
+  }
+});
+
+// The lines of a render, as "class text" in order, headings as "h text".
+const linesOf = (md, lang = 'en') => [...renderSource(SOURCES.terms, md.join('\n'), lang, { holds: [] }).html.matchAll(/<(h\d|p|li)(?: class="(\w+)")?[^>]*>([\s\S]*?)<\/\1>/g)]
+  .map(m => m[1][0] === 'h' ? 'h ' + m[3] : (m[1] === 'li' ? 'li ' : '') + (m[2] === 'pending' ? 'held' : m[3]));
+const H = n => '[pending legal review] Zqheld' + n + '.';
+
+test('held passages that follow one another are one line; a spoken one or a heading parts them', () => {
+  assert.deepEqual(linesOf([H(1), '', H(2)]), ['held']);
+  assert.deepEqual(linesOf([H(1), '', 'Spoken.', '', H(2)]), ['held', 'Spoken.', 'held']);
+  assert.deepEqual(linesOf(['## A', '', H(1), '', H(2), '', '## B', '', H(3)]), ['h A', 'held', 'h B', 'held']);
+  assert.deepEqual(linesOf([H(1), '', '- ' + H(2), '- ' + H(3), '', H(4)]), ['held'], 'a list that is held whole joins them');
+  assert.deepEqual(linesOf(['- One.', '- ' + H(1), '- ' + H(2), '- Two.', '- ' + H(3)]), ['li One.', 'li held', 'li Two.', 'li held']);
+  assert.deepEqual(linesOf([H(1), '', '- ' + H(2), '- Two.']), ['held', 'li held', 'li Two.'], 'a held line in a list that speaks keeps its place');
+  assert.deepEqual(linesOf(['1. ' + H(1), '2. ' + H(2), '3. Three.']), ['li held', 'li held', 'li Three.'], 'a numbered list that also speaks keeps its numbers');
+  assert.deepEqual(linesOf(['1. ' + H(1), '2. ' + H(2)]), ['held'], 'a numbered list that is held whole is one line and no list');
+  assert.deepEqual(linesOf(['1. ' + H(1), '2. Two.']), ['li held', 'li Two.']);
+  const th = renderSource(SOURCES.terms, [H(1), '', H(2)].join('\n'), 'th', { holds: [] }).html;
+  assert.equal(th, '<p class="pending">' + PENDING.th + '</p>');
+});
+
+test('each held passage of the terms and the privacy page has a line that stands for it, no two such lines stand together, and none of its words is shown', () => {
+  for (const [file, key] of [[SOURCES.terms, 'terms'], [SOURCES.privacy, 'privacy']]) {
+    const c = classify(file, inputs()[key], { holds: holds.holds });
+    const html = renderSource(file, inputs()[key], 'en', { holds: holds.holds }).html;
+    assert.doesNotMatch(html, /<p class="pending">([^<]*)<\/p>\s*<p class="pending">\1<\/p>/, file);
+    let at = 0, owed = null;
+    for (const it of c.items.filter(i => i.only !== 'th' && i.level !== 1)) { // the page carries its own title
+      if (it.held) { owed ??= it; continue; }
+      const next = html.indexOf('>' + inline(it.text) + '<', at);
+      assert.ok(next >= 0, file + ': not found: ' + it.text.slice(0, 60));
+      if (owed) assert.match(html.slice(at, next), /class="pending"/, file + ': no line for ' + owed.text.slice(0, 60));
+      at = next; owed = null;
+    }
+    if (owed) assert.match(html.slice(at), /class="pending"/, file + ': no line for the last held passage');
+    for (const p of c.items.filter(i => i.held)) assert.ok(!html.includes(escText(plain(p.text)).slice(0, 40)), p.text.slice(0, 40));
   }
 });
 
@@ -256,7 +293,7 @@ test('refund row R2 is the TERMS.md passage: a changed passage is reported, and 
   assert.ok(!doc.includes('unused credits at the price paid.'), 'a held passage is not promised on the refund page');
   assert.equal(count(doc, 'class="t"'), 1);
   assert.equal(count(doc, 'class="pending"'), 9);
-  assert.match(held.report.join('\n'), /refund rows 9 passages = 1 shown as written \+ 8 pending lines/);
+  assert.match(held.report.join('\n'), /refund rows 9 passages = 1 shown as written \+ 8 held/);
 });
 
 test('the pages carry no raw {{token}}, no marker-less pending line, and nothing a production page must not have', () => {
@@ -507,7 +544,7 @@ test('the changelog page shows every passage of CHANGELOG.md as written, with no
     assert.equal(count(doc, 'class="t"'), c.stats.passages, f + ': passages on the page = passages in CHANGELOG.md');
     assert.equal(count(doc, 'class="pending"'), 0);
   }
-  assert.match(report.join('\n'), new RegExp('web/changelog\\.html: CHANGELOG\\.md ' + c.stats.passages + ' passages = ' + c.stats.passages + ' shown as written \\+ 0 pending lines'));
+  assert.match(report.join('\n'), new RegExp('web/changelog\\.html: CHANGELOG\\.md ' + c.stats.passages + ' passages = ' + c.stats.passages + ' shown as written \\+ 0 held'));
   assert.ok(!/class="banner"/.test(html), 'the changelog is not a draft legal page, so it carries no draft banner');
   const shown = [...docEn(html).matchAll(/<(?:p|li) class="t"[^>]*>([\s\S]*?)<\/(?:p|li)>/g)].map(m => textOf(m[1]));
   assert.deepEqual(shown, c.items.filter(x => x.kind === 'passage').map(p => escText(plain(p.text))));

@@ -227,11 +227,10 @@
 <main id="main" tabindex="-1">
     <div>
       <h1>Privacy</h1>
-      <p class="fine" data-page-versions>Last changed: 28 December 2026 · <a href="https://github.com/Kolwen-AI/Kolwen/commits/main/web/privacy.html">Earlier versions</a></p>
+      <p class="fine" data-page-versions>Last changed: 29 December 2026 · <a href="https://github.com/Kolwen-AI/Kolwen/commits/main/web/privacy.html">Earlier versions</a></p>
       <p class="banner" role="note">This page is a draft. It is not in force, nothing is for sale, and parts of it wait for review by counsel.</p>
     </div>
     <div class="legal">
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <p class="t">Kolwen has not launched. This page describes what <strong>kolwen.com</strong> does today, and says plainly which parts change on the day the assistant itself ships.</p>
       <h2 id="what-this-site-is"><span id="s-1"></span>What this site is</h2>
@@ -246,19 +245,7 @@
       <p class="t"><em>Measured on 2026-11-18: in <code>web/</code>, the one storage call is <code>localStorage.removeItem(&#39;kolwen-lang&#39;)</code>, which each of the 22 pages runs inside a <code>try</code> that ignores a failure; nothing calls <code>setItem</code> or <code>getItem</code>, and no page sets a cookie. No code in <code>web/</code> uses <code>sessionStorage</code>, <code>indexedDB</code> or <code>document.cookie</code>.</em></p>
       <h3>When the assistant ships, this changes, and here is exactly how</h3>
       <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <p class="t"><strong>Worker logs.</strong> Today the Worker logs the result of each of its own page checks (the path, status, timing and error class) and, on each run with a result Kolwen has not yet been told of, one line saying whether an alert was sent, not sent because no alert address is set, or failed (with the error&#39;s class only), and one line when the status record cannot be read or when a save of it is first refused (again the error&#39;s class only), and one more line if the run gives up saving it; never a visitor&#39;s request, except that a request during which the Worker fails, or logs one of its own failures, can leave an occurrence in Workers Issues. Invocation logs are switched off in <code>wrangler.jsonc</code>. When the Worker first answers visitors&#39; requests with code of ours (an API, a payment-provider webhook or a chat endpoint) with invocation logs switched on, Cloudflare Workers Logs will record each such request. Switching it on is Cloudflare&#39;s setting, and the page says &quot;All newly created Workers will come with the observability setting enabled by default&quot;. Cloudflare&#39;s documentation (https://developers.cloudflare.com/workers/observability/logs/workers-logs/, read 2026-12-28 in its source file in Cloudflare&#39;s public repository <code>cloudflare/cloudflare-docs</code>) says an invocation log contains details such as the request, the response and related metadata, that a fetch request&#39;s message shows the request method and the request URL, and that anything the Worker prints with console.log is stored too. Workers Logs, the Worker&#39;s own log lines, are kept for seven days by default, according to Cloudflare&#39;s Observability pricing page in its public documentation (cloudflare/cloudflare-docs), read 2026-12-28.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <h2 id="who-else-sees-your-request"><span id="s-3"></span>Who else sees your request</h2>
       <p class="t"><strong>Cloudflare</strong> serves this site, so it necessarily handles your request: your IP address, the URL you asked for, and your browser&#39;s user-agent reach their edge before any bytes reach you. That is how any hosted site works, and it is not something we can turn off while remaining online. Cloudflare no longer injects its bot-detection script into the served HTML: the zone&#39;s JavaScript Detections setting was switched off on 2026-10-07, and Bot Fight Mode is off.</p>
@@ -270,21 +257,9 @@
       <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <h2 id="age"><span id="s-4"></span>Age</h2>
       <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <h2 id="contact"><span id="s-5"></span>Contact</h2>
       <p class="t"><code>privacy@kolwen.com</code> reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person. A message that asks for something is read by a person before it is answered: no reply goes out unless the maintainer says so.</p>
       <p class="t">Mail sent to a kolwen.com address is received and held by Microsoft 365, Microsoft&#39;s e-mail service. Mail sent to Kolwen&#39;s addresses is also read with AI tools from Anthropic. Some of that reading runs on its own schedule, without a request for each message. <a href="https://kolwen.com/subprocessors">Kolwen&#39;s subprocessors page</a> has a row for Anthropic.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <h2 id="your-rights">Your rights</h2>
       <div class="draft" role="group" aria-label="Draft, waiting for legal review">
@@ -297,26 +272,6 @@
       <h2 id="what-we-do-not-do"><span id="s-6"></span>What we do not do</h2>
       <ul><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li><li class="t">No account, no sign-up, and nothing to log in to.</li><li class="t">Kolwen&#39;s own systems—the site and its Worker—collect and store nothing about a visitor, except what &quot;Worker logs&quot; above describes, so there is nothing there to sell or share. <strong>Parties outside those systems do handle data:</strong> Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address, and that mail is also read with AI tools from Anthropic; and GitHub holds what you post there, which is also read with AI tools from Anthropic. What each retains cannot be measured from this repository.</li><li class="t">From 15 January 2027 Cloudflare also uses the network data it derives from requests for its own purposes (see &quot;Who else sees your request&quot;).</li></ul>
       <h2 id="when-the-assistant-ships"><span id="s-7"></span>When the assistant ships</h2>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <ul><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li></ul>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <ul><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li></ul>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <ul><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li></ul>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <ul><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li><li class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</li></ul>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
-      <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <p class="pending">[pending legal review] This part is waiting for legal review and is not shown yet.</p>
       <h2 id="changes"><span id="s-8"></span>Changes</h2>
       <p class="t">This notice is versioned with the site in git. On the site, the date at the top of this page is the day its text last changed, and the link beside it opens every earlier version of the page.</p>
