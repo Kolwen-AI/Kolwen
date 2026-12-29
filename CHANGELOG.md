@@ -32,7 +32,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 ### Changed
 
 - The privacy page says more exactly when the Worker writes its line about the alert.
-- The English draft words on the 14 days for a refund and the draft words on the warning mail before credit expires are worded anew, on the pricing page and the refund page among others. They wait for legal review, and nothing is on sale.
+- The English draft words on the time to ask for a refund and the draft words on the warning mail before credit expires are worded anew, on the pricing page and the refund page among others. They wait for legal review, and nothing is on sale.
 - New draft words on when a credit pack ends wait for legal review. Nothing is on sale.
 - The design note of the credit page now follows the page's code. The page is served to nobody.
 - The row on Supabase follows the agreement now in force.
