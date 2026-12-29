@@ -2721,3 +2721,71 @@ test('the two short sentences of a failure stand whole, in both languages', () =
   assert.deepEqual([EN['topup.total.failed'], EN['topup.error.checkout']], ['We could not work out the total.', 'We could not open the payment.']);
   assert.deepEqual([TH['topup.total.failed'], TH['topup.error.checkout']], ['คำนวณยอดที่ต้องจ่ายไม่ได้', 'เปิดหน้าชำระเงินไม่ได้']);
 });
+
+test('an answer that is two things at once opens nothing, reads the short sentence, and no later answer bids him confirm again', async () => {
+  const same = { ok: false, code: 'quote_changed', quote: noticed(undefined, { quote_id: 'q2' }) };
+  const moved = noticed(undefined, { quote_id: 'q2', tax_minor: 300, total_minor: 2300 });
+  const both = [
+    yes(noticed(undefined, { code: 'country_not_offered' })), yes(noticed(undefined, { code: 'postal_code_unknown' })),
+    { ...same, ok: true, transactionId: 'txn_1' }, { ...same, ok: true }, { ok: true, transactionId: 'txn_1', code: 'quote_changed', quote: moved },
+    { code: 'quote_changed', transactionId: 'txn_1', quote: same.quote }, { ...same, transactionId: 'txn_1' },
+  ];
+  for (const lang of ['en', 'th']) for (const answer of both) {
+    const h = await (await sitting(lang, good, [answer, same])).cont();
+    const what = lang + ' ' + JSON.stringify(answer);
+    await h.press();
+    assert.deepEqual(h.opened, [], what);
+    assert.equal(h.said(), COPY[lang]['topup.error.checkout'], what);
+    allUnder(h.review()).find(e => e.attrs['data-action'] === 'back').click();
+    await tick();
+    await h.cont();
+    await h.press();
+    assert.equal(h.said(), COPY[lang]['topup.total.same-noticed'], what);
+  }
+});
+
+test('after a window that opened and then threw, an expired quote asks for no second Confirm', async () => {
+  const same = { ok: false, code: 'quote_changed', quote: noticed(undefined, { quote_id: 'q2' }) };
+  for (const lang of ['en', 'th']) {
+    const h = await (await sitting(lang, good, [yes(noticed()), same])).cont();
+    h.blocked = true;
+    await h.press();
+    assert.deepEqual(h.opened, ['txn_1'], lang);
+    await h.cont();
+    await h.press();
+    assert.equal(h.said(), COPY[lang]['topup.total.same-noticed'], lang);
+  }
+});
+
+test('a yes that carries inside its quote the notice the buyer has read opens one window', async () => {
+  for (const lang of ['en', 'th']) for (const notice of ['payment_booking', 'payment_open']) {
+    const h = await (await sitting(lang, () => noticed(notice), [yes(noticed(notice))])).cont();
+    await h.press();
+    assert.deepEqual(h.opened, ['txn_1'], lang + ' ' + notice);
+  }
+});
+
+test('a stop named anywhere wins over an answer that is two things at once', async () => {
+  const stopped = noticed(undefined, { code: 'payment_held' });
+  const inPlace = noticed(undefined, { code: 'country_not_offered' });
+  const answers = [
+    { ok: true, transactionId: 'txn_1', code: 'quote_changed', quote: stopped },
+    { ok: true, transactionId: 'txn_1', code: 'payment_held', quote: inPlace },
+    { ok: false, code: 'quote_changed', transactionId: 'txn_1', quote: stopped },
+  ];
+  for (const lang of ['en', 'th']) for (const answer of answers) {
+    const h = await (await sitting(lang, good, [answer])).cont();
+    await h.press();
+    assert.deepEqual(h.opened, [], lang);
+    assert.deepEqual(shownIn(h.dom.total), stopSaid(lang, 'payment_held'), lang + ' ' + JSON.stringify(answer));
+  }
+});
+
+test('the quote changed with a transaction id of null is the quote changed, and a first press is asked to confirm again', async () => {
+  const same = { ok: false, code: 'quote_changed', transactionId: null, quote: noticed(undefined, { quote_id: 'q2' }) };
+  for (const lang of ['en', 'th']) {
+    const h = await (await sitting(lang, good, [same])).cont();
+    await h.press();
+    assert.equal(h.said(), COPY[lang]['topup.total.same'], lang);
+  }
+});

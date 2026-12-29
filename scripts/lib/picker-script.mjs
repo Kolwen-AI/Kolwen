@@ -332,6 +332,8 @@ function review(asked, first) {
       headingFocus();
       return;
     }
+    // An answer is one thing: "the quote changed" beside a yes or a transaction id, and a yes whose quote refuses the place, are two, and cannot be used. A stop, read above, wins over both.
+    if (r && (r.code === "quote_changed" ? r.ok === true || r.transactionId != null : r.ok === true && r.quote && ["country_not_offered", "postal_code_unknown"].indexOf(r.quote.code) >= 0)) { r = null; accepted = false; }
     var next = r && (accepted || r.code === "quote_changed") ? readQuote(r.quote, asked) : null;
     var mine = askedKey === JSON.stringify(askedNow());
     if (!next) {
