@@ -1,11 +1,11 @@
 # Card 4: Lost or unreachable data
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** stop what deletes or overwrites (step A2), or block all writing. Delete nothing. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** stop what deletes or overwrites (step A2), or block all writing. Delete no file, log or build; anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. Write down the start time and what is unavailable.
-2. If you have not yet, stop what is deleting or overwriting: the workflow, the deploy or the job. GitHub: Actions > the run > Cancel workflow.
+2. If you have not yet, stop what is deleting or overwriting: the workflow, the deploy or the job. GitHub: Actions > the run > Cancel workflow. A scheduled job: also the workflow > ··· > Disable workflow.
 3. Cut access, but do **NOT** destroy evidence. Restore over **NOTHING** until it has stopped.
 4. If people's data is lost or out of reach for long, do card 2 as well.
 5. Restore from the last tested backup (none yet: use GitHub or a clean clone), and check it **before** use.
@@ -24,9 +24,10 @@
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
-  2. The people affected, without delay, if the risk is high. Any of them in the United States, or you do not know? Call counsel on day one and read card 10 **first**: one clock there is 48 hours.
-  3. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
-  4. The provider whose system or key is involved.
+  2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**: one clock there is 48 hours.
+  3. The people affected, without delay, if the risk is high.
+  4. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
+  5. The provider whose system or key is involved.
 - Unsure? Ask counsel; the clock keeps running while you wait.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 4; the register is plan A9.
 
@@ -34,12 +35,12 @@
 
 # การ์ดที่ 4: ข้อมูลหายหรือเข้าไม่ได้
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** หยุดสิ่งที่ลบหรือเขียนทับ (ข้อ ก.2) หรือปิดการเขียนทั้งหมด ห้ามลบอะไร ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** หยุดสิ่งที่ลบหรือเขียนทับ (ข้อ ก.2) หรือปิดการเขียนทั้งหมด ห้ามลบไฟล์ บันทึก บิลด์ ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลาที่เริ่ม และสิ่งที่ใช้ไม่ได้
-2. ถ้ายังไม่ได้ทำ หยุดสิ่งที่กำลังลบหรือเขียนทับ: เวิร์กโฟลว์ การนำขึ้นใช้งาน หรืองาน GitHub: Actions > the run > Cancel workflow
+2. ถ้ายังไม่ได้ทำ หยุดสิ่งที่กำลังลบหรือเขียนทับ: เวิร์กโฟลว์ การนำขึ้นใช้งาน หรืองาน GitHub: Actions > the run > Cancel workflow งานตามเวลา: ที่เวิร์กโฟลว์ > ··· > Disable workflow ด้วย
 3. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน **ห้าม**คืนค่าทับอะไรจนกว่าจะหยุดแล้ว
 4. ถ้าข้อมูลคนหายหรือเข้าไม่ได้นาน ทำการ์ดที่ 2 ด้วย
 5. คืนค่าจากสำเนาสำรองล่าสุดที่เคยทดสอบ (ตอนนี้ยังไม่มี ให้ใช้ GitHub หรือ clone ที่สะอาด) แล้วตรวจ**ก่อน**ใช้
@@ -58,8 +59,9 @@
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
-  2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง ถ้ามีใครในนั้นอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน** (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
-  3. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
-  4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
+  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน** (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
+  3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
+  4. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+  5. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
 - **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 4 ทะเบียนคือแผน A9

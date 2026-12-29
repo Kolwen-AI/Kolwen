@@ -1,16 +1,18 @@
 # Card 3: A leaked key
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** revoke the key at its issuer (step A1), end the sessions it could have opened, then make the new key. Delete nothing else. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** revoke the key at its issuer (step A1) and end the sessions it could have opened. Delete no file, log or build; anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
 **Sign-in code goes to a second device in doubt?** Ask for none. Computer with nothing run or opened on it: revoke there, by recovery code if signed out. Both in doubt: use neither; ask providers to block; borrow a trusted clean device (plan A2).
+A leaked password: change it at its service, end the sessions, set the new one from the second device.
 Write the key's name, **NEVER** its value.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. If you have not yet, revoke the key at its issuer (for another issuer: plan A5). GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (this also makes the new key).
 2. End the sessions it could have opened, if you have not yet.
-3. Make a new key and put it in place. At Cloudflare, Roll again: the key from A1 was made before the sessions ended.
+3. Make a new key once and put it in place (from the second device if this one is in doubt). At Cloudflare, Roll again: the key from A1 was made before the sessions ended.
 4. Cut access, but do **NOT** destroy evidence. Save the issuer's log: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs.
-5. If the key could read people's data, go to card 2.
+5. Take the leaked copy down and close the way it leaked (keep one copy).
+6. If the key could read people's data, go to card 2.
 ### B. It is just over
 1. Revoke it now, end the sessions it could have opened, then make a new key (steps A1 to A3), even with no sign of use.
 2. Save the issuer's log (step A4).
@@ -26,9 +28,10 @@ Write the key's name, **NEVER** its value.
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
-  2. The people affected, without delay, if the risk is high. Any of them in the United States, or you do not know? Call counsel on day one and read card 10 **first**: one clock there is 48 hours.
-  3. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
-  4. The provider whose system or key is involved.
+  2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**: one clock there is 48 hours.
+  3. The people affected, without delay, if the risk is high.
+  4. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
+  5. The provider whose system or key is involved.
 - Unsure? Ask counsel; the clock keeps running while you wait.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 3; the register is plan A9.
 
@@ -36,17 +39,19 @@ Write the key's name, **NEVER** its value.
 
 # การ์ดที่ 3: กุญแจรั่ว
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกกุญแจที่ผู้ออกกุญแจ (ข้อ ก.1) ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ แล้วจึงสร้างกุญแจใหม่ ห้ามลบอย่างอื่น ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกกุญแจที่ผู้ออกกุญแจ (ข้อ ก.1) และยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ ห้ามลบไฟล์ บันทึก บิลด์ ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
 **รหัสลงชื่อเข้าใช้ส่งไปอุปกรณ์เครื่องที่สองที่น่าสงสัย:** อย่าขอรหัส คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร ยกเลิกกุญแจจากเครื่องนั้น (ถ้าไม่ได้ลงชื่อค้างไว้ ใช้รหัสกู้คืน) สงสัยทั้งสองเครื่อง อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการระงับบัญชี ยืมเครื่องสะอาดจากคนที่ไว้ใจ (แผน A2)
+รหัสผ่านรั่ว: เปลี่ยนที่บริการนั้น ยกเลิกเซสชัน ตั้งรหัสใหม่จากอุปกรณ์เครื่องที่สอง
 จดชื่อกุญแจไว้ **อย่า**จดค่าของกุญแจ
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ถ้ายังไม่ได้ทำ ยกเลิกกุญแจที่ผู้ออกกุญแจนั้น (ผู้ออกรายอื่น: แผน A5) GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (ข้อนี้ได้กุญแจใหม่ด้วย)
 2. ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ ถ้ายังไม่ได้ทำ
-3. สร้างกุญแจใหม่และนำไปใช้แทน ที่ Cloudflare ให้ Roll อีกครั้ง เพราะกุญแจจากข้อ ก.1 สร้างก่อนยกเลิกเซสชัน
+3. สร้างกุญแจใหม่ครั้งเดียวแล้วนำไปใช้แทน (ถ้าสงสัยเครื่องนี้ ทำจากเครื่องที่สอง) ที่ Cloudflare ให้ Roll อีกครั้ง เพราะกุญแจจากข้อ ก.1 สร้างก่อนยกเลิกเซสชัน
 4. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บบันทึกของผู้ออกกุญแจ: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs
-5. ถ้ากุญแจนั้นอ่านข้อมูลคนได้ ไปการ์ดที่ 2
+5. เอาสำเนาที่รั่วลง และปิดทางที่รั่ว (เก็บสำเนาไว้หนึ่งชุด)
+6. ถ้ากุญแจนั้นอ่านข้อมูลคนได้ ไปการ์ดที่ 2
 ### ข. เพิ่งจบไป
 1. ยกเลิกกุญแจทันที ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ แล้วจึงสร้างกุญแจใหม่ (ข้อ ก.1 ถึง ก.3) แม้ยังไม่พบการใช้
 2. เก็บบันทึกของผู้ออกกุญแจ (ข้อ ก.4)
@@ -62,8 +67,9 @@ Write the key's name, **NEVER** its value.
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
-  2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง ถ้ามีใครในนั้นอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน** (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
-  3. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
-  4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
+  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน** (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
+  3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
+  4. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+  5. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
 - **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 3 ทะเบียนคือแผน A9

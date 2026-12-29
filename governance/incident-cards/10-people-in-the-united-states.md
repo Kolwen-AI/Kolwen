@@ -1,6 +1,6 @@
 # Card 10: People in the United States
 **Draft, not yet signed off by counsel.**
-- **US:** call counsel on day one; every other state has its own rules.
+- **US:** call counsel on day one; each state has its own rules.
   - Maryland (attorney general) and New Jersey (State Police): tell them **before** the people affected.
   - Tell the people affected within **30 days** of finding the breach. For New York, count from the day of the breach for now.
   - Vermont: tell the attorney general within **14 business days, or sooner** if the people affected are told sooner.
@@ -14,7 +14,7 @@
 
 # การ์ดที่ 10: ผู้คนในสหรัฐฯ
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-- **สหรัฐฯ:** เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก รัฐอื่นทุกรัฐมีข้อกำหนดของตัวเอง
+- **สหรัฐฯ:** เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก แต่ละรัฐมีข้อกำหนดของตัวเอง
   - แมริแลนด์ (อัยการรัฐ) และนิวเจอร์ซีย์ (ตำรวจรัฐ): แจ้งหน่วยงาน**ก่อน**แจ้งผู้ได้รับผลกระทบ
   - แจ้งผู้ได้รับผลกระทบภายใน **30 วัน**นับจากวันที่พบเหตุ นิวยอร์กให้นับจากวันเกิดเหตุไว้ก่อน
   - เวอร์มอนต์: แจ้งอัยการรัฐภายใน **14 วันทำการ หรือเร็วกว่านั้น**ถ้าแจ้งผู้ได้รับผลกระทบก่อน

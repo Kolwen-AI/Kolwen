@@ -1,6 +1,6 @@
 # Card 6: A fake call or message
 **Draft, not yet signed off by counsel.** **Second device in doubt** (plan A2 says when). Number taken over: its operator blocks it first. Device lost: block any number in it first. Then, in both cases, end its sessions. Nothing run or opened on the computer: work there, ask for no code. Both in doubt: use neither. Ask each provider to block the account. Last, borrow a clean device (plan A2).
-**FIRST, if it is still going on or you cannot tell:** take the computer off the network. Gave a code or password? Call its bank or service on a number you already had. Delete nothing. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** end the call or chat. If anything was run or opened, take the computer off the network. A key, code or password given away: card 3 at once (a bank's code: the bank, on a number you already had). Delete no file, log or build; anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
 - **Clock:** write down now when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
@@ -25,16 +25,17 @@
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
-  2. The people affected, without delay, if the risk is high. Any of them in the United States, or you do not know? Call counsel on day one and read card 10 **first**: one clock there is 48 hours.
-  3. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
-  4. The provider whose system or key is involved.
+  2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**: one clock there is 48 hours.
+  3. The people affected, without delay, if the risk is high.
+  4. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
+  5. The provider whose system or key is involved.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 6; the register is plan A9. Unsure? Ask counsel; the clock keeps running while you wait.
 
 ---
 
 # การ์ดที่ 6: สายโทรศัพท์หรือข้อความปลอม
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม** **ถ้าสงสัยเครื่องที่สอง** (เมื่อใด: แผน A2) เบอร์ถูกยึด: ให้ค่ายมือถือของเบอร์นั้นระงับก่อน เครื่องหาย: ถ้ามีเบอร์ในเครื่อง ระงับเบอร์ก่อน จากนั้นทั้งสองกรณี: ยกเลิกเซสชันของเครื่องนั้น คอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร: ทำจากเครื่องนั้น อย่าขอรหัส สงสัยทั้งสองเครื่อง: อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการแต่ละรายระงับบัญชี ทางสุดท้าย: ยืมเครื่องสะอาด (แผน A2)
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ถอดคอมพิวเตอร์ออกจากเครือข่าย ให้รหัสใช้ครั้งเดียวหรือรหัสผ่านไปแล้ว โทรหาธนาคารหรือผู้ให้บริการนั้นด้วยเบอร์ที่มีอยู่แล้ว ห้ามลบอะไร ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** วางสายหรือปิดแชต ถ้ารันหรือเปิดอะไรไปแล้ว ถอดคอมพิวเตอร์ออกจากเครือข่าย ให้กุญแจ รหัส หรือรหัสผ่านไปแล้ว: ทำการ์ดที่ 3 ทันที (รหัสของธนาคาร: โทรหาธนาคารด้วยเบอร์ที่มีอยู่แล้ว) ห้ามลบไฟล์ บันทึก บิลด์ ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกเมื่อไร ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
@@ -59,7 +60,8 @@
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
-  2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง ถ้ามีใครในนั้นอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน** (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
-  3. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
-  4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
+  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน** (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
+  3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
+  4. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+  5. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 6 ทะเบียนคือแผน A9 ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ

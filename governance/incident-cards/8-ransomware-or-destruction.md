@@ -1,6 +1,6 @@
 # Card 8: Ransomware or destruction
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** take the machine off the network and unplug the backup. Files still changing, or it cannot be cut off: power off (step A2). Delete nothing. Cannot do it? Call ________________.
+**FIRST, if it is still going on or you cannot tell:** take the machine off the network and unplug the backup. Files still changing, or it cannot be cut off: power off (step A2). Delete no file, log or build; anything exposed in public: keep one copy, then take it down. Cannot do it? Call ________________.
 
 Channel (write it on the printed copy, never in this file): ________________________
 
@@ -27,9 +27,10 @@ Channel (write it on the printed copy, never in this file): ____________________
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
-  2. The people affected, without delay, if the risk is high. Any of them in the United States, or you do not know? Call counsel on day one and read card 10 **first**: one clock there is 48 hours.
-  3. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
-  4. The provider whose system or key is involved.
+  2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**: one clock there is 48 hours.
+  3. The people affected, without delay, if the risk is high.
+  4. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
+  5. The provider whose system or key is involved.
 - Unsure? Ask counsel; the clock keeps running while you wait.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 8; the register is plan A9.
 
@@ -37,7 +38,7 @@ Channel (write it on the printed copy, never in this file): ____________________
 
 # การ์ดที่ 8: แรนซัมแวร์หรือการทำลาย
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ถอดเครื่องออกจากเครือข่าย และตัดสำเนาสำรองออก ถ้าไฟล์ยังเปลี่ยน หรือตัดเครือข่ายไม่ได้ ปิดเครื่อง (ข้อ ก.2) ห้ามลบอะไร ทำไม่ได้ โทร ________________
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ถอดเครื่องออกจากเครือข่าย และตัดสำเนาสำรองออก ถ้าไฟล์ยังเปลี่ยน หรือตัดเครือข่ายไม่ได้ ปิดเครื่อง (ข้อ ก.2) ห้ามลบไฟล์ บันทึก บิลด์ ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ทำไม่ได้ โทร ________________
 
 ช่องทาง (เขียนลงบนฉบับที่พิมพ์แล้วเท่านั้น ห้ามเขียนในไฟล์นี้): ________________________
 
@@ -64,8 +65,9 @@ Channel (write it on the printed copy, never in this file): ____________________
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ดูแลเป็นผู้ส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
-  2. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง ถ้ามีใครในนั้นอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน** (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
-  3. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
-  4. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
+  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน** (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
+  3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
+  4. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
+  5. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
 - **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 8 ทะเบียนคือแผน A9
