@@ -87,7 +87,7 @@ Before the page switch is turned on, each of these is done. The first is done be
 | Postal code needed | For a country that uses one (section 3.6), the postal code field shows under the country. A change of country empties it. | Type the code. Continue asks for it while it is empty. |
 | A country chosen, no pack | The total's place says "Choose an amount to see the total to pay." | Choose a pack. |
 | Postal code needed, none typed, a pack chosen | The total's place says "Enter your ZIP or postal code to see the total to pay." | Type the code. |
-| Place refused by the service | The refused-country or the refused-code message stands at its field, is tied to it, and is announced once without moving focus. | Choose another country, or correct the code. |
+| Place refused by the service | The refused-country or the refused-code message stands at its field, is tied to it, and is announced once without moving focus. | Choose your own country if you chose the wrong one, or correct the code. |
 | Total being worked out | The place of the total says "Working out the total." The figures of an earlier choice are gone at once. | Wait, or change the choice. |
 | Total shown | The figures of section 3.6, from the quote. | Continue, which asks the service anew and opens the review, or change the choice. |
 | No total | "We could not work out the total. Nothing has been charged. Try again." No figure is shown, not even an old one. | Continue asks for the quote again. The review page does not open without a quote. |
@@ -107,7 +107,7 @@ Each text below becomes a key in both language files, following the rule in `CON
 - One line above the packs (`topup.currency`), because "$" is also the sign of other dollars: **"Prices are in US dollars."**
 - Server-refused message: **"We could not use this amount. Choose again."** Every refusal code about the amount shows it.
 - Submitting status: **"Opening the payment."**
-- Country and postal code: **"Country"** and **"ZIP or postal code"**; the errors of an empty field **"Choose your country."** and **"Enter your ZIP or postal code."**; the errors of a place the service refuses **"We do not sell credit in this country. Choose another country."** and **"We do not recognise this code. Check it."**
+- Country and postal code: **"Country"** and **"ZIP or postal code"**; the errors of an empty field **"Choose your country."** and **"Enter your ZIP or postal code."**; the errors of a place the service refuses **"We do not sell credit in this country. If you chose the wrong country, choose your own."** and **"We do not recognise this code. Check it."**
 - Under the country field, a marked draft (`topup.country-note`): **"Credit is not sold in every country. If a country is not in this list, we do not sell credit there."**
 - The place of the total: **"Choose your country to see the total to pay."**, **"Choose an amount to see the total to pay."**, **"Enter your ZIP or postal code to see the total to pay."**, **"Working out the total."**, **"We could not work out the total. Nothing has been charged. Try again."**
 - The refused hand-off: **"We could not open the payment. Nothing has been charged. Try again."**

@@ -32,6 +32,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 ### Changed
 
 - The row on Supabase follows the agreement now in force.
+- Wording on the served and draft pages is corrected, mostly in Thai, so that each line says what is so and the two languages agree.
 - The Worker no longer writes a log line while it answers `/status.json`; a store that refuses the read of the status record is still logged by its scheduled check.
 - The incident cards fit one page a side again: the United States rules are on a new card 10, read before the people affected are told, the clock stands at the top of each card, and the plan puts the offices to be told first in the same order.
 - A held part of the Terms and the privacy page now shows one line for paragraphs that follow one another, and no longer one line for each.
@@ -83,7 +84,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The Terms draft now gives a length for the notice before a model version is retired; that part waits for legal review, so the Terms page does not show it yet. The pricing page says on every plan that usage is counted within each usage window.
 - The time key is no longer offered. Kolwen dropped it as a product on 2026-12-17, before any was sold: the pricing, refund, legal and terms pages and the draft Terms now speak of subscriptions and credits only. The rules for both are unchanged.
 - The pricing page says that a live subscription keeps its price for at least a set time after a rise, and that this time is not set yet; it shows US prices before tax, with totals for other countries to come. The Terms say that a change of price has its own rule, which waits for legal review, and that a refund is not a cash-out. The yearly price no longer says that its start and end dates are still to be set. The home page's warning about impersonators says that Kolwen never contacts you first to ask for personal details or money, and never asks for a one-time code.
-- The privacy page now says the Worker writes its line about the alert on each run with a result the owner has not yet been told of, not only when the result changes, and the logging page says the same. The status page says the Worker checks the pages in its sitemap. The home page lists PyPI beside npm, and its warning names channels, not accounts. The Thai pages say the same, and the Thai list of subprocessors names the merchant of record as the refund and terms pages do. The index of the owner’s rulings records that the United States plan prices are set and regional prices are not yet published.
+- The privacy page now says the Worker writes its line about the alert on each run with a result the owner has not yet been told of, not only when the result changes. The status page says the Worker checks the pages in its sitemap. The home page lists PyPI beside npm, and its warning names channels, not accounts. The Thai pages say the same, and the Thai list of subprocessors names the merchant of record as the refund and terms pages do. The index of the owner’s rulings records that the United States plan prices are set and regional prices are not yet published.
 - The incident plan aims to post the first public notice of a SEV-1 or SEV-2 incident within one hour of the confirmed impact, and each update within one hour of the one before it. It gains a notice template in English and Thai.
 - The Terms passage on credits that do not make a whole cent, held for legal review, is worded anew in both languages.
 - The Terms passage on how a chargeback dispute runs, and the Thai words for bought credit in their passage on order of use, are worded anew. Both are held for legal review.
@@ -216,13 +217,13 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 ### Fixed
 
 - The build of the legal pages refuses more of what could show as finished a passage that still waits for legal review.
+- A status store or a mail service that does not answer no longer stops the scheduled check or keeps a visitor of `/status.json` waiting: a store call counts as refused after five seconds, a mail as not sent after ten. When a run cannot know what the owner was last told, a later run mails how the pages are, so some mails are extra. Not every outage or end of one is sure to be told. The privacy notice says when these mails are sent.
 - In older browsers, the skip link now shows when it takes the keyboard focus, and the time of the last check fills in instead of the status page saying the status could not be loaded.
 - The list of legal pages on `/legal` now names the subprocessors page too, in English and in Thai.
 - A printed page has dark text on white, no line lies over another, and none is cut at the sheet’s edge. Two headings of the
   Thai pricing page keep their tone marks in WebKitGTK, and a very long word wraps.
 - Thai tone marks stay apart from the vowel in WebKitGTK when a reader widens the letter spacing.
 - Changing the language with the keyboard keeps the section you were reading, in Firefox too, and links in the main part of every page show the site's own focus ring.
-- The privacy notice says what alert mail does while the status record cannot be written: each run is compared with the result the owner was last told of, as last stored, so the same mail can be sent on every run, and a new failure is not mailed while that stored result says the owner was told of a failure. It also says that no recovery note is sent while the record is not yet bound or cannot be read.
 - The chosen billing period on the pricing page has a thick ring beside its name, so colour is no longer the only difference; the group a screen reader announces holds the two periods and nothing else.
 - With large text on a narrow screen, the footer goes to one column, so no word in it is cut in two. Its link to the other language has space around its word again.
 - The status page says that it is asking for the last check result until it has an answer, and shows that the result could not be loaded only after a failure or a time limit. It tells a screen reader when the line changes, and a record with no page results, or with a result that is neither a pass nor a fail, no longer reads as a good one.
