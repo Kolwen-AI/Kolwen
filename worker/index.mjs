@@ -5,7 +5,7 @@ import { MTA_STS_HOST, MTA_STS_PATH, MTA_STS_POLICY } from './mta-sts.mjs';
 // scheduled runs every 15 minutes (triggers.crons in wrangler.jsonc): it probes the sitemap pages on kolwen.com, writes ONE state object to STATUS (96 a day
 // against Free's 1,000 writes; one more in a run whose mail is slow and still goes out; up to three more tries where the store refuses the last write), and mails an alert only when the result changes: all-OK to failing, and one recovery note from failing back to all-OK.
 // Every wait on the store or the mail has a deadline (STORE_WAIT_MS, MAIL_END_MS); past it the call counts as refused. After a refused or late read the run does not know what
-// the owner was told, so it stores "unknown", and the next run that can read mails how things are (at most one extra "all pass" mail per refusal).
+// the owner was told, so it stores "unknown", and the next run that can read mails how things are (at most one more mail for each refusal).
 // Rules kept here: a probe reads no response body; the state, the alert and the log lines hold only paths, status codes, timings, ok flags and the UTC time (never a body,
 // a header, an IP, an address or a secret); with ALERT_TO unset nothing is sent and the log line holds no address.
 // The change rule compares this run with the last result the owner was told about (notified), which moves only after a send succeeds; the 15-minute schedule bounds the rate. With STATUS unbound nothing is remembered, so a failing run alerts on every run.
@@ -23,6 +23,9 @@ const MAX_AGE_MS = 3 * 15 * 60_000;
 const MAIL_WAIT_MS = 2000; // how long a run waits for a mail before it stores its result
 const STORE_WAIT_MS = 5000; // a read or a write of the store that has not answered by then counts as refused
 const MAIL_END_MS = 10_000; // and a mail by then as not sent
+// A record older than this at the start of a run has missed a run (they come every 15 minutes; 5 minutes are left for a late start): a write may have been lost,
+// so what it says was last told is not known. Price: after a gap in the schedule, one mail that all pages pass.
+const GAP_MS = 20 * 60_000;
 const WRITE_GAP_MS = 1100; // the store takes one write a second for a key
 const LAST_WRITE_RETRIES = 3; // tries after the first for the run's last write, WRITE_GAP_MS apart
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
@@ -92,10 +95,12 @@ export function composeAlert(results, when) {
 }
 
 // The recovery note: all checks pass again. It holds the count and the UTC time, nothing else.
-export function composeRecovery(results, when) {
+// `lost`: what was told before could not be read from the record, so nothing says that a failure came first.
+export function composeRecovery(results, when, lost = false) {
+  const again = lost ? '' : ' again';
   return {
-    subject: `Kolwen: all ${results.length} page checks pass again`,
-    text: `All ${results.length} page checks passed again at ${when.toISOString()} (UTC). The count and the time above are all this note holds; no response body or response header is included.`,
+    subject: `Kolwen: all ${results.length} page checks pass${again}`,
+    text: `All ${results.length} page checks passed${again} at ${when.toISOString()} (UTC).${lost ? ' What was told before could not be read from the record.' : ''} The count and the time above are all this note holds; no response body or response header is included.`,
   };
 }
 
@@ -107,19 +112,21 @@ async function readState(env, quiet = false) {
   if (!env.STATUS) return null;
   let raw;
   try { raw = await within(env.STATUS.get(STATE_KEY), STORE_WAIT_MS); } catch (e) { if (!quiet) console.error(`state read failed: ${errorClass(e)}`); return UNREAD; }
-  // an absent or unparsable record is silent: no record is the first run's state, not a fault
-  try { return JSON.parse(raw) ?? null; } catch { return null; }
+  // an absent record is silent: no record is the first run's state, not a fault. A torn one is not known.
+  try { return JSON.parse(raw) ?? null; } catch { return UNREAD; }
 }
 
 // false when the write failed. The read here says nothing: the run has read the record already and one line is enough.
 // A run that writes late does not replace a newer result: it adds only that the owner was told (`told`). shortcut: KV has no compare-and-write and is eventually consistent, so two runs that overlap within its window can still cross.
-async function writeState(env, results, now, notified, { quiet = false, told = false, clock } = {}) {
+async function writeState(env, results, now, notified, { quiet = false, told = false, keep = false, clock } = {}) {
   if (!env.STATUS) return true;
   // newer: stored after this run began, and not ahead of the clock now; a record further ahead is a wrong clock or a hand's write, and is written over
   // a stored time that is not text is no time: Date.parse would throw on an object, and the record is then written over
   const prev = await readState(env, true), at = typeof prev?.checked === 'string' ? Date.parse(prev.checked) : NaN;
   const newer = at > now.getTime() && at - clock() <= SKEW_MS;
   if (newer && !told) return true;
+  // `keep`: the run could not read and has mailed nothing, so what this read finds stands
+  if (keep && prev !== UNREAD) notified = now.getTime() - at > GAP_MS ? 'unknown' : prev?.notified ?? 'ok';
   try { await within(env.STATUS.put(STATE_KEY, JSON.stringify(newer ? { ...prev, notified } : buildState(results, now, notified))), STORE_WAIT_MS); return true; } catch (e) { if (!quiet) console.error(`state write failed: ${errorClass(e)}`); return false; }
 }
 
@@ -134,21 +141,22 @@ export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWa
   for (const r of results) console.log(JSON.stringify({ probe: r.path, status: r.status, ms: r.ms, ok: r.ok, error: r.error }));
   const prev = await readState(env);
   // A record that says "not known" (a run before could not read) is followed by one mail of how things are, once the store can be read again.
-  const change = prev !== UNREAD && prev?.notified === 'unknown' ? (results.every(r => r.ok) ? 'recovered' : 'failing') : transition(toldState(prev), results);
-  let notified = prev?.notified ?? 'ok', sent = false, dark = false;
+  const lost = prev !== UNREAD && (prev?.notified === 'unknown' || now.getTime() - (typeof prev?.checked === 'string' ? Date.parse(prev.checked) : NaN) > GAP_MS);
+  const change = lost ? (results.every(r => r.ok) ? 'recovered' : 'failing') : transition(toldState(prev), results);
+  let notified = lost ? 'unknown' : prev?.notified ?? 'ok', sent = false, dark = false;
   let wrote = null, wroteAt; // null: not stored yet
   if (change && !env.ALERT_TO) {
     console.log('alert path dark: ALERT_TO is not set, so nothing was sent');
     dark = true;
   } else if (change) {
-    const { subject, text } = change === 'failing' ? composeAlert(results, now) : composeRecovery(results, now);
+    const { subject, text } = change === 'failing' ? composeAlert(results, now) : composeRecovery(results, now, lost);
     try {
       const sending = within(env.EMAIL.send({ to: env.ALERT_TO, from: env.ALERT_FROM, subject, text }), MAIL_END_MS);
-      sending.catch(() => {}); // it is awaited below; this keeps a late end from counting as unheard while the result is stored
       // a mail that is slow does not hold the result back: it is stored, and stored again only if the mail then goes out
       let timer;
       const prompt = await Promise.race([sending.then(() => true), new Promise(ok => { timer = setTimeout(ok, mailWaitMs, false); })]).finally(() => clearTimeout(timer));
-      if (!prompt) { wrote = await writeState(env, results, now, notified, { clock }); wroteAt = Date.now(); await sending; }
+      // while a mail is out and has not answered, what the owner was told is not known: only a mail that went out changes it
+      if (!prompt) { notified = 'unknown'; wrote = await writeState(env, results, now, notified, { clock }); wroteAt = Date.now(); await sending; }
       console.log('alert sent');
       sent = true;
       notified = change === 'failing' ? 'failing' : 'ok';
@@ -166,7 +174,7 @@ export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWa
     for (let again = 0; !stored && again <= LAST_WRITE_RETRIES; again++) {
       if (again) await sleep(WRITE_GAP_MS);
       // one line for the first refusal and one if the run gives up: the tries between say nothing
-      stored = await writeState(env, results, now, notified, { quiet: again > 0 || wrote === false, told: sent, clock });
+      stored = await writeState(env, results, now, notified, { quiet: again > 0 || wrote === false, told: sent, keep: prev === UNREAD && !change, clock });
     }
     if (!stored) console.error(`state write given up after ${LAST_WRITE_RETRIES + 1} tries`);
   }

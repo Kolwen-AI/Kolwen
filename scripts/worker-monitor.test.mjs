@@ -193,6 +193,7 @@ test('a record that can be read but not written: every failing run is mailed, an
 });
 
 // A recovery whose `ok` write fails leaves a stale `failing` marker that still reads. While writes keep failing, every OK run sends the recovery note again, and a new outage sends no failure mail, because the stored record says the owner was told of a failure.
+// These runs follow each other with no time between them; on the schedule a record that is not rewritten grows old and is then not known (below).
 test('a stale failing marker that cannot be overwritten: each OK run sends the recovery again, and a new outage is not mailed', async () => {
   const box = mailbox(), puts = [];
   let stored = null, writable = true;
@@ -218,6 +219,7 @@ test('a stale failing marker that cannot be overwritten: each OK run sends the r
 });
 
 // The compare is with the result the owner was last told of, not with the stored checks. A recovery whose send fails stores every check OK beside `notified: 'failing'`; once writes fail, a new outage is not mailed, though the stored checks all pass.
+// As above: no time passes between these runs.
 test('a failed recovery send, then writes failing: a new outage is not mailed though the stored checks all pass', async () => {
   const sent = [];
   let stored = null, writable = true, sendWorks = true;
@@ -323,7 +325,7 @@ test('a slow mail does not hold the result back, and a run that sends nothing wr
   release();
   await run;
   assert.equal(during.checked, new Date(AT + 900_000).toISOString());
-  assert.equal(during.notified, 'ok');
+  assert.equal(during.notified, 'unknown', 'the mail is out');
   assert.equal(JSON.parse(env.STATUS.raw).notified, 'failing');
 });
 
@@ -429,10 +431,13 @@ test('the second write of a slow mail comes a full second after the first, so th
   assert.equal(JSON.parse(env.STATUS.raw).notified, 'failing');
 });
 
+// The runs of the schedule are fifteen minutes apart and a run ends long before that, so this overlap comes only of another trigger or schedule. The test stays
+// because it alone holds what writeState does with a newer record when the older run's mail went out.
 test('a mail that ends after a newer run stored: the newer time and results stay, and that the owner was told is taken over', async () => {
   const env = { STATUS: kvOf() };
   let time = AT; // the older run's clock goes on while its mail hangs
-  await slowMail(env, () => monitor(env, { fetchImpl: stubFetch(), now: new Date(time = AT + 900_000), clock: () => time }), () => time);
+  // the newer run has its own mail: the older run's is still out
+  await slowMail(env, () => monitor({ ...env, EMAIL: mailbox().EMAIL }, { fetchImpl: stubFetch(), now: new Date(time = AT + 900_000), clock: () => time }), () => time);
   const stored = JSON.parse(env.STATUS.raw);
   assert.equal(stored.checked, new Date(AT + 900_000).toISOString());
   assert.ok(stored.probes.every(p => p.ok), 'the newer results stay');
@@ -449,7 +454,7 @@ test('a stored time counts as newer only if it is after the run\'s start and at 
 });
 
 test('an early write that failed is made again after a slow mail settles, gone out or not; one that stood is not made twice', async () => {
-  for (const [mailFails, earlyFails, puts, notified] of [[true, true, 2, 'ok'], [false, true, 2, 'failing'], [true, false, 1, 'ok']]) {
+  for (const [mailFails, earlyFails, puts, notified] of [[true, true, 2, 'unknown'], [false, true, 2, 'failing'], [true, false, 1, 'unknown']]) {
     const env = { STATUS: kvOf() }, put = env.STATUS.put;
     let asked = 0;
     env.STATUS.put = async (k, v) => { asked += 1; if (earlyFails && asked === 1) throw new Error('put refused'); await put(k, v); };
@@ -499,10 +504,10 @@ test('when every try is refused the run ends, says so once, and the record stays
   assert.equal(asked, 4, 'the write and three more');
   assert.equal(waits.length, 3);
   assert.deepEqual(errors.filter(e => e.includes('given up')), ['state write given up after 4 tries']);
-  // what the record then says: still "failing", so the next outage is not mailed
+  // what the record then says: still "failing"; a quarter of an hour on it is a run old and more, so it is not known and the next outage is mailed
   assert.equal(JSON.parse(env.STATUS.raw).notified, 'failing');
   await captureBoth(() => run({ '/pricing': { status: 503 } }, AT + 900_000));
-  assert.equal(env.sent.length, 1);
+  assert.equal(env.sent.length, 2);
 });
 
 test('a try made after a newer run stored does not replace its record', async () => {
@@ -611,7 +616,7 @@ test('a mail that never answers holds the result back two seconds and the run te
   await first.done(60_000);
   assert.ok(first.ended >= 10_000 && first.ended <= 12_000, 'ended at ' + first.ended);
   assert.deepEqual(first.errors, ['alert send failed: TimeoutError']);
-  assert.equal(JSON.parse(kv.raw).notified, 'ok');
+  assert.equal(JSON.parse(kv.raw).notified, 'unknown');
   const box = mailbox();
   env.EMAIL = box.EMAIL;
   await watched(clock, env, DOWN).done(120_000);
@@ -666,19 +671,115 @@ test('a read, a write and a mail that fail after their deadline become no error 
   assert.deepEqual(loose, []);
 });
 
-test('a write that lands late over a newer record costs at most one more mail', async t => {
+test('an early write that lands after the run\'s last one still lets the owner hear of the end', async t => {
   const clock = driven(t), kv = kvOf(), put = kv.put;
   let land;
-  kv.put = (k, v) => new Promise(() => { land = () => put(k, v); });
+  kv.put = (k, v) => { kv.put = put; return new Promise(() => { land = () => put(k, v); }); };
+  const { env, box } = owner(kv, async m => { await new Promise(r => setTimeout(r, 3_000)); box.sent.push(m); });
+  await watched(clock, env, DOWN).done(60_000);
+  await land();
+  await watched(clock, env, {}).done(120_000);
+  assert.deepEqual(box.sent.map(m => /failed/.test(m.subject)), [true, false]);
+});
+
+test('a mail that arrives after ten seconds still lets the owner hear of the end', async t => {
+  const clock = driven(t), kv = kvOf();
+  const { env, box } = owner(kv, async m => { await new Promise(r => setTimeout(r, 11_000)); box.sent.push(m); });
+  await watched(clock, env, DOWN).done(60_000);
+  assert.equal(JSON.parse(kv.raw).notified, 'unknown', 'while a mail is out, what was told is not known');
+  env.EMAIL = box.EMAIL;
+  await watched(clock, env, {}).done(120_000);
+  assert.deepEqual(box.sent.map(m => /failed/.test(m.subject)), [true, false]);
+});
+
+const stored = notified => JSON.stringify({ checked: new Date(AT - 900_000).toISOString(), notified, probes: [] });
+
+test('a record that says "not known" with the pages down mails the failure, never that they pass', async () => {
+  const kv = kvOf();
+  kv.raw = stored('unknown');
   const { env, box } = owner(kv);
-  await watched(clock, env, {}).done(60_000);
-  const older = land;
-  kv.put = put;
-  await watched(clock, env, DOWN).done(120_000);
-  assert.equal(box.sent.length, 1);
-  await older();
-  await watched(clock, env, DOWN).done(180_000);
-  assert.equal(box.sent.length, 2, 'one mail twice, never a silence');
+  await captureBoth(() => monitor(env, { fetchImpl: stubFetch(DOWN), now: new Date(AT), clock: () => AT, sleep: noWait }));
+  assert.deepEqual(box.sent.map(m => m.subject), ['Kolwen: 1 of 16 page checks failed']);
+});
+
+test('a pass mail after a record that says "not known" does not say "again", and says that what was told could not be read', async () => {
+  const kv = kvOf();
+  kv.raw = stored('unknown');
+  const { env, box } = owner(kv);
+  await captureBoth(() => monitor(env, { fetchImpl: stubFetch(), now: new Date(AT), clock: () => AT, sleep: noWait }));
+  assert.deepEqual(box.sent.map(m => m.subject), ['Kolwen: all 16 page checks pass']);
+  assert.match(box.sent[0].text, /^All 16 page checks passed at [^\n]*\. What was told before could not be read/);
+  assert.doesNotMatch(box.sent[0].text, /again/);
+});
+
+test('one refused first read on a good day mails nothing: the write keeps what its own read finds', async () => {
+  for (const [told, mails] of [['ok', []], ['failing', ['Kolwen: all 16 page checks pass again']]]) {
+    const kv = kvOf(), get = kv.get;
+    kv.raw = stored(told);
+    kv.get = async k => { kv.get = get; throw new Error('refused'); };
+    const { env, box } = owner(kv);
+    await captureBoth(async () => {
+      for (const i of [0, 1, 2]) await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + i * 900_000), clock: () => AT + i * 900_000, sleep: noWait });
+    });
+    assert.deepEqual(box.sent.map(m => m.subject), mails, told);
+  }
+});
+
+// A record older than one missed run is not what was last told: its write, or a run, may have been lost.
+const rows = async (pattern, { lose = [], torn = [], minutes, told = 'ok' } = {}) => {
+  const kv = kvOf(), put = kv.put;
+  kv.raw = stored(told);
+  const { env, box } = owner(kv);
+  await captureBoth(async () => {
+    let at = AT;
+    for (const [i, down] of [...pattern].entries()) {
+      if (i) at += (minutes?.[i] ?? 15) * 60_000;
+      if (torn.includes(i)) kv.raw = '{"checked":';
+      kv.put = lose.includes(i) ? async () => { throw new Error('refused'); } : put;
+      await monitor(env, { fetchImpl: stubFetch(down === 'x' ? DOWN : {}), now: new Date(at), clock: () => at, sleep: noWait });
+    }
+  });
+  return box.sent.map(m => m.subject);
+};
+const FAILED = 'Kolwen: 1 of 16 page checks failed', PASS = 'Kolwen: all 16 page checks pass', AGAIN = PASS + ' again';
+
+test('a new outage is mailed though the write after the recovery was lost', async () => {
+  assert.deepEqual(await rows('x.x', { lose: [1] }), [FAILED, AGAIN, FAILED]);
+});
+
+test('the end of an outage is told though the write of the run that saw it was lost', async () => {
+  assert.deepEqual(await rows('x.', { lose: [0] }), [FAILED, PASS]);
+});
+
+test('runs a quarter of an hour apart, one of them some minutes late, mail nothing', async () => {
+  assert.deepEqual(await rows('......', { minutes: { 2: 19, 3: 11 } }), []);
+});
+
+test('a torn record is not known: the next run that reads mails how things are', async () => {
+  assert.deepEqual(await rows('..', { torn: [0] }), [PASS]);
+  assert.deepEqual(await rows('x', { torn: [0], told: 'failing' }), [FAILED]);
+});
+
+test('a run that could not read and mailed a failure stores that it did: the next one mails nothing', async () => {
+  const kv = kvOf(), get = kv.get;
+  kv.raw = stored('ok');
+  kv.get = async () => { kv.get = get; throw new Error('refused'); };
+  const { env, box } = owner(kv);
+  await captureBoth(async () => {
+    for (const i of [0, 1]) await monitor(env, { fetchImpl: stubFetch(DOWN), now: new Date(AT + i * 900_000), clock: () => AT + i * 900_000, sleep: noWait });
+  });
+  assert.deepEqual(box.sent.map(m => m.subject), [FAILED]);
+});
+
+test('a run that could not read does not freshen an old word: the end that was not stored is still told', async () => {
+  const kv = kvOf(), get = kv.get;
+  kv.raw = stored('ok'); // the run that mailed the outage never got its write taken
+  const { env, box } = owner(kv);
+  kv.get = async () => { kv.get = get; throw new Error('refused'); };
+  await captureBoth(async () => {
+    for (const i of [1, 2]) await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + i * 900_000), clock: () => AT + i * 900_000, sleep: noWait });
+  });
+  assert.deepEqual(box.sent.map(m => m.subject), ['Kolwen: all 16 page checks pass']);
 });
 
 // A read that is refused or late knows not what stood before: the record says so, and the next run that reads it mails how things are.
@@ -697,7 +798,7 @@ const hiccup = async (first, pattern) => {
 
 test('one refused read in the run where the pages are back does not lose the mail that all is well again', async () => {
   const { box, stored } = await hiccup('failing', 'x...');
-  assert.deepEqual(box.sent.map(m => m.subject), ['Kolwen: all 16 page checks pass again']);
+  assert.deepEqual(box.sent.map(m => m.subject), ['Kolwen: all 16 page checks pass']);
   assert.equal(stored.notified, 'ok');
 });
 
