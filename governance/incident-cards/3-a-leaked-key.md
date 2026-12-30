@@ -1,16 +1,16 @@
 # Card 3: A leaked key
 **Draft, not yet signed off by counsel.**
-**Sign-in code goes to a second device in doubt?** Ask for none. Computer with nothing run or opened on it: revoke there, by recovery code if signed out. Something run or opened, second device good: revoke from that, not here. Both in doubt: use neither; ask providers to block the account; borrow a trusted clean device (plan A2).
+**Sign-in code goes to a second device in doubt?** Ask for none. Computer with nothing run or opened on it: revoke there, by recovery code if signed out. Both in doubt: use neither; ask providers to block the account; borrow a trusted clean device (plan A2).
 A leaked password: change it at its service from a device that is not in doubt, then end the sessions.
 Write the key's name, **NEVER** its value.
 **FIRST, if it is still going on or you cannot tell:** revoke the key at its issuer and end the sessions it could have opened: go to steps A1 and A2 now, then come back. Delete no file, log or build; after that, anything exposed in public: keep one copy, then take it down. Cannot do it? Call the person who has the logins: ________________.
 - **Clock:** write down now the day, date and hour when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
-1. If you have not yet, revoke the key at its issuer (for another issuer: plan A5). GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (makes a new key; not for use yet).
+1. Ran/opened something here? Use 2nd device. If you have not yet, revoke the key at its issuer (other issuers: plan A5). GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (new key, not for use yet).
 2. End the sessions it could have opened, if you have not yet. GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke. Revoke GitHub Mobile sessions too.
 3. Make a new key once and put it in place (from a clean device, plan A2). At Cloudflare, Roll again: the key from step A1 was made before the sessions ended.
-4. Cut access, but do **NOT** destroy evidence. Save the log: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs.
+4. Cut access, but do **NOT** destroy evidence. Save the issuer's log: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs.
 5. Keep one copy, then take the leaked copy down and close how it leaked.
 6. If the key could read people's data, go to card 2.
 ### B. It is just over
@@ -37,14 +37,14 @@ Write the key's name, **NEVER** its value.
 
 # การ์ดที่ 3: กุญแจรั่ว
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ถ้ารหัสลงชื่อเข้าใช้ส่งไปอุปกรณ์เครื่องที่สองที่น่าสงสัย:** อย่าขอรหัส ถ้าคอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร ให้ยกเลิกกุญแจจากเครื่องนั้น (ถ้าไม่ได้ลงชื่อค้างไว้ ใช้รหัสกู้คืน) ถ้ารันหรือเปิดอะไรไปแล้ว และเครื่องที่สองไม่น่าสงสัย ให้ยกเลิกจากเครื่องที่สอง ไม่ใช่เครื่องนี้ ถ้าสงสัยทั้งสองเครื่อง อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการระงับบัญชี ยืมเครื่องสะอาดจากคนที่ไว้ใจ (แผน A2)
+**ถ้ารหัสลงชื่อเข้าใช้ส่งไปอุปกรณ์เครื่องที่สองที่น่าสงสัย:** อย่าขอรหัส ถ้าคอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร ให้ยกเลิกกุญแจจากเครื่องนั้น (ถ้าไม่ได้ลงชื่อค้างไว้ ใช้รหัสกู้คืน) ถ้าสงสัยทั้งสองเครื่อง อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการระงับบัญชี ยืมเครื่องสะอาดจากคนที่ไว้ใจ (แผน A2)
 ถ้ารหัสผ่านรั่ว: เปลี่ยนที่บริการนั้นจากอุปกรณ์ที่ไม่น่าสงสัย แล้วยกเลิกเซสชัน
 จดชื่อกุญแจไว้ **อย่า**จดค่าของกุญแจ
 **ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกกุญแจที่ผู้ออกกุญแจ และยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้: ไปข้อ ก.1 และ ก.2 เดี๋ยวนี้ แล้วกลับมา ห้ามลบไฟล์ บันทึก บิลด์ แต่ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ถ้าทำไม่ได้ ให้โทรคนที่ถือบัญชีเข้าระบบ ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกวันอะไร วันที่เท่าไร กี่โมง ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
-1. ถ้ายังไม่ได้ทำ ยกเลิกกุญแจที่ผู้ออกกุญแจนั้น (ผู้ออกรายอื่น: แผน A5) GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (ข้อนี้ได้กุญแจใหม่ด้วย ยังไม่ต้องใช้)
+1. ถ้ารันหรือเปิดอะไรในคอมพิวเตอร์เครื่องนี้ไปแล้ว ให้ทำจากเครื่องที่สอง ถ้ายังไม่ได้ทำ ยกเลิกกุญแจที่ผู้ออกกุญแจนั้น (ผู้ออกรายอื่น: แผน A5) GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (ข้อนี้ได้กุญแจใหม่ด้วย ยังไม่ต้องใช้)
 2. ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ ถ้ายังไม่ได้ทำ GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke เซสชันของ GitHub Mobile แยกต่างหาก ยกเลิกด้วย
 3. สร้างกุญแจใหม่ครั้งเดียวแล้วนำไปใช้แทน (จากเครื่องที่สะอาด แผน A2) ที่ Cloudflare ให้ Roll อีกครั้ง เพราะกุญแจจากข้อ ก.1 สร้างก่อนยกเลิกเซสชัน
 4. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บบันทึกของผู้ออกกุญแจ: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs

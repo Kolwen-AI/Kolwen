@@ -1,11 +1,11 @@
 # Card 4: Lost or unreachable data
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** stop what deletes or overwrites: go to step A2 now, then come back. Delete no file, log or build. Cannot do it? Call the person who has the logins: ________________. Files vanishing or changing, by an intruder? Card 8 first.
+**FIRST, if it is still going on or you cannot tell:** Files on a machine vanishing or changing, and you suspect somebody? Card 8 first. Otherwise stop what deletes or overwrites: go to step A2 now, then come back. Delete no file, log or build. Cannot do it? Call the person who has the logins: ________________.
 - **Clock:** write down now the day, date and hour when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
 1. Write down the start time and what is unavailable.
-2. If you have not yet, stop what is deleting or overwriting: the workflow, the deploy or the job. GitHub: Actions > the run > Cancel workflow. A scheduled job: also the workflow > ··· > Disable workflow. Cloudflare: the Worker > Settings > Builds > Disconnect, and delete the Cron Trigger. Check it stopped. Worker still at it: take it off its addresses (card 9, step A3). Note what you switch off; afterwards, "Switching on again" in the plan.
+2. If you have not yet, stop what is deleting or overwriting: the workflow, the deploy or the job. GitHub: Actions > the run > Cancel workflow. A scheduled job: also the workflow > ··· > Disable workflow. Cloudflare: the Worker > Settings > Builds > Disconnect, and delete the Cron Trigger. Check it stopped. Worker still at it: take it off its addresses (card 9, step A3, the site part). Note what you switch off; afterwards, "Switching on again" in the plan.
 3. Cut access, but do **NOT** destroy evidence. Restore over **NOTHING** until it has stopped.
 4. If people's data is lost or out of reach for long, do card 2 as well, then step A5.
 5. Restore from the last tested backup (none yet: GitHub or a clean clone, code only, no customer’s rows; the plan names no copy of rows), and check it **before** use.
@@ -35,12 +35,12 @@
 
 # การ์ดที่ 4: ข้อมูลหายหรือเข้าไม่ได้
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** หยุดสิ่งที่ลบหรือเขียนทับ: ไปข้อ ก.2 เดี๋ยวนี้ แล้วกลับมา ห้ามลบไฟล์ บันทึก บิลด์ ถ้าทำไม่ได้ ให้โทรคนที่ถือบัญชีเข้าระบบ ________________ ถ้าไฟล์บนเครื่องหายหรือเปลี่ยน และสงสัยว่ามีคนทำ: การ์ดที่ 8 ก่อน
+**ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ถ้าไฟล์บนเครื่องหายหรือเปลี่ยน และคุณสงสัยว่ามีคนทำ: การ์ดที่ 8 ก่อน ถ้าไม่ใช่ หยุดสิ่งที่ลบหรือเขียนทับ: ไปข้อ ก.2 เดี๋ยวนี้ แล้วกลับมา ห้ามลบไฟล์ บันทึก บิลด์ ถ้าทำไม่ได้ ให้โทรคนที่ถือบัญชีเข้าระบบ ________________
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกวันอะไร วันที่เท่าไร กี่โมง ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลาที่เริ่ม และสิ่งที่ใช้ไม่ได้
-2. ถ้ายังไม่ได้ทำ หยุดสิ่งที่กำลังลบหรือเขียนทับ: เวิร์กโฟลว์ การนำขึ้นใช้งาน หรืองาน GitHub: Actions > the run > Cancel workflow งานตามเวลา: ที่เวิร์กโฟลว์ > ··· > Disable workflow ด้วย Cloudflare: the Worker > Settings > Builds > Disconnect และลบ Cron Trigger แล้วตรวจว่าหยุดแล้ว ถ้า Worker ยังทำอยู่ ถอดออกจากที่อยู่ (การ์ดที่ 9 ข้อ ก.3) จดสิ่งที่ปิดไว้ ภายหลังทำตาม “Switching on again” ในแผน
+2. ถ้ายังไม่ได้ทำ หยุดสิ่งที่กำลังลบหรือเขียนทับ: เวิร์กโฟลว์ การนำขึ้นใช้งาน หรืองาน GitHub: Actions > the run > Cancel workflow งานตามเวลา: ที่เวิร์กโฟลว์ > ··· > Disable workflow ด้วย Cloudflare: the Worker > Settings > Builds > Disconnect และลบ Cron Trigger แล้วตรวจว่าหยุดแล้ว ถ้า Worker ยังทำอยู่ ถอดออกจากที่อยู่ (การ์ดที่ 9 ข้อ ก.3 ส่วนของเว็บไซต์) จดสิ่งที่ปิดไว้ ภายหลังทำตาม “Switching on again” ในแผน
 3. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน **ห้าม**คืนค่าทับอะไรจนกว่าจะหยุดแล้ว
 4. ถ้าข้อมูลคนหายหรือเข้าไม่ได้นาน ทำการ์ดที่ 2 ด้วย แล้วกลับมาข้อ ก.5
 5. คืนค่าจากสำเนาสำรองล่าสุดที่เคยทดสอบ (ตอนนี้ยังไม่มี ใช้ GitHub หรือ clone สะอาด ซึ่งมีแต่โค้ด ไม่มีข้อมูลลูกค้า แผนยังไม่ระบุสำเนาข้อมูล) แล้วตรวจ**ก่อน**ใช้
