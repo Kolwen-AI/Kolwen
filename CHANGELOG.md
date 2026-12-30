@@ -33,6 +33,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 - The incident cards: acts in the order of the response plan, one European reporting clock on two cards, and fuller Thai sides.
 - The way back after a bad deploy: the order of the steps, what to look at afterwards, and the three checks that `main` requires.
+- Two Thai sentences of the privacy page.
 - The Thai text now uses one name for each thing, such as token, chargeback and inactivity fee, on every page.
 - The legal pages say more exactly what they are and who acts in them: the drafts on the legal list and the privacy banner, the official channels, ending a contract, the providers' rows, and the privacy and refund drafts.
 - The check that reads the live site after a deploy now also runs when the Worker's code changes.
