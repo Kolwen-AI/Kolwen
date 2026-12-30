@@ -959,7 +959,7 @@ const HISTORY_PINS = [
   { file: 'web/changelog.html', fp: '518613b551644633', start: "The home page footer no longer says \"no trackers ...\"", count: 1, reason: 'a record of a withdrawn claim' },
   { file: 'web/changelog.html', fp: '510c767ab5d9bc0c', start: "Rule 17 of scripts/surface-check.mjs, on the web pages", count: 1, reason: 'a record of a withdrawn claim' },
   { file: 'web/subprocessors.html', fp: 'd8c2f4195dd96eab', start: "Anthropic’s help article “How long d", count: 1, reason: "another provider's plan, named as that provider's own help article names it" },
-  { file: 'web/th/subprocessors.html', fp: 'ce9253aa8d6258ae', start: "บทความช่วยเหลือของ Anthropic เรื่อง “How", count: 1, reason: "another provider's plan, named as that provider's own help article names it" },
+  { file: 'web/th/subprocessors.html', fp: '743a45f683711949', start: "บทความช่วยเหลือของ Anthropic เรื่อง “How", count: 1, reason: "another provider's plan, named as that provider's own help article names it" },
   { file: 'web/changelog.html', fp: '5a476948bbcbd9d8', start: "Two more rules in scripts/surface-check.mjs, both about the web pages", count: 1, reason: 'a record of a withdrawn claim' },
 ];
 // The Thai changelog renders the same CHANGELOG.md passages (one language per file), so each pin also holds for web/th/changelog.html.
