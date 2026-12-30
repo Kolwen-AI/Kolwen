@@ -4,7 +4,7 @@
 - **Clock:** write down now the day, date and hour when you first knew (for a provider's notice, when you read it, unless you already knew): ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
-1. Check the notice is real: reach the provider by a contact you already hold (plan A5). Do not wait for the reply: go on, through the provider's own site. Click **NOTHING** in the message.
+1. Click **NOTHING** in the message. Check the notice is real: reach the provider by a contact you already hold (plan A5). Do not wait for the reply: go on, through the provider's own site.
 2. If you have not yet, end the sessions it could use (card 2, step A1).
 3. Replace every key the provider holds or could see (card 2, step A2). Switch the affected feature off if you have not yet.
 4. Cut access, but do **NOT** destroy evidence. Keep the notice as it came.
@@ -39,7 +39,7 @@
 - **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกวันอะไร วันที่เท่าไร กี่โมง (กรณีผู้ให้บริการแจ้ง คือเวลาที่เราอ่านข้อความแจ้ง เว้นแต่เรารู้มาก่อนแล้ว) ________________________ นับ 72 ชั่วโมงจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค.
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
-1. ตรวจว่าการแจ้งนั้นจริง ติดต่อผู้ให้บริการด้วยช่องทางที่เรามีอยู่แล้ว (แผน A5) อย่ารอคำตอบ ให้ดำเนินการต่อผ่านเว็บไซต์ของผู้ให้บริการเอง **อย่า**กดอะไรในข้อความ
+1. **อย่า**กดอะไรในข้อความ ตรวจว่าการแจ้งนั้นจริง ติดต่อผู้ให้บริการด้วยช่องทางที่เรามีอยู่แล้ว (แผน A5) อย่ารอคำตอบ ให้ดำเนินการต่อผ่านเว็บไซต์ของผู้ให้บริการเอง
 2. ถ้ายังไม่ได้ทำ ยกเลิกเซสชันของเราที่ผู้ให้บริการใช้ได้ (การ์ดที่ 2 ข้อ ก.1)
 3. เปลี่ยนกุญแจทุกดอกที่ผู้ให้บริการถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.2) ปิดฟีเจอร์ที่เกี่ยวข้องถ้ายังไม่ได้ปิด
 4. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บการแจ้งไว้ตามที่ได้รับ

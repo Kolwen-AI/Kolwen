@@ -21,7 +21,7 @@ Write the key's name, **NEVER** its value.
 ### C. We found it late
 1. Take it as used since the day it was exposed: revoke it, end the sessions it could have opened, then make a new key (steps A1 to A3, if you have not yet).
 2. Save the logs left (step A4); note which are gone. Revoke keys or sessions made with it. Then step A5.
-3. Find the day it was exposed (`git log -S"<text>" --all`, with the first characters of a key only).
+3. Find the day it was exposed: use only the first characters of a key in `git log -S"<text>" --all`.
 4. If people's data was in reach, go to card 2.
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
@@ -58,7 +58,7 @@ Write the key's name, **NEVER** its value.
 ### ค. พบช้า
 1. ถือว่ากุญแจถูกใช้ตั้งแต่วันที่รั่ว ยกเลิกกุญแจ ยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้ แล้วจึงสร้างกุญแจใหม่ (ข้อ ก.1 ถึง ก.3 ถ้ายังไม่ได้ทำ)
 2. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว (ข้อ ก.4) หาและยกเลิกกุญแจหรือเซสชันที่สร้างด้วยกุญแจนี้ แล้วทำข้อ ก.5
-3. หาวันที่รั่ว (`git log -S"<text>" --all` ใช้เฉพาะตัวอักษรไม่กี่ตัวแรกของกุญแจ)
+3. หาวันที่รั่ว: ใช้เฉพาะตัวอักษรไม่กี่ตัวแรกของกุญแจ ใน `git log -S"<text>" --all`
 4. ถ้าข้อมูลคนอยู่ในวงเข้าถึง ไปการ์ดที่ 2
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
