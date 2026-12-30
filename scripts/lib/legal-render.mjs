@@ -225,8 +225,9 @@ function pendingFor(file, anchor, lang) {
 
 // Thai inside the English changelog names its language (WCAG 2.2 SC 3.1.2).
 // The English section names a Thai sentence quotes name their language (WCAG 2.2 SC 3.1.2): this exact list, no pattern.
-const EN_SECTIONS = ['Who else sees your request', 'Worker logs'];
-const markEnglishNames = html => EN_SECTIONS.reduce((h, n) => h.replaceAll('“' + n + '”', '“<span lang="en">' + n + '</span>”'), html);
+const EN_SECTIONS = ['Who else sees your request', 'Worker logs', 'Acceptable use and how it is enforced'];
+const QUOTES = [['“', '”'], ['&quot;', '&quot;']]; // as the source text carries them, after escaping
+const markEnglishNames = html => EN_SECTIONS.reduce((h, n) => QUOTES.reduce((s, [o, c]) => s.replaceAll(o + n + c, o + '<span lang="en">' + n + '</span>' + c), h), html);
 const markThai = html => html.replace(/[\u0E00-\u0E7F]+(?: [\u0E00-\u0E7F]+)*/g, '<span lang="th">$&</span>');
 export function renderSource(file, md, lang, opts) {
   const c = classify(file, md, opts);

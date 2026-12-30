@@ -234,6 +234,14 @@ test('every passage shown as written is verbatim: its text on the page equals th
   }
 });
 
+// WCAG 2.2 SC 3.1.2: the name of an English section quoted inside a Thai sentence is marked as English.
+test('the Thai terms page marks the English section name it quotes in straight quotes', () => {
+  const page = read('web/th/terms.html');
+  const name = 'Acceptable use and how it is enforced';
+  assert.ok(page.includes('&quot;<span lang="en">' + name + '</span>&quot;'), name + ' is not marked');
+  assert.ok(!page.includes('&quot;' + name + '&quot;'), name + ' stands unmarked');
+});
+
 test('a language pair stands each on its own page, a draft pair in full under its mark, and three wrong entries are refused', () => {
   const md = ['A net paragraph one two three four five.', '> Thai net one two three four five six.', '', '## Rights', '', '> [pending legal review] You may ask one two three four.', '>', '> - first right', '', '> [รอที่ปรึกษากฎหมาย] **สิทธิ**', '>', '> ข้อแรก'].join('\n');
   const pairs = [{ file: 'PRIVACY.md', en: 'A net paragraph one two three four five.', th: 'Thai net one two three four five six.' },
