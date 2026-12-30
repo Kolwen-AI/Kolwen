@@ -246,7 +246,7 @@ test('the status record, the alert mail and the closed subscriber store are what
   assert.deepEqual(lines, [`1 of 1 page checks failed at ${now.toISOString()} (UTC).`, '/x: HTTP 503, 4 ms, content type not text/html', '',
     'The probe details above contain only the paths, the HTTP status or error, the timings and the content-type result; no response body or response header is included.']);
 
-  both('A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build.', 'ระบบเก็บผู้สมัครรับข่าวสารถูกสร้างไว้แต่ปิดอยู่ ขณะที่ปิด ไม่มีที่อยู่ใดถูกเก็บ และไม่มีอีเมลส่งถึงผู้สมัครในการสร้างนี้');
+  both('A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build.', 'ระบบเก็บผู้สมัครรับข่าวสารถูกสร้างไว้แต่ปิดอยู่ ขณะที่ปิด ไม่มีที่อยู่ใดถูกเก็บ และในเว็บไซต์รุ่นนี้ไม่มีอีเมลส่งถึงผู้สมัคร');
   assert.doesNotMatch(read('wrangler.jsonc'), /"SUBSCRIBE"|"SUBSCRIBERS"/, 'the settings leave the store off');
   const form = () => ({ method: 'POST', body: new URLSearchParams({ email: 'a@example.test' }) });
   const SUBSCRIBERS = store(), before = mails.length;

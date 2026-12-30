@@ -125,8 +125,8 @@ Detections setting was switched off on 2026-10-07, and Bot Fight Mode is off.
 
 Cloudflare's network is worldwide, so your request may be processed on servers outside Thailand.
 
-From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. From that day Cloudflare may also inspect traffic and logs to make that data. Kolwen does not control what Cloudflare does with it.
-> ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare สร้างขึ้นจากทราฟฟิกบนเครือข่ายของตน เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย และบันทึกคำขอ เป็นของ Cloudflare เอง (“Network Data”) และนโยบายความเป็นส่วนตัวของ Cloudflare ระบุว่าสำหรับข้อมูลนี้ Cloudflare เป็นผู้ควบคุมข้อมูลอิสระ ตั้งแต่วันดังกล่าว Cloudflare อาจตรวจสอบทราฟฟิกและบันทึกเพื่อจัดทำข้อมูลนี้ด้วย Kolwen ไม่ได้ควบคุมว่า Cloudflare ใช้ข้อมูลนี้อย่างไร
+From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints (traits of a connection) and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. From that day Cloudflare may also inspect traffic and logs to make that data. Kolwen does not control what Cloudflare does with it.
+> ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare สร้างขึ้นจากทราฟฟิกบนเครือข่ายของตน เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย (ลักษณะทางเทคนิคของการเชื่อมต่อ) และบันทึกคำขอ เป็นของ Cloudflare เอง (“Network Data”) และนโยบายความเป็นส่วนตัวของ Cloudflare ระบุว่าสำหรับข้อมูลนี้ Cloudflare เป็นผู้ควบคุมข้อมูลอิสระ ตั้งแต่วันดังกล่าว Cloudflare อาจตรวจสอบทราฟฟิกและบันทึกเพื่อจัดทำข้อมูลนี้ด้วย Kolwen ไม่ได้ควบคุมว่า Cloudflare ใช้ข้อมูลนี้อย่างไร
 
 **Analytics.** The site uses Cloudflare Web Analytics, which counts visits
 without cookies and without browser storage. It gives us aggregate statistics only, such as which page was

@@ -134,7 +134,7 @@ test('each status page links the written incident notices: an issue search for S
 test('the status page states who opens an incident notice as a definition, both halves, in both languages, and names Kolwen\'s own tracker', () => {
   const en = read('web/status.html').replace(/&#39;/g, "'"), th = read('web/th/status.html');
   assert.match(en, /A notice is opened by the maintainer's account; an issue opened by any other account is not a notice\./, 'English: both halves');
-  assert.match(th, /ประกาศเปิดโดยบัญชีของผู้ดูแล ประเด็นที่เปิดโดยบัญชีอื่นไม่ใช่ประกาศ/, 'Thai: both halves');
+  assert.match(th, /ประกาศจริงคือประกาศที่ลงจากบัญชีของผู้ดูแล ประเด็นที่บัญชีอื่นเปิดไว้ไม่ใช่ประกาศ/, 'Thai: both halves');
   assert.doesNotMatch(en, /only the repository's maintainer opens one/, 'English: not a fact about who can open issues');
   assert.doesNotMatch(th, /มีเพียงผู้ดูแลคลังโค้ดเท่านั้นที่เปิดประกาศ/, 'Thai: not a fact about who can open issues');
   assert.match(en, /Kolwen's <a href="[^"]*">public issue tracker on GitHub<\/a>/, 'English: names Kolwen\'s tracker on GitHub');

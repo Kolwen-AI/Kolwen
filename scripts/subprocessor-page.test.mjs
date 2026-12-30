@@ -300,12 +300,12 @@ test('no column label of either subprocessor page calls the transfer column the 
 // Cloudflare's terms, effective 15 January 2027, treat the network data it derives from traffic as its own, and its Privacy Policy makes it an independent controller for that data; the Cloudflare row's other columns cover only its processing on Kolwen's behalf, and the introduction names the three rows that use data for their own purposes. The sentences are the page's text in each language, and each is checked as the page carries it.
 const NETWORK_DATA_SENTENCES = {
   en: [
-    `From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. Cloudflare's use of this data is its own and is not on Kolwen's behalf.`,
+    `From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints (traits of a connection) and records of requests, as Cloudflare's own ("Network Data"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. Cloudflare's use of this data is its own and is not on Kolwen's behalf.`,
     `The other columns of this row cover only what Cloudflare processes on Kolwen's behalf.`,
     `The Cloudflare, Paddle and Microsoft rows say where those providers also use data for their own purposes.`,
   ],
   th: [
-    `ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare สร้างขึ้นจากทราฟฟิกบนเครือข่ายของตน เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย และบันทึกคำขอ เป็นของ Cloudflare เอง (“Network Data”) และนโยบายความเป็นส่วนตัวของ Cloudflare ระบุว่าสำหรับข้อมูลนี้ Cloudflare เป็นผู้ควบคุมข้อมูลอิสระ`,
+    `ตั้งแต่ 15 มกราคม 2570 ข้อตกลงของ Cloudflare ถือว่าข้อมูลที่ Cloudflare สร้างขึ้นจากทราฟฟิกบนเครือข่ายของตน เช่น ที่อยู่ IP ลายนิ้วมือเครือข่าย (ลักษณะทางเทคนิคของการเชื่อมต่อ) และบันทึกคำขอ เป็นของ Cloudflare เอง (“Network Data”) และนโยบายความเป็นส่วนตัวของ Cloudflare ระบุว่าสำหรับข้อมูลนี้ Cloudflare เป็นผู้ควบคุมข้อมูลอิสระ`,
     `Cloudflare ใช้ข้อมูลนี้เพื่อวัตถุประสงค์ของตนเอง ไม่ได้ใช้ในนามของ Kolwen`,
     `คอลัมน์อื่นของแถวนี้ครอบคลุมเฉพาะสิ่งที่ Cloudflare ประมวลผลในนามของ Kolwen`,
     `แถวของ Cloudflare, Paddle และ Microsoft ระบุว่าผู้ให้บริการเหล่านั้นใช้ข้อมูลเพื่อวัตถุประสงค์ของตนเองด้วยในกรณีใด`,
@@ -357,7 +357,7 @@ test('the built privacy pages: the rights draft and the Network Data paragraph e
   const drafts = classify('PRIVACY.md', source, {}).items.filter(i => i.draft);
   const fp = lang => createHash('sha256').update(drafts.filter(i => i.only === lang).map(i => i.text).join(' ').replace(/\s+/g, ' ').trim()).digest('hex').slice(0, 16);
   assert.deepEqual({ en: fp('en'), th: fp('th') }, DRAFT_FP, 'the words of a draft shown in public changed: the change needs its reviewer, then the new fingerprint goes here');
-  assert.ok(pages.th.includes('ผู้ดูแลเปิดดูแบบผ่าน'), 'the Contact sentence is in Thai on the Thai page');
+  assert.ok(pages.th.includes('ผู้ดูแลเปิดดูคร่าว ๆ'), 'the Contact sentence is in Thai on the Thai page');
   assert.ok(!pages.th.includes('reaches the maintainer. Automated tools'), 'and its English is not');
   const held = ['The data controller is', 'ผู้ควบคุมข้อมูลส่วนบุคคลคือ', 'What reaches Kolwen through GitHub', 'สิ่งที่มาถึง Kolwen ผ่าน GitHub', 'Please do not put sensitive personal data', 'กรุณาอย่าใส่ข้อมูลส่วนบุคคลที่อ่อนไหว'];
   for (const d of held) {

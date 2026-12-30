@@ -35,12 +35,12 @@ export const PAGES = {
 
 PAGES.changelog = {
   file: 'web/changelog.html', path: '/changelog', job: 'prose',
-  metaTitleEn: 'Kolwen changelog: the changes recorded in the repository', metaTitleTh: 'บันทึกการเปลี่ยนแปลงของ Kolwen จากที่เก็บโค้ด',
+  metaTitleEn: 'Kolwen changelog: the changes recorded in the repository', metaTitleTh: 'บันทึกการเปลี่ยนแปลงของ Kolwen จากคลังโค้ด',
   titleEn: 'Changelog', titleTh: 'บันทึกการเปลี่ยนแปลง',
   // The log is kept in English; the Thai view says so (a status statement, no obligation).
   noteTh: 'บันทึกการเปลี่ยนแปลงนี้เขียนเป็นภาษาอังกฤษ',
   descEn: "Kolwen's changelog, rendered from the repository's CHANGELOG.md. No product has shipped yet.",
-  descTh: 'บันทึกการเปลี่ยนแปลงของ Kolwen แสดงจากไฟล์ CHANGELOG.md ของที่เก็บโค้ด ยังไม่มีผลิตภัณฑ์ใดออกสู่สาธารณะ',
+  descTh: 'บันทึกการเปลี่ยนแปลงของ Kolwen แสดงจากไฟล์ CHANGELOG.md ของคลังโค้ด ยังไม่มีผลิตภัณฑ์ใดออกสู่สาธารณะ',
 };
 
 // The last-changed line of the Terms, Refunds and Privacy pages (scripts/lib/legal-render.mjs, lastChangedLine). The date is the page's own lastmod in scripts/lib/sitemap-content.json,
@@ -74,7 +74,7 @@ export const TEXT_TWINS = [
   {
     anchor: "`privacy@kolwen.com` reaches the maintainer. Automated tools, including tools",
     en: "privacy@kolwen.com reaches the maintainer. Automated tools, including tools from Anthropic, read the mail sent there, and the maintainer looks through it in passing, so not every message is read in full by a person. A message that asks for something is read by a person before it is answered: no reply goes out unless the maintainer says so.",
-    th: "`privacy@kolwen.com` ส่งถึงผู้ดูแล อีเมลที่ส่งมาที่นั่นมีเครื่องมืออัตโนมัติอ่าน รวมถึงเครื่องมือของ Anthropic และผู้ดูแลเปิดดูแบบผ่าน ๆ จึงไม่ใช่ทุกข้อความที่มีคนอ่านทั้งฉบับ ข้อความที่มีคำขอจะมีคนอ่านก่อนตอบ เพราะไม่มีการตอบกลับใดส่งออกโดยที่ผู้ดูแลไม่ได้สั่ง"
+    th: "`privacy@kolwen.com` ส่งถึงผู้ดูแล อีเมลที่ส่งมาที่นั่นมีเครื่องมืออัตโนมัติอ่าน รวมถึงเครื่องมือของ Anthropic และผู้ดูแลเปิดดูคร่าว ๆ จึงไม่ใช่ทุกข้อความที่มีคนอ่านทั้งฉบับ ข้อความที่มีคำขอจะมีคนอ่านก่อนตอบ เพราะไม่มีการตอบกลับใดส่งออกโดยที่ผู้ดูแลไม่ได้สั่ง"
   },
   {
     anchor: "This does not apply to a change of",
@@ -99,7 +99,7 @@ export const TEXT_TWINS = [
   {
     anchor: "Static pages, served by a Cloudflare Worker. **The",
     en: "Static pages, served by a Cloudflare Worker. The Worker runs one small script of ours (worker/index.mjs). It hands every request for a path with no static file to the pages, so a missing page gets the 404 page, except that it answers /status.json and /subscribe itself, and /.well-known/mta-sts.txt on the host mta-sts.kolwen.com, and every 15 minutes it requests sixteen of our own addresses, the eight pages in English and the same eight in Thai, to check that they answer. It does not log, keep or store a visitor's request itself, and there is no database and no storage of visitor data on our side. The status record holds only the time, each page check's result, and which result Kolwen was last told of, or that this is not known. A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build. Once an alert address is set, the Worker tries to mail Kolwen when the result of its checks changes, or when it cannot know what it last told Kolwen. The mail reports either the failures, with each failed check's path, HTTP status or error (a timeout or a network error), timing and content-type result, the number of failed checks and the UTC time, or that all checks pass, with their number and the UTC time, and no visitor data is in either mail. A send that fails is tried again by the next run while the mail is still due, and is logged by its error class only. Until an address is set, nothing is sent.",
-    th: "หน้าคงที่ให้บริการโดย Cloudflare Worker Worker ทำงานด้วยสคริปต์ขนาดเล็กของเราหนึ่งไฟล์ (worker/index.mjs) สำหรับทุกคำขอไปยังพาธที่ไม่มีไฟล์คงที่ Worker ส่งคำขอนั้นไปยังหน้าเว็บ ดังนั้นพาธที่ไม่มีหน้าจะได้หน้า 404 ยกเว้นที่ Worker ตอบเองที่ /status.json และ /subscribe และที่ /.well-known/mta-sts.txt บนโฮสต์ mta-sts.kolwen.com และทุก 15 นาที Worker ขอที่อยู่ของเราสิบหกรายการ คือแปดหน้าภาษาอังกฤษและแปดหน้าชุดเดียวกันในภาษาไทย เพื่อตรวจว่าตอบสนองหรือไม่ ตัว Worker เองไม่บันทึก ไม่เก็บ และไม่จัดเก็บคำขอของผู้เข้าชม ไม่มีฐานข้อมูล และไม่มีการจัดเก็บข้อมูลของผู้เข้าชมฝั่งเรา บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่ Kolwen ได้รับแจ้งครั้งล่าสุด หรือข้อความว่าไม่ทราบ ระบบเก็บผู้สมัครรับข่าวสารถูกสร้างไว้แต่ปิดอยู่ ขณะที่ปิด ไม่มีที่อยู่ใดถูกเก็บ และไม่มีอีเมลส่งถึงผู้สมัครในการสร้างนี้ เมื่อตั้งที่อยู่สำหรับการแจ้งเตือนแล้ว Worker พยายามส่งอีเมลถึง Kolwen เมื่อผลการตรวจเปลี่ยน หรือเมื่อ Worker ไม่อาจรู้ได้ว่าครั้งล่าสุดแจ้ง Kolwen ไว้อย่างไร อีเมลรายงานความล้มเหลว โดยระบุพาธ สถานะ HTTP หรือข้อผิดพลาดของแต่ละรายการที่ล้มเหลว (เวลาหมดหรือข้อผิดพลาดของเครือข่าย) เวลาที่ใช้ ผลประเภทเนื้อหา จำนวนรายการที่ล้มเหลว และเวลา UTC หรือรายงานว่าทุกรายการผ่าน พร้อมจำนวนรายการและเวลา UTC อีเมลทั้งสองแบบไม่มีข้อมูลของผู้เข้าชม การส่งที่ล้มเหลวจะถูกลองใหม่ในรอบถัดไปตราบที่ยังต้องแจ้ง และถูกบันทึกโดยประเภทข้อผิดพลาดเท่านั้น จนกว่าจะตั้งที่อยู่ ไม่มีอีเมลใดถูกส่ง",
+    th: "หน้าคงที่ให้บริการโดย Cloudflare Worker Worker ทำงานด้วยสคริปต์ขนาดเล็กของเราหนึ่งไฟล์ (worker/index.mjs) สำหรับทุกคำขอไปยังพาธที่ไม่มีไฟล์คงที่ Worker ส่งคำขอนั้นไปยังหน้าเว็บ ดังนั้นพาธที่ไม่มีหน้าจะได้หน้า 404 ยกเว้นที่ Worker ตอบเองที่ /status.json และ /subscribe และที่ /.well-known/mta-sts.txt บนโฮสต์ mta-sts.kolwen.com และทุก 15 นาที Worker ขอที่อยู่ของเราสิบหกรายการ คือแปดหน้าภาษาอังกฤษและแปดหน้าชุดเดียวกันในภาษาไทย เพื่อตรวจว่าตอบสนองหรือไม่ ตัว Worker เองไม่บันทึก ไม่เก็บ และไม่จัดเก็บคำขอของผู้เข้าชม (ข้อยกเว้นอยู่ในหัวข้อ “Worker logs” ด้านล่าง ซึ่งเป็นภาษาอังกฤษ) ไม่มีฐานข้อมูล และไม่มีการจัดเก็บข้อมูลของผู้เข้าชมฝั่งเรา บันทึกสถานะเก็บเพียงเวลา ผลการตรวจของแต่ละหน้า และผลที่ Kolwen ได้รับแจ้งครั้งล่าสุด หรือข้อความว่าไม่ทราบ ระบบเก็บผู้สมัครรับข่าวสารถูกสร้างไว้แต่ปิดอยู่ ขณะที่ปิด ไม่มีที่อยู่ใดถูกเก็บ และในเว็บไซต์รุ่นนี้ไม่มีอีเมลส่งถึงผู้สมัคร เมื่อตั้งที่อยู่สำหรับการแจ้งเตือนแล้ว Worker พยายามส่งอีเมลถึง Kolwen เมื่อผลการตรวจเปลี่ยน หรือเมื่อ Worker ไม่อาจรู้ได้ว่าครั้งล่าสุดแจ้ง Kolwen ไว้อย่างไร อีเมลรายงานความล้มเหลว โดยระบุพาธ สถานะ HTTP หรือข้อผิดพลาดของแต่ละรายการที่ล้มเหลว (เวลาหมดหรือข้อผิดพลาดของเครือข่าย) เวลาที่ใช้ ผลประเภทเนื้อหา จำนวนรายการที่ล้มเหลว และเวลา UTC หรือรายงานว่าทุกรายการผ่าน พร้อมจำนวนรายการและเวลา UTC อีเมลทั้งสองแบบไม่มีข้อมูลของผู้เข้าชม การส่งที่ล้มเหลวจะถูกลองใหม่ในรอบถัดไปตราบที่ยังต้องแจ้ง และระบบบันทึกไว้เฉพาะประเภทของข้อผิดพลาด จนกว่าจะตั้งที่อยู่ ไม่มีอีเมลใดถูกส่ง",
   },
   {
     anchor: "**Analytics.** The site uses Cloudflare Web Analytics, which",
@@ -123,7 +123,7 @@ export const TEXT_TWINS = [
   },
   {
     anchor: 'Payment for a subscription or credits is taken',
-    en: "Payment for a subscription or credits is taken by Paddle as the merchant of record, under Paddle's own buyer terms. These Terms cover the licence to use Kolwen and Kolwen's own policies; the purchase contract itself sits with Paddle.",
+    en: "Payment for a subscription or credits is taken by Paddle as the merchant of record (the legal seller), under Paddle's own buyer terms. These Terms cover the licence to use Kolwen and Kolwen's own policies; the purchase contract itself sits with Paddle.",
     th: 'Paddle เป็นผู้รับชำระเงินสำหรับการสมัครสมาชิกหรือเครดิต ในฐานะผู้ขายตามกฎหมาย (merchant of record) ตามข้อกำหนดผู้ซื้อของ Paddle เอง ข้อกำหนดนี้ครอบคลุมสิทธิใช้ Kolwen และนโยบายของ Kolwen เอง ส่วนสัญญาซื้อขายอยู่กับ Paddle',
   },
   {
@@ -134,7 +134,7 @@ export const TEXT_TWINS = [
   {
     anchor: "Kolwen's own systems—the site and its Worker—collect and",
     en: "Kolwen's own systems—the site and its Worker—collect and store nothing about a visitor, except what \"Worker logs\" above describes, so there is nothing there to sell or share. Parties outside those systems do handle data: Cloudflare handles every request; Microsoft 365 holds the mail you send to the contact address, and that mail is also read with AI tools from Anthropic; and GitHub holds what you post there, which is also read with AI tools from Anthropic. What each retains cannot be measured from this repository.",
-    th: "ระบบของ Kolwen เอง คือเว็บไซต์และ Worker ไม่ได้เก็บรวบรวมหรือจัดเก็บข้อมูลเกี่ยวกับผู้เข้าชม เว้นแต่ที่อธิบายไว้ในหัวข้อ “Worker logs” ข้างต้น จึงไม่มีข้อมูลในระบบนั้นให้ขายหรือแบ่งปัน **แต่มีบุคคลภายนอกระบบดังกล่าวที่จัดการข้อมูล** ได้แก่ Cloudflare จัดการคำขอทุกรายการ Microsoft 365 เก็บอีเมลที่คุณส่งถึงที่อยู่ติดต่อ และอีเมลนั้นยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย ส่วน GitHub เก็บสิ่งที่คุณโพสต์ที่นั่น ซึ่งถูกอ่านด้วยเครื่องมือ AI ของ Anthropic เช่นกัน จากคลังรหัสนี้วัดไม่ได้ว่าแต่ละรายเก็บอะไรไว้",
+    th: "ระบบของ Kolwen เอง คือเว็บไซต์และ Worker ไม่ได้เก็บรวบรวมหรือจัดเก็บข้อมูลเกี่ยวกับผู้เข้าชม เว้นแต่ที่อธิบายไว้ในหัวข้อ “Worker logs” ข้างต้น จึงไม่มีข้อมูลในระบบนั้นให้ขายหรือแบ่งปัน **แต่มีบุคคลภายนอกระบบดังกล่าวที่จัดการข้อมูล** ได้แก่ Cloudflare จัดการคำขอทุกรายการ Microsoft 365 เก็บอีเมลที่คุณส่งถึงที่อยู่ติดต่อ และอีเมลนั้นยังถูกอ่านด้วยเครื่องมือ AI ของ Anthropic ด้วย ส่วน GitHub เก็บสิ่งที่คุณโพสต์ที่นั่น ซึ่งถูกอ่านด้วยเครื่องมือ AI ของ Anthropic เช่นกัน ดูจากคลังโค้ดนี้ไม่ได้ว่าแต่ละรายเก็บอะไรไว้",
   },
 ];
 
@@ -175,7 +175,7 @@ export const REFUND_ROWS = [
   },
   {
     id: 'R3', kind: 'text',
-    en: "Payments are taken by Paddle as the merchant of record. Paddle's standard refund policy is at https://www.paddle.com/legal/refund-policy.",
+    en: "Payments are taken by Paddle as the merchant of record (the legal seller). Paddle's standard refund policy is at https://www.paddle.com/legal/refund-policy.",
     th: 'Paddle เป็นผู้รับชำระเงินในฐานะผู้ขายตามกฎหมาย (merchant of record) นโยบายคืนเงินมาตรฐานของ Paddle อยู่ที่ https://www.paddle.com/legal/refund-policy',
   },
   {
@@ -185,8 +185,8 @@ export const REFUND_ROWS = [
   },
   {
     id: 'R5', kind: 'pending',
-    en: MARK_EN + " How Paddle's refund policy and the 14-day refund below fit together is waiting for review.",
-    th: MARK_TH + ' วิธีที่นโยบายคืนเงินของ Paddle กับการคืนเงินภายใน 14 วันด้านล่างทำงานร่วมกันนั้น รอการตรวจสอบ',
+    en: MARK_EN + " How Paddle's refund policy and the 14-day refund request below fit together is waiting for review.",
+    th: MARK_TH + ' วิธีที่นโยบายคืนเงินของ Paddle กับสิทธิขอคืนเงินภายใน 14 วันด้านล่างทำงานร่วมกันนั้น รอการตรวจสอบ',
   },
   {
     // Neutral by the head's ruling: the page promises neither a deduction nor no deduction.
@@ -201,8 +201,8 @@ export const REFUND_ROWS = [
   },
   {
     id: 'R7-CREDIT', kind: 'pending',
-    en: MARK_EN + ' Within 14 days of buying credit with money, you can ask for a refund of the part you have not used, at the price you paid; a refund you ask for is rounded down to the whole cent. Credit you have already used and promotional credit are not refunded. As an exception to that, if you live in the European Union, another state of the European Economic Area or the United Kingdom, you have 14 days from buying credit to ask for a full refund of the amount you paid for it, tax included, including the credit you have used, unless at the checkout you asked us to start at once and acknowledged that you then lose the refund of what you use. With no 14-day limit, Kolwen refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract when you are not at fault or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow. Promotional credit expires 12 months after the day Kolwen gives it to you.',
-    th: MARK_TH + ' ภายใน 14 วันหลังซื้อเครดิตด้วยเงิน คุณขอคืนเงินส่วนที่ยังไม่ได้ใช้ได้ ตามราคาที่คุณจ่าย การคืนเงินที่คุณขอปัดลงเป็นเซนต์เต็มหน่วย เครดิตที่ใช้ไปแล้วและเครดิตโปรโมชันไม่คืน เป็นข้อยกเว้น หากคุณอาศัยอยู่ในสหภาพยุโรป รัฐอื่นในเขตเศรษฐกิจยุโรป หรือสหราชอาณาจักร คุณขอคืนเงินที่จ่ายซื้อเครดิตได้เต็มจำนวนรวมภาษี ภายใน 14 วันนับจากวันซื้อ รวมถึงเครดิตส่วนที่ใช้ไปแล้ว เว้นแต่ตอนชำระเงินคุณได้ขอให้เราเริ่มให้บริการทันที และรับทราบว่าจะไม่ได้เงินคืนสำหรับส่วนที่ใช้ไป Kolwen คืนเงินส่วนที่ยังไม่ได้ใช้ ตามราคาที่คุณจ่าย โดยไม่มีกำหนด 14 วัน เมื่อ Kolwen ปิดบัญชีของคุณ ยุติสัญญาโดยที่คุณไม่ได้เป็นฝ่ายผิด หรือปิดบริการ หรือเมื่อคุณยุติสัญญาเพราะไม่ยอมรับการเปลี่ยนแปลงข้อกำหนดที่ไม่ใช่การเปลี่ยนแปลงราคา และปัดยอดรวมของการคืนเงินนั้นขึ้นหนึ่งครั้งเป็นเซนต์เต็มหน่วย ถ้า Kolwen ปิดบัญชีเพราะคุณฝ่าฝืนกฎการใช้งาน Kolwen หักจากเงินคืนนั้นได้เฉพาะรายการที่ข้อกำหนดอนุญาต เครดิตโปรโมชันหมดอายุเมื่อครบ 12 เดือนนับจากวันที่ Kolwen ให้คุณ',
+    en: MARK_EN + ' Within 14 days of buying credit with money, you can ask for a refund of the part you have not used, at the price you paid; a refund you ask for is rounded down to the whole cent. Credit you have already used and promotional credit are not refunded. As an exception to that, if you live in the European Union, another state of the European Economic Area or the United Kingdom, you have 14 days from buying credit to ask for a full refund of the amount you paid for it, tax included, including the credit you have used, unless at the checkout you asked us to start at once and acknowledged that you then lose the refund of what you use. With no 14-day limit, Kolwen refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract when you are not at fault or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off (deduct) from that refund only what the Terms allow. Promotional credit expires 12 months after the day Kolwen gives it to you.',
+    th: MARK_TH + ' ภายใน 14 วันหลังซื้อเครดิตด้วยเงิน คุณขอคืนเงินส่วนที่ยังไม่ได้ใช้ได้ ตามราคาที่คุณจ่าย เมื่อคุณขอคืนเงิน ยอดที่คืนจะปัดลงเป็นเซนต์เต็มหน่วย เครดิตที่ใช้ไปแล้วและเครดิตโปรโมชันไม่คืน เป็นข้อยกเว้น หากคุณอาศัยอยู่ในสหภาพยุโรป รัฐอื่นในเขตเศรษฐกิจยุโรป หรือสหราชอาณาจักร คุณขอคืนเงินที่จ่ายซื้อเครดิตได้เต็มจำนวนรวมภาษี ภายใน 14 วันนับจากวันซื้อ รวมถึงเครดิตส่วนที่ใช้ไปแล้ว เว้นแต่ตอนชำระเงินคุณได้ขอให้เราเริ่มให้บริการทันที และรับทราบว่าจะไม่ได้เงินคืนสำหรับส่วนที่ใช้ไป Kolwen คืนเงินส่วนที่ยังไม่ได้ใช้ ตามราคาที่คุณจ่าย โดยไม่มีกำหนด 14 วัน เมื่อ Kolwen ปิดบัญชีของคุณ ยุติสัญญาโดยที่คุณไม่ได้เป็นฝ่ายผิด หรือปิดบริการ หรือเมื่อคุณยุติสัญญาเพราะไม่ยอมรับการเปลี่ยนแปลงข้อกำหนดที่ไม่ใช่การเปลี่ยนแปลงราคา และปัดยอดรวมของการคืนเงินนั้นขึ้นหนึ่งครั้งเป็นเซนต์เต็มหน่วย ถ้า Kolwen ปิดบัญชีเพราะคุณฝ่าฝืนกฎการใช้งาน Kolwen หักจากเงินคืนนั้นได้เฉพาะรายการที่ข้อกำหนดอนุญาต เครดิตโปรโมชันหมดอายุเมื่อครบ 12 เดือนนับจากวันที่ Kolwen ให้คุณ',
   },
   {
     // Kept here as a draft and on no page: a page may say that it shows what was counted only when a page of the account does.

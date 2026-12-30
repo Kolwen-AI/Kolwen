@@ -44,7 +44,7 @@ Outputs is drafted below.
 
 ## Who you are contracting with
 
-Payment for a subscription or credits is taken by Paddle as the merchant of record, under
+Payment for a subscription or credits is taken by Paddle as the merchant of record (the legal seller), under
 Paddle's own buyer terms. These Terms cover the licence to use Kolwen and Kolwen's own policies; the
 purchase contract itself sits with Paddle.
 
