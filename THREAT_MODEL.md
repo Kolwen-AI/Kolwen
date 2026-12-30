@@ -76,7 +76,7 @@ The name reservations are `py/` (the `kolwen` package on PyPI, whose only source
 ## 4. Actors and trust boundaries
 
 - **A visitor.** Untrusted. Sends a URL and request headers. There is no form,
-  and our own script stores nothing a visitor sends. Cloudflare's error monitor, Workers Issues, can keep the details of a request during which the Worker fails, or logs one of its own failures (`PRIVACY.md`, "Worker logs").
+  and our own script stores nothing a visitor sends. Cloudflare's error monitor, Workers Issues, can keep the details of a request during which the Worker fails (`PRIVACY.md`, "Worker logs").
 - **A future buyer.** Would pay through a provider outside this site. Not a
   boundary today.
 - **Cloudflare.** Hosts the Worker and deploys it from `main` through its build

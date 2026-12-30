@@ -5,7 +5,7 @@
     },
     "hero": {
       "title": "A {#hl}verifiable{/hl} AI assistant—answers will ship with their sources, showing which statements are in those sources and which are not.",
-      "sub": "A statement no source is found for will be marked, never hidden. Some may be missed, and a source shows where a statement comes from, not that it is right."
+      "sub": "A statement no source is found for will be marked, never hidden. Kolwen may miss some of them, and a source shows where a statement comes from, not that it is right."
     },
     "origin": "Made in Thailand · {#th}สร้างในประเทศไทย{/th}",
     "disclosure": "Software in development · not yet available—this is Kolwen’s official page until it launches.",
@@ -13,7 +13,7 @@
       "title": "Official channels",
       "email": "info@kolwen.com"
     },
-    "warn": "{#b}Beware of impersonators:{/b} Kolwen has no official channels other than the ones on this page. We will never contact you first to ask for personal details or money, and we will never ask for a one-time code.",
+    "warn": "{#b}Beware of impersonators:{/b} Kolwen has no official channels other than the ones listed on kolwen.com. We will never contact you first to ask for personal details or money, and we will never ask for a one-time code.",
     "meta": {
       "title": "Kolwen—verifiable AI, made in Thailand · in development",
       "description": "Kolwen (โคลเวน) — a verifiable AI assistant made in Thailand. In development, not yet available. Answers will ship with their sources, so you can read what each one says.",
@@ -52,7 +52,7 @@
       "price-yearly": "$80 {#small}a year{/small}",
       "quota": "0.4x the token quota of Standard",
       "usage": "A usage view that will show, in percent, how much of the quota of each usage window you have used",
-      "price-lock": "If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
+      "price-lock": "If the price rises, a live subscription keeps its old price for some time at least; how long is not set yet.",
       "cancel": "Cancel anytime",
       "export": "Export your data"
     },
@@ -80,7 +80,7 @@
       "howto": "To get the yearly price, choose yearly billing for the plan. [pending legal review] The other conditions of the offer are not set yet."
     },
     "soon-note": "Every plan: Coming soon. No quota amount is shown yet.",
-    "tax-note": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown. If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
+    "tax-note": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown. If the price rises, a live subscription keeps its old price for some time at least; how long is not set yet.",
     "compare": {
       "title": "Compare plans",
       "caption": "Compare plans",
@@ -102,7 +102,7 @@
       "usage-q": "How does usage work?",
       "usage-a": "Each plan has a token quota, shown against Standard. A usage view will show, in percent, how much of the quota of each usage window you have used. No quota amount is shown yet.",
       "limit-q": "What happens at the limit?",
-      "limit-a": "[pending legal review] Kolwen uses your plan's usage allowance first, then the credits you hold, the credit nearest its expiry date first. Credit with no expiry date is used after that, the oldest purchase first. Kolwen draws on your credits past a plan limit only if you have turned on that setting, which is off until you turn it on. This is preliminary until counsel reads the Terms.",
+      "limit-a": "[pending legal review] Kolwen uses your plan's usage allowance first, then the credits you hold. Kolwen draws on your credits past a plan limit only if you have turned on that setting, which is off until you turn it on. It uses the credit nearest its expiry date first. Credit with no expiry date is used after that, the oldest purchase first. This is preliminary until counsel reads the Terms.",
       "refund-q": "Can I get a refund?",
       "refund-a": "See the {#refund}refund page{/refund}. Refund terms are a draft.",
       "tax-q": "What about taxes and regional prices?",
@@ -113,14 +113,14 @@
       "shapes": "Two product shapes. Neither can be bought yet.",
       "draft": "These purchase terms are a draft and are pending legal review.",
       "subscription": "{#strong}Subscription.{/strong} Monthly or yearly, renewing until you cancel. It starts at once on your consent. [pending legal review] The refund rule for a subscription is waiting for review.",
-      "credits": "{#strong}Usage credits.{/strong} Prepaid units of Kolwen’s own metered service. They are used only at Kolwen and cannot be moved to anyone else or cashed out. [pending legal review] Credit bought with money expires 12 months after purchase, except where a law that applies to your purchase does not allow it to expire, or does not allow it to expire that soon: there it does not expire. Kolwen may also give credit no expiry date in other places. Promotional credit, which Kolwen gives without payment, expires 12 months after the day it is given. Your account shows clearly the date each purchase expires or that it has none, and the expiry date of promotional credit, and Kolwen warns you by email 30 days and 7 days before credit of either kind expires. Credit carries no dormancy fee (a fee because credit or an account is unused). Within 14 days of buying credit, you can ask for a refund of the part you have not used, at the price you paid; credit you have used and promotional credit are not refunded. As an exception to that, if you live in the European Union, another state of the European Economic Area or the United Kingdom you have 14 days from buying credit to ask for a full refund, tax included, including the credit you have used, unless at the checkout you asked us to start at once and acknowledged that you then lose the refund of what you use. A refund you ask for is rounded down to the whole cent. With no 14-day limit, Kolwen also refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract when you are not at fault or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off from that refund only what the Terms allow. This is preliminary until counsel reads the Terms."
+      "credits": "{#strong}Usage credits.{/strong} Prepaid units of Kolwen’s own metered service. They are used only at Kolwen and cannot be moved to anyone else or cashed out. [pending legal review] Credit bought with money expires 12 months after purchase, except where a law that applies to your purchase does not allow it to expire, or does not allow it to expire that soon: there it does not expire. Kolwen may also give credit no expiry date in other places. Promotional credit, which Kolwen gives without payment, expires 12 months after the day it is given. Your account shows clearly the date each purchase expires or that it has none, and the expiry date of promotional credit, and Kolwen warns you by email 30 days and 7 days before credit of either kind expires. Credit carries no dormancy fee (a fee because credit or an account is unused). Within 14 days of buying credit, you can ask for a refund of the part you have not used, at the price you paid; credit you have used and promotional credit are not refunded. As an exception to that, if you live in the European Union, another state of the European Economic Area or the United Kingdom you have 14 days from buying credit to ask for a full refund, tax included, including the credit you have used, unless at the checkout you asked us to start at once and acknowledged that you then lose the refund of what you use. A refund you ask for is rounded down to the whole cent. With no 14-day limit, Kolwen also refunds the part you have not used, at the price you paid, when Kolwen closes your account, ends the contract when you are not at fault or shuts the service down, or when you end the contract because you reject a change to the Terms other than a price change; the total of that refund is rounded up once to the whole cent. If Kolwen closes your account because you broke the acceptable-use rules, it may set off (deduct) from that refund only what the Terms allow. This is preliminary until counsel reads the Terms."
     },
     "setting": {
       "title": "How prices are set",
       "formula": "{#code}price(country, tier) = tier_ratio × 0.358% × mean monthly wage{/code}, rounded.",
-      "axis": "Plans differ on one capacity axis: token quota. Against Standard, Lite carries 0.4x, Standard 1x, Premium 5x and Exclusive 10x. No quota amount is shown yet.",
+      "axis": "In how much you can use, the plans differ only in token quota. Against Standard, Lite carries 0.4x, Standard 1x, Premium 5x and Exclusive 10x. No quota amount is shown yet.",
       "tax": "The prices on this page are US prices in US dollars, before tax. Outside the US you will see the total with tax included once regional prices are shown.",
-      "keeps": "If the price rises, a live subscription keeps its price for at least a set time, which is not set yet.",
+      "keeps": "If the price rises, a live subscription keeps its old price for some time at least; how long is not set yet.",
       "regional": "Regional prices are for plans and follow later. A credit pack costs the same in US dollars in every country where we sell it, before tax."
     },
     "meta": {
@@ -179,10 +179,10 @@
     "row1": {
       "provider": "Cloudflare",
       "purpose": "Serving the site and the service: hosting, Workers and their storage, and logs, and counting visits (Web Analytics).",
-      "data": "Requests made to the site, as Cloudflare handles them to serve it. The site uses Cloudflare Web Analytics, which counts visits without cookies and without browser storage. It gives us aggregate statistics only, such as which page was viewed, the referring site, the visitor's country and the browser. No one is identified by them. A visitor's ad-blocker can block the counter, so the counts run low. From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints and records of requests, as Cloudflare's own (\"Network Data\"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. Cloudflare's use of this data is its own and is not on Kolwen's behalf. The other columns of this row cover only what Cloudflare processes on Kolwen's behalf. From that day Cloudflare may also inspect traffic and logs to make its Network Data.",
+      "data": "Requests made to the site, as Cloudflare handles them to serve it. The site uses Cloudflare Web Analytics, which counts visits without cookies and without browser storage. It gives us aggregate statistics only, such as which page was viewed, the referring site, the visitor's country and the browser. No one is identified by them. A visitor's ad-blocker can block the counter, so the counts run low. From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints (traits of a connection) and records of requests, as Cloudflare's own (\"Network Data\"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. Cloudflare's use of this data is its own and is not on Kolwen's behalf. The other columns of this row cover only what Cloudflare processes on Kolwen's behalf. From that day Cloudflare may also inspect traffic and logs to make its Network Data.",
       "where": "Cloudflare's network, and sub-processors outside the European Economic Area, Switzerland and the United Kingdom, in countries the agreement does not name.",
       "basis": "EU Standard Contractual Clauses (Module Two and Module Three); the UK Addendum; the Swiss addendum; the EU-U.S. Data Privacy Framework where Cloudflare is certified under it.",
-      "retention": "Kept until the main agreement ends or the processing is no longer needed. After that, Cloudflare deletes or returns the data at the customer's choice, except where the law requires it to keep it. The agreement states no fixed number of days. Workers Logs, the Worker's own log lines, are kept for seven days by default, according to Cloudflare's Observability pricing page in its public documentation (cloudflare/cloudflare-docs), read 2026-12-28. [pending legal review] For Web Analytics, how long Cloudflare keeps the data is not stated here.",
+      "retention": "Kept until the main agreement ends or the processing is no longer needed. After that, Cloudflare deletes or returns the data at Kolwen's choice, except where the law requires it to keep it. The agreement states no fixed number of days. Workers Logs, the Worker's own log lines, are kept for seven days by default, according to Cloudflare's Observability pricing page in its public documentation (cloudflare/cloudflare-docs), read 2026-12-28. [pending legal review] For Web Analytics, how long Cloudflare keeps the data is not stated here.",
       "dpa": "Customer DPA, Version 6.4, effective 3 April 2026. [pending legal review] Cloudflare's Self-Serve Subscription Agreement brings it in where the content includes personal data of European data subjects or personal information covered by the CCPA; that it applies to personal data that only Thai law covers is not shown.",
       "from": "in use now, for the website; for the service, from the day it first holds customer data."
     },
@@ -192,7 +192,7 @@
       "data": "Account identity (name and e-mail address) and password hashes. [pending legal review] Planned and not in use: the records of purchases, credits and chargebacks.",
       "where": "Supabase may process covered data anywhere it or its sub-processors have facilities, under the conditions its addendum sets. Where a region is selected for a project, Supabase stores that project's primary database, and the backups of that database, in that region. Project metadata, system logs, telemetry, support records and other data needed to operate, secure and support the service may be processed in other locations.",
       "basis": "EU Standard Contractual Clauses (Module Two and Module Three), with the UK and Swiss addenda, for transfers to which EU, UK or Swiss data protection law applies, and, on conditions the addendum sets, where another country's law requires a transfer mechanism. Separate Turkish clauses for transfers under Turkish law.",
-      "retention": "Kolwen controls how long the data is kept and can delete it, the project or the account at any time. While the account and the project are active, the data can be exported with Supabase's self-service tools. After the project is deleted, or the account is deleted or terminated, Supabase deletes the data within 30 days, including copies in backups and with sub-processors. System logs may be kept for up to 365 days from then, and data that a law requires to be kept may be kept longer.",
+      "retention": "Kolwen controls how long the data is kept and can delete it, the project or the account at any time. While the account and the project are active, Kolwen can export the data with Supabase's self-service tools. After the project is deleted, or the account is deleted or terminated, Supabase deletes the data within 30 days, including copies in backups and with sub-processors. System logs may be kept for up to 365 days from then, and data that a law requires to be kept may be kept longer.",
       "dpa": "Data Processing Addendum, Version 2.1, 7 December 2026 (read on 29 December 2026). It is part of Supabase's Terms of Service, with no separate signature.",
       "from": "from the day it first holds customer data."
     },
@@ -265,10 +265,10 @@
     "intro": "The legal pages published today:",
     "repository": "The repository github.com/Kolwen-AI/Kolwen is Kolwen's and holds this site's source. The Terms and the Privacy notice are linked above, and the security contact is security@kolwen.com.",
     "item": {
-      "terms": "{#terms}Terms{/terms}: the licence to use Kolwen and Kolwen's own policies.",
-      "privacy": "{#privacy}Privacy{/privacy}: what kolwen.com does with data today, and which parts change when the assistant ships.",
+      "terms": "{#terms}Terms{/terms} (a draft, not in force): the licence to use Kolwen and Kolwen's own policies.",
+      "privacy": "{#privacy}Privacy{/privacy} (a draft): what kolwen.com does with data today. What changes when the assistant ships is still to come.",
       "subprocessors": "{#subprocessors}Subprocessors{/subprocessors}: the providers that handle personal data in Kolwen's service, website and mailboxes, what each one does and where.",
-      "refund": "{#refund}Refunds{/refund}: what can be refunded, and how to ask.",
+      "refund": "{#refund}Refunds{/refund} (a draft, not in force): what can be refunded, and how to ask.",
       "accessibility": "{#accessibility}Accessibility{/accessibility}: how the site is built and checked, and how to report a problem."
     }
   },

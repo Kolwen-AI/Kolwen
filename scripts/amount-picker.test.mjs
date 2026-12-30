@@ -1348,7 +1348,7 @@ test('a Tab walk that first reaches the postal code before the country is a faul
 
 
 // A fingerprint holds the draft terms sentences, so that nobody changes one unseen, and so that the exemption below cannot grow or drift.
-const TERMS_FP = { en: '56ffcb0b3e76b991', th: '34fefa1449d19586' };
+const TERMS_FP = { en: '56ffcb0b3e76b991', th: 'f6342e22a26d5de4' };
 const termsOf = copyLang => JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/' + copyLang + '.json'), 'utf8')).topup.terms;
 test('a fingerprint holds the draft terms sentences', () => {
   for (const lang of ['en', 'th']) {
@@ -1358,7 +1358,7 @@ test('a fingerprint holds the draft terms sentences', () => {
   }
 });
 
-const BANNED = [/1 credit\s*=/i, /\bworth\b/i, /value of/i, /wallet|deposit|\bfunds\b/i, /กระเป๋าเงิน|ยอดเงิน|เงินฝาก|เติมเงิน/, /below zero|negative balance|running request/i, /(keep|continue|still)[^.]{0,40}\b(use|using)\b[^.]{0,60}charged back/i, /ติดลบ|ต่ำกว่าศูนย์|คำขอที่กำลังทำงาน|เรียกเงินคืน[^.]{0,60}ใช้ต่อได้/];
+const BANNED = [/1 credit\s*=/i, /\bworth\b/i, /value of/i, /wallet|deposit|\bfunds\b/i, /กระเป๋าเงิน|ยอดเงิน|เงินฝาก|เติมเงิน/, /below zero|negative balance|running request/i, /(keep|continue|still)[^.]{0,40}\b(use|using)\b[^.]{0,60}charged back/i, /ติดลบ|ต่ำกว่าศูนย์|คำขอที่กำลังทำงาน|(เรียกเงินคืน|chargeback)[^.]{0,60}ใช้ต่อได้/];
 const bannedIn = (page, lang) => {
   const t = termsOf(lang);
   const heading = JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/' + lang + '.json'), 'utf8')).topup.heading;
@@ -1525,6 +1525,7 @@ test('a planted word about going below zero, or on using credits after a charge-
   assert.notDeepEqual(bannedIn('You can keep using your credits after a payment is charged back.', 'en'), []);
   assert.notDeepEqual(bannedIn('ยอดไม่ติดลบ', 'th'), []);
   assert.notDeepEqual(bannedIn('เมื่อถูกเรียกเงินคืน คุณยังใช้ต่อได้', 'th'), []);
+  assert.notDeepEqual(bannedIn('เมื่อมี chargeback คุณยังใช้ต่อได้', 'th'), []);
 });
 
 test('every slot of the review is filled, for each pack in both languages', async () => {
