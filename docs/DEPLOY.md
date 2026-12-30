@@ -132,12 +132,13 @@ serve two policies instead of one.
   both are present on `kolwen.com` and `www.kolwen.com` and does not ask for them elsewhere. That assert runs only when
   the check reads a production host, `kolwen.com` (its default origin, first reached from a CI runner on 2026-10-02)
   or `www.kolwen.com`; it is skipped on any other host given with `--origin`.
-- **Cloudflare's injected script is refused on `kolwen.com`.** The edge appends an inline
-  bot-detection script to the page. Its contents differ per request, so it cannot be admitted by
-  hash, and this policy refuses it; the browser console reports the refusal. Cloudflare's
-  JavaScript detections page (developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/,
-  read 2026-09-25) says no enforcement happens unless a WAF rule uses the detection result. This is
-  a known and accepted effect, recorded for the owner; nothing in this repository can change it.
+- **Cloudflare's injected script is refused on `kolwen.com`.** Until 2026-10-07, when the zone's
+  JavaScript Detections were switched off (`PRIVACY.md`, "Who else sees your request"), the edge
+  appended an inline bot-detection script to the page. Its contents differ per request, so it cannot
+  be admitted by hash, and this policy refuses it if it comes back; the browser console then reports
+  the refusal. Cloudflare's JavaScript detections page
+  (developers.cloudflare.com/cloudflare-challenges/challenge-types/javascript-detections/, read
+  2026-09-25) says no enforcement happens unless a WAF rule uses the detection result.
 - **The 404 page.** Measured 2026-09-25, the two hosts differ.
   - **Production.** `_headers` path rules are applied to the 404 fallback: a request for a missing
     `.svg` came back with the `Cache-Control` that `/*.svg` sets. So the `/*` rule covers the
