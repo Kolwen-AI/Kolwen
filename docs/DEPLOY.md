@@ -43,6 +43,37 @@ Two checks report on it:
 
 A push is not finished until both have answered. Read the verdict; do not assume it. A merge made by the auto-merge workflow starts no push run, so there is none to wait for: its checks are those of its pull request.
 
+## When a deploy went wrong
+
+The order of the way back has one home, [the incident response plan](../governance/incident-response.md): "Switching on again", and the
+table's row on putting the last good version back. Its A2 says who may do what. This section says which deploy is bad, and what to look at afterwards.
+
+**Which deploy is bad**
+
+- On GitHub, the check `Workers Builds: kolwen` on a commit of `main` gives that commit's "Version ID", and `wrangler deployments list`
+  (pinned, see "Wrangler is pinned") shows which version is live. Compare the suspect commit with the one before it.
+- `deploy-check` / "live page matches main" waits up to 300 seconds for publication. "still not published" lists what differs from the commit:
+  the build did not run, did not publish, or published something else. "could not OBSERVE anything" means the runner reached no origin, which
+  says nothing about the site; run the check from a machine that `kolwen.com` accepts. The step "security.txt expiry" reads a date in this file, not the site.
+- A green `deploy-check` does not show which Worker is live: a change of the Worker alone changes no page. A merge by the auto-merge workflow starts no push run.
+
+**When it is no rollback**: a deploy that Kolwen did not make, or a tampered build, is [incident card 9](../governance/incident-cards/9-a-tampered-build.md);
+keys or people's data in reach are [incident card 2](../governance/incident-cards/2-our-own-breach.md).
+
+**What to look at afterwards**
+
+- **Pages:** from a checkout of the good commit, `node scripts/post-deploy-check.mjs --wait 300`. It compares the site with the tree it runs in.
+- **Worker:** GET `/status.json` answers 200, JSON, `noindex`. Its record is that of the last run (every 15 minutes), so only one checked after the way back says
+  anything about it. GET `/subscribe` answers 404, plain text, `not found`.
+- **Schedule:** a rollback does not bring it back (the plan's row on putting the last good version back).
+- **Mail policy:** compare <https://mta-sts.kolwen.com/.well-known/mta-sts.txt> with `worker/mta-sts.mjs` on `main`. A version from before 2026-12-24
+  (`87f8467`) serves the earlier mail server name, and the way back is not finished until that file is right again. The policy stands in `testing`
+  ([inventory](../governance/inventory.md)), where a sender that meets a wrong name reports it and still delivers (RFC 8461, section 5); in `enforce` a wrong
+  name would stop mail. A change of the policy needs a new policy id in DNS, the maintainer's act ([change management](../governance/change-management.md)).
+
+**Not walked yet:** the way back and forward again has not been walked on the live site. Minutes from the decision to the good version live: ________.
+Minutes forward again: ________.
+
 ## Previews: a pull request can get a URL
 
 Previews are served on `previews.kolwen.com`, the preview hostname attached to this Worker
