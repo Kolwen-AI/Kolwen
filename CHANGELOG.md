@@ -37,6 +37,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The way back after a bad deploy: the order of the steps, what to look at afterwards, and the three checks that `main` requires.
 - Two Thai sentences of the privacy page.
 - The status page: how a reader knows a real incident notice.
+- The Terms page: the passage on ending the contract for your fault is shown as a marked draft, in English and in Thai.
 - The privacy page: which addresses the Worker logs passage names.
 - The Thai sub-processor page: how it names a controller and an adequacy decision.
 - The contributing guide: how a contribution is accepted.

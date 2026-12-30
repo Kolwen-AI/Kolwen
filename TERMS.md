@@ -193,8 +193,11 @@ remaining current period, and unused credits bought with money at the price paid
 
 > [รอที่ปรึกษากฎหมาย] **เมื่อ Kolwen ยุติสัญญาโดยที่คุณไม่ได้เป็นฝ่ายผิด** Kolwen คืนส่วนที่ยังไม่ได้ใช้ ได้แก่ ช่วงเวลาที่เหลือของรอบปัจจุบันของการสมัครสมาชิก และเครดิตที่ซื้อด้วยเงินและยังไม่ได้ใช้ตามราคาที่จ่าย ตามที่ข้อ "การคืนเงินที่ Kolwen ต้องจ่าย" ในหัวข้อ "Refunds" ระบุ
 
-**By Kolwen for your fault** (a breach of the acceptable-use process below). This runs
-as a process, not a summary punishment: see "Acceptable use and how it is enforced".
+> [pending legal review] **By Kolwen for your fault** (a breach of the acceptable-use rules, decided by the process below). This runs
+> as a process, not a summary punishment: see "Acceptable use and how it is enforced".
+
+> [รอที่ปรึกษากฎหมาย] **เมื่อ Kolwen ยุติสัญญาเพราะคุณเป็นฝ่ายผิด** (การฝ่าฝืนกฎการใช้งาน ซึ่งตัดสินตามกระบวนการด้านล่าง) เรื่องนี้ดำเนินเป็นกระบวนการ
+> ไม่ใช่การลงโทษแบบรวบรัด ดูหัวข้อ "Acceptable use and how it is enforced"
 
 **By you.** You may stop using Kolwen at any time. A refund follows the Refunds section.
 
