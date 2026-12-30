@@ -37,7 +37,7 @@ Two checks report on it:
   checks one other host instead of `kolwen.com`, so a preview, a `workers.dev` host or a local server can
   be checked before merge; the production asserts above run on it only if it is one of those two. It waits for publication
   rather than for a reply, because the deploy lands after CI starts. It runs on a push touching
-  `web/`, `wrangler.jsonc`, **or the checker itself**—otherwise the commit that changes the gate
+  `web/`, `worker/`, `wrangler.jsonc`, `package.json`, `package-lock.json`, **or the checker itself** (a change of the Worker alone changes no page, so that run can pass before the deploy is out; it does not tell whether the deploy ran, and reads none of the Worker's own answers)—otherwise the commit that changes the gate
   would be the one commit the gate never runs on—and can also be started by hand from the
   Actions tab.
 
@@ -177,7 +177,7 @@ major bump waits for the maintainer**. The pull request is assigned to the maint
 
 **The maintainer's rule.** A lone `wrangler` patch or minor bump merges with no person's press once the required checks pass, a security update included. A major bump always waits for a person, a security update included. The seven-day hold does not apply to a security update, so a patch or minor security release can merge within hours of its publication. A merge made this way starts no push run, so its checks are those of its pull request. A pull request this workflow armed is disarmed when its condition stops holding.
 
-**The live site is read once a day.** Any change that reaches `main` may deploy. `deploy-check` runs on a push touching `web/`, `wrangler.jsonc`, `package.json`, `package-lock.json` or the checker, and once a day (05:47 UTC) and on demand. The daily read is not a guarantee: a scheduled run can be late, and a bump changes no served file, so a bump whose deploy never ran looks the same. The daily check also reports a cookie set by any file, redirect or 404 page it reads, by its name, since the privacy page says the site sets none (not the Worker's own answers, and not what a script does in a browser); and its last step (`scripts/security-txt.test.mjs`) tells of a `security.txt` `Expires` that is less than 30 days away, without stopping a pull request.
+**The live site is read once a day.** Any change that reaches `main` may deploy. `deploy-check` runs on a push touching `web/`, `worker/`, `wrangler.jsonc`, `package.json`, `package-lock.json` or the checker, and once a day (05:47 UTC) and on demand. The daily read is not a guarantee: a scheduled run can be late, and a bump or a change of the Worker alone changes no page, so a run after it can pass before the deploy is out, and a deploy that never ran looks the same; the check reads none of the Worker's own answers. The daily check also reports a cookie set by any file, redirect or 404 page it reads, by its name, since the privacy page says the site sets none (not the Worker's own answers, and not what a script does in a browser); and its last step (`scripts/security-txt.test.mjs`) tells of a `security.txt` `Expires` that is less than 30 days away, without stopping a pull request.
 
 ### Dependency overrides
 
