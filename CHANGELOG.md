@@ -270,7 +270,7 @@ commit body rather than to a released entry.
 - **`PRIVACY.md` printed a measurement that was not true.** It said `grep -n 'main' wrangler.jsonc`
   "returns nothing". The command matches a comment line that says the site deploys on a push to
   main, so it returned a line, and did so before this sitting. The page now names the check that
-  does return nothing, `grep -nE '^[[:space:]]*"main"' wrangler.jsonc`, and states what the config
+  returned nothing then, `grep -nE '^[[:space:]]*"main"' wrangler.jsonc`, and states what the config
   declares, which now includes an empty `previews` block. The claim itself, that the Worker has no
   `main` entry point and so runs no code of ours, was true then. Since #96 the Worker has an entry point, `worker/index.mjs`, and the same check returns one line; the privacy page says so.
 

@@ -1,7 +1,7 @@
 # Card 9: A tampered build
 **Draft, not yet signed off by counsel.**
 **FIRST, if it is still going on or you cannot tell:** freeze publishing on every path: go to step A2 now; keep one copy (step A1), then pull it (step A3). Delete no file, log or build; after that, anything exposed in public: keep one copy, then take it down. Cannot do it? Call the person who has the logins: ________________.
-- **Clock:** write down now the day, date and hour when you first knew: ________________________ Count the hours below from then, in A, B and C alike. The shortest may be 24 hours.
+- **Clock:** write down now the day, date and hour when you first knew: ________________________ Count the hours of the numbered items from then, in A, B and C alike. The shortest may be 24 hours.
 ## When did you notice?
 ### A. It is happening now
 1. Write down the time, the version and the channel. Keep one copy of the bad build and its fingerprint.
@@ -33,7 +33,7 @@
 # การ์ดที่ 9: ซอฟต์แวร์ที่ถูกดัดแปลง
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
 **ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** หยุดการเผยแพร่ทุกทาง: ไปข้อ ก.2 เดี๋ยวนี้ เก็บสำเนาหนึ่งชุด (ข้อ ก.1) แล้วถอนออก (ข้อ ก.3) ห้ามลบไฟล์ บันทึก บิลด์ แต่ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ถ้าทำไม่ได้ ให้โทรคนที่ถือบัญชีเข้าระบบ ________________
-- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกวันอะไร วันที่เท่าไร กี่โมง ________________________ นับชั่วโมงข้างล่างจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค. เวลาที่สั้นที่สุดอาจเป็น 24 ชั่วโมง
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกวันอะไร วันที่เท่าไร กี่โมง ________________________ นับชั่วโมงของข้อที่มีหมายเลขข้างล่างจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค. เวลาที่สั้นที่สุดอาจเป็น 24 ชั่วโมง
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลา เวอร์ชัน และช่องทาง เก็บสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลง และลายนิ้วมือของมัน

@@ -19,8 +19,8 @@
 1. Check it is real (step A1).
 2. Take the data and the keys as used; end the sessions first, then replace the keys now (card 2, steps A1 and A2).
 3. Save the logs that are left, and write down which are gone (card 2, step A4).
-4. Ask when it began and whether it has stopped. Then steps B3 and B4.
-5. Read the logs that are left, from today back to that day (if unknown, read all that are left).
+4. Ask when it began and whether it has stopped.
+5. Read the logs that are left, from today back to that day (if unknown, read all that are left). Then steps B3 and B4.
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post as in A4b, aim 1 h.
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
@@ -54,8 +54,8 @@
 1. ตรวจว่าจริง (ข้อ ก.1)
 2. ถือว่าข้อมูลและกุญแจถูกใช้ไปแล้ว ยกเลิกเซสชันก่อน แล้วเปลี่ยนกุญแจตอนนี้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2)
 3. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว (การ์ดที่ 2 ข้อ ก.4)
-4. ถามว่าเริ่มเมื่อไร และหยุดหรือยัง จากนั้นทำข้อ ข.3 และ ข.4
-5. อ่านบันทึกที่ยังเหลืออยู่ ตั้งแต่วันนี้ย้อนกลับไปถึงวันนั้น (ถ้ายังไม่รู้ อ่านทั้งหมดที่เหลือ)
+4. ถามว่าเริ่มเมื่อไร และหยุดหรือยัง
+5. อ่านบันทึกที่ยังเหลืออยู่ ตั้งแต่วันนี้ย้อนกลับไปถึงวันนั้น (ถ้ายังไม่รู้ อ่านทั้งหมดที่เหลือ) จากนั้นทำข้อ ข.3 และ ข.4
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้): SEV-1/2 (แผน A4a): โพสต์สถานะสาธารณะตาม A4b ตั้งเป้า 1 ชม.
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
