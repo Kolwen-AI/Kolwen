@@ -1,7 +1,7 @@
 # Card 5: A critical flaw
 **Draft, not yet signed off by counsel.**
 **FIRST, if it is still going on or you cannot tell:** isolate the component, or switch it off, if we run that version. Delete no file, log or build. Cannot do it? Call the person who has the logins: ________________.
-- **Clock:** write down now the day, date and hour when you first knew: ________________________ Count the hours below from then, in A, B and C alike. The shortest may be 24 hours.
+- **Clock:** write down now the day, date and hour when you first knew: ________________________ Count the hours of the numbered items from then, in A, B and C alike. The shortest may be 24 hours.
 **In every case: run NO published attack code.**
 ## When did you notice?
 ### A. It is happening now
@@ -37,7 +37,7 @@
 # การ์ดที่ 5: ช่องโหว่ร้ายแรง
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
 **ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ถ้าเรารันเวอร์ชันนั้น แยกส่วนที่มีช่องโหว่ออก หรือปิดมัน ห้ามลบไฟล์ บันทึก บิลด์ ถ้าทำไม่ได้ ให้โทรคนที่ถือบัญชีเข้าระบบ ________________
-- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกวันอะไร วันที่เท่าไร กี่โมง ________________________ นับชั่วโมงข้างล่างจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค. เวลาที่สั้นที่สุดอาจเป็น 24 ชั่วโมง
+- **นาฬิกา:** จดเดี๋ยวนี้ว่ารู้เรื่องครั้งแรกวันอะไร วันที่เท่าไร กี่โมง ________________________ นับชั่วโมงของข้อที่มีหมายเลขข้างล่างจากเวลาที่จดไว้ ทั้งในกรณี ก. ข. และ ค. เวลาที่สั้นที่สุดอาจเป็น 24 ชั่วโมง
 **ทุกกรณี: ห้ามรันโค้ดโจมตีที่เผยแพร่**
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
