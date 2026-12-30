@@ -10,7 +10,7 @@
 4. End other sessions (card 2, step A1), then replace every pipeline credential, from the second device on your sheet (plan A2).
 5. Site down: bring it back **only when** A4 and Playbook 9, step 3, are done. Close open Dependabot PRs, then “Switching on again” in the plan.
 ### B. It is just over
-1. Note time, version, channel. Save logs (earlier attempts too) and the bad build. Freeze every path until the way in is closed.
+1. Note time, version, channel. Save every attempt's log and the bad build. Freeze every path (step A2) until the way in is closed.
 2. Pull it (step A3); list versions, channels, times. Then step A4.
 ### C. We found it late
 1. Save the logs left and one copy of each bad build with its fingerprint. Note which logs are gone.
@@ -42,7 +42,7 @@
 4. ยกเลิกเซสชันอื่น (การ์ดที่ 2 ข้อ ก.1) แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากอุปกรณ์เครื่องที่สองในแผ่นพิมพ์ (แผน A2)
 5. ถ้าเอาเว็บไซต์ลง: คืนกลับได้**ก็ต่อเมื่อ**ทำข้อ ก.4 และ Playbook 9 ขั้นที่ 3 ครบ ปิด pull request ของ Dependabot ที่เปิดอยู่ก่อน แล้วทำตาม “Switching on again” ในแผน
 ### ข. เพิ่งจบไป
-1. จดเวลา เวอร์ชัน ช่องทาง เก็บบันทึก (ของรอบก่อน ๆ ด้วย) กับบิลด์ที่ถูกดัดแปลง หยุดการเผยแพร่ทุกทางจนกว่าจะปิดทางเข้า
+1. จดเวลา เวอร์ชัน ช่องทาง เก็บบันทึก (ของรอบก่อน ๆ ด้วย) กับบิลด์ที่ถูกดัดแปลง หยุดการเผยแพร่ทุกทาง (ข้อ ก.2) จนกว่าจะปิดทางเข้า
 2. ถอนออก (ข้อ ก.3) ลิสต์เวอร์ชัน ช่องทาง เวลา แล้วทำข้อ ก.4
 ### ค. พบช้า
 1. เก็บบันทึกที่เหลือ และสำเนาของบิลด์ที่ถูกดัดแปลงทุกตัวพร้อมลายนิ้วมือ จดว่าบันทึกส่วนไหนหาย

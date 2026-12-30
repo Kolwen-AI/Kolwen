@@ -161,6 +161,8 @@ The controller and processor roles named in this section and in the notice templ
 
 Clock 1 is run for every market Kolwen sells in. No market read so far gives less time to tell its data-protection authority; the remaining markets are being confirmed with counsel. A notice to the Office does not excuse duties under other laws (ข้อ 7).
 
+Other clocks sit outside this table: those of the states of the United States (below) and, for a product supplied in the European Union, those of the Cyber Resilience Act (Playbook 9, step 7; Playbook 5). A serious-incident duty to the EU AI Office applies to providers of general-purpose AI models with systemic risk (as the EU General-Purpose AI Code of Practice, 10 July 2025, describes it), and if counsel reads Kolwen into that class it is one more.
+
 **The United States.** If anyone affected lives in the United States, or that is not known, counsel is called on day one. Each state has its own deadline for telling the people affected, and the duty follows where the person lives, not where the order was placed. Some states also want the attorney general or an agency told, and some of the steps read so far, each with its own clock, are these:
 
 - Maryland (attorney general) and New Jersey (State Police): tell them before the people affected.
@@ -171,8 +173,6 @@ Clock 1 is run for every market Kolwen sells in. No market read so far gives les
 - Health, ID, card or financial account details, or a login with its password, typed into a chat can trigger a notice. A card or account number can, even without its code.
 
 Not every state's law has been read. Preliminary, for counsel [to be confirmed with counsel before this plan is final].
-
-Other clocks sit outside this table: those of the states of the United States (below) and, for a product supplied in the European Union, those of the Cyber Resilience Act (Playbook 9, step 7; Playbook 5). A serious-incident duty to the EU AI Office applies to providers of general-purpose AI models with systemic risk (as the EU General-Purpose AI Code of Practice, 10 July 2025, describes it), and if counsel reads Kolwen into that class it is one more.
 
 ### A7. Playbooks
 
@@ -304,9 +304,9 @@ By when it was noticed:
 10. Where the flaw is actively exploited (reliable evidence that somebody has used it without permission) and sits in a product with digital elements that Kolwen supplies in the European Union, the Cyber Resilience Act runs (Regulation (EU) 2024/2847, Art. 14(1), (2) and (8)): an early warning within 24 hours of knowing, a notification within 72 hours, a final report no later than 14 days after a corrective or mitigating measure is available, and the users told. Whether a Kolwen piece is such a product is [to be confirmed with counsel before this plan is final].
 
 By when it was noticed:
-- (a) Steps 1 and 2, then step 4 first: isolate or switch off the component. Then steps 3 and 5 to 9.
-- (b) Steps 1 and 2, then save the logs of the days between the advisory and the fix. Then steps 3 to 9.
-- (c) Steps 1 and 2, then save the logs that are left and write down which are gone; take the component as used against Kolwen, check for signs that someone is still in, and read the logs back to the day the flaw became public. Then steps 3 to 9, isolating first and updating after.
+- (a) Steps 1 and 2, then step 4 first: isolate or switch off the component. Then steps 3 and 5 to 10.
+- (b) Steps 1 and 2, then save the logs of the days between the advisory and the fix. Then steps 3 to 10.
+- (c) Steps 1 and 2, then save the logs that are left and write down which are gone; take the component as used against Kolwen, check for signs that someone is still in, and read the logs back to the day the flaw became public. Then steps 3 to 10, isolating first and updating after.
 
 *Sources: NCSC (UK), "Responding to active exploitation of vulnerabilities" v2.1 (1 May 2026); NCSC (UK) blogs "Preparing for a 'vulnerability patch wave'" (1 May 2026), "Why cyber defenders need to be ready for frontier AI" (30 March 2026) and "Retaining defensive advantage in the age of frontier AI cyber capabilities" (15 April 2026); FS-ISAC Sector Risk Advisory "Preparing the Enterprise for AI-Enabled Vulnerability Discovery" (19 April 2026); Canadian Centre for Cyber Security, ITSAP.10.050 "Frontier artificial intelligence" (May 2026); Bank of England, FCA and HM Treasury joint statement (15 May 2026); European Central Bank, Banking Supervision letter SSM-2026-0301 (7 July 2026).*
 

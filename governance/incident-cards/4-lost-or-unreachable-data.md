@@ -5,7 +5,7 @@
 ## When did you notice?
 ### A. It is happening now
 1. Write down the start time and what is unavailable.
-2. If you have not yet, stop what is deleting or overwriting: the workflow, the deploy or the job. GitHub: Actions > the run > Cancel workflow. A scheduled job: also the workflow > ··· > Disable workflow. Cloudflare: the Worker > Settings > Builds > Disconnect, and the Cron Trigger. Check it stopped.
+2. If you have not yet, stop what is deleting or overwriting: the workflow, the deploy or the job. GitHub: Actions > the run > Cancel workflow. A scheduled job: also the workflow > ··· > Disable workflow. Cloudflare: the Worker > Settings > Builds > Disconnect, and delete the Cron Trigger. Check it stopped. Note what you switch off; afterwards, "Switching on again" in the plan.
 3. Cut access, but do **NOT** destroy evidence. Restore over **NOTHING** until it has stopped.
 4. If people's data is lost or out of reach for long, do card 2 as well, then step A5.
 5. Restore from the last tested backup (none yet: GitHub or a clean clone, code only, no customer’s rows; the plan names no copy of rows), and check it **before** use.
@@ -40,7 +40,7 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลาที่เริ่ม และสิ่งที่ใช้ไม่ได้
-2. ถ้ายังไม่ได้ทำ หยุดสิ่งที่กำลังลบหรือเขียนทับ: เวิร์กโฟลว์ การนำขึ้นใช้งาน หรืองาน GitHub: Actions > the run > Cancel workflow งานตามเวลา: ที่เวิร์กโฟลว์ > ··· > Disable workflow ด้วย Cloudflare: the Worker > Settings > Builds > Disconnect และ Cron Trigger แล้วตรวจว่าหยุดแล้ว
+2. ถ้ายังไม่ได้ทำ หยุดสิ่งที่กำลังลบหรือเขียนทับ: เวิร์กโฟลว์ การนำขึ้นใช้งาน หรืองาน GitHub: Actions > the run > Cancel workflow งานตามเวลา: ที่เวิร์กโฟลว์ > ··· > Disable workflow ด้วย Cloudflare: the Worker > Settings > Builds > Disconnect และลบ Cron Trigger แล้วตรวจว่าหยุดแล้ว จดสิ่งที่ปิดไว้ ภายหลังทำตาม “Switching on again” ในแผน
 3. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน **ห้าม**คืนค่าทับอะไรจนกว่าจะหยุดแล้ว
 4. ถ้าข้อมูลคนหายหรือเข้าไม่ได้นาน ทำการ์ดที่ 2 ด้วย แล้วกลับมาข้อ ก.5
 5. คืนค่าจากสำเนาสำรองล่าสุดที่เคยทดสอบ (ตอนนี้ยังไม่มี ใช้ GitHub หรือ clone สะอาด ซึ่งมีแต่โค้ด ไม่มีข้อมูลลูกค้า แผนยังไม่ระบุสำเนาข้อมูล) แล้วตรวจ**ก่อน**ใช้
