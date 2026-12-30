@@ -31,9 +31,12 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- English and Thai are two addresses and the switch between them is a link; the site keeps no language choice. A choice
+  that an earlier version stored in your browser is removed where the browser allows it.
 - The incident cards: acts in the order of the response plan, one European reporting clock on two cards, and fuller Thai sides.
 - The way back after a bad deploy: the order of the steps, what to look at afterwards, and the three checks that `main` requires.
 - Two Thai sentences of the privacy page.
+- Small wording fixes on the privacy, accessibility and subprocessors pages, and in the deployment and threat model papers.
 - The Thai text now uses one name for each thing, such as token, chargeback and inactivity fee, on every page.
 - The legal pages say more exactly what they are and who acts in them: the drafts on the legal list and the privacy banner, the official channels, ending a contract, the providers' rows, and the privacy and refund drafts.
 - The check that reads the live site after a deploy now also runs when the Worker's code changes.
@@ -260,6 +263,8 @@ Not one of Keep a Changelog's bump-mapped section types, deliberately: this corr
 own RECORD, not its software, so mapping it to a SemVer bump would be wrong. It applies this
 file's stated rule—add a forward-pointing note, never edit the old text—to a claim made in a
 commit body rather than to a released entry.
+
+- The refund lines in the entry under "Added" that lists the key limits were draft terms. They were never in force.
 
 - **`PRIVACY.md` printed a measurement that was not true.** It said `grep -n 'main' wrangler.jsonc`
   "returns nothing". The command matches a comment line that says the site deploys on a push to
