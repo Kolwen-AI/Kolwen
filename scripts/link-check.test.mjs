@@ -223,12 +223,13 @@ test('the ten incident cards carry the same number of bold marks on each line in
 
 // A side of a card must fit one A4 page: sides of this size were printed at 9 point with 10 mm margins and a 7 point line in the top margin of each
 // page, and fit; it is an estimate, a print decides. The size of a side is its rows, plus half a row for each source line that is not empty (the gap
-// under a line). Sides of up to 64 rows of size were printed and fit (the lowest line measured on them 802.6 points of 813.5). A row holds 133 signs in English and 107 in Thai, less two for each space of indent; the Thai marks above and below a letter take none.
+// under a line). Three English sides have a larger figure of their own: they were printed at that size and fit (the lowest line measured 807.1 points of 813.5). A row holds 133 signs in English and 107 in Thai, less two for each space of indent; the Thai marks above and below a letter take none.
+const PRINTED_ENGLISH = { '2-our-own-breach.md': 62.5, '3-a-leaked-key.md': 64, '6-a-fake-call-or-message.md': 63.5 };
 function cardRowProblems(card, text) {
   const sides = text.split(/^---\r?$/m);
   if (sides.length !== 2) return [`${card}: needs exactly two sides, found ${sides.length}`];
   const cells = s => [...s.replace(/\*\*|`/g, '').replace(/^#+ /, '')].filter(c => !/\p{Mn}/u.test(c)).length;
-  return [['English', 64, 133], ['Thai', 63.5, 107]].flatMap(([name, most, wide], i) => {
+  return [['English', PRINTED_ENGLISH[card] ?? 62, 133], ['Thai', 63.5, 107]].flatMap(([name, most, wide], i) => {
     const rows = sides[i].split(/\r?\n/).filter(l => l.trim()).reduce((n, l) => n + 0.5 + Math.max(1, Math.ceil(cells(l.trim()) / (wide - l.match(/^\s*/)[0].length * 2))), 0);
     return rows > most ? [`${card}: the ${name} side is ${rows} rows of size, more than ${most}`] : [];
   });
