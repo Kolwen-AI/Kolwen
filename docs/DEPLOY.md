@@ -52,8 +52,8 @@ table's row on putting the last good version back. Its A2 says who may do what. 
 
 - On GitHub, the check `Workers Builds: kolwen` on a commit of `main` gives that commit's "Version ID", and `wrangler deployments list`
   (pinned, see "Wrangler is pinned") shows which version is live. Compare the suspect commit with the one before it.
-- `deploy-check` / "live page matches main" waits up to 300 seconds for publication. "still not published" lists what differs from the commit:
-  the build did not run, did not publish, or published something else. "could not OBSERVE anything" means the runner reached no origin, which
+- `deploy-check` / "live page matches main" waits up to 300 seconds for publication. "still not published" lists what differs from the commit: read the list
+  first. A file that differs or is missing points at the build; a header, a cookie or a redirect may be a setting. "could not OBSERVE anything" means the check could not finish its look, which
   says nothing about the site; run the check from a machine that `kolwen.com` accepts. The step "security.txt expiry" reads a date in this file, not the site.
 - A green `deploy-check` does not show which Worker is live: a change of the Worker alone changes no page. A merge by the auto-merge workflow starts no push run.
 
