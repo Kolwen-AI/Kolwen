@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The incident cards: acts in the order of the response plan, one European reporting clock on two cards, and fuller Thai sides.
 - The check that reads the live site after a deploy now also runs when the Worker's code changes.
 - The security, deploy, trust and governance papers agree with the Worker and with each other: its routes and status record, chosen providers, the bypass on the default branch, request times (a draft awaiting legal review), and the risk register's owner and review columns.
 - The privacy page says more exactly when the Worker writes its line about the alert.

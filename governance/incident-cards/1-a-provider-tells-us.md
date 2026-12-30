@@ -1,6 +1,6 @@
 # Card 1: A provider tells us
 **Draft, not yet signed off by counsel.**
-**FIRST, if it is still going on or you cannot tell:** at the provider’s own site (never a link in the message), end your sessions and switch off what sends it data. Delete no file, log or build. Cannot do it? Call the person who has the logins: ________________.
+**FIRST, if it is still going on or you cannot tell:** at the provider’s own site (never a link in the message), end our sessions; on our side, switch off what sends it data. Delete no file, log or build. Cannot do it? Call the person who has the logins: ________________.
 - **Clock:** write down now the day, date and hour when you first knew (for a provider's notice, when you read it, unless you already knew): ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
@@ -10,17 +10,17 @@
 4. Cut access, but do **NOT** destroy evidence. Keep the notice as it came.
 5. Open the register entry (plan A9) and start the clock sheet (plan A6).
 ### B. It is just over
-1. Check it is real, the same way (plan A5).
-2. Save our own logs for the days the provider names (card 2, step A4).
-3. Ask: what data, how many people, since when, and what was done.
+1. Note when the notice was read and who sent it; keep it. Then save our own logs for the days it names (card 2, step A4).
+2. Check it is real (step A1).
+3. Ask: what data, how many people, since when, and what was done. Do not wait for the answer.
 4. Find what of ours is in that system (`governance/inventory.md`). Set the level (plan A4).
-5. End the sessions, then replace the keys it held or could see (card 2, steps A1 and A2). Do not wait for the answer to step 3.
+5. End the sessions, then replace the keys it held or could see (card 2, steps A1 and A2).
 ### C. We found it late
-1. Check it is real (plan A5).
-2. Take the data and the keys as used; end the sessions and replace the keys now (card 2, steps A1 and A2).
+1. Check it is real (step A1).
+2. Take the data and the keys as used; end the sessions first, then replace the keys now (card 2, steps A1 and A2).
 3. Save the logs that are left, and write down which are gone (card 2, step A4).
 4. Ask when it began and whether it has stopped.
-5. Read the logs that are left, from today back to that day.
+5. Read the logs that are left, from today back to that day (if unknown, read all that are left).
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
@@ -29,7 +29,7 @@
   4. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
   5. The provider whose system or key is involved.
 - Unsure? Ask counsel; the clock keeps running while you wait.
-- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 1; the register is plan A9.
+- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 1; log steps, notices and open items in plan A9.
 
 ---
 
@@ -45,23 +45,23 @@
 4. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บการแจ้งไว้ตามที่ได้รับ
 5. เปิดรายการในทะเบียน (แผน A9) และเริ่มแผ่นนับเวลา (แผน A6)
 ### ข. เพิ่งจบไป
-1. ตรวจว่าจริงด้วยวิธีเดิม (แผน A5)
-2. เก็บบันทึกของเราสำหรับวันที่ผู้ให้บริการระบุ (การ์ดที่ 2 ข้อ ก.4)
-3. ถามว่า ข้อมูลอะไร กี่คน เกิดเมื่อไร และทำอะไรไปแล้ว
+1. จดว่าอ่านการแจ้งเมื่อไรและใครส่ง เก็บการแจ้งไว้ แล้วเก็บบันทึกของเราสำหรับวันที่ระบุ (การ์ดที่ 2 ข้อ ก.4)
+2. ตรวจว่าจริง (ข้อ ก.1)
+3. ถามว่า ข้อมูลอะไร กี่คน เกิดเมื่อไร และทำอะไรไปแล้ว อย่ารอคำตอบ
 4. หาว่าในระบบนั้นมีข้อมูลอะไรของเราบ้าง (`governance/inventory.md`) แล้วตั้งระดับ (แผน A4)
-5. ยกเลิกเซสชันก่อน แล้วจึงเปลี่ยนกุญแจที่เขาถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2) โดยไม่รอคำตอบของข้อ 3
+5. ยกเลิกเซสชันก่อน แล้วจึงเปลี่ยนกุญแจที่เขาถืออยู่หรือเห็นได้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2)
 ### ค. พบช้า
-1. ตรวจว่าจริง (แผน A5)
-2. ถือว่าข้อมูลและกุญแจถูกใช้ไปแล้ว ยกเลิกเซสชันและเปลี่ยนกุญแจตอนนี้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2)
+1. ตรวจว่าจริง (ข้อ ก.1)
+2. ถือว่าข้อมูลและกุญแจถูกใช้ไปแล้ว ยกเลิกเซสชันก่อน แล้วเปลี่ยนกุญแจตอนนี้ (การ์ดที่ 2 ข้อ ก.1 และ ก.2)
 3. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว (การ์ดที่ 2 ข้อ ก.4)
 4. ถามว่าเริ่มเมื่อไร และหยุดหรือยัง
-5. อ่านบันทึกที่ยังเหลืออยู่ ตั้งแต่วันนี้ย้อนกลับไปถึงวันนั้น
+5. อ่านบันทึกที่ยังเหลืออยู่ ตั้งแต่วันนี้ย้อนกลับไปถึงวันนั้น (ถ้ายังไม่รู้ อ่านทั้งหมดที่เหลือ)
 ## ทุกการ์ด
-- **แจ้งใคร** (ผู้ส่งคือ maintainer คนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
-  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งผู้ได้รับผลกระทบ (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
+  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม โทรหาที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งผู้ได้รับผลกระทบ (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
   3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
   4. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
   5. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
-- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 1 ทะเบียนคือแผน A9
+- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 1 บันทึกสิ่งที่ทำ การแจ้ง และงานค้างในแผน A9

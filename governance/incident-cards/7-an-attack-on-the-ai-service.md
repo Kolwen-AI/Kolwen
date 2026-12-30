@@ -5,22 +5,20 @@
 ## When did you notice?
 ### A. It is happening now
 1. Switch the tool or the agent off, if you have not yet.
-2. Replace the keys it used.
+2. Replace the keys it used (card 3).
 3. Narrow its permissions and tighten the rate limits.
 4. Cut access, but do **NOT** destroy evidence. Save the logs; handle prompts as private.
-5. Write down which input, which tool, which output.
+5. Write down which input, which tool, which output. If it showed people's data, list whose and go to card 2.
 ### B. It is just over
 1. Save the logs. Handle prompts as private.
 2. List the inputs, the tools and the outputs.
-3. Narrow the permissions. Replace the keys.
+3. Do steps A1 to A3.
 4. List whose data the output showed. Then card 2.
-5. Tell those who rely on the service.
 ### C. We found it late
-1. Save the logs that are left. Write down which are gone.
-2. Do steps A1 to A3 if not yet done, whatever a test says. Before the service is switched on again, check the same input no longer works.
-3. Take what the output showed as read by someone: card 2.
-4. Work back to the first such input.
-5. Tell those who rely on the service.
+1. Save the logs that are left. Write down which are gone. Handle prompts as private.
+2. List the inputs, the tools and the outputs. Take what the output showed as read by someone: card 2.
+3. Check the same input no longer works (if it does, steps A1 to A3 at once), and work back to the first such input.
+4. Then do steps A1 to A3 if not yet done.
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
@@ -28,8 +26,9 @@
   3. The people affected, without delay, if the risk is high.
   4. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
   5. The provider whose system or key is involved.
+  6. Those who rely on the service.
 - Unsure? Ask counsel; the clock keeps running while you wait.
-- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 7; the register is plan A9.
+- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 7; log steps, notices and open items in plan A9.
 
 ---
 
@@ -40,28 +39,27 @@
 ## รู้เมื่อไร?
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ปิดเครื่องมือหรือตัวแทน AI ถ้ายังไม่ได้ทำ
-2. เปลี่ยนกุญแจที่ใช้
+2. เปลี่ยนกุญแจที่เครื่องมือหรือตัวแทนนั้นใช้ (การ์ดที่ 3)
 3. ลดสิทธิ์ลง และจำกัดอัตราการเรียกใช้ให้เข้มขึ้น
 4. ตัดการเข้าถึง แต่**ห้าม**ลบหลักฐาน เก็บบันทึก ถือว่าพรอมป์ตเป็นความลับ
-5. จดว่าอินพุตไหน เครื่องมือไหน เอาต์พุตไหน
+5. จดว่าอินพุตไหน เครื่องมือไหน เอาต์พุตไหน ถ้าเอาต์พุตแสดงข้อมูลคน ลิสต์ว่าเป็นของใครแล้วไปการ์ดที่ 2
 ### ข. เพิ่งจบไป
 1. เก็บบันทึก ถือว่าพรอมป์ตเป็นความลับ
 2. ลิสต์อินพุต เครื่องมือ และเอาต์พุต
-3. ลดสิทธิ์ลง เปลี่ยนกุญแจ
+3. ทำข้อ ก.1 ถึง ก.3
 4. ลิสต์ว่าข้อมูลของใครปรากฏในเอาต์พุต แล้วไปการ์ดที่ 2
-5. แจ้งผู้ที่พึ่งพาบริการ
 ### ค. พบช้า
-1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
-2. ทำข้อ ก.1 ถึง ก.3 ถ้ายังไม่ได้ทำ ไม่ว่าผลทดสอบจะเป็นอย่างไร ก่อนเปิดบริการอีกครั้ง ตรวจว่าอินพุตเดิมใช้ไม่ได้แล้ว
-3. ถือว่าเอาต์พุตถูกคนอ่านแล้ว ไปการ์ดที่ 2
-4. ย้อนกลับไปหาอินพุตแรกแบบนี้
-5. แจ้งผู้ที่พึ่งพาบริการ
+1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว ถือว่าพรอมป์ตเป็นความลับ
+2. ลิสต์อินพุต เครื่องมือ และเอาต์พุต ถือว่าเอาต์พุตถูกคนอ่านแล้ว ไปการ์ดที่ 2
+3. ตรวจว่าอินพุตเดิมใช้ไม่ได้แล้ว (ถ้ายังใช้ได้ ทำข้อ ก.1 ถึง ก.3 ทันที) แล้วย้อนกลับไปหาอินพุตแรกแบบนี้
+4. จากนั้นทำข้อ ก.1 ถึง ก.3 ถ้ายังไม่ได้ทำ
 ## ทุกการ์ด
-- **แจ้งใคร** (ผู้ส่งคือ maintainer คนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
-  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม เรียกที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งผู้ได้รับผลกระทบ (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
+  2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม โทรหาที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งผู้ได้รับผลกระทบ (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
   3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
   4. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
   5. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
+  6. ผู้ที่พึ่งพาบริการ
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
-- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 7 ทะเบียนคือแผน A9
+- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 7 บันทึกสิ่งที่ทำ การแจ้ง และงานค้างในแผน A9
