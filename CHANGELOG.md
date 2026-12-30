@@ -37,6 +37,8 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The way back after a bad deploy: the order of the steps, what to look at afterwards, and the three checks that `main` requires.
 - Two Thai sentences of the privacy page.
 - The status page: how a reader knows a real incident notice.
+- The contributing guide: how a contribution is accepted.
+- The security policy: which fixed vulnerabilities get a published advisory.
 - The incident cards: a late notice to an authority, and one sentence on websites taken off a card.
 - The incident cards: public status posts, what to do first when a computer is in doubt, and the Worker log.
 - Small wording fixes on the privacy, accessibility and subprocessors pages, and in the deployment and threat model papers.
