@@ -21,9 +21,13 @@ const BREAKS_AND_ESC = new RegExp('[' + CR + LF + ESC + ']');
 // Fake children and a fake probe. A spawn, a kill (with its signal, if any), and the exit of a child killed by `exitsOnKill(port, signal)` are logged in order; a killed child exits
 // `exitDelayMs` after its kill (under the test's settleMs, so no forced kill follows). A child answers `exits(port)` by exiting on its own (not logged). `stderr` is a string written to
 // every child, or a function of the port. `answers(port)` says whether the probe answers for that port.
-function harness({ answers = () => false, exits = () => false, stderr = '', exitsOnKill = () => true, exitDelayMs = 10, stallMs = 0 } = {}) {
+function harness({ answers = () => false, exits = () => false, stderr = '', exitsOnKill = () => true, exitDelayMs = 10 } = {}) {
   const log = [];
   let ports = 40000;
+  // the start's clock is the test's: it moves 1 ms a probe, so an attempt makes its 3 probes (tries * stepMs) however long the runner stalls
+  let clock = 1000;
+  const now = () => clock;
+  const pass = ms => { clock += ms; };
   const words = typeof stderr === 'function' ? stderr : () => stderr;
   const spawnChild = port => {
     const child = new EventEmitter();
@@ -33,16 +37,14 @@ function harness({ answers = () => false, exits = () => false, stderr = '', exit
       if (exitsOnKill(port, signal)) setTimeout(() => { log.push(`exit ${port}`); child.emit('exit', null); }, exitDelayMs);
     };
     log.push(`spawn ${port}`);
-    // said the moment the start listens, not on a later turn of the loop, so no stall can lose them
-    child.stderr.on('newListener', (event, listener) => { if (event === 'data' && words(port)) listener(words(port)); });
-    // `stallMs` holds the thread once, right after the start's clock is read: a runner that stalls there ends the attempt before any queued callback runs
-    if (stallMs) child.once('newListener', () => { const end = process.hrtime.bigint() + BigInt(stallMs) * 1000000n; while (process.hrtime.bigint() < end); });
+    // said on a later turn of the loop, so a start that begins to listen too late loses them
+    if (words(port)) setImmediate(() => child.stderr.emit('data', words(port)));
     if (exits(port)) setImmediate(() => child.emit('exit', 1));
     return child;
   };
-  const probeVersion = async port => (answers(port) ? { webSocketDebuggerUrl: `ws://127.0.0.1:${port}/devtools/browser/abc123` } : null);
+  const probeVersion = async port => { pass(1); return answers(port) ? { webSocketDebuggerUrl: `ws://127.0.0.1:${port}/devtools/browser/abc123` } : null; };
   const freePort = async () => ++ports;
-  return { log, opts: { spawnChild, probeVersion, freePort, profile: 'test-profile', tries: 3, stepMs: 1, settleMs: 50, forceMs: 50 } };
+  return { log, pass, opts: { now, spawnChild, probeVersion, freePort, profile: 'test-profile', tries: 3, stepMs: 1, settleMs: 50, forceMs: 50 } };
 }
 
 test('(a) a first start that answers nothing and stays alive is killed, and the second start on a fresh port answers: two spawns, the first killed and exited before the second', async () => {
@@ -73,7 +75,7 @@ test('(c) a child that exits before it answers is not retried: one spawn, the in
 });
 
 test('(d) the stderr tail reaches a failed start as one line with the browser\'s words, and no CR, LF or ESC is left in it', async () => {
-  const h = harness({ stderr: 'line one' + CR + LF + 'FAIL forged' + ESC + '[0m', stallMs: 5 });
+  const h = harness({ stderr: 'line one' + CR + LF + 'FAIL forged' + ESC + '[0m' });
   await assert.rejects(startNative(h.opts), err => {
     assert.match(err.message, /\(the browser said: line one FAIL forged \[0m\)$/);
     assert.doesNotMatch(err.message, BREAKS_AND_ESC);
@@ -92,7 +94,7 @@ test('(f) a probe that takes its whole timeout on every call ends each attempt b
   performance.now = () => clock;
   const slowProbe = (port, timeoutMs) => { given.push(timeoutMs); clock += 5; return Promise.resolve(null); };
   try {
-    await assert.rejects(startNative({ ...h.opts, probeVersion: slowProbe }));
+    await assert.rejects(startNative({ ...h.opts, now: undefined, probeVersion: slowProbe }));
   } finally {
     performance.now = realNow;
   }
@@ -101,7 +103,7 @@ test('(f) a probe that takes its whole timeout on every call ends each attempt b
 });
 
 test('(g) the first start\'s words survive a second start that says nothing: the final line carries the first start\'s tail', async () => {
-  const h = harness({ stderr: port => (port === 40001 ? 'first words' : ''), stallMs: 5 });
+  const h = harness({ stderr: port => (port === 40001 ? 'first words' : '') });
   await assert.rejects(startNative(h.opts), err => {
     assert.match(err.message, /\(the browser said: first words\)$/);
     return true;
@@ -135,7 +137,7 @@ test('(j) no probe is given a negative timeout, even when the clock moves past t
   let clock = 1000;
   performance.now = () => (clock += 2);
   try {
-    await assert.rejects(startNative({ ...h.opts, probeVersion: probe }));
+    await assert.rejects(startNative({ ...h.opts, now: undefined, probeVersion: probe }));
   } finally {
     performance.now = realNow;
   }
@@ -192,7 +194,7 @@ test('a freePort that rejects leaves no attempt record and the start rejects', a
 test('an invalid WebSocket address rejects with the attempt times, and the record keeps its time', async () => {
   const { startTimings } = await import('./lib/browser.mjs');
   const h = harness({});
-  h.opts.probeVersion = async () => { await new Promise(r => setTimeout(r, 5)); return { webSocketDebuggerUrl: 'ws://192.0.2.9:1/devtools/browser/abc' }; };
+  h.opts.probeVersion = async () => { h.pass(5); return { webSocketDebuggerUrl: 'ws://192.0.2.9:1/devtools/browser/abc' }; };
   const before = startTimings.length;
   await assert.rejects(startNative(h.opts), err => /not ws:\/\/127\.0\.0\.1/.test(err.message) && /attempt 1 [1-9]\d* ms, no answer/.test(err.message));
   const rec = startTimings[before];
@@ -204,6 +206,7 @@ test('an attempt ends at its deadline when the wall clock is set back an hour in
   const h = harness();
   const real = Date.now;
   let probes = 0;
+  h.opts.now = undefined; // this one is about the start's own clock
   h.opts.probeVersion = async () => { if (++probes > 200) throw new Error('200 probes and still waiting: the deadline is gone'); return null; };
   Date.now = () => real() - (probes > 1 ? 3600000 : 0);
   try { await assert.rejects(startNative(h.opts), /answered nothing on its DevTools port/); } finally { Date.now = real; }

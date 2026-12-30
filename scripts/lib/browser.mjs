@@ -397,8 +397,8 @@ export const START_ATTEMPT_MS = 30000;
 // `tries * stepMs`; its probes share that time and each gets only the time left. An attempt that answers nothing while its child lives is given up: the child is killed and its exit
 // confirmed (`settleMs`, then `forceMs` after a SIGKILL) before the next attempt starts on a fresh port. A child that exits is not retried, and a child that will not exit fails the start
 // without a second spawn. The last attempt that answers nothing fails the start. spawnChild(port) returns the child; its kill timer and cleanup belong to the caller, which stops every
-// child still alive. Returns { endpoint, child }.
-export async function startNative({ spawnChild, freePort: pick = freePort, probeVersion = versionOf, profile = '', attempts = 2, stepMs = 100, tries = START_ATTEMPT_MS / stepMs, settleMs = 5000, forceMs = 5000 } = {}) {
+// child still alive. `now` is the clock of the attempts, in ms; a test hands in one that it moves itself. Returns { endpoint, child }.
+export async function startNative({ spawnChild, freePort: pick = freePort, probeVersion = versionOf, profile = '', attempts = 2, stepMs = 100, tries = START_ATTEMPT_MS / stepMs, settleMs = 5000, forceMs = 5000, now = () => performance.now() } = {}) {
   const deadlineMs = tries * stepMs;
   const callStart = startTimings.length;
   const timed = () => attemptsText(startTimings.slice(callStart));
@@ -408,24 +408,24 @@ export async function startNative({ spawnChild, freePort: pick = freePort, probe
     const port = await pick();
     const child = spawnChild(port);
     startTimings.push(rec); // only an attempt that spawned is a start
-    const t0 = performance.now();
+    const t0 = now();
     const seen = { exited: false, error: null, tail: '' };
     child.on('exit', () => { seen.exited = true; });
     child.on('error', e => { seen.error = e; seen.exited = true; });
     if (child.stderr) { child.stderr.on('data', chunk => { seen.tail = (seen.tail + String(chunk)).slice(-STDERR_KEEP); }); child.stderr.on('error', () => { /* the tail is a diagnostic: a broken pipe ends it, never the run */ }); }
     let endpoint = null;
     try {
-      while (!seen.exited && performance.now() - t0 < deadlineMs) { // not the wall clock: one that is set back would move the deadline away
-        const remainingMs = Math.max(0, Math.ceil(deadlineMs - (performance.now() - t0))); // whole ms: AbortSignal.timeout refuses a fraction
+      while (!seen.exited && now() - t0 < deadlineMs) { // not the wall clock: one that is set back would move the deadline away
+        const remainingMs = Math.max(0, Math.ceil(deadlineMs - (now() - t0))); // whole ms: AbortSignal.timeout refuses a fraction
         const version = await probeVersion(port, Math.min(PROBE_MS, remainingMs));
         if (version) { endpoint = devToolsEndpoint(version.webSocketDebuggerUrl, port); break; }
-        await wait(Math.min(stepMs, Math.max(0, deadlineMs - (performance.now() - t0))));
+        await wait(Math.min(stepMs, Math.max(0, deadlineMs - (now() - t0))));
       }
     } catch (e) {
-      rec.ms = Math.round(performance.now() - t0);
+      rec.ms = Math.round(now() - t0);
       throw new Error(`${e.message}${timed()}`, { cause: e });
     }
-    rec.ms = Math.round(performance.now() - t0); rec.answered = endpoint !== null;
+    rec.ms = Math.round(now() - t0); rec.answered = endpoint !== null;
     if (saidTail(seen.tail)) words = seen.tail; // a later start that says nothing does not erase the words of an earlier one
     const said = saidTail(words);
     if (seen.error) throw new Error(`the browser could not be started (${seen.error.code ?? seen.error.message})${timed()}${said}`);
