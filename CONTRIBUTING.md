@@ -242,8 +242,8 @@ default as "<https://registry.npmjs.org/>", described as "The base URL of the np
 
 ## License and conduct
 
-Contributions are licensed under this repository's own outbound license—see
-[LICENSE](LICENSE). No CLA: sending a PR licenses it the way the project already ships. Please
+Contributions are accepted case by case, under a separate agreement. This repository's own license
+is in [LICENSE](LICENSE). Please
 assume good faith and be respectful, per [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report security
 issues per [SECURITY.md](SECURITY.md), never in a public issue.
 
