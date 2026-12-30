@@ -10,13 +10,13 @@
 4. If people's data is lost or out of reach for long, do card 2 as well, then step A5.
 5. Restore from the last tested backup (none yet: GitHub or a clean clone, code only, no customer’s rows; the plan names no copy of rows), and check it **before** use.
 ### B. It is just over
-1. Save the logs.
+1. Do step A1, then save the logs.
 2. List what is missing, and whose it is.
 3. If people's data is missing or out of reach, do card 2 as well, then step B4.
 4. Restore from the last tested backup (step A5). Check it before use.
 5. No usable backup: write it down. That is a likely notifiable breach.
 ### C. We found it late
-1. Save the logs that are left. Write down which are gone.
+1. Do step A1, then save the logs that are left. Write down which are gone.
 2. Take the data as lost since the last day it was seen whole. Check nothing is still deleting or overwriting (if so, step A2).
 3. Choose the newest backup from before the loss, check it is whole, then restore from it. None usable: step B5.
 4. Write down which backups are gone.
@@ -45,13 +45,13 @@
 4. ถ้าข้อมูลคนหายหรือเข้าไม่ได้นาน ทำการ์ดที่ 2 ด้วย แล้วกลับมาข้อ ก.5
 5. คืนค่าจากสำเนาสำรองล่าสุดที่เคยทดสอบ (ตอนนี้ยังไม่มี ใช้ GitHub หรือ clone สะอาด ซึ่งมีแต่โค้ด ไม่มีข้อมูลลูกค้า แผนยังไม่ระบุสำเนาข้อมูล) แล้วตรวจ**ก่อน**ใช้
 ### ข. เพิ่งจบไป
-1. เก็บบันทึก
+1. ทำข้อ ก.1 แล้วเก็บบันทึก
 2. ลิสต์ว่าอะไรหายไป และเป็นของใคร
 3. ถ้าข้อมูลคนหายหรือเข้าไม่ได้ ทำการ์ดที่ 2 ด้วย แล้วกลับมาข้อ ข.4
 4. คืนค่าจากสำเนาสำรองล่าสุดที่เคยทดสอบ (ข้อ ก.5) ตรวจก่อนใช้
 5. ถ้าไม่มีสำเนาสำรองที่ใช้ได้: จดไว้ นั่นคือการละเมิดที่น่าจะต้องแจ้ง
 ### ค. พบช้า
-1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
+1. ทำข้อ ก.1 แล้วเก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
 2. ถือว่าข้อมูลหายตั้งแต่วันสุดท้ายที่เห็นว่าครบ ตรวจว่าไม่มีอะไรยังลบหรือเขียนทับ (ถ้ามี ทำข้อ ก.2)
 3. เลือกสำเนาสำรองล่าสุดจากก่อนข้อมูลหาย ตรวจว่าครบ แล้วจึงคืนค่าจากสำเนานั้น ถ้าไม่มีชุดที่ใช้ได้ ทำข้อ ข.5
 4. จดไว้ว่าสำเนาสำรองใดหายไปแล้ว

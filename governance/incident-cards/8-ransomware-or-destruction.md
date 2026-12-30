@@ -18,10 +18,10 @@ Safe contact channel (write on the printed copy, never in this file): __________
 3. Check the backups for hidden malware **before** restoring.
 4. Restore from a copy the attacker could not reach (none offline yet: GitHub or a clean clone, checked). Harden before reconnecting.
 ### C. We found it late
-1. Do steps A1 and A2 first (if off, leave off). Save what is left of logs and deployed state; note what is gone. Do NOT delete or wipe anything on it: it is evidence. Talk only where the attacker cannot see.
+1. Do step A1 first (if off, leave off). Save what is left of logs and deployed state; note what is gone. Do NOT delete or wipe anything on it: it is evidence. Talk only where the attacker cannot see. Then step A2.
 2. Take data as copied out until logs show otherwise: card 2 too.
 3. Find the first sign. Pick a backup from before it; note which backups are gone.
-4. Check it against a good commit from before the first sign, then do steps B3 and B4.
+4. Check it against a good commit from before the first sign, then do steps B2 to B4.
 
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
@@ -55,10 +55,10 @@ Safe contact channel (write on the printed copy, never in this file): __________
 3. ตรวจสำเนาสำรองหามัลแวร์ที่ซ่อนอยู่ **ก่อน**คืนค่า
 4. คืนค่าจากสำเนาที่ผู้โจมตีเข้าไม่ถึง (ตอนนี้ยังไม่มีสำเนานอกเครือข่าย: ใช้ GitHub หรือ clone สะอาด ตรวจก่อน) เสริมความปลอดภัยก่อนต่อกลับ
 ### ค. พบช้า
-1. ทำข้อ ก.1 และ ก.2 ก่อน (ปิดแล้วอย่าเปิด) แล้วเก็บบันทึกและสถานะที่นำขึ้นใช้งานที่ยังเหลืออยู่ จดไว้ว่าส่วนไหนหายไปแล้ว คุยผ่านช่องทางที่ผู้โจมตีมองไม่เห็นเท่านั้น ห้ามลบหรือล้างอะไรบนเครื่องนั้น มันเป็นหลักฐาน
+1. ทำข้อ ก.1 ก่อน (ปิดแล้วอย่าเปิด) แล้วเก็บบันทึกและสถานะที่นำขึ้นใช้งานที่ยังเหลืออยู่ จดไว้ว่าส่วนไหนหายไปแล้ว คุยผ่านช่องทางที่ผู้โจมตีมองไม่เห็นเท่านั้น ห้ามลบหรือล้างอะไรบนเครื่องนั้น มันเป็นหลักฐาน แล้วจึงทำข้อ ก.2
 2. ถือว่าข้อมูลถูกคัดลอกออกไปแล้ว จนกว่าบันทึกจะแสดงว่าไม่ใช่: ทำการ์ดที่ 2 ด้วย
 3. ย้อนกลับไปหาสัญญาณแรก เลือกสำเนาสำรองจากก่อนหน้านั้น แล้วจดไว้ว่าสำเนาสำรองใดหายไปแล้ว
-4. ตรวจสำเนานั้นกับ commit ที่รู้ว่าดีก่อนสัญญาณแรก แล้วทำข้อ ข.3 และ ข.4
+4. ตรวจสำเนานั้นกับ commit ที่รู้ว่าดีก่อนสัญญาณแรก แล้วทำข้อ ข.2 ถึง ข.4
 
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):

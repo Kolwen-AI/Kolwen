@@ -16,9 +16,9 @@
 4. List whose data the output showed. Then card 2.
 ### C. We found it late
 1. Save the logs that are left. Write down which are gone. Handle prompts as private.
-2. List the inputs, the tools and the outputs. Take what the output showed as read by someone: card 2.
+2. List the inputs, the tools and the outputs. Take what the output showed as read by someone.
 3. Check the same input no longer works (if it does, steps A1 to A3 at once), and work back to the first such input.
-4. Then do steps A1 to A3 if not yet done.
+4. Then do steps A1 to A3 if not yet done, and card 2.
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
@@ -50,9 +50,9 @@
 4. ลิสต์ว่าข้อมูลของใครปรากฏในเอาต์พุต แล้วไปการ์ดที่ 2
 ### ค. พบช้า
 1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว ถือว่าพรอมป์ตเป็นความลับ
-2. ลิสต์อินพุต เครื่องมือ และเอาต์พุต ถือว่าเอาต์พุตถูกคนอ่านแล้ว ไปการ์ดที่ 2
+2. ลิสต์อินพุต เครื่องมือ และเอาต์พุต ถือว่าเอาต์พุตถูกคนอ่านแล้ว
 3. ตรวจว่าอินพุตเดิมใช้ไม่ได้แล้ว (ถ้ายังใช้ได้ ทำข้อ ก.1 ถึง ก.3 ทันที) แล้วย้อนกลับไปหาอินพุตแรกแบบนี้
-4. จากนั้นทำข้อ ก.1 ถึง ก.3 ถ้ายังไม่ได้ทำ
+4. จากนั้นทำข้อ ก.1 ถึง ก.3 ถ้ายังไม่ได้ทำ แล้วไปการ์ดที่ 2
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
