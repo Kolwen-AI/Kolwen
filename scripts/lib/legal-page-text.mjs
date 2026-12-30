@@ -21,6 +21,11 @@ export const PAGES = {
     file: 'web/privacy.html', path: '/privacy', job: 'prose',
     metaTitleEn: 'Kolwen privacy notice: what the site does today (draft)', metaTitleTh: 'ประกาศความเป็นส่วนตัวของ Kolwen: เว็บไซต์ทำอะไรในวันนี้ (ฉบับร่าง)',
     titleEn: 'Privacy', titleTh: 'ความเป็นส่วนตัว',
+    // A notice tells what happens today, so its banner does not say "not in force" as the two contract drafts do.
+    banner: {
+      en: 'This page is a draft. Nothing is for sale, and parts of it wait for review by counsel.',
+      th: 'หน้านี้เป็นฉบับร่าง ยังไม่มีสินค้าให้ซื้อ และบางส่วนรอที่ปรึกษากฎหมายตรวจสอบ',
+    },
     descEn: 'Kolwen privacy notice: a draft. It states what this site does today, and parts of it wait for review by counsel.',
     descTh: 'ประกาศความเป็นส่วนตัวของ Kolwen: ฉบับร่าง ระบุสิ่งที่เว็บไซต์ทำในวันนี้ และบางส่วนรอที่ปรึกษากฎหมายตรวจสอบ',
   },
@@ -77,9 +82,9 @@ export const TEXT_TWINS = [
     th: "`privacy@kolwen.com` ส่งถึงผู้ดูแล อีเมลที่ส่งมาที่นั่นมีเครื่องมืออัตโนมัติอ่าน รวมถึงเครื่องมือของ Anthropic และผู้ดูแลเปิดดูคร่าว ๆ จึงไม่ใช่ทุกข้อความที่มีคนอ่านทั้งฉบับ ข้อความที่มีคำขอจะมีคนอ่านก่อนตอบ เพราะไม่มีการตอบกลับใดส่งออกโดยที่ผู้ดูแลไม่ได้สั่ง"
   },
   {
-    anchor: "This does not apply to a change of",
-    en: "This does not apply to a change of price, which has its own rule; that rule waits for legal review.",
-    th: "ข้อนี้ไม่ใช้กับการเปลี่ยนราคา ซึ่งมีกฎของตัวเอง และกฎนั้นรอที่ปรึกษากฎหมายตรวจ",
+    anchor: "The right to end and be refunded in",
+    en: "The right to end and be refunded in the sentence before does not apply to a change of price, which has its own rule; that rule waits for legal review.",
+    th: "สิทธิยุติสัญญาและรับเงินคืนในประโยคก่อนหน้าไม่ใช้กับการเปลี่ยนราคา ซึ่งมีกฎของตัวเอง และกฎนั้นรอที่ปรึกษากฎหมายตรวจ",
   },
   {
     anchor: "A refund under Refunds is not a cash-out.",
@@ -169,8 +174,8 @@ export const PENDING_LINES = [
 // so the refund page cannot keep promising what the terms page no longer says. `en` then records the wording the Thai `th` was written against.
 export const REFUND_ROWS = [
   {
-    id: 'R2', kind: 'text', from: '**By Kolwen without cause.** Kolwen refunds the unused',
-    en: "By Kolwen without cause. Kolwen refunds the unused part: a subscription's remaining current period, and unused credits at the price paid.",
+    id: 'R2', kind: 'text', from: '**When Kolwen ends the contract without cause**, it',
+    en: "When Kolwen ends the contract without cause, it refunds the unused part: a subscription's remaining current period, and unused credits at the price paid.",
     th: 'เมื่อ Kolwen เลิกสัญญาโดยไม่มีเหตุ Kolwen คืนเงินส่วนที่ยังไม่ได้ใช้ ได้แก่รอบปัจจุบันที่เหลือของการสมัครสมาชิก และเครดิตที่ยังไม่ได้ใช้ตามราคาที่จ่าย',
   },
   {

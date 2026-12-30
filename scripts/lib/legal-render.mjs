@@ -788,11 +788,11 @@ export function lastChangedLine(lang, iso, builtFile) {
       <p class="fine" data-page-versions>${escText(v.label)} ${escText(date)} · <a href="${VERSIONS.history}${builtFile}">${escText(v.link)}</a></p>`;
 }
 
-function docHtml(lang, title, body, draft = true, note = '', versions = '') {
+function docHtml(lang, title, body, draft = true, note = '', versions = '', banner = BANNER) {
   return `    <div>
       <h1>${escText(title)}</h1>${note ? `
       <p class="sub">${escText(note)}</p>` : ''}${versions}${draft ? `
-      <p class="banner" role="note">${escText(BANNER[lang])}</p>` : ''}
+      <p class="banner" role="note">${escText(banner[lang])}</p>` : ''}
     </div>
     <div class="legal">
       ${body}${draft ? `
@@ -892,7 +892,7 @@ export function renderPages(inputs) {
         pages[file] = shell({
           // The English file has the English description; the Thai file has the Thai one when the page has one, and none otherwise (no Thai description exists for the legal pages).
           lang, title: lang === 'en' ? P.metaTitleEn : P.metaTitleTh, description: lang === 'en' ? P.descEn : (P.descTh || ''), path: P.path, job: P.job,
-          body: docHtml(lang, lang === 'en' ? P.titleEn : P.titleTh, lines[lang].html, draft, lang === 'en' ? '' : (P.noteTh || ''), withVersions ? lastChangedLine(lang, (inputs.sitemap || {})[`https://kolwen.com${lang === 'th' ? '/th' : ''}${P.path}`]?.lastmod, file) : ''),
+          body: docHtml(lang, lang === 'en' ? P.titleEn : P.titleTh, lines[lang].html, draft, lang === 'en' ? '' : (P.noteTh || ''), withVersions ? lastChangedLine(lang, (inputs.sitemap || {})[`https://kolwen.com${lang === 'th' ? '/th' : ''}${P.path}`]?.lastmod, file) : '', P.banner),
         });
         contexts[file] = { lang, path: P.path };
       } catch (e) { problems.push(`${file}: ${e.message}`); }

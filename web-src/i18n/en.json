@@ -13,7 +13,7 @@
       "title": "Official channels",
       "email": "info@kolwen.com"
     },
-    "warn": "{#b}Beware of impersonators:{/b} Kolwen has no official channels other than the ones on this page. We will never contact you first to ask for personal details or money, and we will never ask for a one-time code.",
+    "warn": "{#b}Beware of impersonators:{/b} Kolwen has no official channels other than the ones listed on kolwen.com. We will never contact you first to ask for personal details or money, and we will never ask for a one-time code.",
     "meta": {
       "title": "Kolwen—verifiable AI, made in Thailand · in development",
       "description": "Kolwen (โคลเวน) — a verifiable AI assistant made in Thailand. In development, not yet available. Answers will ship with their sources, so you can read what each one says.",
@@ -182,7 +182,7 @@
       "data": "Requests made to the site, as Cloudflare handles them to serve it. The site uses Cloudflare Web Analytics, which counts visits without cookies and without browser storage. It gives us aggregate statistics only, such as which page was viewed, the referring site, the visitor's country and the browser. No one is identified by them. A visitor's ad-blocker can block the counter, so the counts run low. From 15 January 2027 Cloudflare's own terms treat the data it derives from the traffic on its network, such as IP addresses, network fingerprints (traits of a connection) and records of requests, as Cloudflare's own (\"Network Data\"), and its Privacy Policy says that for this data Cloudflare acts as an independent data controller. Cloudflare's use of this data is its own and is not on Kolwen's behalf. The other columns of this row cover only what Cloudflare processes on Kolwen's behalf. From that day Cloudflare may also inspect traffic and logs to make its Network Data.",
       "where": "Cloudflare's network, and sub-processors outside the European Economic Area, Switzerland and the United Kingdom, in countries the agreement does not name.",
       "basis": "EU Standard Contractual Clauses (Module Two and Module Three); the UK Addendum; the Swiss addendum; the EU-U.S. Data Privacy Framework where Cloudflare is certified under it.",
-      "retention": "Kept until the main agreement ends or the processing is no longer needed. After that, Cloudflare deletes or returns the data at the customer's choice, except where the law requires it to keep it. The agreement states no fixed number of days. Workers Logs, the Worker's own log lines, are kept for seven days by default, according to Cloudflare's Observability pricing page in its public documentation (cloudflare/cloudflare-docs), read 2026-12-28. [pending legal review] For Web Analytics, how long Cloudflare keeps the data is not stated here.",
+      "retention": "Kept until the main agreement ends or the processing is no longer needed. After that, Cloudflare deletes or returns the data at Kolwen's choice, except where the law requires it to keep it. The agreement states no fixed number of days. Workers Logs, the Worker's own log lines, are kept for seven days by default, according to Cloudflare's Observability pricing page in its public documentation (cloudflare/cloudflare-docs), read 2026-12-28. [pending legal review] For Web Analytics, how long Cloudflare keeps the data is not stated here.",
       "dpa": "Customer DPA, Version 6.4, effective 3 April 2026. [pending legal review] Cloudflare's Self-Serve Subscription Agreement brings it in where the content includes personal data of European data subjects or personal information covered by the CCPA; that it applies to personal data that only Thai law covers is not shown.",
       "from": "in use now, for the website; for the service, from the day it first holds customer data."
     },
@@ -192,7 +192,7 @@
       "data": "Account identity (name and e-mail address) and password hashes. [pending legal review] Planned and not in use: the records of purchases, credits and chargebacks.",
       "where": "Supabase may process covered data anywhere it or its sub-processors have facilities, under the conditions its addendum sets. Where a region is selected for a project, Supabase stores that project's primary database, and the backups of that database, in that region. Project metadata, system logs, telemetry, support records and other data needed to operate, secure and support the service may be processed in other locations.",
       "basis": "EU Standard Contractual Clauses (Module Two and Module Three), with the UK and Swiss addenda, for transfers to which EU, UK or Swiss data protection law applies, and, on conditions the addendum sets, where another country's law requires a transfer mechanism. Separate Turkish clauses for transfers under Turkish law.",
-      "retention": "Kolwen controls how long the data is kept and can delete it, the project or the account at any time. While the account and the project are active, the data can be exported with Supabase's self-service tools. After the project is deleted, or the account is deleted or terminated, Supabase deletes the data within 30 days, including copies in backups and with sub-processors. System logs may be kept for up to 365 days from then, and data that a law requires to be kept may be kept longer.",
+      "retention": "Kolwen controls how long the data is kept and can delete it, the project or the account at any time. While the account and the project are active, Kolwen can export the data with Supabase's self-service tools. After the project is deleted, or the account is deleted or terminated, Supabase deletes the data within 30 days, including copies in backups and with sub-processors. System logs may be kept for up to 365 days from then, and data that a law requires to be kept may be kept longer.",
       "dpa": "Data Processing Addendum, Version 2.1, 7 December 2026 (read on 29 December 2026). It is part of Supabase's Terms of Service, with no separate signature.",
       "from": "from the day it first holds customer data."
     },
@@ -265,10 +265,10 @@
     "intro": "The legal pages published today:",
     "repository": "The repository github.com/Kolwen-AI/Kolwen is Kolwen's and holds this site's source. The Terms and the Privacy notice are linked above, and the security contact is security@kolwen.com.",
     "item": {
-      "terms": "{#terms}Terms{/terms}: the licence to use Kolwen and Kolwen's own policies.",
-      "privacy": "{#privacy}Privacy{/privacy}: what kolwen.com does with data today, and which parts change when the assistant ships.",
+      "terms": "{#terms}Terms{/terms} (a draft, not in force): the licence to use Kolwen and Kolwen's own policies.",
+      "privacy": "{#privacy}Privacy{/privacy} (a draft): what kolwen.com does with data today, and which parts change when the assistant ships.",
       "subprocessors": "{#subprocessors}Subprocessors{/subprocessors}: the providers that handle personal data in Kolwen's service, website and mailboxes, what each one does and where.",
-      "refund": "{#refund}Refunds{/refund}: what can be refunded, and how to ask.",
+      "refund": "{#refund}Refunds{/refund} (a draft, not in force): what can be refunded, and how to ask.",
       "accessibility": "{#accessibility}Accessibility{/accessibility}: how the site is built and checked, and how to report a problem."
     }
   },

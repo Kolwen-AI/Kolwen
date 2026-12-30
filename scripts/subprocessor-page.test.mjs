@@ -338,7 +338,7 @@ test('the Anthropic row stands in both languages with its eight cells, as the ca
 });
 
 const { classify } = await import(new URL('./lib/legal-render.mjs', import.meta.url));
-const DRAFT_FP = { en: 'a5b379b107a19c94', th: '3c7b55717e27839d' };
+const DRAFT_FP = { en: '3d473c1ae9b87d17', th: '7c78c11f048b70ed' };
 test('the built privacy pages: the rights draft and the Network Data paragraph each in its own language, the controller line and the GitHub passages held', () => {
   const source = read('PRIVACY.md');
   const pages = { en: read('web/privacy.html'), th: read('web/th/privacy.html') };

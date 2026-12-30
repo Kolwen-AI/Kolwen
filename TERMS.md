@@ -184,7 +184,7 @@ immediate-start consent works as the basis for deducting days used.**
 
 ## Ending the contract
 
-**By Kolwen without cause.** Kolwen refunds the unused part: a subscription's
+**When Kolwen ends the contract without cause**, it refunds the unused part: a subscription's
 remaining current period, and unused credits at the price paid.
 
 [pending legal review] **By Kolwen, when you are not at fault.** Kolwen refunds the unused part: a subscription's
@@ -197,6 +197,10 @@ as a process, not a summary punishment: see "Acceptable use and how it is enforc
 
 **By you.** You may stop using Kolwen at any time. A refund follows the Refunds section.
 
+[pending legal review] If you have a subscription, stopping use does not cancel it. A subscription is cancelled [how and where: to be filled in before the first sale].
+
+> [รอที่ปรึกษากฎหมาย] ถ้าคุณสมัครสมาชิกอยู่ การหยุดใช้งานไม่ใช่การยกเลิกการสมัคร วิธียกเลิกการสมัคร [วิธีและช่องทาง: จะกรอกก่อนการขายครั้งแรก]
+
 ## Changes to these Terms
 
 Kolwen gives **30 days' notice** of a material change, by email to the address on your account **and** by
@@ -206,7 +210,7 @@ at once.
 If you reject a changed term, you may end the contract and you are refunded the unused part, as
 in "Ending the contract".
 
-This does not apply to a change of price, which has its own rule; that rule waits for legal review.
+The right to end and be refunded in the sentence before does not apply to a change of price, which has its own rule; that rule waits for legal review.
 
 <!-- at-opening: terms-changes-record-en -->
 At your first sign-in after a change takes effect, you see a one-time screen to

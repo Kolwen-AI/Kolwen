@@ -284,7 +284,7 @@ test('refund row R2 is the TERMS.md passage: a changed passage is reported, and 
   const changed = renderPages({ ...i, terms: i.terms.replace('unused credits at the price paid', 'unused credits at half the price paid') });
   assert.match(changed.problems.join('\n'), /refund row R2: the TERMS\.md passage changed/);
   assert.match(docEn(changed.pages['web/refund.html']), /at half the price paid/, 'the refund page follows the terms page');
-  const gone = renderPages({ ...i, terms: i.terms.replace('**By Kolwen without cause.** Kolwen refunds', '**Without cause.** Kolwen refunds') });
+  const gone = renderPages({ ...i, terms: i.terms.replace('**When Kolwen ends the contract without cause**, it refunds', '**Without cause**, it refunds') });
   assert.match(gone.problems.join('\n'), /refund row R2 names a TERMS\.md passage that is not there/);
   const R2 = REFUND_ROWS[0].from;
   const held = renderPages({ ...i, holds: { ...holds, holds: [...holds.holds, { file: 'TERMS.md', anchor: R2, reason: 'awaits counsel' }] } });

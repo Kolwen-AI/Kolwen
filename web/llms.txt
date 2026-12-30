@@ -1,6 +1,6 @@
 # Kolwen
 
-> Kolwen is a verifiable AI assistant. It is in development and not yet available: nothing can be bought, and the pages marked draft are not in force.
+> Kolwen is a verifiable AI assistant. It is in development and not yet available: nothing can be bought, the Terms and refund terms are drafts that are not in force, and the privacy notice is a draft.
 
 The site is in English and Thai.
 
@@ -12,4 +12,4 @@ The site is in English and Thai.
 - [Terms](https://kolwen.com/terms): the draft terms; not in force, and parts wait for legal review
 - [Privacy](https://kolwen.com/privacy): the draft privacy notice; parts wait for legal review
 - [Subprocessors](https://kolwen.com/subprocessors): the providers that process data for Kolwen, some chosen and not yet in use
-- [Refunds](https://kolwen.com/refund): the draft refund terms; parts wait for legal review
+- [Refunds](https://kolwen.com/refund): the draft refund terms; not in force, and parts wait for legal review

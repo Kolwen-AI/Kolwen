@@ -29,7 +29,7 @@ which parts change on the day the assistant itself ships.
 
 Static pages, served by a Cloudflare Worker. **The Worker runs one small script of ours** (`worker/index.mjs`). It hands every request for a path with no static file to the pages, so a missing page gets the 404 page, except that it answers `/status.json` and `/subscribe` itself, and `/.well-known/mta-sts.txt` on the host `mta-sts.kolwen.com`, and every 15 minutes it requests sixteen of our own addresses, the eight pages in English and the same eight in Thai, to check that they answer. It does not log, keep or store a visitor's request itself, and there is no database and no storage of visitor data on our side. The status record holds only the time, each page check's result, and which result Kolwen was last told of, or that this is not known. A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build. Once an alert address is set, the Worker tries to mail Kolwen when the result of its checks changes, or when it cannot know what it last told Kolwen. The mail reports either the failures, with each failed check's path, HTTP status or error (a timeout or a network error), timing and content-type result, the number of failed checks and the UTC time, or that all checks pass, with their number and the UTC time, and no visitor data is in either mail. A send that fails is tried again by the next run while the mail is still due, and is logged by its error class only. Until an address is set, nothing is sent.
 
-[pending legal review] One exception sits at Cloudflare: if the Worker fails, or logs one of its own failures, while answering a visitor's request, Cloudflare's error monitor, Workers Issues, can keep that request's details for seven days (see "Worker logs").
+[pending legal review] One exception sits at Cloudflare: if the Worker fails while answering a visitor's request, Cloudflare's error monitor, Workers Issues, can keep that request's details for seven days (see "Worker logs").
 
 *Measured: `grep -nE '^[[:space:]]*"main"' wrangler.jsonc` returns one line, `"main": "worker/index.mjs",`; the config declares a name, a compatibility date, the `assets` block, a cron trigger (`*/15 * * * *`), the `observability` block with invocation logs off and Workers Issues on, the `send_email` binding, one variable (`ALERT_FROM`), a `kv_namespaces` binding (`STATUS`, the status record), and a `previews` block whose one binding is its own `STATUS` namespace for previews. The alert recipient is a secret set outside the file, so the file holds no recipient address; its one address is the sender, the published `info@kolwen.com` in `ALERT_FROM`.*
 
@@ -100,7 +100,7 @@ number.
 
 > [รอที่ปรึกษากฎหมาย] **หลักฐานและข้อเรียกร้อง** หากเกิดเหตุด้านความมั่นคงปลอดภัย หรือมีข้อเรียกร้องหรือคำขอตามกฎหมายที่เราต้องตอบ เราอาจเก็บข้อมูลที่เกี่ยวข้องนานกว่าระยะเวลาที่ระบุในประกาศนี้ โดยเก็บเพื่อเรื่องนั้นเท่านั้น จนกว่าเรื่องจะจบและต่ออีก 30 วัน แล้วจึงลบ เว้นแต่ระยะเวลาเก็บตามปกติของข้อมูลนั้นยังไม่ครบ ข้อนี้ไม่ใช้กับคำตอบที่ถือรอไว้ ซึ่งลบตามที่ข้อ "คำตอบที่ถือรอไว้" ระบุเสมอ
 
-**Worker logs.** Today the Worker logs the result of each of its own page checks (the path, status, timing and error class) and, on each run with a result Kolwen has not yet been told of, or where it cannot know what it last told Kolwen, one line saying whether an alert was sent, not sent because no alert address is set, or failed (with the error's class only), and one line when the status record cannot be read or when a save of it is first refused (again the error's class only), and one more line if the run gives up saving it; never a visitor's request, except that a request during which the Worker fails, or logs one of its own failures, can leave an occurrence in Workers Issues. Invocation logs are switched off in `wrangler.jsonc`. When the
+**Worker logs.** Today the Worker logs the result of each of its own page checks (the path, status, timing and error class) and, on each run with a result Kolwen has not yet been told of, or where it cannot know what it last told Kolwen, one line saying whether an alert was sent, not sent because no alert address is set, or failed (with the error's class only), and one line when the status record cannot be read or when a save of it is first refused (again the error's class only), and one more line if the run gives up saving it; never a visitor's request, except that a request during which the Worker fails can leave an occurrence in Workers Issues. Invocation logs are switched off in `wrangler.jsonc`. When the
 Worker first answers visitors' requests with code of ours (an API, a payment-provider webhook or a chat endpoint) with invocation logs switched on, Cloudflare Workers
 Logs will record each such request. Switching it on is Cloudflare's setting, and the page says "All newly created Workers
 will come with the observability setting enabled by default". Cloudflare's documentation (https://developers.cloudflare.com/workers/observability/logs/workers-logs/,
@@ -188,7 +188,7 @@ The data controller is [legal name: to be filled in], operating under the name K
 > - correct data that is wrong, out of date, incomplete or misleading;
 > - delete or destroy data, or make it no longer identify you;
 > - restrict its use;
-> - stop collecting or using it, where Kolwen relies on its legitimate interests (you may object);
+> - stop collecting or using it, where Kolwen relies on its legitimate interests, that is, it needs the data for a lawful purpose of its own or of somebody else and not because you consented or a contract requires it (you may object);
 > - give you data you provided in a form another service can use, or send it on, where Kolwen relies on your consent or a contract;
 > - withdraw a consent you gave, at any time; this does not undo what was done before.
 >
@@ -206,7 +206,7 @@ The data controller is [legal name: to be filled in], operating under the name K
 > - ขอให้แก้ไขข้อมูลให้ถูกต้อง เป็นปัจจุบัน สมบูรณ์ และไม่ก่อให้เกิดความเข้าใจผิด
 > - ขอให้ลบ ทำลาย หรือทำให้ข้อมูลไม่สามารถระบุตัวคุณได้
 > - ขอให้ระงับการใช้ข้อมูล
-> - ขอให้หยุดเก็บรวบรวมหรือใช้ข้อมูล ในกรณีที่ Kolwen อาศัยประโยชน์โดยชอบด้วยกฎหมาย (คุณมีสิทธิคัดค้าน)
+> - ขอให้หยุดเก็บรวบรวมหรือใช้ข้อมูล ในกรณีที่ Kolwen อาศัยประโยชน์โดยชอบด้วยกฎหมาย คือจำเป็นต้องใช้เพื่อประโยชน์ที่ชอบด้วยกฎหมายของ Kolwen หรือของผู้อื่น ไม่ใช่เพราะคุณยินยอมหรือเพราะสัญญากำหนด (คุณมีสิทธิคัดค้าน)
 > - ขอรับข้อมูลที่คุณให้ไว้ในรูปแบบที่บริการอื่นใช้ได้ หรือขอให้ส่งต่อ ในกรณีที่ Kolwen อาศัยความยินยอมหรือสัญญา
 > - ถอนความยินยอมที่ให้ไว้ได้ทุกเมื่อ การถอนไม่กระทบสิ่งที่ทำไปแล้วก่อนหน้า
 >
