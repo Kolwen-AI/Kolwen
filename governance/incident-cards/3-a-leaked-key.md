@@ -24,13 +24,13 @@ Write the key's name, **NEVER** its value.
 3. Find the day it was exposed: use only the first characters of a key in `git log -S"<text>" --all`. Then step A5.
 4. If people's data was in reach, go to card 2.
 ## On every card
-- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (A4a): public status post as in A4b, aim 1 h.
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post as in A4b, aim 1 h.
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The people affected, without delay, if the risk is high.
   4. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
   5. The provider whose system or key is involved.
-- Unsure? Ask counsel; the clock keeps running while you wait.
+- Unsure? Ask counsel; the clock keeps running while you wait. Past 72 hours? Still send the authority its notice, with why it is late. Thai Office: also ask to be excused, at once, within 15 days of first knowing.
 - **Full plan:** `governance/incident-response.md`, plan A7, Playbook 3; log steps, notices and open items in plan A9.
 
 ---

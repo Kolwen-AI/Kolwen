@@ -134,7 +134,7 @@ test('each status page links the written incident notices: an issue search for t
 test('the status page states how a reader knows an incident notice, three things, in both languages, and names Kolwen\'s own tracker', () => {
   const en = read('web/status.html').replace(/&#39;/g, "'"), th = read('web/th/status.html');
   assert.match(en, /Each notice carries the label incident-notice\. A stranger cannot set that label, so an issue without it is not a notice, whatever its title says\. A notice never asks you for your password or a key\./, 'English: three things');
-  assert.match(th, /แต่ละประกาศติดป้ายกำกับ \(label\) incident-notice คนนอกติดป้ายนี้ไม่ได้ ประเด็นที่ไม่มีป้ายนี้จึงไม่ใช่ประกาศ ไม่ว่าหัวเรื่องจะเขียนว่าอะไร ประกาศจะไม่ขอรหัสผ่านหรือกุญแจจากคุณ/, 'Thai: three things');
+  assert.match(th, /แต่ละประกาศติดป้ายกำกับ \(label\) incident-notice คนนอกติดป้ายนี้ไม่ได้ ประเด็นที่ไม่มีป้ายนี้จึงไม่ใช่ประกาศ ไม่ว่าหัวเรื่องจะเขียนว่าอะไร ประกาศจะไม่ขอรหัสผ่านหรือ API key จากคุณ/, 'Thai: three things');
   assert.doesNotMatch(en, /only the repository's maintainer opens one/, 'English: not a fact about who can open issues');
   assert.doesNotMatch(th, /มีเพียงผู้ดูแลคลังโค้ดเท่านั้นที่เปิดประกาศ/, 'Thai: not a fact about who can open issues');
   assert.match(en, /Kolwen's <a href="[^"]*">public issue tracker on GitHub<\/a>/, 'English: names Kolwen\'s tracker on GitHub');
@@ -275,8 +275,9 @@ test('a second look while the question is still out asks nothing more', async ()
   assert.equal(asks, 1);
 });
 
-// A label that a form or a workflow sets would be set for a stranger too.
-test('no issue form and no workflow of the repository sets the label incident-notice', () => {
+// A label that a form, a workflow or the review robot sets would be set for a stranger too.
+test('no issue form, no workflow and no review configuration of the repository sets the label incident-notice', () => {
+  assert.ok(!read('.coderabbit.yaml').includes('incident-notice'), '.coderabbit.yaml');
   for (const dir of ['.github/ISSUE_TEMPLATE', '.github/workflows']) {
     const files = readdirSync(join(ROOT, dir));
     assert.ok(files.length, dir);

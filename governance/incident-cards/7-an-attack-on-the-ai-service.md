@@ -20,7 +20,7 @@
 3. Check the same input no longer works (if it does, steps A1 to A3 at once), and work back to the first such input.
 4. Then do steps A1 to A3 if not yet done, and card 2.
 ## On every card
-- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (A4a): public status post as in A4b, aim 1 h.
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post as in A4b, aim 1 h.
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The people affected, without delay, if the risk is high.

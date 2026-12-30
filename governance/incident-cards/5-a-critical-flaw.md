@@ -22,7 +22,7 @@
 4. Isolate it if you have not yet, then update.
 5. Replace every key it held (card 3).
 ## On every card
-- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (A4a): public status post as in A4b, aim 1 h.
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post as in A4b, aim 1 h.
   1. **Only for a flaw that somebody is reliably known to have used without permission, in a Kolwen product supplied to people in the European Union in the course of business** (its own code, a part built into it, or a Kolwen back end that one of its functions needs): an early warning **without delay, within 24 hours** of first knowing **of that use**, through the EU's single reporting platform (Cyber Resilience Act, Article 14); a fuller notice without delay, within 72 hours; a final report within 14 days after a fix or a way to limit the harm is available; and tell the users affected what to do (nothing about their data before item 2). Ask counsel if unsure.
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.

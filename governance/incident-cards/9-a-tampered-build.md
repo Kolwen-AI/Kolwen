@@ -18,7 +18,7 @@
 3. Check every version since the first bad one, not just the last. Note the time.
 ## On every card
 - **In A, B and C:** publish bad hashes and signs to look for; tell users which versions. Uninstalling may not be enough.
-- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (A4a): public status post as in A4b, aim 1 h.
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post as in A4b, aim 1 h.
   1. **Only for a Kolwen product supplied to people in the European Union in the course of business** (a package, extension or app, and a Kolwen back end that one of its functions needs), where the build could put or run harmful code, or weaken its security: an early warning **without delay, within 24 hours** of first knowing, through the EU's single reporting platform (Cyber Resilience Act, Article 14); a fuller notice without delay, within 72 hours; a final report within one month after that notice; and warn the users at once, with what to do (nothing about their data before item 2).
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.

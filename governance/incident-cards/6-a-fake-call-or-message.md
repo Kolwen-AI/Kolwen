@@ -24,13 +24,13 @@
 4. Work back to the first message. List what was done. Call the real person (step A4).
 5. Account or file touched: card 2.
 ## On every card
-- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (A4a): public status post as in A4b, aim 1 h.
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post as in A4b, aim 1 h.
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The people affected, without delay, if the risk is high.
   4. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
   5. The provider whose system or key is involved.
-- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 6; record it in plan A9, even if nothing was lost. Unsure? Ask counsel; the clock keeps running while you wait.
+- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 6; record it in plan A9, even if nothing was lost. Unsure? Ask counsel; the clock keeps running while you wait. Past 72 hours? Still send the authority its notice, with why it is late. Thai Office: also ask to be excused, at once, within 15 days of first knowing.
 
 ---
 
