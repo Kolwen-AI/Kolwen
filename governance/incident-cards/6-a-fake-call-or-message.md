@@ -24,7 +24,7 @@
 4. Work back to the first message. List what was done. Call the real person (step A4).
 5. Account or file touched: card 2.
 ## On every card
-- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post, aim 1 h (A4b).
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (A4a): public status post as in A4b, aim 1 h.
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The people affected, without delay, if the risk is high.
@@ -60,10 +60,10 @@
 4. ย้อนกลับไปหาข้อความแรก ลิสต์ว่ามีอะไรถูกทำ โทรหาคนจริง (ข้อ ก.4)
 5. ถ้าบัญชีหรือไฟล์ถูกแตะต้อง: การ์ดที่ 2
 ## ทุกการ์ด
-- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้): SEV-1/2 (แผน A4a): โพสต์สถานะสาธารณะด้วย ตั้งเป้า 1 ชม. (A4b)
+- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้): SEV-1/2 (แผน A4a): โพสต์สถานะสาธารณะตาม A4b ตั้งเป้า 1 ชม.
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
   2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม โทรหาที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งผู้ได้รับผลกระทบ (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
   3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
   4. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า
   5. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
-- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 6 จดลงทะเบียน (แผน A9) แม้ไม่มีอะไรหาย ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
+- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 6 จดลงทะเบียน (แผน A9) แม้ไม่มีอะไรหาย ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ เกิน 72 ชั่วโมงแล้วก็ยังต้องแจ้งหน่วยงาน พร้อมเหตุผลที่ล่าช้า สำหรับ สคส. ให้ขอยกเว้นเรื่องแจ้งช้าด้วย โดยเร็ว ไม่เกิน 15 วันนับแต่ทราบเหตุ

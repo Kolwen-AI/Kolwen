@@ -36,6 +36,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The incident cards: acts in the order of the response plan, one European reporting clock on two cards, and fuller Thai sides.
 - The way back after a bad deploy: the order of the steps, what to look at afterwards, and the three checks that `main` requires.
 - Two Thai sentences of the privacy page.
+- The incident cards: a late notice to an authority, and one sentence on websites taken off a card.
 - The incident cards: public status posts, what to do first when a computer is in doubt, and the Worker log.
 - Small wording fixes on the privacy, accessibility and subprocessors pages, and in the deployment and threat model papers.
 - The Thai text now uses one name for each thing, such as token, chargeback and inactivity fee, on every page.
