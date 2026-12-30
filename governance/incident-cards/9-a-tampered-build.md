@@ -7,7 +7,7 @@
 1. Write down the time, the version and the channel. Keep one copy of the bad build and its fingerprint.
 2. If not yet, freeze publishing on every path: stop workflows (GitHub: repository Settings > Actions > General > Actions permissions), disconnect site builds (Cloudflare: the Worker > Settings > Builds > Disconnect), remove the trusted publisher (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher).
 3. Pull it. PyPI (**cannot be undone**): the project's Releases page > Options > Delete. npm: `npm unpublish kolwen@<version>`; if not allowed, `npm deprecate kolwen@<version> "<message>"` (a warning only: still installs; note in A9). If it is the site: Cloudflare: the Worker > Settings > Domains & Routes: write all down first, then delete each, and the Cron Trigger. Put **NOTHING** back yet (step A5).
-4. End other sessions (card 2, A1); replace each key the pipeline held or could read, from the second device on your sheet (plan A2).
+4. End other sessions (card 2, step A1), then replace every secret the pipeline held or could read, from the second device (plan A2).
 5. Site down: bring it back **only when** A4 and Playbook 9, step 3, are done. Close open Dependabot PRs, then “Switching on again” in the plan.
 ### B. It is just over
 1. Note time, version, channel. Save every attempt's log and the bad build. Freeze every path (step A2) until the way in is closed.

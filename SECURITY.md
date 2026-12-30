@@ -68,10 +68,12 @@ than dressed up:
   security advisory, unless its impact is limited or it reaches a niche configuration only. A confirmed issue still
   unfixed at 90 days is disclosed in the same places and by the same rule as a fixed one, and the entry says that no fix
   exists yet. If a release fixes a known vulnerability, the release notes name it.
-- Credit is given only in places on GitHub that can be edited and removed again: the credit field of a published
-  advisory, and the notes of a GitHub Release when the fix goes out as a release and you ask for it. A report with
-  neither is thanked in its own thread. Kolwen writes your name into no file and no commit of this repository. Say so if
-  you would rather not be named.
+- Credit is given only in places on GitHub where Kolwen can later change it or take it out: the credit field of a
+  published advisory, and the notes of a GitHub Release when the fix goes out as a release and you ask for it. A report
+  with neither is thanked in its own thread. For a report, Kolwen writes your name into no file and no commit of this
+  repository. Say so if you would rather not be named. You can ask at any time, in the report's thread or by writing to
+  `privacy@kolwen.com`, for your name to be taken out; copies others have already made are not removed by this
+  (`PRIVACY.md`).
 
 ## How an advisory is written
 
