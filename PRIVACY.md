@@ -4,8 +4,7 @@
 > `[pending legal review]` / `[รอที่ปรึกษากฎหมาย]` markers below are the clauses awaiting counsel:
 > the five legal gaps, and the statements about cookies, trackers, analytics and age checks marked the
 > same way (the cookie and tracker ones because the home page's no-trackers claim was withdrawn).
-> **Not yet reviewed by a lawyer.** Every statement about this site's own behaviour was MEASURED
-> on 2026-09-04 and carries the command that produced it; every statement that could not be
+> **Not yet reviewed by a lawyer.** A measurement about this site's own behaviour names the command that produced it and, where one is written beside it, the day it was taken; every statement that could not be
 > measured from this repository is marked ⚠️ and is a question returned to the owner, not a
 > guess. **A privacy notice is the last document that should contain an assumption**—which is
 > why the unanswered parts are marked rather than filled in.
@@ -29,7 +28,7 @@ which parts change on the day the assistant itself ships.
 
 Static pages, served by a Cloudflare Worker. **The Worker runs one small script of ours** (`worker/index.mjs`). It hands every request for a path with no static file to the pages, so a missing page gets the 404 page, except that it answers `/status.json` and `/subscribe` itself, and `/.well-known/mta-sts.txt` on the host `mta-sts.kolwen.com`, and every 15 minutes it requests sixteen of our own addresses, the eight pages in English and the same eight in Thai, to check that they answer. It does not log, keep or store a visitor's request itself, and there is no database and no storage of visitor data on our side. The status record holds only the time, each page check's result, and which result Kolwen was last told of, or that this is not known. A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build. Once an alert address is set, the Worker tries to mail Kolwen when the result of its checks changes, or when it cannot know what it last told Kolwen. The mail reports either the failures, with each failed check's path, HTTP status or error (a timeout or a network error), timing and content-type result, the number of failed checks and the UTC time, or that all checks pass, with their number and the UTC time, and no visitor data is in either mail. A send that fails is tried again by the next run while the mail is still due, and is logged by its error class only. Until an address is set, nothing is sent.
 
-[pending legal review] One exception sits at Cloudflare: if the Worker fails while answering a visitor's request, Cloudflare's error monitor, Workers Issues, can keep that request's details for seven days (see "Worker logs").
+[pending legal review] One exception sits at Cloudflare: if the Worker fails, or answers with a server error, while answering a visitor's request, Cloudflare's error monitor, Workers Issues, can keep that request's details for seven days (see "Worker logs").
 
 *Measured: `grep -nE '^[[:space:]]*"main"' wrangler.jsonc` returns one line, `"main": "worker/index.mjs",`; the config declares a name, a compatibility date, the `assets` block, a cron trigger (`*/15 * * * *`), the `observability` block with invocation logs off and Workers Issues on, the `send_email` binding, one variable (`ALERT_FROM`), a `kv_namespaces` binding (`STATUS`, the status record), and a `previews` block whose one binding is its own `STATUS` namespace for previews. The alert recipient is a secret set outside the file, so the file holds no recipient address; its one address is the sender, the published `info@kolwen.com` in `ALERT_FROM`.*
 
@@ -58,16 +57,15 @@ cookie. No code in `web/` uses `sessionStorage`, `indexedDB` or `document.cookie
 
 ### When the assistant ships, this changes, and here is exactly how
 
-The chat will set **one strictly necessary cookie** so that a conversation works. [pending legal review] There will be no
-advertising cookie and no tracker.
+The chat will set **one strictly necessary cookie** so that a conversation works. [pending legal review] There will be no advertising cookie and no advertising tracker. The visit counter under "Analytics" is a script of Cloudflare's, and we use it to count visits.
 
 **GAP 1—[pending legal review]: whether this specific cookie qualifies for the "strictly
 necessary" exemption that removes the need for a consent banner is a legal characterisation, not
 a fact this repository can measure ahead of the feature existing. Not asserted here as settled.**
 
-> [รอที่ปรึกษากฎหมาย] ไม่มี cookie โฆษณา ไม่มี tracker — มี cookie จำเป็น 1 ตัวให้แชททำงาน
+> [รอที่ปรึกษากฎหมาย] ไม่มีคุกกี้โฆษณา ไม่มีตัวติดตามเพื่อการโฆษณา มีคุกกี้ที่จำเป็นหนึ่งตัวให้แชตทำงาน ส่วนตัวนับการเข้าชมตามหัวข้อ "Analytics" เป็นสคริปต์ของ Cloudflare ที่เราใช้นับการเข้าชม
 >
-> [pending legal review] No advertising cookies, no trackers—one necessary cookie so chat works.
+> [pending legal review] No advertising cookies, no advertising trackers, one necessary cookie so chat works. The visit counter under "Analytics" counts visits.
 
 **Interim position (not legal advice), pending the review above:** until a non-essential cookie
 exists, Kolwen sets no non-essential cookie and shows no banner, because there is nothing to
@@ -100,7 +98,7 @@ number.
 
 > [รอที่ปรึกษากฎหมาย] **หลักฐานและข้อเรียกร้อง** หากเกิดเหตุด้านความมั่นคงปลอดภัย หรือมีข้อเรียกร้องหรือคำขอตามกฎหมายที่เราต้องตอบ เราอาจเก็บข้อมูลที่เกี่ยวข้องนานกว่าระยะเวลาที่ระบุในประกาศนี้ โดยเก็บเพื่อเรื่องนั้นเท่านั้น จนกว่าเรื่องจะจบและต่ออีก 30 วัน แล้วจึงลบ เว้นแต่ระยะเวลาเก็บตามปกติของข้อมูลนั้นยังไม่ครบ ข้อนี้ไม่ใช้กับคำตอบที่ถือรอไว้ ซึ่งลบตามที่ข้อ "คำตอบที่ถือรอไว้" ระบุเสมอ
 
-**Worker logs.** Today the Worker logs the result of each of its own page checks (the path, status, timing and error class) and, on each run with a result Kolwen has not yet been told of, or where it cannot know what it last told Kolwen, one line saying whether an alert was sent, not sent because no alert address is set, or failed (with the error's class only), and one line when the status record cannot be read or when a save of it is first refused (again the error's class only), and one more line if the run gives up saving it; never a visitor's request, except that a request during which the Worker fails can leave an occurrence in Workers Issues. Invocation logs are switched off in `wrangler.jsonc`. When the
+**Worker logs.** Today the Worker logs the result of each of its own page checks (the path, status, timing and error class) and, on each run with a result Kolwen has not yet been told of, or where it cannot know what it last told Kolwen, one line saying whether an alert was sent, not sent because no alert address is set, or failed (with the error's class only), and one line when the status record cannot be read or when a save of it is first refused (again the error's class only), and one more line if the run gives up saving it; never a visitor's request, except that a request during which the Worker fails, or which it answers with a server error, can leave an occurrence in Workers Issues. Invocation logs are switched off in `wrangler.jsonc`. When the
 Worker first answers visitors' requests with code of ours (an API, a payment-provider webhook or a chat endpoint) with invocation logs switched on, Cloudflare Workers
 Logs will record each such request. Switching it on is Cloudflare's setting, and the page says "All newly created Workers
 will come with the observability setting enabled by default". Cloudflare's documentation (https://developers.cloudflare.com/workers/observability/logs/workers-logs/,
