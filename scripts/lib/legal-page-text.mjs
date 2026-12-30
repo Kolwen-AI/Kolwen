@@ -162,6 +162,11 @@ export const LANGUAGE_PAIRS = [
     en: '[pending legal review] You may ask Kolwen, by',
     th: '[รอที่ปรึกษากฎหมาย] **สิทธิของคุณ**',
   },
+  {
+    file: 'TERMS.md', draft: true,
+    en: '[pending legal review] **By Kolwen for your fault**',
+    th: '[รอที่ปรึกษากฎหมาย] **เมื่อ Kolwen ยุติสัญญาเพราะคุณเป็นฝ่ายผิด** (การฝ่าฝืนกฎการใช้งาน ซึ่งตัดสินตามกระบวนการด้านล่าง) เรื่องนี้ดำเนินเป็นกระบวนการ ไม่ใช่การลงโทษแบบรวบรัด',
+  },
 ];
 
 // A held passage that shows a specific pending line instead of the generic one. Each line states a status only.

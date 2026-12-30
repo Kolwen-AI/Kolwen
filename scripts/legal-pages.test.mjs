@@ -219,7 +219,7 @@ test('each held passage of the terms and the privacy page has a line that stands
 test('the counts of the three sources today', () => {
   const i = inputs();
   const s = file => classify(file, i[{ 'TERMS.md': 'terms', 'PRIVACY.md': 'privacy', 'legal/thai-7day-clause.md': 'clause' }[file]], { holds: holds.holds }).stats;
-  assert.deepEqual(s('TERMS.md'), { passages: 128, text: 24, held: 104, draft: 0 });
+  assert.deepEqual(s('TERMS.md'), { passages: 129, text: 23, held: 104, draft: 2 });
   assert.deepEqual(s('PRIVACY.md'), { passages: 107, text: 21, held: 63, draft: 23 });
   assert.deepEqual(s('legal/thai-7day-clause.md'), { passages: 4, text: 0, held: 4, draft: 0 });
 });
@@ -232,6 +232,14 @@ test('every passage shown as written is verbatim: its text on the page equals th
     const want = c.items.filter(i => i.kind === 'passage' && !i.held && !i.draft && i.only !== 'th').map(i => escText(plain(i.text)));
     assert.deepEqual(shown, want, file);
   }
+});
+
+// WCAG 2.2 SC 3.1.2: the name of an English section quoted inside a Thai sentence is marked as English.
+test('the Thai terms page marks the English section name it quotes in straight quotes', () => {
+  const page = read('web/th/terms.html');
+  const name = 'Acceptable use and how it is enforced';
+  assert.ok(page.includes('&quot;<span lang="en">' + name + '</span>&quot;'), name + ' is not marked');
+  assert.ok(!page.includes('&quot;' + name + '&quot;'), name + ' stands unmarked');
 });
 
 test('a language pair stands each on its own page, a draft pair in full under its mark, and three wrong entries are refused', () => {

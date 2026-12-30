@@ -68,7 +68,12 @@ than dressed up:
   security advisory, unless its impact is limited or it reaches a niche configuration only. A confirmed issue still
   unfixed at 90 days is disclosed in the same places and by the same rule as a fixed one, and the entry says that no fix
   exists yet. If a release fixes a known vulnerability, the release notes name it.
-- Credit is given to the reporter by default. Say so if you would rather not be named.
+- Credit is given only in places on GitHub where Kolwen can later change it or take it out: the credit field of a
+  published advisory, and the notes of a GitHub Release when the fix goes out as a release and you ask for it. A report
+  with neither is thanked in its own thread. For a report, Kolwen writes your name into no file and no commit of this
+  repository. Say so if you would rather not be named. You can ask at any time, in the report's thread or by writing to
+  `privacy@kolwen.com`, for your name to be taken out; copies others have already made are not removed by this
+  (`PRIVACY.md`).
 
 ## How an advisory is written
 
@@ -80,9 +85,9 @@ The description is one sentence in the CVE Program's template ([Key Details Phra
 
 One advisory covers one flaw that can be fixed on its own.
 
-An advisory states facts only, with no promotional wording. The reporter is credited in GitHub's advisory credit, as the section above says, and not in the description.
+An advisory states facts only, with no promotional wording. The reporter is credited in the advisory's credit field, as the section above says, and not in the description.
 
-An advisory starts as a draft repository security advisory, visible only to the maintainer and the people added to it, which is where the impact is discussed privately. Where the section above calls for a published advisory, it is published when the issue is disclosed, once the fix ships or at 90 days at most. GitHub's documentation ([Repository security advisories](https://docs.github.com/en/code-security/concepts/vulnerability-reporting-and-management/repository-security-advisories), read 2026-11-30) describes the two steps as "Create a draft security advisory, and use the draft to privately discuss the impact of the vulnerability on your project" and "Publish the security advisory to alert your community of the vulnerability once a patch is released". Kolwen also publishes at 90 days when no patch has shipped, as the section above says.
+An advisory starts as a draft repository security advisory, visible only to the maintainer and the people added to it, which is where the impact is discussed privately. Where the section above calls for a published advisory, it is published when the issue is disclosed, once the fix ships or at 90 days at most. GitHub's documentation ([Repository security advisories](https://docs.github.com/en/code-security/concepts/vulnerability-reporting-and-management/repository-security-advisories), read 2026-11-30) describes the two steps as "Create a draft security advisory, and use the draft to privately discuss the impact of the vulnerability on your project" and "Publish the security advisory to alert your community of the vulnerability once a patch is released". Kolwen also publishes such an advisory at 90 days when no patch has shipped, as the section above says.
 
 ## What this repository already does
 

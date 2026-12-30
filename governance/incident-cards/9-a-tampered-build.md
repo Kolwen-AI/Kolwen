@@ -7,7 +7,7 @@
 1. Write down the time, the version and the channel. Keep one copy of the bad build and its fingerprint.
 2. If not yet, freeze publishing on every path: stop workflows (GitHub: repository Settings > Actions > General > Actions permissions), disconnect site builds (Cloudflare: the Worker > Settings > Builds > Disconnect), remove the trusted publisher (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher).
 3. Pull it. PyPI (**cannot be undone**): the project's Releases page > Options > Delete. npm: `npm unpublish kolwen@<version>`; if not allowed, `npm deprecate kolwen@<version> "<message>"` (a warning only: still installs; note in A9). If it is the site: Cloudflare: the Worker > Settings > Domains & Routes: write all down first, then delete each, and the Cron Trigger. Put **NOTHING** back yet (step A5).
-4. End other sessions (card 2, step A1), then replace every pipeline credential, from the second device on your sheet (plan A2).
+4. End other sessions (card 2, step A1), then replace every secret the pipeline held or could read, from the second device (plan A2).
 5. Site down: bring it back **only when** A4 and Playbook 9, step 3, are done. Close open Dependabot PRs, then “Switching on again” in the plan.
 ### B. It is just over
 1. Note time, version, channel. Save every attempt's log and the bad build. Freeze every path (step A2) until the way in is closed.
@@ -39,7 +39,7 @@
 1. จดเวลา เวอร์ชัน และช่องทาง เก็บสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลง และลายนิ้วมือของมัน
 2. ถ้ายังไม่ได้ทำ หยุดการเผยแพร่ทุกทาง: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) ตัดการเชื่อมต่อบิลด์ของเว็บไซต์ (Cloudflare: the Worker > Settings > Builds > Disconnect) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
 3. ถอนออก PyPI (**กู้คืนไม่ได้**): หน้า Releases ของโปรเจกต์ > Options > Delete ส่วน npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่ จดไว้ในแผน A9) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Domains & Routes: จดให้ครบก่อน แล้วลบทุกที่อยู่ และลบ Cron Trigger ของ Worker ตอนนี้**ห้าม**คืนอะไรกลับ (ข้อ ก.5)
-4. ยกเลิกเซสชันอื่น (การ์ดที่ 2 ข้อ ก.1) แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากอุปกรณ์เครื่องที่สองในแผ่นพิมพ์ (แผน A2)
+4. ยกเลิกเซสชันอื่น (การ์ดที่ 2 ข้อ ก.1) แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่หรืออ่านได้ จากอุปกรณ์เครื่องที่สองในแผ่นพิมพ์ (แผน A2)
 5. ถ้าเอาเว็บไซต์ลง: คืนกลับได้**ก็ต่อเมื่อ**ทำข้อ ก.4 และ Playbook 9 ขั้นที่ 3 ครบ ปิด pull request ของ Dependabot ที่เปิดอยู่ก่อน แล้วทำตาม “Switching on again” ในแผน
 ### ข. เพิ่งจบไป
 1. จดเวลา เวอร์ชัน ช่องทาง เก็บบันทึก (ของรอบก่อน ๆ ด้วย) กับบิลด์ที่ถูกดัดแปลง หยุดการเผยแพร่ทุกทาง (ข้อ ก.2) จนกว่าจะปิดทางเข้า
