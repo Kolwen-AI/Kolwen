@@ -62,7 +62,8 @@ keys or people's data in reach are [incident card 2](../governance/incident-card
 
 **What to look at afterwards**
 
-- **Pages:** from a checkout of the good commit, `node scripts/post-deploy-check.mjs --wait 300`. It compares the site with the tree it runs in.
+- **Pages:** `node scripts/post-deploy-check.mjs --wait 300`: right after the rollback from a checkout of the good commit, and once the reverts are merged and built, from `main`.
+  It compares the site with the tree it runs in.
 - **Worker:** GET `/status.json` answers 200, JSON, `noindex`. Its record is that of the last run (every 15 minutes), so only one checked after the way back says
   anything about it. GET `/subscribe` answers 404, plain text, `not found`.
 - **Schedule:** a rollback does not bring it back (the plan's row on putting the last good version back).
