@@ -40,7 +40,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The privacy page: which addresses the Worker logs passage names.
 - The Thai sub-processor page: how it names a controller and an adequacy decision.
 - The contributing guide: how a contribution is accepted.
-- The security policy: which fixed vulnerabilities get a published advisory.
+- The security policy: which vulnerabilities get a published advisory, and where a reporter is credited.
 - The incident cards: a late notice to an authority, and one sentence on websites taken off a card.
 - The incident cards: public status posts, what to do first when a computer is in doubt, and the Worker log.
 - Small wording fixes on the privacy, accessibility and subprocessors pages, and in the deployment and threat model papers.
