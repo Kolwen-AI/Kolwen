@@ -32,6 +32,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 ### Changed
 
 - The check that reads the live site after a deploy now also runs when the Worker's code changes.
+- The security, deploy, trust and governance papers agree with the Worker and with each other: its routes and status record, chosen providers, the bypass on the default branch, request times, and the risk register's owner and review columns.
 - The privacy page says more exactly when the Worker writes its line about the alert.
 - The English draft words on the time to ask for a refund and the draft words on the warning mail before credit expires are worded anew, on the pricing page and the refund page among others. They wait for legal review, and nothing is on sale.
 - New draft words on when a credit pack ends wait for legal review. Nothing is on sale.

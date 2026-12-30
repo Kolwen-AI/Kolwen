@@ -38,4 +38,5 @@ The steps for the person in charge, in order:
 
 ## Planned
 
-- A time to answer: **[N days]**, set by counsel.
+- A time to answer, set by counsel. The draft of `PRIVACY.md`, "Your rights", says within 30 days of receiving the
+  request, and never later than one calendar month after it; that is a draft waiting for counsel.

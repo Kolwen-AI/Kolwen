@@ -35,6 +35,9 @@
 - **Mail.** Mail to the published role addresses is received by Microsoft 365
   (`governance/incident-response.md`, section A5), and the published security role address reaches
   the maintainer (`SECURITY.md`, the paragraph "If you do not have a GitHub account").
+  That mail is also read with AI tools from Anthropic, some of it on the tools' own schedule; the
+  tools run on whichever Anthropic account is in use, personal plans included (`docs/TRUST.md`,
+  section 4). Whether that reading goes on in an absence is not stated.
 
 ## A week without the maintainer
 

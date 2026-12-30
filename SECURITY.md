@@ -34,7 +34,7 @@ Published security advisories for this repository are listed on its [Security Ad
 This repository is the public face of Kolwen. What ships from it:
 
 ### In scope
-- `web/`—the static pages, `worker/index.mjs` (the one script the Worker runs) and `wrangler.jsonc` which configures them. The deployment is served
+- `web/`—the static pages, `worker/index.mjs` with `worker/mta-sts.mjs` (the script the Worker runs; the second holds the mail policy served on `mta-sts.kolwen.com`) and `wrangler.jsonc` which configures them. The deployment is served
   at `kolwen.com`, and CI verifies the served bytes against this repo there. The Worker's own
   `workers.dev` address is turned off by `workers_dev: false` in `wrangler.jsonc`; it answered 404 when read on 2026-10-04.
 - `py/`—the `kolwen` package published to PyPI, and `.github/workflows/publish-pypi.yml`,
