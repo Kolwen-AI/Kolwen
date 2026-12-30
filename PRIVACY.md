@@ -230,7 +230,7 @@ The data controller is [legal name: to be filled in], operating under the name K
 
 [pending legal review] One part of this section is written, as a draft: "Payments and chargebacks", at its end. The rest is unwritten.
 
-> [รอที่ปรึกษากฎหมาย] หัวข้อนี้มีส่วนที่เขียนแล้วหนึ่งส่วนในฐานะฉบับร่าง คือ "การชำระเงินและการเรียกเงินคืนผ่านธนาคาร" ซึ่งอยู่ท้ายหัวข้อ ส่วนที่เหลือยังไม่ได้เขียน
+> [รอที่ปรึกษากฎหมาย] หัวข้อนี้มีส่วนที่เขียนแล้วหนึ่งส่วนในฐานะฉบับร่าง คือ "การชำระเงินและ chargeback" ซึ่งอยู่ท้ายหัวข้อ ส่วนที่เหลือยังไม่ได้เขียน
 
 These are the questions a
 launch has to answer before this document can describe it:
@@ -327,7 +327,7 @@ launch has to answer before this document can describe it:
 
 [pending legal review] **Payments and chargebacks.** This passage describes what the purchase of credits will do, not what the site does today: nothing is on sale. If a payment for credits is charged back, we keep a record that says which pack it was, how many of its credits were bought, refunded and used, the amount recorded as owed, and how the dispute ended. We use it to apply "If a payment is charged back" and "What Kolwen may set off from a refund it owes you" in the Terms, to restore credits, to give Paddle the evidence a dispute needs, to answer a legal claim or a lawful request, and to keep the accounts and tax records the law requires. Paddle receives it, for a dispute. A court or a public authority receives it where a legal claim or a lawful request calls for it. Our legal and accounting advisers see it where their work calls for it. Companies that store or run our records for us handle it on our behalf. We show it to no other customer. We keep it for as long as accounting and tax law require for that sale, and then we delete it. Your rights over it are in the section "Your rights".
 
-> [รอที่ปรึกษากฎหมาย] **การชำระเงินและการเรียกเงินคืนผ่านธนาคาร** ข้อความนี้อธิบายสิ่งที่การซื้อเครดิตจะทำ ไม่ใช่สิ่งที่เว็บไซต์ทำในวันนี้ ยังไม่มีอะไรวางขาย หากการชำระค่าเครดิตถูกเรียกเงินคืนผ่านธนาคาร เราเก็บบันทึกที่ระบุว่าเป็นแพ็กใด ซื้อไปกี่เครดิต คืนเงินไปแล้วกี่เครดิต ใช้ไปแล้วกี่เครดิต ยอดที่บันทึกเป็นยอดค้าง และผลของข้อพิพาท เราใช้บันทึกนี้เพื่อทำตามข้อ "หากมีการเรียกเงินคืนผ่านธนาคาร" และข้อ "สิ่งที่ Kolwen หักออกจากเงินคืนที่ต้องจ่ายให้คุณได้" ในข้อกำหนด เพื่อคืนเครดิต เพื่อส่งหลักฐานที่ Paddle ต้องใช้ในข้อพิพาท เพื่อตอบข้อเรียกร้องทางกฎหมายหรือคำขอที่ชอบด้วยกฎหมาย และเพื่อจัดทำบัญชีและภาษีตามที่กฎหมายกำหนด Paddle ได้รับบันทึกนี้เพื่อใช้ในข้อพิพาท ศาลหรือหน่วยงานของรัฐได้รับเมื่อข้อเรียกร้องทางกฎหมายหรือคำขอที่ชอบด้วยกฎหมายต้องใช้ ที่ปรึกษากฎหมายและที่ปรึกษาบัญชีของเราเห็นเมื่องานของเขาต้องใช้ บริษัทที่เก็บหรือดำเนินระบบบันทึกให้เราจัดการบันทึกนี้ในนามของเรา เราไม่แสดงบันทึกนี้แก่ลูกค้ารายอื่น เราเก็บบันทึกนี้นานเท่าที่กฎหมายบัญชีและภาษีกำหนดสำหรับการขายครั้งนั้น แล้วจึงลบ สิทธิของคุณต่อบันทึกนี้อยู่ในหัวข้อ "Your rights"
+> [รอที่ปรึกษากฎหมาย] **การชำระเงินและ chargeback** ข้อความนี้อธิบายสิ่งที่การซื้อเครดิตจะทำ ไม่ใช่สิ่งที่เว็บไซต์ทำในวันนี้ ยังไม่มีอะไรวางขาย หากมี chargeback (ขอเงินคืนผ่านธนาคารผู้ออกบัตร) กับการชำระค่าเครดิต เราเก็บบันทึกที่ระบุว่าเป็นแพ็กใด ซื้อไปกี่เครดิต คืนเงินไปแล้วกี่เครดิต ใช้ไปแล้วกี่เครดิต ยอดที่บันทึกเป็นยอดค้าง และผลของข้อพิพาท เราใช้บันทึกนี้เพื่อทำตามข้อ "หากมี chargeback" และข้อ "สิ่งที่ Kolwen หักออกจากเงินคืนที่ต้องจ่ายให้คุณได้" ในข้อกำหนด เพื่อคืนเครดิต เพื่อส่งหลักฐานที่ Paddle ต้องใช้ในข้อพิพาท เพื่อตอบข้อเรียกร้องทางกฎหมายหรือคำขอที่ชอบด้วยกฎหมาย และเพื่อจัดทำบัญชีและภาษีตามที่กฎหมายกำหนด Paddle ได้รับบันทึกนี้เพื่อใช้ในข้อพิพาท ศาลหรือหน่วยงานของรัฐได้รับเมื่อข้อเรียกร้องทางกฎหมายหรือคำขอที่ชอบด้วยกฎหมายต้องใช้ ที่ปรึกษากฎหมายและที่ปรึกษาบัญชีของเราเห็นเมื่องานของเขาต้องใช้ บริษัทที่เก็บหรือดำเนินระบบบันทึกให้เราจัดการบันทึกนี้ในนามของเรา เราไม่แสดงบันทึกนี้แก่ลูกค้ารายอื่น เราเก็บบันทึกนี้นานเท่าที่กฎหมายบัญชีและภาษีกำหนดสำหรับการขายครั้งนั้น แล้วจึงลบ สิทธิของคุณต่อบันทึกนี้อยู่ในหัวข้อ "Your rights"
 
 **GAP 5—[pending legal review]: which lawful basis carries each of these purposes, and how long
 accounting and tax law require the record of a sale to be kept; counsel names the figure before the purchase
@@ -338,7 +338,7 @@ inference.**
 
 [pending legal review] Until those are decided and written, this page describes the static site, the one script described above and, as a draft, the record kept if a payment is charged back, and nothing else. **Do not extend it by inference.**
 
-> [รอที่ปรึกษากฎหมาย] จนกว่าเรื่องเหล่านั้นจะตัดสินและเขียนแล้ว หน้านี้อธิบายเว็บไซต์แบบคงที่ สคริปต์หนึ่งตัวที่กล่าวไว้ข้างต้น และบันทึกที่เก็บเมื่อมีการเรียกเงินคืนผ่านธนาคาร (ในฐานะฉบับร่าง) เท่านั้น ห้ามอนุมานเกินจากนี้
+> [รอที่ปรึกษากฎหมาย] จนกว่าเรื่องเหล่านั้นจะตัดสินและเขียนแล้ว หน้านี้อธิบายเว็บไซต์แบบคงที่ สคริปต์หนึ่งตัวที่กล่าวไว้ข้างต้น และบันทึกที่เก็บเมื่อมี chargeback (ในฐานะฉบับร่าง) เท่านั้น ห้ามอนุมานเกินจากนี้
 
 **Note—[pending legal review]: the closing sentence and its marked replacement are swapped only after
 counsel has reviewed the payments passage.**

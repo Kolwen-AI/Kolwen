@@ -186,7 +186,7 @@ export const REFUND_ROWS = [
   {
     id: 'R4', kind: 'pending',
     en: MARK_EN + ' To ask for a refund, you can use Paddle, the merchant of record, or write to Kolwen at support@kolwen.com.',
-    th: MARK_TH + ' หากต้องการขอเงินคืน ใช้ Paddle ผู้ขายตามกฎหมาย (merchant of record) หรือเขียนถึง Kolwen ที่ support@kolwen.com ได้',
+    th: MARK_TH + ' หากต้องการขอเงินคืน ใช้ Paddle ผู้ขายตามกฎหมาย หรือเขียนถึง Kolwen ที่ support@kolwen.com ได้',
   },
   {
     id: 'R5', kind: 'pending',
