@@ -246,7 +246,7 @@ test('the status record, the alert mail and the closed subscriber store are what
   assert.deepEqual(lines, [`1 of 1 page checks failed at ${now.toISOString()} (UTC).`, '/x: HTTP 503, 4 ms, content type not text/html', '',
     'The probe details above contain only the paths, the HTTP status or error, the timings and the content-type result; no response body or response header is included.']);
 
-  both('A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build.', 'ระบบเก็บผู้สมัครรับข่าวสารถูกสร้างไว้แต่ปิดอยู่ ขณะที่ปิด ไม่มีที่อยู่ใดถูกเก็บ และไม่มีอีเมลส่งถึงผู้สมัครในการสร้างนี้');
+  both('A subscriber store is built and switched off: while it is switched off, no address can be stored, and no mail goes to a subscriber in this build.', 'ระบบเก็บผู้สมัครรับข่าวสารถูกสร้างไว้แต่ปิดอยู่ ขณะที่ปิด ไม่มีที่อยู่ใดถูกเก็บ และในเว็บไซต์รุ่นนี้ไม่มีอีเมลส่งถึงผู้สมัคร');
   assert.doesNotMatch(read('wrangler.jsonc'), /"SUBSCRIBE"|"SUBSCRIBERS"/, 'the settings leave the store off');
   const form = () => ({ method: 'POST', body: new URLSearchParams({ email: 'a@example.test' }) });
   const SUBSCRIBERS = store(), before = mails.length;
@@ -319,7 +319,7 @@ test('the periods of the credit are one in the Terms, on the refund and pricing 
 });
 
 test('a pack\'s last day: the draft sentences on a moved day stand in the Terms and, for the warning mail, in every place that names 30 and 7 days, and the pricing page promises no mail about a day it does not say can move', () => {
-  const moved = { en: "If, before a pack's last day, we ask for a refund of its payment or hear of a chargeback of it, that day moves later for the whole pack by the time until we hear how it ended; time that two of them share counts once, and for a chargeback whose end we never hear, the time stops at a limit. Your account shows the day as it then stands.", th: "หากก่อนถึงวันสุดท้ายของแพ็ก เรายื่นคำขอคืนเงินของการชำระเงินสำหรับแพ็กนั้น หรือได้รับแจ้ง chargeback ของการชำระเงินนั้น วันสุดท้ายของทั้งแพ็กจะเลื่อนออกไปเท่ากับเวลาตั้งแต่นั้นจนกว่าเราจะทราบผล ช่วงเวลาที่สองเรื่องซ้อนกันนับครั้งเดียว ส่วน chargeback ที่เราไม่ได้ทราบผลเลย จะหยุดนับเวลาเมื่อถึงเพดาน บัญชีของคุณแสดงวันสุดท้ายตามที่เป็นอยู่ในขณะนั้น" };
+  const moved = { en: "If, before a pack's last day, we ask for a refund of its payment or hear of a chargeback of it, that day moves later for the whole pack by the time until we hear how it ended; time that two of them share counts once, and for a chargeback whose end we never hear, the time stops at a limit. Your account shows the day as it then stands.", th: "หากก่อนถึงวันสุดท้ายของแพ็ก เรายื่นคำขอคืนเงินของการชำระเงินสำหรับแพ็กนั้น หรือได้รับแจ้ง chargeback (ขอเงินคืนผ่านธนาคารผู้ออกบัตร) ของการชำระเงินนั้น วันสุดท้ายของทั้งแพ็กจะเลื่อนออกไปเท่ากับเวลาตั้งแต่นั้นจนกว่าเราจะทราบผล ช่วงเวลาที่สองเรื่องซ้อนกันนับครั้งเดียว ส่วน chargeback ที่เราไม่ได้ทราบผลเลย จะหยุดนับเวลาเมื่อถึงเพดาน บัญชีของคุณแสดงวันสุดท้ายตามที่เป็นอยู่ในขณะนั้น" };
   const late = { en: "; where a day that moved leaves less time than that, we email you when it stops moving.", th: "หากวันสุดท้ายเลื่อนแล้วเหลือเวลาน้อยกว่านั้น เราจะส่งอีเมลแจ้งเมื่อวันนั้นหยุดเลื่อน" };
   const movedDay = { en: 'a day that moved', th: 'วันสุดท้ายเลื่อน' };
   const heading = { en: '**When credit expires.**', th: '**เครดิตหมดอายุเมื่อใด**' };
