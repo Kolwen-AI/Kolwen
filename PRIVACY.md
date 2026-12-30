@@ -21,8 +21,8 @@
 > unchanged. Five gaps total; the numbered list with the exact question for the lawyer is at
 > an internal gaps list held for counsel.**
 
-Kolwen has not launched. This page describes what **kolwen.com** does today, and says plainly
-which parts change on the day the assistant itself ships.
+Kolwen has not launched. This page describes what **kolwen.com** does today. What changes on
+the day the assistant itself ships waits for legal review and will be told here.
 
 ## What this site is
 
@@ -55,7 +55,7 @@ No page reads or writes that key, and our pages do nothing else with your browse
 the 22 pages runs inside a `try` that ignores a failure; nothing calls `setItem` or `getItem`, and no page sets a
 cookie. No code in `web/` uses `sessionStorage`, `indexedDB` or `document.cookie`.*
 
-### When the assistant ships, this changes, and here is exactly how
+### When the assistant ships, this changes
 
 The chat will set **one strictly necessary cookie** so that a conversation works. [pending legal review] There will be no advertising cookie and no advertising tracker. The visit counter under "Analytics" is a script of Cloudflare's, and we use it to count visits.
 
@@ -98,9 +98,8 @@ number.
 
 > [รอที่ปรึกษากฎหมาย] **หลักฐานและข้อเรียกร้อง** หากเกิดเหตุด้านความมั่นคงปลอดภัย หรือมีข้อเรียกร้องหรือคำขอตามกฎหมายที่เราต้องตอบ เราอาจเก็บข้อมูลที่เกี่ยวข้องนานกว่าระยะเวลาที่ระบุในประกาศนี้ โดยเก็บเพื่อเรื่องนั้นเท่านั้น จนกว่าเรื่องจะจบและต่ออีก 30 วัน แล้วจึงลบ เว้นแต่ระยะเวลาเก็บตามปกติของข้อมูลนั้นยังไม่ครบ ข้อนี้ไม่ใช้กับคำตอบที่ถือรอไว้ ซึ่งลบตามที่ข้อ "คำตอบที่ถือรอไว้" ระบุเสมอ
 
-**Worker logs.** Today the Worker logs the result of each of its own page checks (the path, status, timing and error class) and, on each run with a result Kolwen has not yet been told of, or where it cannot know what it last told Kolwen, one line saying whether an alert was sent, not sent because no alert address is set, or failed (with the error's class only), and one line when the status record cannot be read or when a save of it is first refused (again the error's class only), and one more line if the run gives up saving it; never a visitor's request, except that a request during which the Worker fails, or which it answers with a server error, can leave an occurrence in Workers Issues. Invocation logs are switched off in `wrangler.jsonc`. When the
-Worker first answers visitors' requests with code of ours (an API, a payment-provider webhook or a chat endpoint) with invocation logs switched on, Cloudflare Workers
-Logs will record each such request. Switching it on is Cloudflare's setting, and the page says "All newly created Workers
+**Worker logs.** Today the Worker logs the result of each of its own page checks (the path, status, timing and error class) and, on each run with a result Kolwen has not yet been told of, or where it cannot know what it last told Kolwen, one line saying whether an alert was sent, not sent because no alert address is set, or failed (with the error's class only), and one line when the status record cannot be read or when a save of it is first refused (again the error's class only), and one more line if the run gives up saving it; never a visitor's request, except that a request during which the Worker fails, or which it answers with a server error, can leave an occurrence in Workers Issues. Invocation logs are switched off in `wrangler.jsonc`. When
+invocation logs are switched on, Cloudflare Workers Logs will record each visitor's request that the Worker answers with code of ours (/status.json, or later an API, a payment-provider webhook or a chat endpoint). Switching it on is Cloudflare's setting, and the page says "All newly created Workers
 will come with the observability setting enabled by default". Cloudflare's documentation (https://developers.cloudflare.com/workers/observability/logs/workers-logs/,
 read 2026-12-28 in its source file in Cloudflare's public repository `cloudflare/cloudflare-docs`) says an invocation log contains details such as the request, the
 response and related metadata, that a fetch request's message shows the request method and the request URL, and that

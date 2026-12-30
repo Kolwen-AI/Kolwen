@@ -157,7 +157,7 @@ reviews:
         - Nothing is written as settled that the draft marks as counsel's to decide.
         - legal/legal-state.json holds state only: a schema number, the seller type, and per trigger a value that is null or a calendar date. An identifier, a registration number or a revenue figure never enters this repository (legal/README.md). TERMS.md holds the Thai 7-day clause only while that record says a trigger is met (surface-check rule 19).
         - TERMS.md, PRIVACY.md and legal/thai-7day-clause.md are the sources of web/terms.html, web/privacy.html and web/refund.html, so a change here comes with those pages re-rendered by node scripts/legal-pages.mjs --write.
-        The passage Evidence and claims, in PRIVACY.md under When the assistant ships, this changes, and here is exactly how, is held for legal review and does not stand on the public privacy pages built from that file (scripts/lib/legal-render.mjs holds a passage that carries the pending-review marker).
+        The passage Evidence and claims, in PRIVACY.md under When the assistant ships, this changes, is held for legal review and does not stand on the public privacy pages built from that file (scripts/lib/legal-render.mjs holds a passage that carries the pending-review marker).
     # Restates the head of CHANGELOG.md, the generator of web/changelog.html and PRIVACY.md.
     - path: "CHANGELOG.md"
       instructions: |

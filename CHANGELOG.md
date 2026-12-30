@@ -32,7 +32,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 ### Changed
 
 - The Thai text now uses one name for each thing, such as token, chargeback and inactivity fee, on every page.
-- The legal pages say more exactly what they are and who acts in them: the drafts on the legal list and the privacy banner, the official channels, ending a contract, and the providers' rows.
+- The legal pages say more exactly what they are and who acts in them: the drafts on the legal list and the privacy banner, the official channels, ending a contract, the providers' rows, and the privacy and refund drafts.
 - The check that reads the live site after a deploy now also runs when the Worker's code changes.
 - The security, deploy, trust and governance papers agree with the Worker and with each other: its routes and status record, chosen providers, the bypass on the default branch, request times (a draft awaiting legal review), and the risk register's owner and review columns.
 - Plainer sentences on the pages in English and Thai: short explanations beside terms of law and of networks, one Thai name for the code repository, and clearer wording on renewal, the order credits are used, refunds, notices and accessibility.
