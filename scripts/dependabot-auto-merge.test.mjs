@@ -161,7 +161,7 @@ test('the auto-merge file has no checkout step', () => {
 });
 
 const deploy = readFileSync(DEPLOY_CHECK, 'utf8');
-for (const p of ['package.json', 'package-lock.json']) {
+for (const p of ['package.json', 'package-lock.json', 'worker/**']) {
   test(`deploy-check push paths include ${p}`, () => {
     const escaped = p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     assert.ok(new RegExp(`^\\s*-\\s*'${escaped}'\\s*$`, 'm').test(deploy), `${p} not in paths`);

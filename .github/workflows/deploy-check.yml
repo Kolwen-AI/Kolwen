@@ -20,8 +20,9 @@ on:
   push:
     branches: [main]
     paths:
-      # Only a change to what is served can make the live page wrong.
+      # A change to what is served can make the live page wrong. A change under worker/ alone changes no page: its run compares the pages only, can pass before the deploy is out, does not tell whether the deploy ran, and reads none of the Worker's own answers (/status.json, the mail policy).
       - 'web/**'
+      - 'worker/**'
       - 'wrangler.jsonc'
       # Workers Builds deploys with the pinned wrangler, so a bump of it can change what is served.
       - 'package.json'
