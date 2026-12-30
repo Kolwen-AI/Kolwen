@@ -36,6 +36,9 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The incident cards: acts in the order of the response plan, one European reporting clock on two cards, and fuller Thai sides.
 - The way back after a bad deploy: the order of the steps, what to look at afterwards, and the three checks that `main` requires.
 - Two Thai sentences of the privacy page.
+- The status page: how a reader knows a real incident notice.
+- The incident cards: a late notice to an authority, and one sentence on websites taken off a card.
+- The incident cards: public status posts, what to do first when a computer is in doubt, and the Worker log.
 - Small wording fixes on the privacy, accessibility and subprocessors pages, and in the deployment and threat model papers.
 - The Thai text now uses one name for each thing, such as token, chargeback and inactivity fee, on every page.
 - The legal pages say more exactly what they are and who acts in them: the drafts on the legal list and the privacy banner, the official channels, ending a contract, the providers' rows, and the privacy and refund drafts.
@@ -220,7 +223,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - Every page now has a strip of layered rock above its footer in place of a 1 px line: one shared picture, `web/footer-strata.svg`, 32 px high on windows up to 2,400 px wide, set as a CSS background, so no page's markup changed and a screen reader has nothing to announce.
 - The draft Terms and the pricing page now say how long bought and promotional credit lasts, and the refund page says it for promotional credit. The draft Terms also say in which order credit is used, and what the buyer of a yearly plan gets back where a law gives it. All of it is pending legal review.
 - The incident plan now asks first when an incident was noticed, and names the page or command for each first act; nine one-page cards put those first steps on paper, in English and Thai. All of it is a draft for counsel, and no drill has run.
-- The draft Terms reword their passage on yearly plans in British Columbia; it is held pending legal review. The privacy notice names Microsoft 365 as the service that holds mail sent to Kolwen, and gains a passage, pending legal review, on evidence kept during an incident or a claim.
+- The draft Terms reword their passage on yearly plans in British Columbia; it is held pending legal review. The privacy notice names Microsoft 365 as the service that holds mail sent to Kolwen, and gains a passage, held pending legal review, on evidence kept during an incident or a claim.
 - The subprocessors page and the trust page say what Cloudflare's terms of 15 January 2027 let it do with traffic and logs. The privacy notice gains the same passage.
 - The contributing guide says which tags reach the `pypi` environment: only a `py-v*` tag, approved by the maintainer, and that Kolwen now publishes no pre-release of a package.
 - The incident plan says no offline copy exists yet, names the revert on `main` after a rollback and the deletion of the Worker's schedule with its addresses, and says what the incident register holds.
@@ -264,12 +267,10 @@ own RECORD, not its software, so mapping it to a SemVer bump would be wrong. It 
 file's stated rule—add a forward-pointing note, never edit the old text—to a claim made in a
 commit body rather than to a released entry.
 
-- The refund lines in the entry under "Added" that lists the key limits were draft terms. They were never in force.
-
 - **`PRIVACY.md` printed a measurement that was not true.** It said `grep -n 'main' wrangler.jsonc`
   "returns nothing". The command matches a comment line that says the site deploys on a push to
   main, so it returned a line, and did so before this sitting. The page now names the check that
-  does return nothing, `grep -nE '^[[:space:]]*"main"' wrangler.jsonc`, and states what the config
+  returned nothing then, `grep -nE '^[[:space:]]*"main"' wrangler.jsonc`, and states what the config
   declares, which now includes an empty `previews` block. The claim itself, that the Worker has no
   `main` entry point and so runs no code of ours, was true then. Since #96 the Worker has an entry point, `worker/index.mjs`, and the same check returns one line; the privacy page says so.
 
@@ -488,8 +489,8 @@ the pointer to it.
 - `TERMS.md` also carries the enforcement process for a customer's fault as due process (notice, suspension rather
   than termination, a window to answer, a written decision, one appeal to a human, a register of cases). The Thai 7-day cancellation right is
   written in both languages in `legal/thai-7day-clause.md`, outside `TERMS.md`; it appears in `TERMS.md` only when
-  `legal/legal-state.json` says a trigger has been met (see the `legal/` bullet below). Until then the refunds above are
-  the live rule.
+  `legal/legal-state.json` says a trigger has been met (see the `legal/` bullet below). The refunds above are draft terms and
+  were never in force.
 - `PRIVACY.md` names Cloudflare Web Analytics (aggregate statistics only: page, referrer, country, browser; no one
   identified; counts run low behind an ad-blocker) and adds a short Age section. Its sentence about an injected
   bot-detection script is replaced, because the zone's JavaScript Detections were switched off on 2026-10-07 and a

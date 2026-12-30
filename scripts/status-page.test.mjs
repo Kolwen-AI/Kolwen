@@ -2,7 +2,7 @@
 // network. Run: node --test scripts/status-page.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
@@ -109,9 +109,9 @@ test('a record with no probes, or with an ok that is not true or false, does not
 });
 
 // The written notices of SEV-1 and SEV-2 incidents are published on the repository's issue tracker (governance/incident-response.md, A4b): each status page, in its own language, links
-// an issue search for SEV in the title, open and closed, so the notices of the past show too.
-test('each status page links the written incident notices: an issue search for SEV in the title, with that exact address, in both languages', () => {
-  const notices = 'https://github.com/Kolwen-AI/Kolwen/issues?q=is%3Aissue%20in%3Atitle%20SEV';
+// an issue search for the label incident-notice, open and closed, so the notices of the past show too.
+test('each status page links the written incident notices: an issue search for the label incident-notice, with that exact address, in both languages', () => {
+  const notices = 'https://github.com/Kolwen-AI/Kolwen/issues?q=is%3Aissue%20label%3Aincident-notice';
   for (const f of ['web/status.html', 'web/th/status.html']) {
     const html = read(f);
     assert.equal(html.split(`<a href="${notices}">`).length - 1, 1, f + ': exactly one link to the written notices');
@@ -129,12 +129,12 @@ test('each status page links the written incident notices: an issue search for S
   }
 });
 
-// The response plan (A4b) defines a notice: it is opened by the maintainer's account, and an issue opened by any other account is not a notice. The page states that rule, both halves, and never reads it as a fact about
-// the list the link opens (which shows any account's issue with SEV in its title); and it names where, as the site's own tracker, not "this repository" (a web page has no repository to point at).
-test('the status page states who opens an incident notice as a definition, both halves, in both languages, and names Kolwen\'s own tracker', () => {
+// The response plan (A4b) says how a notice is made real: it carries the label incident-notice, which a stranger cannot set. The page states that rule, and names where, as the site's own tracker, not "this
+// repository" (a web page has no repository to point at).
+test('the status page states how a reader knows an incident notice, three things, in both languages, and names Kolwen\'s own tracker', () => {
   const en = read('web/status.html').replace(/&#39;/g, "'"), th = read('web/th/status.html');
-  assert.match(en, /A notice is opened by the maintainer's account; an issue opened by any other account is not a notice\./, 'English: both halves');
-  assert.match(th, /ประกาศจริงคือประกาศที่ลงจากบัญชีของผู้ดูแล ประเด็นที่บัญชีอื่นเปิดไว้ไม่ใช่ประกาศ/, 'Thai: both halves');
+  assert.match(en, /Each notice carries the label incident-notice\. A stranger cannot set that label, so an issue without it is not a notice, whatever its title says\. A notice never asks you for your password or a key\./, 'English: three things');
+  assert.match(th, /แต่ละประกาศติดป้ายกำกับ \(label\) incident-notice คนนอกติดป้ายนี้ไม่ได้ ประเด็นที่ไม่มีป้ายนี้จึงไม่ใช่ประกาศ ไม่ว่าหัวเรื่องจะเขียนว่าอะไร ประกาศจะไม่ขอรหัสผ่านหรือคีย์ลับใด ๆ จากคุณ/, 'Thai: three things');
   assert.doesNotMatch(en, /only the repository's maintainer opens one/, 'English: not a fact about who can open issues');
   assert.doesNotMatch(th, /มีเพียงผู้ดูแลคลังโค้ดเท่านั้นที่เปิดประกาศ/, 'Thai: not a fact about who can open issues');
   assert.match(en, /Kolwen's <a href="[^"]*">public issue tracker on GitHub<\/a>/, 'English: names Kolwen\'s tracker on GitHub');
@@ -273,4 +273,14 @@ test('a second look while the question is still out asks nothing more', async ()
   run.look();
   run.look();
   assert.equal(asks, 1);
+});
+
+// A label that a form, a workflow or the review robot sets would be set for a stranger too.
+test('no issue form, no workflow and no review configuration of the repository sets the label incident-notice', () => {
+  assert.ok(!read('.coderabbit.yaml').includes('incident-notice'), '.coderabbit.yaml');
+  for (const dir of ['.github/ISSUE_TEMPLATE', '.github/workflows']) {
+    const files = readdirSync(join(ROOT, dir));
+    assert.ok(files.length, dir);
+    for (const f of files) assert.ok(!read(dir + '/' + f).includes('incident-notice'), dir + '/' + f);
+  }
 });
