@@ -1,7 +1,7 @@
 # Deploying kolwen.com
 
 The site is a Cloudflare Worker that serves static assets and runs one small script. There is no build step and no bundler:
-`wrangler.jsonc` binds the `web/` directory, the script in `worker/index.mjs`, a Cron Trigger, the `send_email` binding and one variable, and that is the whole application. `package.json`
+`wrangler.jsonc` binds the `web/` directory, the script in `worker/index.mjs`, a Cron Trigger, the `send_email` binding, the `STATUS` KV binding and one variable, and that is the whole application. `package.json`
 exists to pin the Wrangler version and the `html-validate` HTML validator, which CI runs as a development tool, and, when an advisory needs one, to override a transitive
 dependency (see "Dependency overrides" below); it declares no runtime dependency.
 
@@ -98,8 +98,8 @@ The Worker's own responses on a preview host (its status and subscribe answers a
 
 ## Security headers
 
-`web/_headers` carries one rule, on `/*`, that sets a Content-Security-Policy, a Referrer-Policy, a Cross-Origin-Opener-Policy, a Cross-Origin-Resource-Policy and a Permissions-Policy on every response the assets serve. The Worker's own responses (`/status.json`, `/subscribe`
-and the 404 it answers while subscriptions are off) carry the same Referrer-Policy, Permissions-Policy,
+`web/_headers` carries one rule, on `/*`, that sets a Content-Security-Policy, a Referrer-Policy, a Cross-Origin-Opener-Policy, a Cross-Origin-Resource-Policy and a Permissions-Policy on every response the assets serve. The Worker's own responses (`/status.json`, `/subscribe`,
+the mail policy on `mta-sts.kolwen.com` and the 404 it answers while subscriptions are off) carry the same Referrer-Policy, Permissions-Policy,
 Cross-Origin-Opener-Policy and Cross-Origin-Resource-Policy, and a Content-Security-Policy of their own. The
 Worker's policy differs from the pages' on purpose: a JSON or plain-text answer loads nothing, so it is
 `default-src 'none'; frame-ancestors 'none'; base-uri 'none'`, which allows nothing. The pages' policy admits
@@ -126,8 +126,9 @@ other rule, because Cloudflare joins a header set by two matching rules with a c
 serve two policies instead of one.
 
 - **HSTS and nosniff are not set in `_headers`.** The Cloudflare zone sets `Strict-Transport-Security`
-  and `X-Content-Type-Options: nosniff` on `kolwen.com` (measured 2026-09-25). A preview or
-  `workers.dev` host does not pass through the zone, so it carries neither. `deploy-check` asserts
+  and `X-Content-Type-Options: nosniff` on `kolwen.com` (measured 2026-09-25). A
+   `workers.dev` host does not pass through the zone, so it carries neither; a custom-domain preview's 404 carried
+  `nosniff` when measured on 2026-11-21 (below), and HSTS was not measured there. `deploy-check` asserts
   both are present on `kolwen.com` and `www.kolwen.com` and does not ask for them elsewhere. That assert runs only when
   the check reads a production host, `kolwen.com` (its default origin, first reached from a CI runner on 2026-10-02)
   or `www.kolwen.com`; it is skipped on any other host given with `--origin`.
@@ -222,9 +223,9 @@ that workflow's own header.
 
 Everything under `web/`, and nothing else. `scripts/surface-check.mjs` holds an allowlist of the
 files we ship and fails if anything else is tracked there, because every path under `web/` is a
-live URL.
+live URL, except the control files (`web/_headers`, `web/_redirects`), which the platform reads and never serves.
 
-The exceptions are the Worker's own answers, `/status.json` and `/subscribe` (which answers 404 while subscriptions are off; see `worker/index.mjs`), and `/.well-known/security.txt` (RFC 9116). Cloudflare's security.txt setting for the kolwen.com zone serves the last of these, not this repository or the Worker, so it is not under `web/`, and a local run answers that path with the 404 page. The setting is its one source. Its fields, as read by curl on 2026-11-10 (UTC+7; 2026-11-09 UTC), are `Canonical: https://kolwen.com/.well-known/security.txt`, `Contact: mailto:security@kolwen.com`, `Expires: 2027-08-29T17:07:00Z` and `Preferred-Languages: th, en`; they are recorded here so that a move off the provider can re-create the file. A change to the setting updates this record in the same week, and `Expires` is renewed before that date.
+The exceptions are the Worker's own answers, `/status.json`, `/subscribe` (which answers 404 while subscriptions are off; see `worker/index.mjs`) and `/.well-known/mta-sts.txt` on `mta-sts.kolwen.com`, and `/.well-known/security.txt` (RFC 9116). Cloudflare's security.txt setting for the kolwen.com zone serves the last of these, not this repository or the Worker, so it is not under `web/`, and a local run answers that path with the 404 page. The setting is its one source. Its fields, as read by curl on 2026-11-10 (UTC+7; 2026-11-09 UTC), are `Canonical: https://kolwen.com/.well-known/security.txt`, `Contact: mailto:security@kolwen.com`, `Expires: 2027-08-29T17:07:00Z` and `Preferred-Languages: th, en`; they are recorded here so that a move off the provider can re-create the file. A change to the setting updates this record in the same week, and `Expires` is renewed before that date.
 
 The production pages are the home page, `/pricing`, the three legal pages (`/terms`, `/privacy`, `/refund`),
 `/changelog`, `/accessibility` and `/subprocessors`, each in English and in Thai under `/th/`. They are listed in `web/sitemap.xml`
@@ -269,7 +270,7 @@ each static line without following it and reports a miss when the status or the 
 edge answers a trailing-slash or `.html` source as the file says is proven only by that first live probe.
 
 Cloudflare's redirects page says that redirects in `_redirects` are not applied to requests that Worker code
-serves. `wrangler.jsonc` has a Worker script (`main`: `worker/index.mjs`) and sets `assets.run_worker_first` to the Worker's own two routes, `/status.json` and `/subscribe`. Cloudflare's Worker-script routing page says the assets are tried first "if one matches the incoming request" and that the script is invoked only when none does; `run_worker_first` is the setting that makes a listed path run the script first. For every other path the assets pipeline answers first, so the three `/plans` redirects are applied before the script runs. The list equals `WORKER_ROUTES` in `worker/index.mjs`, and `scripts/worker-routes.test.mjs` holds the two equal. The Worker answers its two routes itself and hands every other request back to the assets binding, which serves the 404 page. A redirect for `/status.json` or `/subscribe` would have to be written into the Worker's code, since the Worker answers those paths first. Adding any other path to `run_worker_first` would move its redirect behind the script, so the list stays at the two Worker routes.
+serves. `wrangler.jsonc` has a Worker script (`main`: `worker/index.mjs`) and sets `assets.run_worker_first` to the Worker's own three routes, `/status.json`, `/subscribe` and `/.well-known/mta-sts.txt`. Cloudflare's Worker-script routing page says the assets are tried first "if one matches the incoming request" and that the script is invoked only when none does; `run_worker_first` is the setting that makes a listed path run the script first. For every other path the assets pipeline answers first, so the three `/plans` redirects are applied before the script runs. The list equals `WORKER_ROUTES` in `worker/index.mjs`, and `scripts/worker-routes.test.mjs` holds the two equal. The Worker answers its routes itself and hands every other request back to the assets binding, which serves the 404 page. A redirect for `/status.json` or `/subscribe` would have to be written into the Worker's code, since the Worker answers those paths first. Adding any other path to `run_worker_first` would move its redirect behind the script, so the list stays at the Worker's own routes.
 
 The legal paths `/terms`, `/privacy` and `/refund` are served pages, and none has a redirect. What still waits on the
 lawyer is the parts a page holds, on any of three routes: a counsel-pending marker (on the passage, or on the head of the
@@ -292,9 +293,9 @@ both did—and crawlers indexed nonexistent pages as real ones. Measured again 2
 the live site: `/wp-admin` and `/en/pricing` answer 404, and `/` answers 200.
 
 **This section describes the 404 handling, which the script's `fetch` hands back to the assets
-unchanged, except `/status.json` and `/subscribe`; it does not describe the script's scheduled health checks or the status record.**
+unchanged, except `/status.json`, `/subscribe` and, on the host `mta-sts.kolwen.com` alone, the mail policy; it does not describe the script's scheduled health checks or the status record.**
 
-Navigation requests need one more rule. Cloudflare's single-page-application routing page, § Navigation requests, says: "If you have a Worker script (main), have configured assets.not_found_handling, and use the assets_navigation_prefers_asset_serving compatibility flag (or set a compatibility date of 2025-04-01 or greater), navigation requests will not invoke the Worker script." All three hold here: `main` is `worker/index.mjs`, `not_found_handling` is `404-page`, and `compatibility_date` is `2026-08-01`. So a browser's navigation (a request with `Sec-Fetch-Mode: navigate`) to a path no asset matches is answered from the assets with the 404 page, without the Worker, while a script's fetch of the same path reaches it. The same page names `assets.run_worker_first` as the way to run the Worker ahead of the assets; it lists the Worker's two routes, so a navigation to `/status.json` or `/subscribe` gets the Worker's answer, and every other navigation is answered as before. The behaviour was measured locally: before `run_worker_first` listed them, a browser navigation to `/status.json` or `/subscribe` got the 404 page, while a script fetch reached the Worker. The 2026-09-21 measurement
+Navigation requests need one more rule. Cloudflare's single-page-application routing page, § Navigation requests, says: "If you have a Worker script (main), have configured assets.not_found_handling, and use the assets_navigation_prefers_asset_serving compatibility flag (or set a compatibility date of 2025-04-01 or greater), navigation requests will not invoke the Worker script." All three hold here: `main` is `worker/index.mjs`, `not_found_handling` is `404-page`, and `compatibility_date` is `2026-08-01`. So a browser's navigation (a request with `Sec-Fetch-Mode: navigate`) to a path no asset matches, and that `run_worker_first` does not name, is answered from the assets with the 404 page, without the Worker, while a script's fetch of the same path reaches it. The same page names `assets.run_worker_first` as the way to run the Worker ahead of the assets; it lists the Worker's three routes, so a navigation to one of them gets the Worker's answer, and every other navigation is answered as before. The mail policy at `/.well-known/mta-sts.txt` is answered on the host `mta-sts.kolwen.com` alone; on `kolwen.com` the Worker passes that path to the pages. The behaviour was measured locally: before `run_worker_first` listed them, a browser navigation to `/status.json` or `/subscribe` got the 404 page, while a script fetch reached the Worker. The 2026-09-21 measurement
 predates `worker/index.mjs`, so the pass-through is not yet measured on the live site. Whoever
 changes the script's `fetch` handler re-reads this section and Cloudflare's current
 `not_found_handling` documentation rather than trusting it.

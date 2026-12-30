@@ -20,4 +20,6 @@ script · a filed Thai trade-mark application (the number is held privately).
 
 ## Planned
 
+Chosen and not yet in use: Supabase (sign-in and database), Paddle (merchant of record) and Resend (the service's e-mail); none holds a customer's data yet (`docs/TRUST.md` §4).
+
 An AI model provider, once chosen, fills the row that waits for it, and is the first that would touch customer content.
