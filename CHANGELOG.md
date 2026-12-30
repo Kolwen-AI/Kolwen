@@ -38,7 +38,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - Two Thai sentences of the privacy page.
 - The status page: how a reader knows a real incident notice.
 - The response plan: the severity levels now cite the source repository of the guide they draw on.
-- The incident cards: one instruction about another card now says to go there.
+- The incident cards: which computer to use, going on to another card, and which keys of a build pipeline to replace.
 - The Terms page: the passage on ending the contract for your fault is shown as a marked draft, in English and in Thai.
 - The privacy page: which addresses the Worker logs passage names.
 - The Thai sub-processor page: how it names a controller and an adequacy decision.

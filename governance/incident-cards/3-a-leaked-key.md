@@ -7,7 +7,7 @@ Write the key's name, **NEVER** its value.
 - **Clock:** write down now the day, date and hour when you first knew: ________________________ Count 72 hours from then, in A, B and C alike.
 ## When did you notice?
 ### A. It is happening now
-1. Ran/opened something here? Use 2nd device. If you have not yet, revoke the key at its issuer (other issuers: plan A5). GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (new key, not for use yet).
+1. Ran or opened anything on this computer? Use the second device. If not yet, revoke the key (other issuers: plan A5). GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (new key, not for use yet).
 2. End the sessions it could have opened, if you have not yet. GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke. Revoke GitHub Mobile sessions too.
 3. Make a new key once and put it in place (from a clean device, plan A2). At Cloudflare, Roll again: the key from step A1 was made before the sessions ended.
 4. Cut access, but do **NOT** destroy evidence. Save the issuer's log: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs.
