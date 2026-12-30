@@ -66,8 +66,8 @@ than dressed up:
 - A confirmed issue is **disclosed once a fix ships, or at 90 days at most**; every fixed vulnerability is named under
   Security in the changelog, and one that breaks a security promise the project makes is also published as a GitHub
   security advisory, unless its impact is limited or it reaches a niche configuration only. A confirmed issue still
-  unfixed at 90 days is published as a GitHub security advisory. If a release fixes a known vulnerability, the release
-  notes name it.
+  unfixed at 90 days is disclosed in the same places and by the same rule as a fixed one, and the entry says that no fix
+  exists yet. If a release fixes a known vulnerability, the release notes name it.
 - Credit is given to the reporter by default. Say so if you would rather not be named.
 
 ## How an advisory is written
