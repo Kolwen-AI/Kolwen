@@ -18,7 +18,7 @@
 3. Check every version since the first bad one, not just the last. Note the time.
 ## On every card
 - **In A, B and C:** publish bad hashes and signs to look for; tell users which versions. Uninstalling may not be enough.
-- **Tell** (only the maintainer sends; send what is known, the rest can follow):
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post, aim 1 h (A4b).
   1. **Only for a Kolwen product supplied to people in the European Union in the course of business** (a package, extension or app, and a Kolwen back end that one of its functions needs), where the build could put or run harmful code, or weaken its security: an early warning **without delay, within 24 hours** of first knowing, through the EU's single reporting platform (Cyber Resilience Act, Article 14); a fuller notice without delay, within 72 hours; a final report within one month after that notice; and warn the users at once, with what to do (nothing about their data before item 2). A website used only in a browser is not this item.
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
@@ -50,7 +50,7 @@
 3. ตรวจทุกเวอร์ชันที่เผยแพร่ตั้งแต่ตัวแรกที่ถูกดัดแปลง ไม่ใช่เฉพาะล่าสุด จดเวลา
 ## ทุกการ์ด
 - **ทั้ง ก. ข. ค.:** เผยแพร่ค่าแฮชของเวอร์ชันที่ถูกดัดแปลงและจุดที่ให้มองหา บอกผู้ใช้ว่าเวอร์ชันไหน การถอนการติดตั้งอาจไม่พอ
-- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้): SEV-1/2 (แผน A4a): โพสต์สถานะสาธารณะด้วย ตั้งเป้า 1 ชม. (A4b)
   1. **เฉพาะผลิตภัณฑ์ของ Kolwen ที่จัดให้ผู้ใช้ในสหภาพยุโรปในทางธุรกิจ** (แพ็กเกจ ส่วนขยาย หรือแอป รวมถึงระบบหลังบ้านของ Kolwen ที่ฟังก์ชันของผลิตภัณฑ์ต้องใช้) เมื่อบิลด์นั้นอาจทำให้โค้ดอันตรายเข้าไปหรือทำงานได้ หรือทำให้ความปลอดภัยของผลิตภัณฑ์อ่อนลง: แจ้งเตือนเบื้องต้น **โดยไม่ชักช้า ภายใน 24 ชั่วโมง**นับจากที่รู้ครั้งแรก ผ่านแพลตฟอร์มรายงานกลางของสหภาพยุโรป (Cyber Resilience Act มาตรา 14) แจ้งรายละเอียดโดยไม่ชักช้า ภายใน 72 ชั่วโมง ส่งรายงานฉบับสุดท้ายภายในหนึ่งเดือนหลังการแจ้งรายละเอียดนั้น และเตือนผู้ใช้ทันทีว่าต้องทำอะไร (เรื่องข้อมูลของเขา รอทำข้อ 2 ก่อน) เว็บไซต์ที่ใช้ผ่านเบราว์เซอร์อย่างเดียวไม่เข้าข้อนี้
   2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม โทรหาที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งผู้ได้รับผลกระทบ (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
   3. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า

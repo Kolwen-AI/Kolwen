@@ -6,8 +6,8 @@
 ### A. It is happening now
 1. End the other sessions. GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke. Revoke GitHub Mobile sessions too.
 2. Replace or delete the keys. GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll.
-3. Write down the commit that is deployed. If the bad deploy is not ours, go to card 9.
-4. Do **NOT** destroy evidence. Save the logs (GitHub: Actions > the run > the job > Download log archive; after a partial re-run, each earlier attempt too). If mail we send is touched, tell the mail provider now.
+3. Write down the commit that is deployed. Bad deploy not ours, or you cannot tell whose: card 9.
+4. Do **NOT** destroy evidence. Save the logs (GitHub: Actions > the run > the job > Download log archive; after a partial re-run, each earlier attempt too). Worker log (7 days at most): the Worker > Observability. If mail we send is touched, tell the mail provider now.
 5. **Only then**: pin `wrangler` (`docs/DEPLOY.md`, "Always pin the version"). Close every open Dependabot pull request (GitHub: Pull requests > the pull request > Close pull request), so no bump can put `main` over the good version. Then put the last good version back, by its id. Cloudflare: Workers & Pages > the Worker > Deployments > Rollback, or `wrangler rollback <version-id>`. `wrangler deployments list` shows the ids. On GitHub, the check `Workers Builds: kolwen` on a commit of `main` shows that commit's "Version ID". If you disconnected the builds, connect them again as noted (the Worker > Settings > Builds; then see “Switching on again”). Then put the schedule back: `wrangler triggers deploy` (marked experimental), in a clean checkout of the good commit. Then put back every address you took off; switch stopped workflows on (the harmful one after the revert). Then revert on `main` every commit after the good one that carries the fault (`git revert <commit>`), all in one pull request. Merge nothing else first, or the bad version goes up again. Then check that a build of `main` ran (`Workers Builds: kolwen`) and is live (`wrangler deployments list`).
 ### B. It is just over
 1. Save the logs (step A4). Write down the deployed commit and the times.
@@ -19,7 +19,7 @@
 3. Look for sessions, tokens and deploys that are not ours. End those sessions and tokens; for a deploy, card 9 first.
 4. Work back to the first sign. List who was touched. Set the level (plan A4).
 ## On every card
-- **Tell** (only the maintainer sends; send what is known, the rest can follow):
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post, aim 1 h (A4b).
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The people affected, without delay, if the risk is high.
@@ -38,8 +38,8 @@
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. ยกเลิกเซสชันอื่น GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke เซสชันของ GitHub Mobile แยกต่างหาก ยกเลิกด้วย
 2. เปลี่ยนหรือลบกุญแจ GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll
-3. จดคอมมิตที่นำขึ้นใช้งานอยู่ ถ้าการนำขึ้นที่ผิดพลาดไม่ใช่ของเรา ไปการ์ดที่ 9
-4. **ห้าม**ลบหลักฐาน เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive หลังรันซ้ำบางส่วน เก็บของรอบก่อน ๆ ด้วย) ถ้าเมลที่เราส่งถูกแตะ ให้ผู้ดูแลแจ้งผู้ให้บริการเมลเลย
+3. จดคอมมิตที่นำขึ้นใช้งานอยู่ ถ้าการนำขึ้นที่ผิดพลาดไม่ใช่ของเรา หรือบอกไม่ได้ว่าของใคร ไปการ์ดที่ 9
+4. **ห้าม**ลบหลักฐาน เก็บบันทึก (GitHub: Actions > the run > the job > Download log archive หลังรันซ้ำบางส่วน เก็บของรอบก่อน ๆ ด้วย) บันทึกของ Worker (อยู่ไม่เกิน 7 วัน): the Worker > Observability ถ้าเมลที่เราส่งถูกแตะ ให้ผู้ดูแลแจ้งผู้ให้บริการเมลเลย
 5. **หลังจากนั้นเท่านั้น** เรียก `wrangler` แบบระบุเวอร์ชันตาม “Always pin the version” ใน `docs/DEPLOY.md` แล้วจึงปิด pull request ของ Dependabot ที่เปิดอยู่ทุกรายการ (GitHub: Pull requests > the pull request > Close pull request) เพื่อไม่ให้การอัปเดตใดนำ `main` ขึ้นทับเวอร์ชันดี จากนั้นคืนเวอร์ชันดีล่าสุดด้วยรหัสของเวอร์ชันนั้น Cloudflare: Workers & Pages > the Worker > Deployments > Rollback หรือ `wrangler rollback <version-id>` คำสั่ง `wrangler deployments list` แสดงรหัสเวอร์ชัน บน GitHub การตรวจ `Workers Builds: kolwen` บนคอมมิตของ `main` แสดง "Version ID" ของคอมมิตนั้น ถ้าตัดการเชื่อมต่อบิลด์ไว้ ให้เชื่อมต่อใหม่ตามค่าที่จดไว้ (the Worker > Settings > Builds แล้วดู “Switching on again”) จากนั้นคืนตารางเวลาด้วย `wrangler triggers deploy` (เครื่องมือระบุว่า experimental) ใน checkout ที่สะอาดของคอมมิตที่ดี จากนั้นใส่ที่อยู่ที่ถอดออกกลับคืนให้ครบ และเปิดเวิร์กโฟลว์ที่หยุดไว้อีกครั้ง (ตัวที่ก่อความเสียหาย เปิดหลัง revert) จากนั้น revert บน `main` ทุกคอมมิตหลังคอมมิตที่ดีซึ่งมีข้อผิดพลาด (`git revert <commit>`) รวมใน pull request เดียว ห้าม merge อย่างอื่นก่อน ไม่อย่างนั้นเวอร์ชันที่ผิดจะขึ้นอีก สุดท้าย ตรวจว่ามีบิลด์ของ `main` ทำงาน (การตรวจ `Workers Builds: kolwen`) และขึ้นใช้งานจริง (`wrangler deployments list`)
 ### ข. เพิ่งจบไป
 1. เก็บบันทึก (ข้อ ก.4) จดคอมมิตที่นำขึ้นใช้งานและเวลา
@@ -51,7 +51,7 @@
 3. หาเซสชัน โทเค็น และการนำขึ้นใช้งานที่ไม่ใช่ของเรา ยกเลิกเซสชันและโทเค็นนั้น ถ้าเป็นการนำขึ้นใช้งาน ทำการ์ดที่ 9 ก่อน
 4. ย้อนกลับไปหาสัญญาณแรก ลิสต์ว่าใครถูกแตะต้อง แล้วตั้งระดับ (แผน A4)
 ## ทุกการ์ด
-- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้): SEV-1/2 (แผน A4a): โพสต์สถานะสาธารณะด้วย ตั้งเป้า 1 ชม. (A4b)
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
   2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม โทรหาที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งผู้ได้รับผลกระทบ (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
   3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง

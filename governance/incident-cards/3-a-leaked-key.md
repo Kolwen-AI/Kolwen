@@ -1,6 +1,6 @@
 # Card 3: A leaked key
 **Draft, not yet signed off by counsel.**
-**Sign-in code goes to a second device in doubt?** Ask for none. Computer with nothing run or opened on it: revoke there, by recovery code if signed out. Both in doubt: use neither; ask providers to block the account; borrow a trusted clean device (plan A2).
+**Sign-in code goes to a second device in doubt?** Ask for none. Computer with nothing run or opened on it: revoke there, by recovery code if signed out. Something run or opened, second device good: revoke from that, not here. Both in doubt: use neither; ask providers to block the account; borrow a trusted clean device (plan A2).
 A leaked password: change it at its service from a device that is not in doubt, then end the sessions.
 Write the key's name, **NEVER** its value.
 **FIRST, if it is still going on or you cannot tell:** revoke the key at its issuer and end the sessions it could have opened: go to steps A1 and A2 now, then come back. Delete no file, log or build; after that, anything exposed in public: keep one copy, then take it down. Cannot do it? Call the person who has the logins: ________________.
@@ -10,7 +10,7 @@ Write the key's name, **NEVER** its value.
 1. If you have not yet, revoke the key at its issuer (for another issuer: plan A5). GitHub: Settings > Developer settings > Personal access tokens > Delete. Cloudflare: My Profile > API Tokens > Roll (makes a new key; not for use yet).
 2. End the sessions it could have opened, if you have not yet. GitHub: Settings > Sessions > See more > Revoke session. Cloudflare: My Profile > Sessions > Revoke. Revoke GitHub Mobile sessions too.
 3. Make a new key once and put it in place (from a clean device, plan A2). At Cloudflare, Roll again: the key from step A1 was made before the sessions ended.
-4. Cut access, but do **NOT** destroy evidence. Save the issuer's log: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs.
+4. Cut access, but do **NOT** destroy evidence. Save the log: GitHub: Settings > Security log. Cloudflare: Manage Account > Audit Logs.
 5. Keep one copy, then take the leaked copy down and close how it leaked.
 6. If the key could read people's data, go to card 2.
 ### B. It is just over
@@ -24,7 +24,7 @@ Write the key's name, **NEVER** its value.
 3. Find the day it was exposed: use only the first characters of a key in `git log -S"<text>" --all`. Then step A5.
 4. If people's data was in reach, go to card 2.
 ## On every card
-- **Tell** (only the maintainer sends; send what is known, the rest can follow):
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post, aim 1 h (A4b).
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The people affected, without delay, if the risk is high.
@@ -37,7 +37,7 @@ Write the key's name, **NEVER** its value.
 
 # การ์ดที่ 3: กุญแจรั่ว
 **ฉบับร่าง ที่ปรึกษากฎหมายยังไม่ได้ลงนาม**
-**ถ้ารหัสลงชื่อเข้าใช้ส่งไปอุปกรณ์เครื่องที่สองที่น่าสงสัย:** อย่าขอรหัส ถ้าคอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร ให้ยกเลิกกุญแจจากเครื่องนั้น (ถ้าไม่ได้ลงชื่อค้างไว้ ใช้รหัสกู้คืน) ถ้าสงสัยทั้งสองเครื่อง อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการระงับบัญชี ยืมเครื่องสะอาดจากคนที่ไว้ใจ (แผน A2)
+**ถ้ารหัสลงชื่อเข้าใช้ส่งไปอุปกรณ์เครื่องที่สองที่น่าสงสัย:** อย่าขอรหัส ถ้าคอมพิวเตอร์ไม่ได้รันหรือเปิดอะไร ให้ยกเลิกกุญแจจากเครื่องนั้น (ถ้าไม่ได้ลงชื่อค้างไว้ ใช้รหัสกู้คืน) ถ้ารันหรือเปิดอะไรไปแล้ว และเครื่องที่สองไม่น่าสงสัย ให้ยกเลิกจากเครื่องที่สอง ไม่ใช่เครื่องนี้ ถ้าสงสัยทั้งสองเครื่อง อย่าใช้เครื่องใดเลย ขอให้ผู้ให้บริการระงับบัญชี ยืมเครื่องสะอาดจากคนที่ไว้ใจ (แผน A2)
 ถ้ารหัสผ่านรั่ว: เปลี่ยนที่บริการนั้นจากอุปกรณ์ที่ไม่น่าสงสัย แล้วยกเลิกเซสชัน
 จดชื่อกุญแจไว้ **อย่า**จดค่าของกุญแจ
 **ทำก่อน ถ้ายังไม่หยุดหรือบอกไม่ได้:** ยกเลิกกุญแจที่ผู้ออกกุญแจ และยกเลิกเซสชันที่กุญแจนั้นอาจเปิดได้: ไปข้อ ก.1 และ ก.2 เดี๋ยวนี้ แล้วกลับมา ห้ามลบไฟล์ บันทึก บิลด์ แต่ของที่เปิดสาธารณะ: สำเนาไว้แล้วเอาลง ถ้าทำไม่ได้ ให้โทรคนที่ถือบัญชีเข้าระบบ ________________
@@ -61,7 +61,7 @@ Write the key's name, **NEVER** its value.
 3. หาวันที่รั่ว: ใช้เฉพาะตัวอักษรไม่กี่ตัวแรกของกุญแจ ใน `git log -S"<text>" --all` แล้วทำข้อ ก.5
 4. ถ้าข้อมูลคนอยู่ในวงเข้าถึง ไปการ์ดที่ 2
 ## ทุกการ์ด
-- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้): SEV-1/2 (แผน A4a): โพสต์สถานะสาธารณะด้วย ตั้งเป้า 1 ชม. (A4b)
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
   2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม โทรหาที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งผู้ได้รับผลกระทบ (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
   3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง

@@ -22,7 +22,7 @@
 4. Isolate it if you have not yet, then update.
 5. Replace every key it held (card 3).
 ## On every card
-- **Tell** (only the maintainer sends; send what is known, the rest can follow):
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post, aim 1 h (A4b).
   1. **Only for a flaw that somebody is reliably known to have used without permission, in a Kolwen product supplied to people in the European Union in the course of business** (its own code, a part built into it, or a Kolwen back end that one of its functions needs): an early warning **without delay, within 24 hours** of first knowing **of that use**, through the EU's single reporting platform (Cyber Resilience Act, Article 14); a fuller notice without delay, within 72 hours; a final report within 14 days after a fix or a way to limit the harm is available; and tell the users affected what to do (nothing about their data before item 2). Ask counsel if unsure.
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The customer, **without delay, within 48 hours** of first knowing (all of it within 72), if the data is a customer's that we process.
@@ -58,7 +58,7 @@
 4. แยกส่วนนั้นออกถ้ายังไม่ได้ทำ แล้วอัปเดต
 5. เปลี่ยนกุญแจทุกดอกที่ส่วนนั้นถืออยู่ (การ์ดที่ 3)
 ## ทุกการ์ด
-- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้): SEV-1/2 (แผน A4a): โพสต์สถานะสาธารณะด้วย ตั้งเป้า 1 ชม. (A4b)
   1. **เฉพาะช่องโหว่ที่มีหลักฐานเชื่อถือได้ว่ามีคนใช้โดยไม่ได้รับอนุญาตแล้ว และอยู่ในผลิตภัณฑ์ของ Kolwen ที่จัดให้ผู้ใช้ในสหภาพยุโรปในทางธุรกิจ** (โค้ดของเราเอง ส่วนประกอบที่ฝังอยู่ในนั้น หรือระบบหลังบ้านของ Kolwen ที่ฟังก์ชันของผลิตภัณฑ์ต้องใช้): แจ้งเตือนเบื้องต้น **โดยไม่ชักช้า ภายใน 24 ชั่วโมง**นับจากที่รู้ครั้งแรก**ว่ามีการใช้** ผ่านแพลตฟอร์มรายงานกลางของสหภาพยุโรป (Cyber Resilience Act มาตรา 14) แจ้งรายละเอียดโดยไม่ชักช้า ภายใน 72 ชั่วโมง ส่งรายงานฉบับสุดท้ายภายใน 14 วันหลังมีวิธีแก้หรือวิธีลดความเสียหายแล้ว และบอกผู้ใช้ที่ได้รับผลกระทบว่าต้องทำอะไร (เรื่องข้อมูลของเขา รอทำข้อ 2 ก่อน) ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย
   2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม โทรหาที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งผู้ได้รับผลกระทบ (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
   3. ลูกค้า **โดยไม่ชักช้า ภายใน 48 ชั่วโมง**นับจากที่รู้ครั้งแรก (ครบทั้งหมดภายใน 72 ชั่วโมง) ถ้าเป็นข้อมูลที่เราประมวลผลแทนลูกค้า

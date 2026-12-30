@@ -20,7 +20,7 @@
 3. Check the same input no longer works (if it does, steps A1 to A3 at once), and work back to the first such input.
 4. Then do steps A1 to A3 if not yet done, and card 2.
 ## On every card
-- **Tell** (only the maintainer sends; send what is known, the rest can follow):
+- **Tell** (only the maintainer sends; send what is known, the rest can follow): SEV-1/2 (plan A4a): public status post, aim 1 h (A4b).
   1. The Thai data protection Office, **without delay, within 72 hours**, unless there is no risk to people (write why).
   2. Whatever the risk: anyone affected in the United States, or you do not know? Call counsel on day one and read card 10 **first**, before any notice to people goes out: one clock there is 48 hours.
   3. The people affected, without delay, if the risk is high.
@@ -54,7 +54,7 @@
 3. ตรวจว่าอินพุตเดิมใช้ไม่ได้แล้ว (ถ้ายังใช้ได้ ทำข้อ ก.1 ถึง ก.3 ทันที) แล้วย้อนกลับไปหาอินพุตแรกแบบนี้
 4. จากนั้นทำข้อ ก.1 ถึง ก.3 ถ้ายังไม่ได้ทำ แล้วไปการ์ดที่ 2
 ## ทุกการ์ด
-- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
+- **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้): SEV-1/2 (แผน A4a): โพสต์สถานะสาธารณะด้วย ตั้งเป้า 1 ชม. (A4b)
   1. สำนักงานคณะกรรมการคุ้มครองข้อมูลส่วนบุคคล (สคส.) **โดยไม่ชักช้า ภายใน 72 ชั่วโมง** เว้นแต่ไม่มีความเสี่ยงต่อเจ้าของข้อมูล (จดเหตุผลไว้)
   2. ไม่ว่าเสี่ยงระดับใด: ถ้ามีผู้ได้รับผลกระทบอยู่ในสหรัฐฯ หรือไม่รู้ว่ามีไหม โทรหาที่ปรึกษากฎหมายตั้งแต่วันแรก และอ่านการ์ดที่ 10 **ก่อน**แจ้งผู้ได้รับผลกระทบ (มีกำหนดหนึ่งสั้นเพียง 48 ชั่วโมง)
   3. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
