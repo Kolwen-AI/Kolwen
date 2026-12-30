@@ -70,7 +70,7 @@ than dressed up:
   exists yet. If a release fixes a known vulnerability, the release notes name it.
 - Credit is given only in places on GitHub that can be edited and removed again: the credit field of a published
   advisory, and the notes of a GitHub Release when the fix goes out as a release and you ask for it. A report with
-  neither is thanked in its own thread. Your name goes into no file and no commit message of this repository. Say so if
+  neither is thanked in its own thread. Kolwen writes your name into no file and no commit of this repository. Say so if
   you would rather not be named.
 
 ## How an advisory is written
