@@ -107,7 +107,7 @@ The name reservations are `py/` (the `kolwen` package on PyPI, whose only source
 
 - **Server-side injection classes (SQL, command, template, server-side request
   forgery).** The one server script, `worker/index.mjs`, receives each request that matches no
-  static file (a browser's navigation to such a path is answered from the assets without it, see `docs/DEPLOY.md`) and passes it unchanged to the static assets (`env.ASSETS.fetch`), except `GET /status.json` (answered from the status record), `/.well-known/mta-sts.txt` on the host `mta-sts.kolwen.com` (the mail policy) and `/subscribe` (answered 404 while switched off, with no store touched); only its
+  static file (a browser's navigation to such a path that `run_worker_first` of `wrangler.jsonc` does not name is answered from the assets without it, see `docs/DEPLOY.md`) and passes it unchanged to the static assets (`env.ASSETS.fetch`), except `GET /status.json` (answered from the status record), `/.well-known/mta-sts.txt` on the host `mta-sts.kolwen.com` (the mail policy) and `/subscribe` (answered 404 while switched off, with no store touched); only its
   scheduled checks fetch, and they fetch sixteen fixed paths on one fixed origin. There is no database; the only record it writes is the status record (the row above). A finding that shows input reaching a query,
   a command, a template or an outbound request is in scope.
 - **Form and session handling (CSRF, session fixation, authentication).** There
