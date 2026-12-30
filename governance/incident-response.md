@@ -145,7 +145,7 @@ At each drill, re-read how each provider handles accelerated vulnerability discl
 
 For each provider the register entry for an incident records the provider's own incident contact, the time Kolwen was told, what the provider said, and what Kolwen may ask of it. A provider is not Kolwen's incident team: its notice starts Kolwen's own work (A7, playbook 1). *Sources: NIST SP 800-61 Rev. 3 GV.SC-05 R1, GV.SC-08, section 2.2 (shared responsibility); ISO/IEC 27035-4:2024 (coordination between organizations; page and abstract read).*
 
-### A6. The five clocks, kept apart
+### A6. The clocks, kept apart
 
 Never one clock. Each runs from its own start. The sheet is filled in at the start of every incident and kept in the register entry.
 
@@ -172,7 +172,7 @@ Clock 1 is run for every market Kolwen sells in. No market read so far gives les
 
 Not every state's law has been read. Preliminary, for counsel [to be confirmed with counsel before this plan is final].
 
-No source adds a clock: a serious-incident duty to the EU AI Office applies to providers of general-purpose AI models with systemic risk (as the EU General-Purpose AI Code of Practice, 10 July 2025, describes it), and if counsel reads Kolwen into that class it becomes a sixth clock.
+Other clocks sit outside this table: those of the states of the United States (below) and, for a product supplied in the European Union, those of the Cyber Resilience Act (Playbook 9, step 7; Playbook 5). A serious-incident duty to the EU AI Office applies to providers of general-purpose AI models with systemic risk (as the EU General-Purpose AI Code of Practice, 10 July 2025, describes it), and if counsel reads Kolwen into that class it is one more.
 
 ### A7. Playbooks
 
@@ -300,7 +300,8 @@ By when it was noticed:
 6. Check the dependency pins and lock files for the component's version.
 7. If the component held a key or token, rotate it (Playbook 3, from step 2).
 8. Investigate for compromise while updating; harden, re-enable, then hunt through the logs for the component's exploit window.
-9. Record each step's time. Clock 1 is owed once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. Each other clock in A6 starts from its own trigger there.
+9. Record each step's time. Clock 1 runs once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. The level (A4) says whether a notice is sent. Each other clock in A6 starts from its own trigger there.
+10. Where the flaw is actively exploited (reliable evidence that somebody has used it without permission) and sits in a product with digital elements that Kolwen supplies in the European Union, the Cyber Resilience Act runs (Regulation (EU) 2024/2847, Art. 14(1), (2) and (8)): an early warning within 24 hours of knowing, a notification within 72 hours, a final report no later than 14 days after a corrective or mitigating measure is available, and the users told. Whether a Kolwen piece is such a product is [to be confirmed with counsel before this plan is final].
 
 By when it was noticed:
 - (a) Steps 1 and 2, then step 4 first: isolate or switch off the component. Then steps 3 and 5 to 9.
@@ -331,7 +332,7 @@ By when it was noticed:
 3. Preserve the logs before changing anything. Prompts may hold personal data, so handle them as sensitive.
 4. Contain: disable the tool or the agent, narrow its permissions, rotate the keys it used, and tighten the rate limits.
 5. Scope what the output exposed: which users, which records, which kinds of data.
-6. Set the data-breach level (A4). Clock 1 is owed once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. Each other clock in A6 starts from its own trigger there.
+6. Set the data-breach level (A4). Clock 1 runs once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. The level (A4) says whether a notice is sent. Each other clock in A6 starts from its own trigger there.
 7. Tell the downstream stakeholders who rely on the service, as the GOVERN 2.1 line of NIST AI 600-1 asks.
 8. Recover, then review the response after the fact, as the MANAGE 4.3 line of NIST AI 600-1 asks: was each step followed, and was it effective?
 
@@ -353,7 +354,7 @@ By when it was noticed:
 6. Check the backups for integrity and for dropper malware before restoring. "Care must be taken to identify such dropper malware before rebuilding from backups to prevent continuing compromises."
 7. Restore in priority order from the offline or immutable copy (A1). **None exists yet:** until one does, restore this repository from GitHub or from a clone that the event did not reach, check it against a commit known to be good from before the first sign, and write in the register that there was no offline copy.
 8. Harden before reconnecting.
-9. Record each decision and each restore time. Clock 1 is owed once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. Each other clock in A6 starts from its own trigger there. The availability reading of an encrypted-then-restored store is at the end of A3. A plain loss with no attacker is Playbook 4, and is not handled here.
+9. Record each decision and each restore time. Clock 1 runs once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. The level (A4) says whether a notice is sent. Each other clock in A6 starts from its own trigger there. The availability reading of an encrypted-then-restored store is at the end of A3. A plain loss with no attacker is Playbook 4, and is not handled here.
 
 **A machine under attack: off the network first, then left on or powered off.**
 1. Cut the machine from the network, always first.
@@ -378,7 +379,7 @@ By when it was noticed:
 4. End the other sessions, then rotate every credential the build and publishing pipeline held, from the second device named on your printed sheet, and treat anything the pipeline's environment could read as exposed.
 5. Publish the bad versions' hashes, a check script users can run, and the indicators of compromise.
 6. Tell users plainly that uninstalling the bad version may not be enough where it left something running, and what to look for and remove.
-7. Set the data-breach level (A4). Clock 1 is owed once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. Each other clock in A6 starts from its own trigger there. Where the piece is a product with digital elements made available in the European Union, a build that "has led or is capable of leading to the introduction or execution of malicious code" is a severe incident under the Cyber Resilience Act (Regulation (EU) 2024/2847, Art. 14(5)(b)): an early warning "without undue delay and in any event within 24 hours", an incident notification within 72 hours and a final report "within one month", sent to the CSIRT designated as coordinator and to ENISA (Art. 14(3), (4)). Whether a Kolwen piece is such a product is [to be confirmed with counsel before this plan is final].
+7. Set the data-breach level (A4). Clock 1 runs once there are grounds to believe that personal data was breached, at whatever step that comes, and it is counted from the time Kolwen first knew (A3); record both times. The level (A4) says whether a notice is sent. Each other clock in A6 starts from its own trigger there. Where the piece is a product with digital elements made available in the European Union, a build that "has led or is capable of leading to the introduction or execution of malicious code" is a severe incident under the Cyber Resilience Act (Regulation (EU) 2024/2847, Art. 14(5)(b)): an early warning "without undue delay and in any event within 24 hours", an incident notification within 72 hours and a final report "within one month", sent to the CSIRT designated as coordinator and to ENISA (Art. 14(3), (4)). Whether a Kolwen piece is such a product is [to be confirmed with counsel before this plan is final].
 8. Record each decision and its time, and write the after-action report (A10).
 
 By when it was noticed:

@@ -26,7 +26,7 @@
   5. The people affected, without delay, if the risk is high.
   6. The provider whose system or key is involved.
 - Unsure? Ask counsel; the clock keeps running while you wait.
-- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 9. Stay frozen until its step 3 is done; log all in A9.
+- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 9 (step 7: the EU clock). Stay frozen until its step 3 is done; log all in A9.
 
 ---
 
@@ -38,7 +38,7 @@
 ### ก. กำลังเกิดขึ้นตอนนี้
 1. จดเวลา เวอร์ชัน และช่องทาง เก็บสำเนาหนึ่งชุดของบิลด์ที่ถูกดัดแปลง และลายนิ้วมือของมัน
 2. ถ้ายังไม่ได้ทำ หยุดการเผยแพร่ทุกทาง: หยุดเวิร์กโฟลว์ (GitHub: repository Settings > Actions > General > Actions permissions) ตัดการเชื่อมต่อบิลด์ของเว็บไซต์ (Cloudflare: the Worker > Settings > Builds > Disconnect) และถอนผู้เผยแพร่ที่เชื่อถือได้ (PyPI: Your projects > Manage > Publishing; npm: npmjs.com: the package > Settings > Trusted Publisher)
-3. ถอนออก PyPI (**กู้คืนไม่ได้**): หน้า Releases ของโปรเจกต์ > Options > Delete npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่ จดไว้ในแผน A9) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Domains & Routes: จดให้ครบก่อน แล้วลบทุกที่อยู่ และลบ Cron Trigger ของ Worker ตอนนี้**ห้าม**คืนอะไรกลับ (ข้อ ก.5)
+3. ถอนออก PyPI (**กู้คืนไม่ได้**): หน้า Releases ของโปรเจกต์ > Options > Delete ส่วน npm: `npm unpublish kolwen@<version>` ถ้าไม่อนุญาต ใช้ `npm deprecate kolwen@<version> "<message>"` (เป็นคำเตือนเท่านั้น ยังติดตั้งได้อยู่ จดไว้ในแผน A9) ถ้าเป็นเว็บไซต์: Cloudflare: the Worker > Settings > Domains & Routes: จดให้ครบก่อน แล้วลบทุกที่อยู่ และลบ Cron Trigger ของ Worker ตอนนี้**ห้าม**คืนอะไรกลับ (ข้อ ก.5)
 4. ยกเลิกเซสชันอื่น (การ์ดที่ 2 ข้อ ก.1) แล้วเปลี่ยนความลับทุกตัวที่ไปป์ไลน์ถืออยู่ จากอุปกรณ์เครื่องที่สองในแผ่นพิมพ์ (แผน A2)
 5. ถ้าเอาเว็บไซต์ลง: คืนกลับได้**ก็ต่อเมื่อ**ทำข้อ ก.4 และ Playbook 9 ขั้นที่ 3 ครบ ปิด pull request ของ Dependabot ที่เปิดอยู่ก่อน แล้วทำตาม “Switching on again” ในแผน
 ### ข. เพิ่งจบไป
@@ -58,4 +58,4 @@
   5. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
   6. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
-- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 9 หยุดการเผยแพร่ไว้จนกว่าจะครบขั้นที่ 3 บันทึกทั้งหมดในแผน A9
+- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 9 (ขั้นที่ 7: นาฬิกาของสหภาพยุโรป) หยุดการเผยแพร่ไว้จนกว่าจะครบขั้นที่ 3 บันทึกทั้งหมดในแผน A9

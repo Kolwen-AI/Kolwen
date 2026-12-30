@@ -11,18 +11,16 @@
 4. Replace any key it held (card 3).
 5. Look for signs that someone got in. If you find any, go to card 2.
 ### B. It is just over
-1. Save the logs from the advisory to now (and again after step B3).
-2. Check our version in the lock files.
-3. Update.
-4. Replace any key it held (card 3).
-5. Read the logs for signs that the flaw was used. If you find any, go to card 2.
+1. Save the logs from the advisory to now (and again after step B2).
+2. Check our version in the lock files, then update.
+3. Replace any key it held (card 3).
+4. Read the logs for signs that the flaw was used. If you find any, go to card 2.
 ### C. We found it late
 1. Save the logs that are left. Write down which are gone.
-2. Take it as used against us.
-3. Check nobody is still in: sessions, tokens or deploys not ours. If you find any, do card 2 as well.
-4. Read the logs back to the day the flaw became public. Signs it was used: card 2.
-5. Isolate it if you have not yet, then update.
-6. Replace every key it held (card 3).
+2. Take it as used against us. Check nobody is still in: sessions, tokens or deploys not ours. If you find any, do card 2 as well.
+3. Read the logs back to the day the flaw became public. Signs it was used: card 2.
+4. Isolate it if you have not yet, then update.
+5. Replace every key it held (card 3).
 ## On every card
 - **Tell** (only the maintainer sends; send what is known, the rest can follow):
   1. **Only for a flaw that somebody is reliably known to have used without permission, in a Kolwen product supplied to people in the European Union in the course of business** (its own code, a part built into it, or a Kolwen back end that one of its functions needs): an early warning **within 24 hours** of first knowing, through the EU's single reporting platform (Cyber Resilience Act, Article 14); a fuller notice within 72 hours; a final report within 14 days after a fix or a way to limit the harm is available; and tell the users affected. Ask counsel if unsure.
@@ -32,7 +30,7 @@
   5. The people affected, without delay, if the risk is high.
   6. The provider whose system or key is involved.
 - Unsure? Ask counsel; the clock keeps running while you wait.
-- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 5; log steps, notices and open items in plan A9.
+- **Full plan:** `governance/incident-response.md`, plan A7, Playbook 5, step 10; log all in A9.
 
 ---
 
@@ -49,18 +47,16 @@
 4. เปลี่ยนกุญแจที่ส่วนนั้นถืออยู่ (การ์ดที่ 3)
 5. หาสัญญาณว่ามีคนเข้ามาแล้ว ถ้าพบ ไปการ์ดที่ 2
 ### ข. เพิ่งจบไป
-1. เก็บบันทึกตั้งแต่วันที่ประกาศจนถึงตอนนี้ (และเก็บซ้ำหลังข้อ ข.3)
-2. ตรวจเวอร์ชันของเราในไฟล์ lock ของแพ็กเกจ
-3. อัปเดต
-4. เปลี่ยนกุญแจที่ส่วนนั้นถืออยู่ (การ์ดที่ 3)
-5. อ่านบันทึกหาร่องรอยการใช้ช่องโหว่ ถ้าพบ ไปการ์ดที่ 2
+1. เก็บบันทึกตั้งแต่วันที่ประกาศจนถึงตอนนี้ (และเก็บซ้ำหลังข้อ ข.2)
+2. ตรวจเวอร์ชันของเราในไฟล์ lock ของแพ็กเกจ แล้วอัปเดต
+3. เปลี่ยนกุญแจที่ส่วนนั้นถืออยู่ (การ์ดที่ 3)
+4. อ่านบันทึกหาร่องรอยการใช้ช่องโหว่ ถ้าพบ ไปการ์ดที่ 2
 ### ค. พบช้า
 1. เก็บบันทึกที่ยังเหลืออยู่ แล้วจดไว้ว่าส่วนไหนหายไปแล้ว
-2. ถือว่าถูกใช้โจมตีเราแล้ว
-3. ตรวจว่าไม่มีใครยังอยู่ข้างใน: หาเซสชัน โทเค็น หรือการนำขึ้นใช้งานที่ไม่ใช่ของเรา ถ้าพบ ทำการ์ดที่ 2 ด้วย
-4. อ่านบันทึกย้อนกลับไปถึงวันที่ช่องโหว่เป็นที่รู้ทั่วไป ถ้าพบร่องรอยการใช้ช่องโหว่ ไปการ์ดที่ 2
-5. แยกส่วนนั้นออกถ้ายังไม่ได้ทำ แล้วอัปเดต
-6. เปลี่ยนกุญแจทุกดอกที่ส่วนนั้นถืออยู่ (การ์ดที่ 3)
+2. ถือว่าถูกใช้โจมตีเราแล้ว ตรวจว่าไม่มีใครยังอยู่ข้างใน: หาเซสชัน โทเค็น หรือการนำขึ้นใช้งานที่ไม่ใช่ของเรา ถ้าพบ ทำการ์ดที่ 2 ด้วย
+3. อ่านบันทึกย้อนกลับไปถึงวันที่ช่องโหว่เป็นที่รู้ทั่วไป ถ้าพบร่องรอยการใช้ช่องโหว่ ไปการ์ดที่ 2
+4. แยกส่วนนั้นออกถ้ายังไม่ได้ทำ แล้วอัปเดต
+5. เปลี่ยนกุญแจทุกดอกที่ส่วนนั้นถืออยู่ (การ์ดที่ 3)
 ## ทุกการ์ด
 - **แจ้งใคร** (ผู้ดูแลส่งคนเดียว ส่งเท่าที่รู้ก่อน ส่วนที่เหลือตามไปได้):
   1. **เฉพาะช่องโหว่ที่มีหลักฐานเชื่อถือได้ว่ามีคนใช้โดยไม่ได้รับอนุญาตแล้ว และอยู่ในผลิตภัณฑ์ของ Kolwen ที่จัดให้ผู้ใช้ในสหภาพยุโรปในทางธุรกิจ** (โค้ดของเราเอง ส่วนประกอบที่ฝังอยู่ในนั้น หรือระบบหลังบ้านของ Kolwen ที่ฟังก์ชันของผลิตภัณฑ์ต้องใช้): แจ้งเตือนเบื้องต้น **ภายใน 24 ชั่วโมง**นับจากที่รู้ครั้งแรก ผ่านแพลตฟอร์มรายงานกลางของสหภาพยุโรป (Cyber Resilience Act มาตรา 14) แจ้งรายละเอียดภายใน 72 ชั่วโมง ส่งรายงานฉบับสุดท้ายภายใน 14 วันหลังมีวิธีแก้หรือวิธีลดความเสียหายแล้ว และแจ้งผู้ใช้ที่ได้รับผลกระทบ ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย
@@ -70,4 +66,4 @@
   5. เจ้าของข้อมูล โดยไม่ชักช้า ถ้าเสี่ยงสูง
   6. ผู้ให้บริการที่ระบบหรือกุญแจเกี่ยวข้อง
 - ถ้าไม่แน่ใจ ถามที่ปรึกษากฎหมาย เวลายังเดินอยู่ระหว่างรอคำตอบ
-- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 5 บันทึกสิ่งที่ทำ การแจ้ง และงานค้างในแผน A9
+- **แผนฉบับเต็ม:** `governance/incident-response.md` แผน A7 Playbook 5 ขั้นที่ 10 บันทึกทั้งหมดในแผน A9
