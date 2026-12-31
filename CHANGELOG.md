@@ -31,7 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
-- The governance papers and the threat model: who can bypass the checks, what the render script writes, the mail transport policy, which documents are drafts, how long run logs are kept and which pages the gate exempts.
+- The governance papers and the threat model: who can bypass the checks, what the render script writes, the mail transport policy, which documents are drafts, how long run logs are kept, what a commit carries, when the live check runs, where a data agreement is told and which pages the gate exempts.
 - The locked tree's `ws` is held at 8.23.4 by an `overrides` entry, for GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w.
 - English and Thai are two addresses and the switch between them is a link; the site keeps no language choice. A choice
   that an earlier version stored in your browser is removed where the browser allows it.
