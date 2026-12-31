@@ -24,8 +24,8 @@ export function parseHeadersFile(text) {
 // PREPENDS its managed block, fenced by `# BEGIN Cloudflare Managed content` and `# END Cloudflare Managed
 // Content` comment lines, with a comment-only content-signals preamble above the fence (read 2026-10-02), and
 // serves our file after it, unchanged. So the served body is accepted when it IS the committed file, or when
-// the committed file is its FINAL block and everything before is comment lines, one fenced block, and nothing
-// else. The managed block's lines are NOT compared one by one (Cloudflare owns them), but an agent it refuses that our file allows
+// the committed file is its FINAL block and everything before is comment lines and then a fenced run, from the first opening
+// comment to the last closing one (two blocks, and lines between them, pass as one). The managed block's lines are NOT compared one by one (Cloudflare owns them), but an agent it refuses that our file allows
 // and the list does not name is a contradiction (edgeContradictions). Any non-comment line ahead
 // of the fence, a changed line of ours, or our lines missing is a miss. Limit: if Cloudflare renames the fence
 // comments this fails closed (red, naming the file), never open.
