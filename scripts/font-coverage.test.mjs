@@ -835,3 +835,14 @@ test('a re-cut removes the old font files only after the stylesheet is written a
   assert.equal(readFileSync(css, 'utf8'), 'url(/new.woff2)');
   assert.ok(!existsSync(old));
 });
+
+test('a stylesheet that names no font fails the cut: nothing cut is not done', () => {
+  const dir = siteCopy();
+  try {
+    writeFileSync(join(dir, 'web/fonts/fonts.css'), '');
+    const r = runSubset(dir);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /^FAIL fonts\.css names no font, so there is nothing to cut$/m);
+    assert.match(r.stdout, /^done: 0 cut, 1 failed$/m);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
