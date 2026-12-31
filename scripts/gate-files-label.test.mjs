@@ -9,8 +9,9 @@ import { run, LABEL } from './gate-files-label.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-// One run against a planted pull request: `pages` are the file pages, `after` the labels read back, `writeStatus` the write's answer.
-async function labelRun({ pages, after = [LABEL], writeStatus = 200, readStatus = 200, number = '7' }) {
+// One run against a planted pull request: `pages` are the file pages, `after` the labels read back, `writeStatus` the write's answer,
+// `changed` the number of changed files the pull request itself gives.
+async function labelRun({ pages, after = [LABEL], writeStatus = 200, readStatus = 200, number = '7', changed = pages.flat().length }) {
   const requests = [], lines = [];
   const reply = (status, data) => new Response(JSON.stringify(data), { status });
   const fetch = async (url, init) => {
@@ -21,6 +22,7 @@ async function labelRun({ pages, after = [LABEL], writeStatus = 200, readStatus 
     assert.equal(init.headers.authorization, 'Bearer t');
     if (init.method === 'POST') return reply(writeStatus, after.map(name => ({ name })));
     if (pathname.endsWith('/files')) return reply(readStatus, pages[Number(searchParams.get('page')) - 1] ?? []);
+    if (pathname === '/repos/o/r/pulls/7') return reply(200, { changed_files: changed });
     return reply(200, after.map(name => ({ name })));
   };
   const env = { GITHUB_TOKEN: 't', GITHUB_REPOSITORY: 'o/r', ...(number === null ? {} : { PR_NUMBER: number }) };
@@ -153,4 +155,17 @@ test('the comment of the workflow sends a reader to the list of files instead of
   const comment = readFileSync(join(ROOT, '.github/workflows/gate-files-label.yml'), 'utf8').split('\non:')[0];
   assert.match(comment, /FILES in scripts\/gate-files-label\.mjs/);
   assert.doesNotMatch(comment, /\.npmrc/, 'a part of the list stands here and falls behind the list');
+});
+
+test('a file list shorter than the number of changed files counts as touching, and says how much of it was read; with no such number the run ends 1', async () => {
+  for (const [pages, changed] of [[[[]], 3], [[docs(60)], 120], [[docs(100)], 101]]) {
+    const r = await labelRun({ pages, changed });
+    assert.deepEqual([r.code, r.writes.length], [0, 1], r.log);
+    assert.ok(r.log.includes(`the file list names ${pages[0].length} of ${changed} changed files and the rest was not looked at`), r.log);
+  }
+  for (const changed of [null, '3']) {
+    const r = await labelRun({ pages: [docs(3)], changed });
+    assert.deepEqual([r.code, r.writes.length], [1, 0], r.log);
+    assert.match(r.log, /GET pulls\/7 did not answer with the number of changed files/);
+  }
 });
