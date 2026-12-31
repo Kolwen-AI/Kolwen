@@ -266,6 +266,20 @@ test('the page shows the Worker\'s last answer and nothing of an older one; only
   }
 });
 
+test("a page left open asks again though the reader's clock was set back: a step back counts as the same time gone by", async () => {
+  for (const name of ['ok', 'none']) { // a current result: fifteen minutes; no current result: one minute
+    let asks = 0;
+    const run = await statusRun(async () => { asks++; return { ok: true, json: async () => ANSWERS[name] }; });
+    run.clock.now -= SHOWN[name][3] - 1;
+    run.look();
+    await run.settle();
+    assert.equal(asks, 1, name + ': asked too soon');
+    run.clock.now -= 1;
+    run.look();
+    assert.equal(asks, 2, name + ': not asked again');
+  }
+});
+
 test('a browser that cannot put the question is told that the status could not be loaded, not that the page is asking', async () => {
   // a browser that lacks AbortController or fetch: the question itself throws
   const run = await statusRun(() => { throw new ReferenceError('fetch is not defined'); });

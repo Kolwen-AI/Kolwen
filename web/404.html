@@ -217,7 +217,7 @@ img{max-width:100%;height:auto}
         .then(function (current) { asking = false; answered = true; currentAt = current ? Date.now() : 0; }, function () { asking = false; if (!answered) showState('unavailable'); });
     };
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible' && !asking && Date.now() - currentAt > 900000 && Date.now() - askedAt >= 60000) ask();
+      if (document.visibilityState === 'visible' && !asking && Math.abs(Date.now() - currentAt) > 900000 && Math.abs(Date.now() - askedAt) >= 60000) ask();
     });
     try { ask(); } catch (e) { showState('unavailable'); }
   }
