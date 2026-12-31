@@ -7,7 +7,7 @@
 export const REQUEST_CEILING_MS = 15_000;
 
 // One GET, bounded by min(what is left of the share, the ceiling), floored to an integer ms because AbortSignal.timeout rejects a fraction. Not started at all once
-// no share is left. A timeout is re-thrown with its own message, which the caller's report prints; any other error is re-thrown unchanged.
+// no share is left. A timeout before the answer begins is re-thrown with its own message, which the caller's report prints; any other error is re-thrown unchanged. One that hits while the caller reads the body is the runtime's own error and words.
 export async function fetchBounded(url, until, init = {}, fetchImpl = fetch) {
   const left = until - Date.now();
   if (left <= 0) throw new Error(`this origin's share of the --wait budget was used up before this request started`);
