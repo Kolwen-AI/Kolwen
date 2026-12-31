@@ -191,3 +191,12 @@ test('a wait started through a link of the folder judges too, and is never a sil
     assert.match(r.stdout, /^NOT READ: the time limit must be a whole number of seconds/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('a completed run with an outcome it does not know is red and named, never green', () => {
+  for (const conclusion of ['stale', 'a word of tomorrow', null]) {
+    const r = reportRuns([run('all-green'), run('rendered', conclusion)]);
+    assert.deepEqual([r.code, r.lines], [1, ['RED: rendered ' + conclusion]]);
+    assert.deepEqual(reportRuns([run('all-green', conclusion)]).lines, ['RED: all-green ' + conclusion], 'the gate itself, named once');
+  }
+  for (const conclusion of ['success', 'skipped', 'neutral']) assert.equal(reportRuns([run('all-green'), run('x', conclusion)]).code, 0, conclusion);
+});
