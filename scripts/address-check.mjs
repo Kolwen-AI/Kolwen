@@ -2,7 +2,7 @@
 // Checks that every @kolwen.com address the built pages publish has an ENABLED Email Routing rule in the Cloudflare zone, and exits 1 naming any that
 // has none. It reads Cloudflare's rules only: the domain's MX record names Microsoft 365, so neither a pass nor a fail says whether an address receives mail (MX_NOTE).
 //
-//   node scripts/address-check.mjs            read web/*.html and web/llms.txt, ask the zone, print one verdict line per address
+//   node scripts/address-check.mjs            read the pages of web/ and web/llms.txt, ask the zone, print one verdict line per address
 //   node scripts/address-check.mjs --help     this text
 //
 // LOCAL ONLY, NEVER IN CI: it needs a Cloudflare API token that can read Email Routing, and CI holds no Cloudflare token. It reads two environment
@@ -89,10 +89,10 @@ export async function fetchAllRules(getPage, perPage = PER_PAGE) {
   return rules;
 }
 
-// The addresses the built pages publish: every top-level web/*.html and web/llms.txt.
+// The addresses the built pages publish: every .html file under web/, the language folders included, and web/llms.txt.
 export function publishedAddresses(root = ROOT) {
   const dir = resolve(root, 'web');
-  const files = readdirSync(dir).filter(f => f.endsWith('.html') || f === 'llms.txt').sort();
+  const files = readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.html') || f === 'llms.txt').sort();
   return addressesIn(files.map(f => readFileSync(resolve(dir, f), 'utf8')).join('\n'));
 }
 
@@ -123,7 +123,7 @@ async function main() {
   const token = envByName('CLOUDFLARE_READ_TOKEN_ALL'), account = envByName('CLOUDFLARE_ACCOUNT_ID_KOLWEN');
   if (!token || !account) { console.error('FAIL the Cloudflare read token or the account id is not set in the environment (names: CLOUDFLARE_READ_TOKEN_ALL, CLOUDFLARE_ACCOUNT_ID_KOLWEN); nothing was asked'); process.exitCode = 1; return; }
   const addresses = publishedAddresses();
-  if (!addresses.length) { console.error('FAIL no @kolwen.com address found in web/*.html or web/llms.txt, so there is nothing to check (an empty check is not a pass)'); process.exitCode = 1; return; }
+  if (!addresses.length) { console.error('FAIL no @kolwen.com address found in the pages of web/ or in web/llms.txt, so there is nothing to check (an empty check is not a pass)'); process.exitCode = 1; return; }
   let rules, catchAll = null;
   try {
     const zones = await get('/zones?name=kolwen.com&account.id=' + encodeURIComponent(account), token, 'the zone lookup');

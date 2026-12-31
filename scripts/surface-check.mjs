@@ -43,6 +43,11 @@ const isText = f => !isBinary(f);
 const PUBLISHED = f => isText(f) && f !== SELF && !f.startsWith('.github/') && !f.startsWith('scripts/');
 const SCANNABLE = f => isText(f) && f !== SELF;   // leak rules run wider than claim rules
 const read = f => readFileSync(f, 'utf8');
+// Every rule below reads UTF-8. A text in another encoding can hide the words the rules look for, so it is a finding of its own.
+let decodeText = null;
+try { ({ decodeText } = await import(pathToFileURL(resolve('scripts/lib/read-text.cjs')).href)); }
+catch (e) { note('scripts/lib/read-text.cjs', 'could not be loaded, so no file was checked for its encoding (' + (e.code || 'import failed') + ')'); }
+if (decodeText) for (const f of tracked.filter(isText)) { const { text, why } = decodeText(readFileSync(f)); if (text === null) note(f, `it is not UTF-8 text (${why}), so the rules could not read it whole`); }
 // A rule that holds words for each language names itself here with its table, and a language of the site (a folder of web/ that holds a tracked page) that the table lacks is a finding: without it the
 // rule would read those pages and pass them (scripts/lib/language-words.mjs).
 let languageWords = null;

@@ -669,3 +669,21 @@ test('the by-hand path asks the registry before anything is written, for package
   assert.match(step, /if: steps\.gate\.outputs\.post == 'true' && \(startsWith\(steps\.gate\.outputs\.tag, 'npm-v'\) \|\| startsWith\(steps\.gate\.outputs\.tag, 'py-v'\)\)/);
   assert.match(step, /TAG: \$\{\{ steps\.gate\.outputs\.tag \}\}/);
 });
+
+// The command line is what the workflows read: its exit code, not the object the functions return. The registry is a stand-in in the child.
+test('the command line of the registry question ends 1 on a refusal and 0 on a yes, in both of its uses', () => {
+  const site = { [ONE]: 'tar', 'https://registry.npmjs.org/kolwen/9.8.7': JSON.stringify({ version: '9.8.7', dist: { tarball: ONE } }) };
+  const standIn = `const site = ${JSON.stringify(site)}; globalThis.fetch = async url => (url in site ? new Response(site[url]) : new Response('', { status: 503 }));`;
+  const cli = (use, env) => spawnSync(process.execPath, ['--max-old-space-size=256', '--import', 'data:text/javascript,' + encodeURIComponent(standIn), join(ROOT, 'scripts/registry-answer.mjs'), use],
+    { encoding: 'utf8', timeout: 20000, killSignal: 'SIGKILL', env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot ?? '', ...env } });
+  for (const [use, env, code, words] of [
+    ['npm', { TAG: 'npm-v9.8.7', SUMS: SUMS.npm }, 0, /holds exactly the built files/],
+    ['npm', { TAG: 'npm-v9.8.7', SUMS: SUMS.npm.replace(/^./, c => (c === '0' ? '1' : '0')) }, 1, /has another digest than the built one/],
+    ['standing', { TAG: 'npm-v9.8.7' }, 0, /stands on its registry/],
+    ['standing', { TAG: 'npm-v9.8.8' }, 1, /cannot be read/],
+  ]) {
+    const r = cli(use, env);
+    assert.match(r.stdout + r.stderr, words, use);
+    assert.equal(r.status, code, `${use} ${env.TAG}: ${r.stdout}${r.stderr}`);
+  }
+});

@@ -130,6 +130,7 @@ function main() {
   if (!src || !python) { console.error(USAGE); process.exitCode = 2; return; }
   const sets = glyphSets(WEB);
   const cssPath = join(WEB, 'fonts/fonts.css');
+  if (!sets.size) { console.error('FAIL fonts.css names no font, so there is nothing to cut'); summary(0, 1); process.exitCode = 1; return; }
   // Only the files this cut manages (a FONT_URL name with a SOURCES entry): an unmanaged font spelled oddly is reported by the loop below, never refused here.
   const managed = new Set([...sets.values()].map(f => f.url).filter(u => { const m = FONT_URL.exec(u); return Boolean(m && SOURCES[m[2]]); }));
   const refused = spellingProblems(readFileSync(cssPath, 'utf8'), managed);

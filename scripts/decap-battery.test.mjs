@@ -65,9 +65,9 @@ test('the self-test ends 1, with its own words, when a rule it guards is broken'
 });
 
 test('against a model: a chip inside its label passes, a newer chip, an answer that is no answer and a run with nothing to ask all end 1', async t => {
-  let status = 200, reply = '';
+  let status = 200, reply = '', whole; // whole: an answer that is not the shape of a chat
   const asked = [];
-  const server = createServer((req, res) => { let body = ''; req.on('data', d => { body += d; }); req.on('end', () => { asked.push(JSON.parse(body).messages[0].content); res.writeHead(status); res.end(JSON.stringify({ choices: [{ message: { content: reply } }] })); }); });
+  const server = createServer((req, res) => { let body = ''; req.on('data', d => { body += d; }); req.on('end', () => { asked.push(JSON.parse(body).messages[0].content); res.writeHead(status); res.end(JSON.stringify(whole ?? { choices: [{ message: { content: reply } }] })); }); });
   await new Promise(ok => server.listen(0, '127.0.0.1', ok));
   t.after(() => { server.closeAllConnections(); server.close(); });
   const at = { KOLWEN_IC_ENDPOINT: 'http://127.0.0.1:' + server.address().port + '/', KOLWEN_IC_KEY: 'made-up' };
@@ -92,6 +92,10 @@ test('against a model: a chip inside its label passes, a newer chip, an answer t
   assert.equal(nothing.code, 1, nothing.all);
   assert.ok(nothing.all.includes('SELF-DECAP measured nothing: 1 item(s) skipped'), nothing.all);
   assert.doesNotMatch(nothing.all, /SELF-DECAP (passed|ran)|of the rest|dated knowledge/);
+  // an answer 200 with no text in it measured nothing either
+  for (const none of [null, '', ' \n']) { reply = none; await ends(1, 'FAIL B6-whole: the request did not answer (Error)'); }
+  for (whole of [{ error: { message: 'made up' } }, { choices: [] }]) await ends(1, 'SELF-DECAP not run to the end: 3 item(s) did not answer');
+  whole = undefined;
   status = 500;
   await ends(1, 'FAIL B6-whole: the request did not answer (Error)');
   await ends(1, 'SELF-DECAP not run to the end: 3 item(s) did not answer');

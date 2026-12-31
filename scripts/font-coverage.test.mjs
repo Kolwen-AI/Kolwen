@@ -835,3 +835,45 @@ test('a re-cut removes the old font files only after the stylesheet is written a
   assert.equal(readFileSync(css, 'utf8'), 'url(/new.woff2)');
   assert.ok(!existsSync(old));
 });
+
+test('a stylesheet that names no font fails the cut: nothing cut is not done', () => {
+  const dir = siteCopy();
+  try {
+    writeFileSync(join(dir, 'web/fonts/fonts.css'), '');
+    const r = runSubset(dir);
+    assert.equal(r.status, 1, r.stdout + r.stderr);
+    assert.match(r.stderr, /^FAIL fonts\.css names no font, so there is nothing to cut$/m);
+    assert.match(r.stdout, /^done: 0 cut, 1 failed$/m);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a cut whose stylesheet cannot be written leaves the old font files where the pages find them', { skip: PYTHON ? false : 'no python on this machine' }, () => {
+  const dir = siteCopy();
+  try {
+    const src = join(dir, 'src'), lib = join(dir, 'lib'), cssPath = join(dir, 'web/fonts/fonts.css');
+    for (const { src: name } of Object.values(fontSubset.SOURCES)) { mkdirSync(dirname(join(src, name)), { recursive: true }); writeFileSync(join(src, name), 'not a font'); }
+    // A stand-in for fontTools: it writes a few bytes as the cut file, and puts a folder where the stylesheet was, so the stylesheet cannot be written.
+    mkdirSync(join(lib, 'fontTools'), { recursive: true });
+    writeFileSync(join(lib, 'fontTools/__init__.py'), '');
+    writeFileSync(join(lib, 'fontTools/subset.py'), [
+      'import os',
+      'class Options: pass',
+      'class Font(dict): names = []',
+      'class Subsetter:',
+      '    def __init__(self, opts): pass',
+      '    def populate(self, unicodes): pass',
+      '    def subset(self, font): pass',
+      'def load_font(src, opts): return Font(name=Font())',
+      'def save_font(font, out, opts):',
+      `    css = ${JSON.stringify(cssPath)}`,
+      '    if os.path.isfile(css): os.remove(css); os.mkdir(css)',
+      "    open(out, 'w').write('cut')",
+    ].join('\n'));
+    const old = [...glyphSets(join(dir, 'web')).values()].map(f => join(dir, 'web', f.url));
+    const r = spawnSync(process.execPath, ['--max-old-space-size=256', join(dir, 'scripts/font-subset.mjs'), '--src', src, '--python', PYTHON, '--pythonpath', lib], { env: { ...process.env, TEMP: dir, TMP: dir, TMPDIR: dir }, cwd: dir, encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' });
+    assert.match(r.stderr, /the old font files are kept/, r.stdout);
+    assert.match(r.stdout, /^done: 6 cut, 1 failed$/m, 'all six were cut, so each had an old file to remove');
+    assert.equal(r.status, 1);
+    assert.deepEqual(old.filter(f => !existsSync(f)), []);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

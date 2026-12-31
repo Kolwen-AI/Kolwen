@@ -60,8 +60,10 @@ const EXEMPT = [
 ];
 
 // The mask keeps every newline and blanks the text of comments, strings and template literals, so a call is matched only in code.
-// A quote ends at its line's end, so a regex literal holding a quote cannot blank the rest of the file.
-export function maskCode(src) {
+// A quote ends at its line's end, so a regex literal holding a quote cannot blank the rest of the file. One holding a backtick can: it opens a template there. With `regexes` a regex
+// literal is blanked too (a slash that follows no value, up to its closing slash on that line), so the code after it is still seen; the heap cap rule asks for that.
+const REGEX = /\/(?![/*])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/[\\\n])+\//y;
+export function maskCode(src, regexes = false) {
   const n = src.length;
   const blank = s => s.replace(/[^\n]/g, ' ');
   let out = '';
@@ -96,7 +98,7 @@ export function maskCode(src) {
           let k = j + 2;
           while (k < n && depth > 0) { if (src[k] === '{') depth += 1; else if (src[k] === '}') depth -= 1; k += 1; }
           const closed = depth === 0;
-          piece += blank(lit) + '${' + maskCode(src.slice(j + 2, closed ? k - 1 : k)) + (closed ? '}' : '');
+          piece += blank(lit) + '${' + maskCode(src.slice(j + 2, closed ? k - 1 : k), regexes) + (closed ? '}' : '');
           lit = '';
           j = k;
         } else { lit += src[j] === '\n' ? '\n' : ' '; j += 1; }
@@ -105,6 +107,9 @@ export function maskCode(src) {
       const closed = j < n;
       out += closed ? piece + '`' : piece;
       i = closed ? j + 1 : n;
+    } else if (regexes && c === '/' && /(?:^|[^\w$)\]}]|\breturn)$/.test(out.slice(-200).trimEnd()) && (REGEX.lastIndex = i, REGEX.test(src))) {
+      out += blank(src.slice(i, REGEX.lastIndex));
+      i = REGEX.lastIndex;
     } else {
       out += c;
       i += 1;
@@ -290,12 +295,12 @@ test('each kind is found in the real tree, so no check passes on nothing (non-va
 // A test that starts Node gives the child a heap cap, so one runaway child cannot take the machine: in its arguments, or through NODE_OPTIONS in its environment.
 // The cap counts in the leading flags of the argument list (Node hands what follows the script's name to the script) or as NODE_OPTIONS.
 // What this does not see: a stand-in program started by the code under test; a command held in a variable; a member call such as cp.spawnSync;
-// an import under another name; fork() of a file; a shell string, as with execSync.
+// an import under another name; a helper of the test under another name than run; fork() of a file; a shell string, as with execSync.
 const CAPPED_ARGS = /^\w+\(\s*(?:process\.execPath|['"]node['"])\s*,\s*\[\s*(?:(['"`])-[^'"`]*\1\s*,\s*)*?['"`]--max-old-space-size=/;
 const CAPPED_ENV = /NODE_OPTIONS['"]?\s*:\s*['"`][^'"`]*--max-old-space-size=/;
 function uncappedChildren(src) {
-  const code = maskCode(src), found = [];
-  for (const m of code.matchAll(/(?<![\w.$])(?:spawnSync|spawn|execFileSync|execFile|fork)\(/g)) {
+  const code = maskCode(src, true), found = [];
+  for (const m of code.matchAll(/(?<![\w.$])(?:spawnSync|spawn|execFileSync|execFile|fork|run)\(/g)) {
     let depth = 1, i = m.index + m[0].length;
     for (; i < code.length && depth; i++) depth += code[i] === '(' ? 1 : code[i] === ')' ? -1 : 0;
     const call = src.slice(m.index, i);
@@ -322,6 +327,9 @@ test('each Node child a test starts has a heap cap', () => {
   assert.equal(uncappedChildren("spawnSync(process.execPath, ['--input-type=module', '--max-old-space-size=64', '-e', code]);").length, 0);
   assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs', '--max-old-space-size=64']);").length, 1, 'after the script name Node hands it to the script');
   assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs']); // max-old-space-size").length, 1);
+  assert.equal(uncappedChildren("run(process.execPath, ['x.mjs']);").length, 1, 'a helper of the test that hands its arguments on');
+  assert.equal(uncappedChildren("run(process.execPath, ['--max-old-space-size=64', 'x.mjs']);").length, 0);
+  assert.equal(uncappedChildren("const a = s => !/^[|#>`]/.test(s), b = 6 / 2;\nrun(process.execPath, ['x.mjs']);").length, 1, 'behind a regex literal that holds a backtick');
   assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs' /* --max-old-space-size */]);").length, 1, 'a word in a comment');
   assert.equal(uncappedChildren("spawnSync(process.execPath, ['x.mjs'], { /* NODE_OPTIONS: '--max-old-space-size=64' */ });").length, 1, 'an environment cap in a comment');
 });

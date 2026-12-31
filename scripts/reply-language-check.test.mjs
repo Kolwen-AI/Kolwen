@@ -120,3 +120,14 @@ test('the scan ends 1 when a package folder holds nothing to scan, and when a fi
   assert.equal(wide.code, 1, wide.all);
   assert.match(wide.all, /- worker\/index\.mjs: it is not UTF-8 text \(utf-16\)/);
 });
+
+test('the scan reads every script and every module spelling: a Cyrillic, Hangul or Arabic reply, and one in a .cjs, .mts or .tsx file, end 1', async t => {
+  const rest = { 'npm/index.js': 'export {};\n', 'py/demo.py': 'x = 1\n', 'worker/index.mjs': "export default 'caf\u00e9 5 \u00b5s';\n" };
+  assert.equal((await inTree(t, ['--scan'], { files: rest })).code, 0, 'accented Latin and a sign pass');
+  // the last one is the baht sign: no letter, and refused before as now
+  for (const [file, code] of [['worker/a.mjs', 0x0434], ['worker/a.mjs', 0xd55c], ['worker/a.mjs', 0x0639], ['worker/a.cjs', 0x0e02], ['worker/a.mts', 0x0e02], ['worker/a.tsx', 0x0e02], ['worker/a.mjs', 0x0e3f]]) {
+    const r = await inTree(t, ['--scan'], { files: { ...rest, [file]: "export const reply = '" + String.fromCharCode(code) + "';\n" } });
+    assert.equal(r.code, 1, file + ' U+' + code.toString(16) + '\n' + r.all);
+    assert.ok(r.all.includes('- ' + file + ': contains non-Latin text'), r.all);
+  }
+});
