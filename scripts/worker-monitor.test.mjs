@@ -808,3 +808,63 @@ test('a refused read costs at most one mail that all is well, never a second one
   assert.equal((await hiccup('ok', 'x..x..')).box.sent.length, 2);
   assert.equal((await hiccup('ok', '....')).box.sent.length, 0);
 });
+
+// A wall clock the test holds. It goes on with `now`, and back(ms) sets it back while a run waits, as the clock of a machine can be; the machine's own is not read.
+const wall = (t, now = () => 0) => {
+  const real = Date.now;
+  let by = 0;
+  Date.now = () => AT + now() - by;
+  t.after(() => { Date.now = real; });
+  return ms => { by += ms; };
+};
+
+test('a clock set back while the pages are asked takes no result away from a visitor, whether the pages answer or not', async t => {
+  const back = wall(t);
+  for (const status of [200, 503, 0]) { // 0: no answer at all
+    const env = { STATUS: kvOf() };
+    const fetchImpl = async () => { back(5_000); if (!status) throw new TypeError('no answer'); return new Response('x', { status, headers: HTML }); };
+    await captureBoth(() => monitor(env, { fetchImpl, now: new Date(AT), clock: () => AT }));
+    assert.deepEqual((await shown(env, AT)).probes?.map(p => [p.status, p.ms]), PATHS.map(() => [status, 0]), 'the pages answer ' + status);
+  }
+});
+
+test('a clock set back at any moment while a mail is out does not hold the run: it ends when the mail does, or one pause between two writes later', async t => {
+  const clock = driven(t), back = wall(t, clock.now);
+  // when the mail goes out (never, for the last), and by when the run has ended
+  for (const [mailMs, end] of [[2_500, 3_600], [9_000, 10_100], [Infinity, 10_000]]) for (const at of [0, 1_000, 2_000, 2_200, 2_499, 2_700, 8_999]) for (const by of [900, 3_600_000, 86_400_000]) {
+    const what = `the mail takes ${mailMs} ms, the clock goes back ${by} ms after ${at} ms`, from = clock.now(), kv = kvOf(), put = kv.put, puts = [];
+    kv.put = async (k, v) => { puts.push(clock.now()); await put(k, v); };
+    setTimeout(back, at, by);
+    const { env } = owner(kv, () => (mailMs === Infinity ? never() : new Promise(ok => setTimeout(ok, mailMs))));
+    const run = await watched(clock, env, DOWN, { now: new Date(Date.now()), clock: () => Date.now() }).done(from + 60_000);
+    assert.ok(run.ended !== null && run.ended - from <= end, `${what}: ended ${run.ended === null ? 'not within a minute' : 'after ' + (run.ended - from) + ' ms'}`);
+    assert.equal(JSON.parse(kv.raw).notified, mailMs === Infinity ? 'unknown' : 'failing', what);
+    assert.ok(puts.every((p, i) => !i || p - puts[i - 1] >= 1000), what + ': two writes in one second');
+  }
+});
+
+test('a visitor who reads a record of another shape is told that there is no result, and no text of the record goes out', async () => {
+  const good = buildState(PATHS.map(path => ({ path, status: 503, ms: 2, ok: false })), new Date(AT));
+  const env = { STATUS: kvOf() }, first = change => ({ ...good, probes: good.probes.map((p, i) => (i ? p : { ...p, ...change })) });
+  // each odd field stands beside fields no other rule refuses; a time that is not text would end the answer or be read as a time
+  for (const bad of [first({ status: 'private-731' }), first({ status: 200, ok: 'private-731' }), { ...good, checked: { toString: null } }, { ...good, checked: [good.checked] }, { ...good, checked: 5 }]) {
+    env.STATUS.raw = JSON.stringify(bad);
+    assert.deepEqual(await shown(env, AT), { checked: null, message: 'No stored check result is available yet.' }, env.STATUS.raw.slice(0, 90));
+  }
+  // Date.parse passes over a remark in brackets, so the time goes out as the code writes it, never as it was stored
+  env.STATUS.raw = JSON.stringify({ ...good, checked: 'Sun, 27 Dec 2026 10:00:00 GMT (private-731)' });
+  assert.equal((await shown(env, AT)).checked, good.checked);
+});
+
+test('what was told stays "not known" while the mail about it is refused, so a later run still tells it', async () => {
+  const kv = kvOf();
+  kv.raw = stored('unknown');
+  const { env, box } = owner(kv, async () => { throw new Error('refused'); });
+  await captureBoth(async () => {
+    for (const i of [0, 1]) {
+      await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + i * 900_000), clock: () => AT + i * 900_000, sleep: noWait });
+      env.EMAIL = box.EMAIL; // the second run's mail is taken
+    }
+  });
+  assert.deepEqual(box.sent.map(m => m.subject), [PASS]);
+});

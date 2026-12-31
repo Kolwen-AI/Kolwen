@@ -64,9 +64,9 @@ export async function probe(path, fetchImpl, origin = ORIGIN) {
     try { await Promise.race([late, res.body?.cancel()]); } catch (e) { if (signal.aborted || e?.name === 'TimeoutError') throw e; }
     // the media type is compared before its parameters, trimmed and lowercased: RFC 9110 §8.3.1 makes it case-insensitive
     const typeOk = ((res.headers.get('content-type') ?? '').split(';')[0] || '').trim().toLowerCase() === HTML;
-    return { path, status: res.status, ms: Date.now() - started, typeOk, ok: res.status === 200 && typeOk };
+    return { path, status: res.status, ms: Math.max(0, Date.now() - started), typeOk, ok: res.status === 200 && typeOk };
   } catch (e) {
-    return { path, status: 0, ms: Date.now() - started, typeOk: false, ok: false, error: e?.name === 'TimeoutError' ? 'timeout' : 'network error' };
+    return { path, status: 0, ms: Math.max(0, Date.now() - started), typeOk: false, ok: false, error: e?.name === 'TimeoutError' ? 'timeout' : 'network error' };
   }
 }
 
@@ -168,7 +168,7 @@ export async function monitor(env, { fetchImpl = fetch, now = new Date(), mailWa
   // one write per run; a second one only where the mail was slow and then went out, or the first failed. The last write, if refused, is tried again:
   // without it the record may keep saying that the owner was not told, or that a fault still stands
   if (!wrote || sent) {
-    const wait = wroteAt === undefined ? 0 : wroteAt + WRITE_GAP_MS - Date.now();
+    const wait = wroteAt === undefined ? 0 : Math.min(WRITE_GAP_MS, wroteAt + WRITE_GAP_MS - Date.now()); // never longer, though the clock is set back meanwhile
     if (wait > 0) await sleep(wait);
     let stored = false;
     for (let again = 0; !stored && again <= LAST_WRITE_RETRIES; again++) {
