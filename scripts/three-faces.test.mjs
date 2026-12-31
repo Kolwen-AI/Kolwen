@@ -11,7 +11,7 @@ import { COUNTRIES_POSTAL, COUNTRIES_SOLD, CREDITS_PER_DOLLAR, EU_LINE_COUNTRIES
 import { pickerScriptHtml } from './lib/picker-script.mjs';
 import { BANNER, PAGES, REFUND_ROWS, TEXT_TWINS } from './lib/legal-page-text.mjs';
 import { VETO_DAYS, validateState } from './lib/legal-state.mjs';
-import worker, { PATHS, composeAlert, monitor } from '../worker/index.mjs';
+import worker, { PATHS, WORKER_ROUTES, composeAlert, monitor } from '../worker/index.mjs';
 import { addressesIn } from './address-check.mjs';
 import { reEscape } from './lib/re-escape.mjs';
 import { htmlTokens } from './lib/html-tokens.mjs';
@@ -562,4 +562,78 @@ test('the draft money sentences of the Terms stand, in both languages, and the p
   for (const key of ['pricing.faq.tax-a', 'pricing.setting.regional']) { says('en ' + key, TEXT.en[key], 'A credit pack costs the same in US dollars in every country where we sell it, before tax.'); says('th ' + key, TEXT.th[key], 'แพ็กเครดิตมีราคาเป็นดอลลาร์สหรัฐเท่ากันทุกประเทศที่เราขาย ก่อนภาษี'); }
   says('en pricing.faq.limit-a', TEXT.en['pricing.faq.limit-a'], 'usage allowance first, then the credits you hold');
   says('th pricing.faq.limit-a', TEXT.th['pricing.faq.limit-a'], 'แล้วจึงใช้เครดิตที่คุณมีอยู่');
+});
+
+// Promises about time, money and visitor data that stand in more than one place: each row names the promise and every place that gives its figure. A moved figure and a passage that is gone both fail.
+test('a figure promised in more than one place is one figure in all of them', () => {
+  const WORDS = { one: '1', seven: '7', หนึ่ง: '1' };
+  const P = 'PRIVACY.md', T = 'TERMS.md', S = 'SECURITY.md', A = 'governance/addresses.md';
+  const papers = ['governance/person-requests.md', 'governance/retention-deletion.md', A];
+  const text = where => /^(en|th) /.test(where) ? TEXT[where.slice(0, 2)][where.slice(3)] : read(where).replace(/\s+/g, ' ');
+  const rows = [
+    ['days to answer a request about personal data', [[P, /We answer within (\d+) days of receiving your request/g], [P, /เราตอบภายใน (\d+) วันนับจากวันที่ได้รับคำขอ/g], ...papers.map(f => [f, /"Your rights"[^;]{0,40} says within (\d+) days of receiving/g])]],
+    ['calendar months to answer it at the latest', [[P, /never later than (\w+) calendar months? after/g], [P, /ไม่ช้ากว่า(หนึ่ง|\S+?)เดือนปฏิทิน/g], ...papers.map(f => [f, /never later than (\w+) calendar months? after/g])]],
+    ['days evidence is kept after a matter closes', [[P, /until the matter is closed and (\d+) days after/g], [P, /จนกว่าเรื่องจะจบและต่ออีก (\d+) วัน/g], [T, /until the matter is closed and (\d+) days after/g], [T, /จนกว่าเรื่องจะจบและต่ออีก (\d+) วัน/g]]],
+    ['days the Worker\'s own log lines are kept', [[P, /own log lines, are kept for (\w+) days by default/g], ['en subprocessors.row1.retention', /own log lines, are kept for (\w+) days by default/g], ['th subprocessors.row1.retention', /เก็บไว้ (\d+) วันตามค่าเริ่มต้น/g]]],
+    ['days of notice of a changed term, a refund rule included', [[T, /Kolwen gives \*\*(\d+) days' notice\*\* of a material change/g], [T, /"Changes to these Terms" sets, (\d+) days by email/g], [T, /"Changes to these Terms" กำหนด คือ (\d+) วัน ทางอีเมล/g]]],
+    ['days until a security report is acknowledged', [[S, /acknowledge a report within (\d+) days/g], [A, /acknowledged within (\d+) days/g], [S, /the (\d+) days count from the first day back/g], [A, /the (\d+) days count from the first day back/g]]],
+    ['days until it is assessed', [[S, /send an assessment within (\d+) days/g], [A, /assessed within (\d+) days/g]]],
+    ['days until it is disclosed at the latest', [[S, /at (\d+) days at most/g], [S, /still unfixed at (\d+) days/g], [S, /advisory at (\d+) days when no patch/g], [A, /disclosed at (\d+) days at most/g], ['governance/incident-response.md', /or at (\d+) days at most/g]]],
+    ['months a browser feature has been everywhere', [['en accessibility.prereq', /for at least (\d+) months/g], ['th accessibility.prereq', /อย่างน้อย (\d+) เดือน/g]]],
+  ];
+  for (const [promise, places] of rows) {
+    const given = {};
+    for (const [where, pattern] of places) {
+      const figures = [...(text(where) ?? '').matchAll(pattern)].map(m => WORDS[m[1]] ?? m[1]);
+      assert.ok(figures.length > 0, `${named(where)} no longer gives the ${promise} (${pattern})`);
+      for (const f of figures) (given[f] ??= []).push(named(where));
+    }
+    assert.equal(Object.keys(given).length, 1, `one figure for the ${promise}: ${JSON.stringify(given)}`);
+  }
+});
+
+// A rule without a figure: the sentence that carries it, in every place that gives it. A place that says something else fails by its name.
+test('a rule given in more than one place, or in two languages, stands in all of them', () => {
+  const at = where => /^(en|th) /.test(where) ? TEXT[where.slice(0, 2)][where.slice(3)] : read(where).replace(/^> ?/gm, '').replace(/\s+/g, ' ');
+  const T = 'TERMS.md', P = 'PRIVACY.md';
+  const rules = [
+    ['a live subscription keeps its old price for some time at least; how long is not set yet.', ['en pricing.lite.price-lock', 'en pricing.tax-note', 'en pricing.setting.keeps']],
+    ['การสมัครสมาชิกที่ยังมีผลอยู่จะยังใช้ราคาเดิมต่อไปอย่างน้อยระยะหนึ่ง ระยะเวลานั้นยังไม่ได้กำหนด', ['th pricing.lite.price-lock', 'th pricing.tax-note', 'th pricing.setting.keeps']],
+    ['An existing subscriber keeps the price they pay for at least **[N months]**, and no price rise takes effect before that hold ends.', [T]],
+    ['We tell you when we pause, and why.', [T]],
+    ['เราจะแจ้งให้คุณทราบเมื่อเราหยุด พร้อมเหตุผล', [T]],
+    ['cannot be moved to anyone else', [T, 'en pricing.buy.credits']],
+    ['Credits are never resold or transferred, with or without that authorisation.', [T]],
+    ['ส่วนเครดิตขายต่อหรือโอนไม่ได้ ไม่ว่าจะได้รับอนุญาตเช่นนั้นหรือไม่', [T]],
+    ['first the credit that has an expiry date, the nearest date first, then the credit that has none, the oldest purchase first.', [T]],
+    ['It uses the credit nearest its expiry date first. Credit with no expiry date is used after that, the oldest purchase first.', ['en pricing.faq.limit-a']],
+    ['เครดิตที่ใกล้หมดอายุที่สุดจะถูกใช้ก่อน', ['th pricing.faq.limit-a']],
+    ['The credits closest to expiry are used first.', ['en topup.terms.s3']],
+    ['no reply goes out unless the maintainer says so.', [P, 'en subprocessors.row6.purpose']],
+    ['No reply goes out unless the person in charge says so.', ['governance/person-requests.md']],
+    ['ไม่มีการตอบกลับใดส่งออกโดยที่ผู้ดูแลไม่ได้สั่ง', ['th subprocessors.row6.purpose']],
+    ['No decision about you is made by automated means alone.', [P]],
+    ['การตัดสินใจเกี่ยวกับคุณไม่มีเรื่องใดที่ทำด้วยวิธีอัตโนมัติเพียงอย่างเดียว', [P]],
+    ['There will be no advertising cookie and no advertising tracker.', [P]],
+    ['No advertising cookies, no advertising trackers, one necessary cookie so chat works.', [P]],
+    ['ไม่มีคุกกี้โฆษณา ไม่มีตัวติดตามเพื่อการโฆษณา', [P]],
+    ['is also published as a GitHub security advisory, unless its impact is limited or it reaches a niche configuration only.', ['SECURITY.md']],
+    ['for your name to be taken out; copies others have already made are not removed by this', ['SECURITY.md']],
+    ['for their name to be taken out of a credit; copies others have already made are not removed by this', ['governance/addresses.md']],
+    ['Contributions are accepted case by case, under a separate agreement.', ['CONTRIBUTING.md']],
+  ];
+  for (const [rule, places] of rules) for (const where of places) assert.ok((at(where) ?? '').toLowerCase().includes(rule.toLowerCase()), `${named(where)} no longer says: ${rule}`);
+  for (const path of WORKER_ROUTES) for (const f of [P, 'THREAT_MODEL.md', 'docs/DEPLOY.md']) says(f, read(f), path);
+  says(P, lineOf(P, 'invocation logs are switched on, Cloudflare Workers Logs will record'), `answers with code of ours (${WORKER_ROUTES.slice(0, -1).join(', ')} and ${WORKER_ROUTES.at(-1)}`);
+});
+
+// The provider list gives periods that only the provider sets: nothing here can read the provider, so the two languages hold each other.
+test('every number of the provider list and of the accessibility statement is the same in English and Thai', () => {
+  const MONTHS = ['January มกราคม', 'February กุมภาพันธ์', 'March มีนาคม', 'April เมษายน', 'May พฤษภาคม', 'June มิถุนายน', 'July กรกฎาคม', 'August สิงหาคม', 'September กันยายน', 'October ตุลาคม', 'November พฤศจิกายน', 'December ธันวาคม'];
+  // A date is read as year, month and day in either writing, a Thai year as its common year; "seven" as 7.
+  const plain = s => MONTHS.reduce((t, m, i) => t.replace(new RegExp(`(\\d+) (?:${m.replace(' ', '|')}) (\\d{4})`, 'g'), (_, d, y) => `${y > 2400 ? y - 543 : y}-${String(i + 1).padStart(2, '0')}-${d.padStart(2, '0')}`), s.replace(/https?:\S+|\{[^}]*\}/g, '').replace(/\bseven\b/g, '7'));
+  for (const key of Object.keys(TEXT.en).filter(k => /^(subprocessors|accessibility)\./.test(k))) {
+    const [en, th] = LANGS.map(l => (plain(TEXT[l][key]).match(/\d+(?:[-.,]\d+)*/g) ?? []).sort());
+    assert.deepEqual(th, en, `${named('th ' + key)}: its numbers beside the English`);
+  }
 });
