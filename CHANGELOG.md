@@ -37,6 +37,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The way back after a bad deploy: the order of the steps, what to look at afterwards, and the three checks that `main` requires.
 - Two Thai sentences of the privacy page.
 - The status page: how a reader knows a real incident notice.
+- The Terms draft: one passage added that waits for legal review.
 - The response plan: the severity levels now cite the source repository of the guide they draw on, and the tampered-build steps also cover credentials that the pipeline could read.
 - The incident cards: which computer to use, going on to another card, and which secrets of a build pipeline to replace.
 - The Terms page: the passage on ending the contract for your fault is shown as a marked draft, in English and in Thai.
