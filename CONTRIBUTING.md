@@ -131,6 +131,10 @@ registry whether that version stands there, and stops where it does not; it comp
 though the package is out, run that failed job again, not the whole run. A green publish run says only that GitHub took the
 request for the Release: look at the `create-release` run that it started too, and run that one again if it is red.
 
+**A reporter's credit in a Release is added by hand.** After the release run, edit the notes of the GitHub Release; never put
+it in `CHANGELOG.md`. The notes are made from the changelog, and a later run of `create-release.yml` writes them again, so
+the credit then has to be added again.
+
 **A `py-v*` tag publishes to PyPI, so a tag here is an outward act—and the workflow enforces
 that it was an intentional one.** Only a SIGNED, ANNOTATED tag passes: a lightweight tag has no
 tag object and nothing to attribute, an unsigned one proves nothing, and a signature that does not
