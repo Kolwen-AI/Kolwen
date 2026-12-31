@@ -187,3 +187,20 @@ test('a zone of 5,000 rules is read to its last one, and one page more is refuse
   assert.deepEqual(verdictOf([at('info')], await fetchAllRules(fakeZone(rules, noTotalPages)), null), { [at('info')]: 'DROPS' });
   await assert.rejects(fetchAllRules(fakeZone(filler(5001), noTotalPages)), /did not end within 100 pages of 50/);
 });
+
+// The zone is a stand-in inside the child: no request leaves the machine, and the token and the account are made-up words.
+test('the whole run against a made-up zone ends 0 when every address routes, and 1 when one has no rule or the zone does not answer', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'address-check-run-'));
+  try {
+    const all = publishedAddresses(resolve(HERE, '..'));
+    const run = (rules, status = 200) => {
+      const zone = 'const rules = ' + JSON.stringify(rules) + '; globalThis.fetch = async u => Response.json({ success: true, result: /catch_all/.test(u) ? null : /routing/.test(u) ? rules : [{ id: "z" }] }, { status: ' + status + ' });';
+      return spawnSync(process.execPath, ['--max-old-space-size=512', '--import', 'data:text/javascript,' + encodeURIComponent(zone), join(HERE, 'address-check.mjs')],
+        { encoding: 'utf8', timeout: 60000, killSignal: 'SIGKILL', env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot ?? '', HOME: dir, TEMP: dir, TMP: dir, TMPDIR: dir, CLOUDFLARE_READ_TOKEN_ALL: 'made-up', CLOUDFLARE_ACCOUNT_ID_KOLWEN: 'made-up' } });
+    };
+    const ends = (r, code, words) => { assert.equal(r.status, code, r.stdout + r.stderr); assert.match(r.stdout + r.stderr, words); };
+    ends(run(all.map(a => rule(a))), 0, / 0 without a route of their own/);
+    ends(run(all.slice(1).map(a => rule(a))), 1, /^FAIL \S+ NO RULE$/m);
+    ends(run([], 500), 1, /^FAIL Cloudflare answered 500 for the zone lookup$/m);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
