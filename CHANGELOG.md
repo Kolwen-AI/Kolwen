@@ -31,12 +31,14 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The locked tree's `ws` is held at 8.23.4 by an `overrides` entry, for GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w.
 - English and Thai are two addresses and the switch between them is a link; the site keeps no language choice. A choice
   that an earlier version stored in your browser is removed where the browser allows it.
 - The incident cards: acts in the order of the response plan, one European reporting clock on two cards, and fuller Thai sides.
 - The way back after a bad deploy: the order of the steps, what to look at afterwards, and the three checks that `main` requires.
 - Two Thai sentences of the privacy page.
 - The status page: how a reader knows a real incident notice.
+- The contributing guide and the security policy: how a reporter's credit gets into a Release, and what the credit field of an advisory names.
 - The response plan: the severity levels now cite the source repository of the guide they draw on, and the tampered-build steps also cover credentials that the pipeline could read.
 - The incident cards: which computer to use, going on to another card, and which secrets of a build pipeline to replace.
 - The Terms page: the passage on ending the contract for your fault is shown as a marked draft, in English and in Thai.
