@@ -2790,3 +2790,15 @@ test('the quote changed with a transaction id of null is the quote changed, and 
     assert.equal(h.said(), COPY[lang]['topup.total.same'], lang);
   }
 });
+
+// Two parts of the page that a reader who does not see the screen, or whose hand is on Continue, rests on.
+test('the notice above the choice is an empty status region of the built page, and the message of a closed review is told in one that stands after Continue', async () => {
+  for (const [lang, html] of [['en', builtTopup()], ['th', builtThai()]]) {
+    assert.match(html, /<div id="topup-notice" role="status"><\/div>/, lang + ': the notice region is there before the script writes in it');
+    const h = await (await sitting(lang, good, [{ ok: false, code: 'quote_changed', quote: noticed(undefined, { quote_id: 'q2', tax_minor: 300, total_minor: 2300 }) }])).cont();
+    await h.press();
+    const at = h.dom.doc.inserted.filter(x => x.on === h.dom.button);
+    assert.deepEqual(at.map(x => [x.pos, x.n.attrs.role]), [['afterend', 'status']], lang + ': the one element put beside Continue');
+    assert.ok(shownIn(at[0].n).includes(COPY[lang]['topup.total.changed']), lang + ': the message is told there');
+  }
+});
