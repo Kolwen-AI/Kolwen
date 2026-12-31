@@ -90,7 +90,7 @@ test('addressesIn finds every @kolwen.com address, mailto links included, once, 
   assert.deepEqual(addressesIn('no address here'), []);
 });
 
-test('publishedAddresses reads web/*.html and web/llms.txt of a root and nothing else', () => {
+test('publishedAddresses reads every page of web/, in a language folder too, and web/llms.txt, and nothing else', () => {
   const dir = mkdtempSync(join(tmpdir(), 'address-check-'));
   try {
     mkdirSync(join(dir, 'web/sub'), { recursive: true });
@@ -98,7 +98,7 @@ test('publishedAddresses reads web/*.html and web/llms.txt of a root and nothing
     writeFileSync(join(dir, 'web/llms.txt'), 'write to ' + at('a'));
     writeFileSync(join(dir, 'web/notes.md'), at('hidden'));
     writeFileSync(join(dir, 'web/sub/deep.html'), at('deep'));
-    assert.deepEqual(publishedAddresses(dir), [at('a'), at('b')]);
+    assert.deepEqual(publishedAddresses(dir), [at('a'), at('b'), at('deep')]);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
