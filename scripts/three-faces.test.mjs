@@ -524,3 +524,17 @@ test('the design note of the credit page says which notice changes the confirm b
   for (const code of known) holds('- A refusal is `{ "code"', '`' + code + '`', `the page knows ${code}`);
   assert.deepEqual(wrong, [], file + ' says what the page does not do');
 });
+
+test('what the draft sentences of the credit page promise is on the list of what is built before the page switch is turned on', () => {
+  const item = lineOf('docs/AMOUNT-PICKER.md', '6. **The draft sentences.**');
+  // Each promise: its key, its words on the page, and its words on the list. A promise that leaves the page may leave the list.
+  const promises = [
+    ['topup.terms.s3', 'Your account shows the expiry date', 'the account shows the expiry date'],
+    ['topup.terms.s3', 'We email you 30 days and 7 days', 'the two emails before expiry are sent'],
+    ['topup.terms.s3', 'we email you when it stops moving', 'one more is sent when a day that moved stops moving'],
+    ['topup.terms.floor', 'Your balance never goes below zero', 'the balance never goes below zero'],
+    ['topup.terms.counted-use', 'We show you what we counted', 'what was counted is shown'],
+    ['topup.terms.chargeback', 'we remove the unused credits', 'charged-back pack are removed'],
+  ];
+  assert.deepEqual(promises.filter(([key, said, listed]) => TEXT.en[key].includes(said) && !item.includes(listed)).map(([key, said]) => key + ': ' + said), [], 'promised by a draft sentence and not on the list');
+});
