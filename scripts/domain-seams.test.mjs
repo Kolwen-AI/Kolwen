@@ -510,6 +510,7 @@ test('surface-check: a Thai page that cannot be read is named as unreadable, and
   try {
     mkdirSync(home, { recursive: true });
     for (const f of tracked) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), readFileSync(f)); }
+    writeFileSync(join(dir, 'web', 'zz-undeclared.txt'), 'x'); // rule 7, a later rule, has to report it: the gate went on after the failed read
     for (const args of [['init', '-q'], ['add', '-A']]) assert.equal(run('git', args).status, 0, 'git ' + args[0]);
     // the index still lists web/th/index.html; on disk it is a folder, so the gate's read of it fails
     rmSync(join(dir, 'web', 'th', 'index.html'));
@@ -518,6 +519,7 @@ test('surface-check: a Thai page that cannot be read is named as unreadable, and
     const out = r.stdout + r.stderr;
     assert.match(out, /web\/th\/index\.html: could not be read/, out);
     assert.doesNotMatch(out, /\n\s+at /, 'no stack trace: ' + out);
+    assert.match(out, /web\/zz-undeclared\.txt: is tracked under the publish root but is not a declared shipped asset/, out);
     assert.equal(r.status, 1, 'the unreadable page is a failure, named: ' + out);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
