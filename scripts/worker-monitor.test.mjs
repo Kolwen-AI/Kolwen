@@ -842,3 +842,29 @@ test('a clock set back at any moment while a mail is out does not hold the run: 
     assert.ok(puts.every((p, i) => !i || p - puts[i - 1] >= 1000), what + ': two writes in one second');
   }
 });
+
+test('a visitor who reads a record of another shape is told that there is no result, and no text of the record goes out', async () => {
+  const good = buildState(PATHS.map(path => ({ path, status: 503, ms: 2, ok: false })), new Date(AT));
+  const env = { STATUS: kvOf() }, first = change => ({ ...good, probes: good.probes.map((p, i) => (i ? p : { ...p, ...change })) });
+  // each odd field stands beside fields no other rule refuses; a time that is not text would end the answer or be read as a time
+  for (const bad of [first({ status: 'private-731' }), first({ status: 200, ok: 'private-731' }), { ...good, checked: { toString: null } }, { ...good, checked: [good.checked] }, { ...good, checked: 5 }]) {
+    env.STATUS.raw = JSON.stringify(bad);
+    assert.deepEqual(await shown(env, AT), { checked: null, message: 'No stored check result is available yet.' }, env.STATUS.raw.slice(0, 90));
+  }
+  // Date.parse passes over a remark in brackets, so the time goes out as the code writes it, never as it was stored
+  env.STATUS.raw = JSON.stringify({ ...good, checked: 'Sun, 27 Dec 2026 10:00:00 GMT (private-731)' });
+  assert.equal((await shown(env, AT)).checked, good.checked);
+});
+
+test('what was told stays "not known" while the mail about it is refused, so a later run still tells it', async () => {
+  const kv = kvOf();
+  kv.raw = stored('unknown');
+  const { env, box } = owner(kv, async () => { throw new Error('refused'); });
+  await captureBoth(async () => {
+    for (const i of [0, 1]) {
+      await monitor(env, { fetchImpl: stubFetch(), now: new Date(AT + i * 900_000), clock: () => AT + i * 900_000, sleep: noWait });
+      env.EMAIL = box.EMAIL; // the second run's mail is taken
+    }
+  });
+  assert.deepEqual(box.sent.map(m => m.subject), [PASS]);
+});
