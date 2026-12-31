@@ -434,3 +434,15 @@ test('the pre-push checks run each short node line of ci.yml by name, end on the
   assert.equal(withArgs.status, 0, withArgs.out);
   assert.match(withArgs.out, /not run: node scripts\/rendered-check\.mjs --only focus \(it needs a browser\)/);
 });
+
+test('a tracked text file that is not UTF-8 text is a finding that names it, never a file with nothing in it', () => {
+  const dir = surfaceCopy();
+  try {
+    stage(dir, 'docs/NOTES.txt', Buffer.from('\ufeffKolwen is a registered trademark.\n', 'utf16le'));
+    const r = surface(dir);
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /docs\/NOTES\.txt: it is not UTF-8 text \(utf-16\), so the rules could not read it whole/);
+    edit(dir, 'scripts/lib/read-text.cjs', s => s + '\nconst = ;\n');
+    assert.match(surface(dir).out, /scripts\/lib\/read-text\.cjs: could not be loaded, so no file was checked for its encoding/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
