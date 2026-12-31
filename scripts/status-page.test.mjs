@@ -266,6 +266,15 @@ test('the page shows the Worker\'s last answer and nothing of an older one; only
   }
 });
 
+test('a browser that cannot put the question is told that the status could not be loaded, not that the page is asking', async () => {
+  // a browser that lacks AbortController or fetch: the question itself throws
+  const run = await statusRun(() => { throw new ReferenceError('fetch is not defined'); });
+  assert.equal(run.shown(), 'unavailable');
+  run.clock.now += 1e7;
+  run.look(); // back in view later: nothing is thrown, and the line stays
+  assert.equal(run.shown(), 'unavailable');
+});
+
 test('a second look while the question is still out asks nothing more', async () => {
   let asks = 0;
   const run = await statusRun(() => { asks++; return new Promise(() => {}); });

@@ -627,7 +627,7 @@ export const SCRIPT = `(function () {
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible' && !asking && Date.now() - currentAt > 900000 && Date.now() - askedAt >= 60000) ask();
     });
-    ask();
+    try { ask(); } catch (e) { showState('unavailable'); }
   }
 
   function showState(state) {
