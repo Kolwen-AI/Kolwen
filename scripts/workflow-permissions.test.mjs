@@ -632,3 +632,12 @@ test('a step over 80 percent of its clock fails the clock check with one plain l
     assert.match(seen[1], /wrote no time/);
   }
 });
+
+// scripts/test.mjs counts a test as listed when any workflow names it, and coverage.yml names the heavy files too: alone, that runs them only after a merge, where a red blocks nothing.
+test('each heavy test file is run by the gate of a pull request too, and rendered-check has the same step clock in both', () => {
+  const steps = workflowText('ci.yml').split(/^ {6}- /m).slice(1).map(text => ({ text, run: /^(?: {8})?run: (node .*--test .*)$/m.exec(text)?.[1].split(' ') ?? [] }));
+  const step = f => steps.find(s => s.run.includes(f)) ?? assert.fail(f + ' is run by no test step of ci.yml');
+  for (const f of HEAVY) step(f);
+  const clock = Number(/^ {8}timeout-minutes: (\d+)/m.exec(step('scripts/rendered-check.test.mjs').text)?.[1]);
+  assert.equal(clock * 60, testSteps(workflowText('coverage.yml')).find(s => s.id === 'rendered-check').clock);
+});
