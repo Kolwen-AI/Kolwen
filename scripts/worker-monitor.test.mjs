@@ -827,3 +827,18 @@ test('a clock set back while the pages are asked takes no result away from a vis
     assert.deepEqual((await shown(env, AT)).probes?.map(p => [p.status, p.ms]), PATHS.map(() => [status, 0]), 'the pages answer ' + status);
   }
 });
+
+test('a clock set back at any moment while a mail is out does not hold the run: it ends when the mail does, or one pause between two writes later', async t => {
+  const clock = driven(t), back = wall(t, clock.now);
+  // when the mail goes out (never, for the last), and by when the run has ended
+  for (const [mailMs, end] of [[2_500, 3_600], [9_000, 10_100], [Infinity, 10_000]]) for (const at of [0, 1_000, 2_000, 2_200, 2_499, 2_700, 8_999]) for (const by of [900, 3_600_000, 86_400_000]) {
+    const what = `the mail takes ${mailMs} ms, the clock goes back ${by} ms after ${at} ms`, from = clock.now(), kv = kvOf(), put = kv.put, puts = [];
+    kv.put = async (k, v) => { puts.push(clock.now()); await put(k, v); };
+    setTimeout(back, at, by);
+    const { env } = owner(kv, () => (mailMs === Infinity ? never() : new Promise(ok => setTimeout(ok, mailMs))));
+    const run = await watched(clock, env, DOWN, { now: new Date(Date.now()), clock: () => Date.now() }).done(from + 60_000);
+    assert.ok(run.ended !== null && run.ended - from <= end, `${what}: ended ${run.ended === null ? 'not within a minute' : 'after ' + (run.ended - from) + ' ms'}`);
+    assert.equal(JSON.parse(kv.raw).notified, mailMs === Infinity ? 'unknown' : 'failing', what);
+    assert.ok(puts.every((p, i) => !i || p - puts[i - 1] >= 1000), what + ': two writes in one second');
+  }
+});
