@@ -38,7 +38,7 @@ Two checks report on it:
   be checked before merge; the production asserts above run on it only if it is one of those two. It waits for publication
   rather than for a reply, because the deploy lands after CI starts. It runs on a push touching
   `web/`, `worker/`, `wrangler.jsonc`, `package.json`, `package-lock.json`, **or the checker itself** (a change of the Worker alone changes no page, so that run can pass before the deploy is out; it does not tell whether the deploy ran, and reads none of the Worker's own answers)—otherwise the commit that changes the gate
-  would be the one commit the gate never runs on—and can also be started by hand from the
+  would be the one commit the gate never runs on. It also runs once a day by itself, and can be started by hand from the
   Actions tab.
 
 A push is not finished until both have answered. Read the verdict; do not assume it. A merge made by the auto-merge workflow starts no push run, so there is none to wait for: its checks are those of its pull request.
@@ -124,7 +124,7 @@ The Worker's own responses on a preview host (its status and subscribe answers a
   names a workers.dev host.
 - **Cloudflare adds `noindex` only on workers.dev.** The Custom domains page: "Cloudflare adds this header automatically to `workers.dev` Preview URLs, but not to custom domain Preview URLs." So on `previews.kolwen.com` this rule is what sends it. A Preview URL is `<preview-name>.previews.kolwen.com` and a deployment URL `<deployment>-<preview-name>.previews.kolwen.com` (the Previews page, "URLs"); both are one label before the host, so the rule covers both.
 - **The repo-side gate.** `scripts/surface-check.mjs` (rule 16) holds the other half of "production
-  never says noindex" (its named exceptions: the four pages in `NOINDEX_META_OK`, the 404 and legal pages in English and Thai, and the `/status.json` record): it fails a production page outside that list that carries a robots `noindex` (or `none`) meta tag,
+  never says noindex" (its named exceptions: the four pages in `NOINDEX_META_OK`, `404.html` and `legal.html` in English and Thai, and the `/status.json` record): it fails a production page outside that list that carries a robots `noindex` (or `none`) meta tag,
   and any `web/_headers` rule that sets `X-Robots-Tag` noindex on a pattern that is not an absolute URL
   whose host is one label, or one placeholder, before `.previews.kolwen.com`. It is the list of record for what it checks.
 

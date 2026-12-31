@@ -8,8 +8,8 @@
 
 ## Today
 
-- Every change to the code is a signed-off commit in a history that cannot be rewritten.
-- Every CI run, its conclusion and its logs are retained by GitHub Actions.
+- Changes to the code reach `main` as signed commits, in a history that cannot be rewritten.
+- GitHub Actions keeps a run's logs for 90 days; a log needed longer is saved before then (`incident-response.md`, the row on saving a workflow run's log).
 - Every code-scanning alert, its state and its dismissal reason are retained by GitHub.
 - Deploys are recorded by Cloudflare Workers Builds and independently verified by
   `post-deploy-check.mjs`.
