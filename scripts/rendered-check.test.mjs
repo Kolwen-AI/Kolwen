@@ -371,8 +371,7 @@ test('RED m5: the fragment script removed, the other-language link opens the pag
   const web = copyWeb(w => editPage(w, 'terms.html', h => cutPageScript(h)));
   const { failures } = await run(web, ['m5']);
   const hit = where(failures, 'terms.html', 'm5');
-  assert.equal(hit.length, 2, JSON.stringify(failures));
-  for (const f of hit) assert.match(f.detail, /sits \d+ px from the top of the window after it/, f.detail);
+  assert.deepEqual(hit.map(f => f.detail.match(/^at (\d+) px the section .* sits \d+ px from the top of the window after it/)?.[1]), ['1280', '390'], JSON.stringify(failures));
   assert.ok(failures.every(f => f.page === 'terms.html'), 'no other page fails: ' + JSON.stringify(failures));
 });
 
