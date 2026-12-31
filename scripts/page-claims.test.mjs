@@ -1100,6 +1100,16 @@ test('rule 13 holds each part of web/_headers: one plant, one finding, and the c
   surfaceWith({ [H]: null }, r => assert.equal(saidOf(r, H).filter(l => l.startsWith('is missing, so no response carries a CSP')).length, 1, r.out));
 });
 
+test('rule 13 names each source of a script directive: what it does not name is a finding, one each', () => {
+  const H = 'web/_headers', csp = f => s => s.replace(/Content-Security-Policy: .*/, f);
+  const inScriptSrc = ['*', 'https:', 'http:', 'https://evil.example', 'data:', 'blob:', "'nonce-abc'", "'strict-dynamic'", "'unsafe-hashes'", "'wasm-unsafe-eval'", "'UNSAFE-EVAL'"];
+  const said = (d, t) => d + ' on "/*" carries ' + t + ', which is not a source this rule names';
+  const WANT = [...inScriptSrc.map(t => said('script-src', t)), said('script-src-elem', '*'),
+    'the CSP on "/*" has script-src-attr, a script directive this rule does not name', 'the CSP on "/*" has worker-src, a script directive this rule does not name'];
+  const plant = csp(l => l.replace(/script-src ([^;]*);/, (m, own) => 'script-src ' + own + ' ' + inScriptSrc.join(' ') + '; script-src-elem ' + own + " *; script-src-attr 'unsafe-inline'; worker-src *;"));
+  surfaceWith({ [H]: plant }, r => assert.deepEqual(saidOf(r, H).map(l => l.replace(/^line \d+: /, '')).sort(), [...WANT].sort(), r.out));
+});
+
 test('rules 13 to 17 read each shape of markup on a page: one page for each, its own findings and no other', () => {
   const BUY = 'has a link that reads as a buy control', BTN = 'has a button that is not disabled', FORM = 'has a form or a submit-type input', PAY = 'carries a payment script', URL_ = 'has a checkout or payment URL', EVT = 'has an inline event handler', FREE = 'says "Free', NOIDX = 'carries a robots noindex', long = 'x'.repeat(5000);
   const MINE = /event handler|robots|Free plan|not disabled|submit-type|payment script|payment URL|buy control|cannot read|cannot classify|no closer|unclosed|plaintext|CSP in a <meta>|no longer makes|admits in no SVG/;
