@@ -59,11 +59,15 @@ for (const f of ['web/status.html', 'web/th/status.html']) test(`before the scri
   assert.equal([...html.matchAll(/data-state="/g)].length, STATES.length, 'no line stands outside the region');
 });
 
+for (const [f, line] of [['web/status.html', 'The last check result is not shown.'], ['web/th/status.html', 'ไม่ได้แสดงผลการตรวจครั้งล่าสุด']]) test(`before the script runs the first line of ${f} says that the last result is not shown`, () => {
+  assert.ok(read(f).includes(`<p class="line" data-state="static">${line}</p>`));
+});
+
 // The page script in node:vm against a stub that holds the six lines; fetch and setTimeout are handed in.
 async function statusRun(fetch, slots = [], lists = []) {
   const lines = STATES.map(state => ({ state, hidden: state !== 'static', getAttribute: () => state }));
   const timers = [];
-  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="checked"]' ? slots : s === '[data-fill="probes"]' ? lists : []), createElement: tag => ({ tag, attrs: {}, appendChild() {}, setAttribute(k, v) { this.attrs[k] = v; } }), getElementById: () => null, activeElement: null, visibilityState: 'visible', addEventListener(type, f) { this.on = f; } };
+  const document = { querySelector: () => ({}), querySelectorAll: s => (s === '[data-state]' ? lines : s === '[data-fill="checked"]' ? slots : s === '[data-fill="probes"]' ? lists : []), createElement: tag => ({ tag, attrs: {}, appendChild() {}, setAttribute(k, v) { this.attrs[k] = v; } }), getElementById: () => null, activeElement: null, visibilityState: 'visible', addEventListener(type, f) { if (type === 'visibilitychange') this.on = f; } };
   const clock = { now: 1e9 };
   vm.runInNewContext(SCRIPT, { document, window: { addEventListener() {} }, location: { hash: '' }, localStorage: { removeItem() {} }, fetch, AbortController, setTimeout: (f, ms) => timers.push({ f, ms }), Date: { now: () => clock.now } });
   const settle = () => new Promise(r => setImmediate(r));
@@ -264,6 +268,17 @@ test('the page shows the Worker\'s last answer and nothing of an older one; only
     await run.settle();
     assert.equal(asks, 3, pair + ': the third question');
   }
+});
+
+test('a page that goes out of view asks nothing; it asks when it is back', async () => {
+  let asks = 0;
+  const run = await statusRun(async () => { asks++; return { ok: true, json: async () => ANSWERS.ok }; });
+  run.clock.now += 1e7;
+  run.look('hidden');
+  await run.settle();
+  assert.equal(asks, 1, 'out of view');
+  run.look();
+  assert.equal(asks, 2, 'back in view');
 });
 
 test("a page left open asks again though the reader's clock was set back: a step back counts as the same time gone by", async () => {
