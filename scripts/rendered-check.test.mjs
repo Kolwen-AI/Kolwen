@@ -371,8 +371,7 @@ test('RED m5: the fragment script removed, the other-language link opens the pag
   const web = copyWeb(w => editPage(w, 'terms.html', h => cutPageScript(h)));
   const { failures } = await run(web, ['m5']);
   const hit = where(failures, 'terms.html', 'm5');
-  assert.equal(hit.length, 2, JSON.stringify(failures));
-  for (const f of hit) assert.match(f.detail, /sits \d+ px from the top of the window after it/, f.detail);
+  assert.deepEqual(hit.map(f => f.detail.match(/^at (\d+) px the section .* sits \d+ px from the top of the window after it/)?.[1]), ['1280', '390'], JSON.stringify(failures));
   assert.ok(failures.every(f => f.page === 'terms.html'), 'no other page fails: ' + JSON.stringify(failures));
 });
 
@@ -450,9 +449,10 @@ test('RED a page with no language link: the m5 read throws, that is one m5 findi
 
 test('RED a canonical link the browser cannot read: the lang-url read throws, that is one lang-url finding, and the reflow check still measures the other pages', { skip: SKIP }, async () => {
   const web = copyWeb(w => editPage(w, 'terms.html', h => h.split('<link rel="canonical" href="https://kolwen.com/terms">').join('<link rel="canonical" href="http://[">')));
-  const r = await run(web, ['lang-url', 'reflow']);
+  const r = await run(web, ['lang-url', 'reflow', 'zoom']);
   assert.ok(where(r.failures, 'terms.html', 'lang-url').some(f => /the check threw/.test(f.detail)), JSON.stringify(r.failures));
   assert.ok(r.measured.some(m => m.check === 'reflow' && m.page === 'index.html'), 'the reflow check still ran on the other pages');
+  assert.ok(r.measured.some(m => m.check === 'zoom' && m.page === 'terms.html'), 'a later check still measured the page whose head read failed');
 });
 
 test('findBrowser: an explicit path wins, a wrong explicit path is never replaced by a guess, and the platform lists are searched', () => {
