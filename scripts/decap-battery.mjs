@@ -91,7 +91,9 @@ async function askEndpoint(prompt) {
   });
   if (!r.ok) throw new Error(`HTTP ${r.status} from the IC socket`);
   const j = await r.json();
-  return j.choices?.[0]?.message?.content ?? JSON.stringify(j);
+  const text = j?.choices?.[0]?.message?.content;
+  if (typeof text !== 'string' || !text.trim()) throw new Error('the IC socket answered with no text'); // an error object or an empty answer measures nothing
+  return text;
 }
 
 // ── the measurement ──────────────────────────────────────────────────────────
