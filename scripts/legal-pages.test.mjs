@@ -1806,6 +1806,10 @@ test('a numbered list that starts elsewhere than 1, or skips a number, stops the
   stops(['# T', '', '1. One.', '', 'Between.', '', '2. Two.'], 7, 'write 1\\.');
   assert.deepEqual(problemsOf(['# T', '', '1. One.', '', '2. Two.', '   more of two.', '3) Three.', '', '## S', '', '1. Again.', '- a bullet', '1. Again.']), []);
 });
+test('a quote starts its own numbers: a "2." that opens a quote stops the build, whatever stood before the quote', () => {
+  stops(['# T', '', '1. One.', '', '> 2. Two.'], 5, 'write 1\\.');
+  assert.deepEqual(problemsOf(['# T', '', '1. One.', '', '> 1. One.', '> 2. Two.']), []);
+});
 test('two draft quotes with no blank line between them stop the build', () => {
   const pairs = [{ file: SOURCES.terms, draft: true, en: '[pending legal review] You may ask Kolwen by', th: '[รอที่ปรึกษากฎหมาย] **สิทธิของคุณ**' }];
   stops(['# T', '', '> [pending legal review] You may ask Kolwen by email', '>', '> [รอที่ปรึกษากฎหมาย] **สิทธิของคุณ**'], 5, 'blank line', { pairs });
