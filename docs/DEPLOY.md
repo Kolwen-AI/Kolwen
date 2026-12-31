@@ -215,7 +215,7 @@ major bump waits for the maintainer**. The pull request is assigned to the maint
 
 ### Dependency overrides
 
-`package.json` has no `overrides` entry today. The last one held `ws` at 8.23.0 for GHSA-37g9-w4hg-h9qr and came out with Wrangler 4.172.1, because `miniflare` then declared `ws` 8.23.1 itself. The `undici` override came out with Wrangler 4.156.0, because
+`package.json` holds one `overrides` entry: `ws` at 8.23.2, the first fixed version of the 8 line for GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr, because `miniflare` still declares `ws` 8.23.1. An earlier entry held `ws` at 8.23.0 for GHSA-37g9-w4hg-h9qr and came out with Wrangler 4.172.1, because `miniflare` then declared `ws` 8.23.1 itself. The `undici` override came out with Wrangler 4.156.0, because
 `miniflare` then declared `undici` 7.30.1 itself. In the locked tree the packages that declare `undici` are `wrangler`, `miniflare` and `@cloudflare/workers-utils`, each at 7.30.2, and the installed `undici` is 7.30.2. The `ws` and `undici` packages reach the Worker's build tooling
 only through Wrangler's own dependencies (`ws` through `miniflare`; `undici` through `wrangler`, `miniflare` and `@cloudflare/workers-utils`), and both are development dependencies: the deployed code is static
 assets and `worker/index.mjs`, which imports nothing from either, so nothing it deploys loads them.

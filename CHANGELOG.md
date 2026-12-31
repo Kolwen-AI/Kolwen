@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The `ws` package in the build tools is held at 8.23.2 by an `overrides` entry, for GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr.
 - English and Thai are two addresses and the switch between them is a link; the site keeps no language choice. A choice
   that an earlier version stored in your browser is removed where the browser allows it.
 - The incident cards: acts in the order of the response plan, one European reporting clock on two cards, and fuller Thai sides.
