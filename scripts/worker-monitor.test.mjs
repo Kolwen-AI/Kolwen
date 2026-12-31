@@ -808,3 +808,22 @@ test('a refused read costs at most one mail that all is well, never a second one
   assert.equal((await hiccup('ok', 'x..x..')).box.sent.length, 2);
   assert.equal((await hiccup('ok', '....')).box.sent.length, 0);
 });
+
+// A wall clock the test holds. It goes on with `now`, and back(ms) sets it back while a run waits, as the clock of a machine can be; the machine's own is not read.
+const wall = (t, now = () => 0) => {
+  const real = Date.now;
+  let by = 0;
+  Date.now = () => AT + now() - by;
+  t.after(() => { Date.now = real; });
+  return ms => { by += ms; };
+};
+
+test('a clock set back while the pages are asked takes no result away from a visitor, whether the pages answer or not', async t => {
+  const back = wall(t);
+  for (const status of [200, 503, 0]) { // 0: no answer at all
+    const env = { STATUS: kvOf() };
+    const fetchImpl = async () => { back(5_000); if (!status) throw new TypeError('no answer'); return new Response('x', { status, headers: HTML }); };
+    await captureBoth(() => monitor(env, { fetchImpl, now: new Date(AT), clock: () => AT }));
+    assert.deepEqual((await shown(env, AT)).probes?.map(p => [p.status, p.ms]), PATHS.map(() => [status, 0]), 'the pages answer ' + status);
+  }
+});

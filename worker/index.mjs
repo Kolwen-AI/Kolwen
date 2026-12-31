@@ -64,9 +64,9 @@ export async function probe(path, fetchImpl, origin = ORIGIN) {
     try { await Promise.race([late, res.body?.cancel()]); } catch (e) { if (signal.aborted || e?.name === 'TimeoutError') throw e; }
     // the media type is compared before its parameters, trimmed and lowercased: RFC 9110 §8.3.1 makes it case-insensitive
     const typeOk = ((res.headers.get('content-type') ?? '').split(';')[0] || '').trim().toLowerCase() === HTML;
-    return { path, status: res.status, ms: Date.now() - started, typeOk, ok: res.status === 200 && typeOk };
+    return { path, status: res.status, ms: Math.max(0, Date.now() - started), typeOk, ok: res.status === 200 && typeOk };
   } catch (e) {
-    return { path, status: 0, ms: Date.now() - started, typeOk: false, ok: false, error: e?.name === 'TimeoutError' ? 'timeout' : 'network error' };
+    return { path, status: 0, ms: Math.max(0, Date.now() - started), typeOk: false, ok: false, error: e?.name === 'TimeoutError' ? 'timeout' : 'network error' };
   }
 }
 
