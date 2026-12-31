@@ -4,7 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { reportRuns, judge } from './ciwait.mjs';
 import { githubToken } from './github-token.mjs';
@@ -178,4 +180,14 @@ test('alerts-read says in a sentence which list GitHub refused, and ends red', (
   assert.equal(r.status, 1, r.stdout + r.stderr);
   for (const kind of ['CodeQL', 'secret', 'Dependabot']) assert.match(r.stdout, new RegExp(`^${kind} open NOT READ: GitHub answered "Resource not accessible"$`, 'm'));
   assert.equal(r.stderr, '');
+});
+
+test('a wait started through a link of the folder judges too, and is never a silent exit 0', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'ciwait-link-'));
+  try {
+    symlinkSync(fileURLToPath(new URL('.', import.meta.url)), join(dir, 'tools'), 'junction');
+    const r = spawnSync(process.execPath, ['--max-old-space-size=256', join(dir, 'tools', 'ciwait.mjs'), 'abc', 'soon'], { encoding: 'utf8', timeout: 20000, killSignal: 'SIGKILL' });
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    assert.match(r.stdout, /^NOT READ: the time limit must be a whole number of seconds/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

@@ -4,8 +4,7 @@
 // number of seconds, an error answer, a request that failed, more runs than the one page shows). A successful, skipped or neutral run is not a failure.
 // Token (GITHUB_TOKEN): check runs are readable only with it, GET only (the rule since 2026-11-25). The judgment is pure (judge, reportRuns) so a test can feed it a recorded list; the CLI sits behind the entry guard.
 import { githubToken } from './github-token.mjs';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isMainModule } from '../scripts/lib/entry-guard.mjs';
 // The room's API-read figure (scripts/address-check.mjs TIMEOUT_MS): one check-runs page per poll.
 const TIMEOUT_MS = 20_000;
 
@@ -65,4 +64,4 @@ async function main() {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
+if (isMainModule(import.meta.url)) await main();
