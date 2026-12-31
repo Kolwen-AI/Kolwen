@@ -56,7 +56,7 @@ None of these systems ships yet; Kolwen is in development. The "Evidence it leav
 | 3 | Audit logging, including who opened customer data | access audit log, monitoring | [`logging.md`](logging.md); append-only log records | A.8.15 | Audit and Accountability | — | in scope | in scope | in scope |
 | 4 | Incident response and breach notice | monitoring, notifications | [`incident-response.md`](incident-response.md); incident records | A.5.24 | Incident Response | CC7.3 to CC7.5 (security events, incident response, recovery); P6.3 (breach records); P6.6 (breach notice) | in scope | in scope | in scope |
 | 5 | Retention and deletion | data lifecycle | [`retention-deletion.md`](retention-deletion.md); deletion records | A.5.33, A.8.10 | Media Protection; PII Processing and Transparency | P4.2 and P4.3 (retention and disposal); C1.1 and C1.2 (confidential data retention and disposal) | in scope | in scope | in scope |
-| 6 | Data subject requests: access, erasure, export | data lifecycle | [`PRIVACY.md`](../PRIVACY.md); [`person-requests.md`](person-requests.md); request and answer records | A.5.34 | PII Processing and Transparency | P5.1 (access) | | in scope | in scope |
+| 6 | Data subject requests: access, erasure, export | data lifecycle | [`PRIVACY.md`](../PRIVACY.md) (a draft); [`person-requests.md`](person-requests.md); request and answer records | A.5.34 | PII Processing and Transparency | P5.1 (access) | | in scope | in scope |
 | 7 | Change management | every system | [`change-management.md`](change-management.md); CI runs and review records | A.8.32 | Configuration Management | CC8.1 (change management) | in scope | | |
 | 8 | Asset inventory | every system | [`inventory.md`](inventory.md) | A.5.9 | Configuration Management | — | in scope | | |
 | 9 | Supplier and provider management | every system that uses a provider | the supplier security assessment (planned); provider trust-page readings before a provider holds customer data | A.5.19, A.5.21 | Supply Chain Risk Management; System and Services Acquisition | CC9.2 (vendor and partner risk); P6.4 and P6.5 (vendor privacy commitments and notice) | in scope | in scope | in scope |
@@ -66,7 +66,7 @@ None of these systems ships yet; Kolwen is in development. The "Evidence it leav
 | 13 | Monitoring and availability | monitoring, status page | monitoring alert records; the public status history | — | System and Information Integrity; Assessment, Authorization and Monitoring | A1.1 (capacity); CC7.1 (configuration and vulnerability monitoring); CC7.2 (anomaly monitoring) | in scope | | |
 | 14 | Awareness and training | the team | awareness and training (planned) | A.6.3 | Awareness and Training | CC1.4 (competence) | in scope | | in scope |
 | 15 | Encryption in transit and at rest | inference gateway, every store, every provider | provider trust readings; configuration records | — | System and Communications Protection | CC6.7 (protection in transmission) | in scope | in scope | |
-| 16 | Acceptable use enforcement with due process | abuse handling | [`TERMS.md`](../TERMS.md) (the AUP section); decision and appeal records | A.5.20 | — | — | | | |
+| 16 | Acceptable use enforcement with due process | abuse handling | [`TERMS.md`](../TERMS.md) (the AUP section, a draft); decision and appeal records | A.5.20 | — | — | | | |
 
 16 controls; carried by the 11 systems named above.
 
