@@ -878,6 +878,13 @@ const CSP_STATS = { scripts: 0, styles: 0 };
       const elemToks = dirs.get('script-src-elem');
       if (elemToks && !elemToks.includes(BEACON_SRC)) note(HEADERS, `line ${line}: script-src-elem is the directive a browser applies to the beacon <script> and needs the source ${BEACON_SRC} (trailing slash included)`);
       for (const t of elemToks || []) if (/cloudflareinsights/i.test(t) && t !== BEACON_SRC) note(HEADERS, `line ${line}: script-src-elem carries ${t}; the only cloudflareinsights source allowed is ${BEACON_SRC}`);
+      // Each source of a script directive is one this rule names: 'self', the beacon source and a hash (held to the served HTML below).
+      // Keywords are read without regard to case, a hash with regard to it. The findings above keep their own words, so their sources are not named twice.
+      for (const d of ['script-src-attr', 'worker-src']) if (dirs.has(d)) note(HEADERS, `line ${line}: the CSP on "${pattern}" has ${d}, a script directive this rule does not name`);
+      for (const d of ['script-src', 'script-src-elem']) for (const t of dirs.get(d) || []) {
+        const named = t.toLowerCase() === "'self'" || t === "'unsafe-inline'" || t === "'unsafe-eval'" || /cloudflareinsights/i.test(t) || /^'sha(?:256|384|512)-/.test(t);
+        if (!named) note(HEADERS, `line ${line}: ${d} on "${pattern}" carries ${t}, which is not a source this rule names`);
+      }
       // A browser applies script-src-elem to <script> blocks and style-src-elem to <style> blocks and stylesheet links when the policy has one (CSP3:
       // the -elem directive falls back to script-src / style-src, then default-src, only when it is absent). So the EFFECTIVE directive is judged:
       // the base directive when there is no -elem one, and when there is one BOTH, because the base one is what the sync keeps exact and the -elem
