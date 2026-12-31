@@ -96,10 +96,11 @@ export async function runMatrix(adapter) {
 //   A Thai string inside a CHECKER (surface-check.mjs holds Thai trademark-claim patterns) is a
 //   DETECTOR, not a reply. Also exempt by kind, and named here so nobody "fixes" it later.
 const REPLY_EMITTING = f =>
-  /\.(mjs|js|py|ts)$/.test(f) &&
+  /\.([cm]?[jt]sx?|py)$/.test(f) &&
   !f.startsWith('scripts/') &&        // repo tooling, not a product surface
   !f.startsWith('brand/');            // an asset generator, not a product surface
-const NON_LATIN = /[฀-๿぀-ヿ一-鿿]/u;
+// Any letter of a script other than Latin, and every sign of the Thai, kana and Han blocks (the baht sign and the Thai digits are no letters).
+const NON_LATIN = /[฀-๿぀-ヿ一-鿿]|(?!\p{Script=Latin}|\p{Script=Common})\p{L}/u;
 
 export function scanTree() {
   const findings = [];
