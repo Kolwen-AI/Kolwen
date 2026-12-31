@@ -538,3 +538,28 @@ test('what the draft sentences of the credit page promise is on the list of what
   ];
   assert.deepEqual(promises.filter(([key, said, listed]) => TEXT.en[key].includes(said) && !item.includes(listed)).map(([key, said]) => key + ': ' + said), [], 'promised by a draft sentence and not on the list');
 });
+
+test('the draft money sentences of the Terms stand, in both languages, and the page that gives the same rule says it too', () => {
+  const terms = flatText('TERMS.md');
+  // Each rule: its words in the Terms, and where a page says it too, the key and the words there. A rule with no Thai here has its English held only.
+  const rules = [
+    ['the price in force', 'A request is charged at the price in force when the request starts, even if the price changes before it ends.', 'คำขอแต่ละรายการคิดตามราคาที่ใช้อยู่ตอนที่คำขอนั้นเริ่ม แม้ราคาจะเปลี่ยนก่อนคำขอนั้นจบ', 'topup.terms.estimate'],
+    ['the balance', 'Your credit balance never goes below zero.', 'ยอดเครดิตคงเหลือของคุณไม่มีวันติดลบ', 'topup.terms.floor', 'Your balance never goes below zero: if a request uses more than you have, the extra is our cost, and nothing is taken from your next purchase.', 'ยอดคงเหลือของคุณไม่มีวันติดลบ ถ้าคำขอใดใช้เกินยอดที่มี ส่วนที่เกินเป็นค่าใช้จ่ายของเรา และเราไม่หักจากการซื้อครั้งถัดไป'],
+    ['counted use', "Credits that your counted use has already cost are used, even before that month's line is taken.", 'เครดิตที่เป็นค่าใช้งานซึ่งนับไว้แล้ว ถือว่าใช้แล้ว แม้ยังไม่ได้หักเป็นรายการประจำเดือน', 'topup.terms.counted-use', "this month's use that we have counted but not yet charged counts as used", 'การใช้ของเดือนนี้ที่เรานับแล้วแต่ยังไม่ได้หัก ถือว่าใช้แล้ว'],
+    ['the tax in a refund you ask for', 'you can ask for a refund of the part you have not used, at the price you paid for it, including the tax paid on that part.', 'คุณขอคืนเงินส่วนที่ยังไม่ได้ใช้ได้ ตามราคาที่คุณจ่าย รวมภาษีที่จ่ายสำหรับส่วนนั้น', 'topup.terms.s7', 'at the price you paid for them, including the tax paid on that part.', 'ตามราคาที่คุณจ่าย รวมภาษีที่จ่ายสำหรับส่วนนั้น'],
+    ['the tax in a refund Kolwen owes', 'Kolwen refunds the part you have not used, at the price you paid, including the tax paid on that part, when Kolwen closes your account', 'Kolwen คืนเงินส่วนที่ยังไม่ได้ใช้ ตามราคาที่คุณจ่าย รวมภาษีที่จ่ายสำหรับส่วนนั้น เมื่อ Kolwen ปิดบัญชีของคุณ'],
+    ['when a refund is owed', 'when Kolwen closes your account, ends the contract when you are not at fault or shuts the service down', 'เมื่อ Kolwen ปิดบัญชีของคุณ ยุติสัญญาโดยที่คุณไม่ได้เป็นฝ่ายผิด หรือปิดบริการ', 'pricing.buy.credits'],
+    ['the whole payment', 'it is everything you paid for that credit, tax included, less anything already returned to you from it, by refund or by chargeback.', null],
+    ['a credit paid back', 'A credit that a refund of that payment has paid back is never recorded as owed, whether you had used it or not', null],
+    ['the pause', 'Apart from that, we may pause billing and use while we check our records.', null],
+  ];
+  for (const [rule, en, th, key, enPage = en, thPage = th] of rules) {
+    says('TERMS.md, ' + rule, terms, en);
+    if (th) says('TERMS.md, ' + rule + ', in Thai', terms, th);
+    if (key) { says('en ' + key, TEXT.en[key], enPage); says('th ' + key, TEXT.th[key], thPage); }
+  }
+  for (const key of ['pricing.tax-note', 'pricing.faq.tax-a', 'pricing.setting.tax']) { says('en ' + key, TEXT.en[key], 'US prices in US dollars, before tax'); says('th ' + key, TEXT.th[key], 'ดอลลาร์สหรัฐ ก่อนภาษี'); }
+  for (const key of ['pricing.faq.tax-a', 'pricing.setting.regional']) { says('en ' + key, TEXT.en[key], 'A credit pack costs the same in US dollars in every country where we sell it, before tax.'); says('th ' + key, TEXT.th[key], 'แพ็กเครดิตมีราคาเป็นดอลลาร์สหรัฐเท่ากันทุกประเทศที่เราขาย ก่อนภาษี'); }
+  says('en pricing.faq.limit-a', TEXT.en['pricing.faq.limit-a'], 'usage allowance first, then the credits you hold');
+  says('th pricing.faq.limit-a', TEXT.th['pricing.faq.limit-a'], 'แล้วจึงใช้เครดิตที่คุณมีอยู่');
+});
