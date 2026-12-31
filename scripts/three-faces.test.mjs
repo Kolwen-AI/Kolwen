@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { flatten } from './lib/i18n-catalogue.mjs';
-import { COUNTRIES_POSTAL, COUNTRIES_SOLD, CREDITS_PER_DOLLAR, EU_LINE_COUNTRIES, PACKS, creditsText, euLineSwitchOn, pageSwitchOn, readQuote, renderPicker } from './lib/amount-picker.mjs';
+import { COUNTRIES_POSTAL, COUNTRIES_SOLD, CREDITS_PER_DOLLAR, EU_LINE_COUNTRIES, PACKS, creditsText, euLineSwitchOn, getQuote, pageSwitchOn, readQuote, renderPicker } from './lib/amount-picker.mjs';
 import { pickerScriptHtml } from './lib/picker-script.mjs';
 import { BANNER, PAGES, REFUND_ROWS, TEXT_TWINS } from './lib/legal-page-text.mjs';
 import { VETO_DAYS, validateState } from './lib/legal-state.mjs';
@@ -501,4 +501,26 @@ test('a dark refund row is kept in the source and stands on no page', () => {
   assert.ok(rows.length, 'no dark row left: this test holds nothing');
   const pages = readdirSync(new URL('../web/', import.meta.url), { recursive: true }).map(String).filter(f => f.endsWith('.html'));
   for (const r of rows) for (const lang of LANGS) for (const f of pages) assert.ok(!read('web/' + f.replace(/\\/g, '/')).includes(r[lang].slice(-40)), `web/${f} shows refund row ${r.id}`);
+});
+
+test('the design note of the credit page says which notice changes the confirm button, what a code beside a quote does and what takes a message away, as the page has it', async () => {
+  const file = 'docs/AMOUNT-PICKER.md', asked = { amount_minor: 2000, currency: 'USD', country: 'TH', postal_code: null };
+  const whole = { quote_id: 'q', ...asked, credits: PACKS[0].credits, tax_minor: 140, total_minor: 2140, place_known: true };
+  assert.ok(readQuote(whole, asked), 'the quote is whole');
+  // The page: the codes it knows, from its own list; a stop among them wins over a whole quote; one notice of two changes the button; a stop empties the message.
+  const known = found('getQuote', getQuote.toString(), /\[((?:'\w+'(?:, )?)+)\]\.indexOf\(body\.code\)/)[1].match(/\w+/g);
+  const stops = known.filter(c => c.startsWith('payment_'));
+  assert.ok(stops.length > 0 && stops.length < known.length, 'the page knows stops and places');
+  for (const code of stops) assert.deepEqual(await getQuote(asked, async () => new Response(JSON.stringify({ ...whole, code }))), { code }, 'a stop beside a whole quote');
+  const script = pickerScriptHtml({ copy: TEXT.en });
+  says('the page script', script, 'if (current.notice === "payment_booking") {');
+  assert.match(script, /function showStop\(code\) \{[^}]*\btellBack\(\[\]\);/, 'a stop takes the message of a closed review away');
+  // The note: every line that is wrong is named at once.
+  const wrong = [];
+  const holds = (start, words, why) => { if (!lineOf(file, start).includes(words)) wrong.push(`${start} ... : ${why}`); };
+  for (const start of ['| Review shown |', '- Confirm button: **"Confirm"**', '- The confirm button (its word is "Confirm"']) holds(start, 'hile the `payment_booking` notice stands', 'beside payment_open the button keeps "Confirm"');
+  holds('- A repeat of a held Enter or Space', 'it stays until the next Continue or a stop on a payment', 'a stop takes the message away too');
+  if (/a `code` among them, is not read/.test(lineOf(file, '- An answer has one of two shapes'))) wrong.push('- An answer has one of two shapes ... : a code beside a quote is read');
+  for (const code of known) holds('- A refusal is `{ "code"', '`' + code + '`', `the page knows ${code}`);
+  assert.deepEqual(wrong, [], file + ' says what the page does not do');
 });
