@@ -156,3 +156,17 @@ test('a managed block that refuses an agent our file allows is accepted when the
 test('an empty list refuses a managed block that refuses an agent our file allows, even a named one', () => {
   assert.equal(robotsVerdict(EDGE_REFUSING('Baiduspider') + OURS, OURS, []).ok, false);
 });
+
+test('fails when more text is served after the committed file behind the managed block', () => {
+  assert.equal(robotsVerdict(EDGE + OURS + '\nUser-agent: *\nDisallow: /', OURS).ok, false);
+  // Our file is only quoted inside the block, and something else of the same length stands where ours belongs.
+  const quoting = EDGE.replace('# Training crawlers', OURS + '\n# Training crawlers');
+  assert.equal(robotsVerdict(quoting + 'User-agent: *\nDisallow: /\n'.padEnd(OURS.length, '#'), OURS).ok, false);
+});
+
+// What the code does today: everything from the first opening fence to the last closing one is read as the block, so two blocks are accepted,
+// and an agent shut out of the whole site between them is still found.
+test('two managed blocks are accepted, and an agent shut out of the whole site between them is a contradiction', () => {
+  assert.deepEqual(robotsVerdict(EDGE + EDGE + OURS, OURS), { ok: true, edge: true });
+  assert.deepEqual(robotsVerdict(EDGE + 'User-agent: ExampleBot\nDisallow: /\n' + EDGE + OURS, OURS), { ok: false, edge: true, contradicts: ['examplebot'] });
+});

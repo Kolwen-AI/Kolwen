@@ -102,7 +102,7 @@ async function main() {
   // whole budget; the arithmetic still holds for any list. Two guards, and they are not interchangeable:
   //   1. THE SPLIT (the cure). An origin may spend at most the remaining budget divided by the
   //      origins NOT YET TRIED this round, so the last origin is structurally always reached. A flat
-  //      per-request timeout alone cannot do this: eleven requests at any ceiling can still outlast
+  //      per-request timeout alone cannot do this: a round's many requests at any ceiling can still outlast
   //      the wait before origin two is tried.
   //   2. THE CEILING (the secondary guard). No single request waits longer than 15 s. The live probe
   //      answers in well under a second, so 15 s is a wide margin over real latency and cannot
