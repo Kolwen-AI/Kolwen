@@ -31,6 +31,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 
 ### Changed
 
+- The locked tree's `ws` is held at 8.23.4 by an `overrides` entry, for GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w.
 - English and Thai are two addresses and the switch between them is a link; the site keeps no language choice. A choice
   that an earlier version stored in your browser is removed where the browser allows it.
 - The incident cards: acts in the order of the response plan, one European reporting clock on two cards, and fuller Thai sides.

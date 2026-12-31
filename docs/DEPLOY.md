@@ -215,7 +215,7 @@ major bump waits for the maintainer**. The pull request is assigned to the maint
 
 ### Dependency overrides
 
-`package.json` has no `overrides` entry today. The last one held `ws` at 8.23.0 for GHSA-37g9-w4hg-h9qr and came out with Wrangler 4.172.1, because `miniflare` then declared `ws` 8.23.1 itself. The `undici` override came out with Wrangler 4.156.0, because
+`package.json` holds one `overrides` entry: `ws` at 8.23.4, the first version of the 8 line that is fixed for all of GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w, because `miniflare` still declares `ws` 8.23.1. An earlier entry held `ws` at 8.23.0 for GHSA-37g9-w4hg-h9qr and came out with Wrangler 4.172.1, because `miniflare` then declared `ws` 8.23.1 itself. The `undici` override came out with Wrangler 4.156.0, because
 `miniflare` then declared `undici` 7.30.1 itself. In the locked tree the packages that declare `undici` are `wrangler`, `miniflare` and `@cloudflare/workers-utils`, each at 7.30.2, and the installed `undici` is 7.30.2. The `ws` and `undici` packages reach the Worker's build tooling
 only through Wrangler's own dependencies (`ws` through `miniflare`; `undici` through `wrangler`, `miniflare` and `@cloudflare/workers-utils`), and both are development dependencies: the deployed code is static
 assets and `worker/index.mjs`, which imports nothing from either, so nothing it deploys loads them.
@@ -223,7 +223,7 @@ An override is added only for an advisory the pinned tree cannot yet fix, and it
 
 `scripts/override-watch.test.mjs` runs in CI and fails it once a dependent's pin in `package-lock.json` meets an override, because that override is then due to come out.
 
-An override reaches an `npm ci` install, which reads the lockfile: the CI jobs `lockfile-install` and `html-valid` each run one, on Linux, on each push to `main` (a `.gitignore`-only push excepted; a merge made by the auto-merge workflow starts no push run) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below). When no matching Wrangler is installed, which the documented local flow leaves true, that run installs its own tree, with the versions Wrangler's own dependencies declare.
+An override reaches an `npm ci` install, which reads the lockfile: the CI jobs `lockfile-install` and `html-valid` each run one, on Linux, on each push to `main` (a `.gitignore`-only push excepted; a merge made by the auto-merge workflow starts no push run) and each pull request into `main`, and the dependency scans that read the lockfile are Dependabot and the OpenSSF Scorecard vulnerability check. It does not reach what Wrangler carries inside its own built file. It does not reach the documented local start, `npx wrangler@<version>` (see "Local" below). When no matching Wrangler is installed, which the documented local flow leaves true, that run installs its own tree, with the versions Wrangler's own dependencies declare.
 
 ## Local: only for dev and dry runs, and only pinned
 
