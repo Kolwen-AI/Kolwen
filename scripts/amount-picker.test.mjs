@@ -1348,7 +1348,7 @@ test('a Tab walk that first reaches the postal code before the country is a faul
 
 
 // A fingerprint holds the draft terms sentences, so that nobody changes one unseen, and so that the exemption below cannot grow or drift.
-const TERMS_FP = { en: '56ffcb0b3e76b991', th: 'f6342e22a26d5de4' };
+const TERMS_FP = { en: 'c7e4ea7bb9720960', th: '0911eaba6a0f5699' };
 const termsOf = copyLang => JSON.parse(readFileSync(join(ROOT, 'web-src/i18n/' + copyLang + '.json'), 'utf8')).topup.terms;
 test('a fingerprint holds the draft terms sentences', () => {
   for (const lang of ['en', 'th']) {
