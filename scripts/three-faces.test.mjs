@@ -511,7 +511,9 @@ test('a refund of the unused part includes the tax paid on that part: the Terms,
     };
     for (const [where, text] of Object.entries(texts)) {
       const at = [...text.matchAll(price[lang])];
-      assert.ok(at.length > 0, `${named(where)} no longer gives the price a refund is paid at`);
+      // the refund page and the price page name the price twice: the refund asked for, and the refund owed
+      const times = where.includes('the refund page') || where.endsWith('pricing.buy.credits') ? 2 : 1;
+      assert.ok(at.length >= times, `${named(where)} no longer gives the price a refund is paid at in ${times} place(s)`);
       for (const m of at) assert.match(text.slice(m.index + m[0].length), tax[lang], `${named(where)} gives the price paid without the tax paid on that part`);
     }
   }

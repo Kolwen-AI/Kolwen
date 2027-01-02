@@ -72,7 +72,7 @@ keys or people's data in reach are [incident card 2](../governance/incident-card
   ([inventory](../governance/inventory.md)), where a sender that meets a wrong name reports it and still delivers (RFC 8461, section 5); in `enforce` a wrong
   name would stop mail. A change of the policy needs a new policy id in DNS, the maintainer's act ([change management](../governance/change-management.md)).
 
-**Not walked yet:** the way back and forward again has not been walked on the live site. Minutes from the decision to the good version live: ________.
+**Walked once:** on 2027-01-02 the maintainer walked it on the live site: disconnect, rollback, connect again, and forward again with "Promote version". The good version answered within seconds of the press. Minutes from the decision to the good version live: ________.
 Minutes forward again: ________.
 
 ## Previews: a pull request can get a URL
