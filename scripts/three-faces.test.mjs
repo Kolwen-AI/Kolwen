@@ -319,7 +319,7 @@ test('the periods of the credit are one in the Terms, on the refund and pricing 
 });
 
 test('a pack\'s last day: the draft sentences on a moved day stand in the Terms and, for the warning mail, in every place that names 30 and 7 days, and the pricing page promises no mail about a day it does not say can move', () => {
-  const moved = { en: "If, before a pack has expired, you ask for a refund of it in your account or by email, or we ask for a refund of its payment or hear of a chargeback of it, its last day moves later for the whole pack: for your request, by the time from when you ask until it has been answered in full (where we pass any of it on to Paddle, it is not answered until we have recorded how the last of that ended); for a refund we ask for, by the time until we have recorded how it ended; for a chargeback, by the time until we hear how it ended; time that any of these share counts once, and for a chargeback whose end we never hear, the time stops at a limit. Your account shows the day as it then stands.", th: "หากก่อนแพ็กหมดอายุ คุณขอคืนเงินของแพ็กนั้นในบัญชีของคุณหรือทางอีเมล หรือเรายื่นคำขอคืนเงินของการชำระเงินสำหรับแพ็กนั้น หรือได้รับแจ้ง chargeback (ขอเงินคืนผ่านธนาคารผู้ออกบัตร) ของการชำระเงินนั้น วันสุดท้ายของทั้งแพ็กจะเลื่อนออกไป กรณีคุณขอ เท่ากับเวลาตั้งแต่คุณขอจนกว่าคำขอนั้นจะได้คำตอบครบทั้งหมด (ถ้าเราส่งคำขอนั้นต่อให้ Paddle ไม่ว่าทั้งหมดหรือบางส่วน ถือว่ายังไม่ได้คำตอบจนกว่าเราจะบันทึกผลของส่วนสุดท้ายที่ส่งไป) กรณีเรายื่นคำขอคืนเงิน เท่ากับเวลาตั้งแต่นั้นจนกว่าเราจะบันทึกผล กรณี chargeback เท่ากับเวลาตั้งแต่นั้นจนกว่าเราจะทราบผล ช่วงเวลาที่ซ้อนกันนับครั้งเดียว ส่วน chargeback ที่เราไม่ได้ทราบผลเลย จะหยุดนับเวลาเมื่อถึงเพดาน บัญชีของคุณแสดงวันสุดท้ายตามที่เป็นอยู่ในขณะนั้น" };
+  const moved = { en: "If, before a pack has expired, you ask for a refund of it in your account or by email, or we ask for a refund of its payment or hear of a chargeback of it, its last day moves later for the whole pack: for your request, by the time from when you ask until it has been answered in full (where we pass any of it on to Paddle, it is not answered until we have recorded how the last of that ended); for a refund we ask for, by the time until we have recorded how it ended; for a chargeback, by the time until we hear how it ended; time that any of these share counts once, and for a chargeback whose end we never hear, the time stops at a limit. A pause of billing and use while we check our records also moves the last day: when the pause ends, we add its length. Your account shows the day as it then stands.", th: "หากก่อนแพ็กหมดอายุ คุณขอคืนเงินของแพ็กนั้นในบัญชีของคุณหรือทางอีเมล หรือเรายื่นคำขอคืนเงินของการชำระเงินสำหรับแพ็กนั้น หรือได้รับแจ้ง chargeback (ขอเงินคืนผ่านธนาคารผู้ออกบัตร) ของการชำระเงินนั้น วันสุดท้ายของทั้งแพ็กจะเลื่อนออกไป กรณีคุณขอ เท่ากับเวลาตั้งแต่คุณขอจนกว่าคำขอนั้นจะได้คำตอบครบทั้งหมด (ถ้าเราส่งคำขอนั้นต่อให้ Paddle ไม่ว่าทั้งหมดหรือบางส่วน ถือว่ายังไม่ได้คำตอบจนกว่าเราจะบันทึกผลของส่วนสุดท้ายที่ส่งไป) กรณีเรายื่นคำขอคืนเงิน เท่ากับเวลาตั้งแต่นั้นจนกว่าเราจะบันทึกผล กรณี chargeback เท่ากับเวลาตั้งแต่นั้นจนกว่าเราจะทราบผล ช่วงเวลาที่ซ้อนกันของกรณีเหล่านี้นับครั้งเดียว ส่วน chargeback ที่เราไม่ได้ทราบผลเลย จะหยุดนับเวลาเมื่อถึงเพดาน การหยุดคิดเงินและการใช้งานชั่วคราวระหว่างที่เราตรวจสอบบันทึกของเรา ก็ทำให้วันสุดท้ายเลื่อนด้วย เมื่อการหยุดสิ้นสุด เราจะบวกระยะเวลาที่หยุดเข้าไป บัญชีของคุณแสดงวันสุดท้ายตามที่เป็นอยู่ในขณะนั้น" };
   const late = { en: "; where a day that moved leaves less time than that, we email you when it stops moving.", th: "หากวันสุดท้ายเลื่อนแล้วเหลือเวลาน้อยกว่านั้น เราจะส่งอีเมลแจ้งเมื่อวันนั้นหยุดเลื่อน" };
   const movedDay = { en: 'a day that moved', th: 'วันสุดท้ายเลื่อน' };
   const heading = { en: '**When credit expires.**', th: '**เครดิตหมดอายุเมื่อใด**' };
@@ -494,6 +494,27 @@ test('one payment, one pack: the credit page says it in both languages, and what
   // the order is one quote, and the quote is asked for one pack's price
   assert.deepEqual(script.match(/startCheckout\(\{[^}]*\}\)/g).filter(c => c.includes(':')), ['startCheckout({ orderId: orderId, quoteId: current.quote_id })']);
   assert.doesNotMatch(script, /quantity|line_items|\bqty\b/);
+});
+
+test('a refund of the unused part includes the tax paid on that part: the Terms, /refund, /pricing and the credit page, in both languages', () => {
+  const price = { en: /at the price you paid(?: for (?:it|them))?/g, th: /ตามราคาที่(?:คุณ)?จ่าย/g };
+  const tax = { en: /^, including the tax paid on that part/, th: /^(?: สำหรับ\S+)? รวมภาษีที่จ่ายสำหรับส่วนนั้น/ };
+  const bullets = { en: ['**Credit you bought with money: a refund you ask for.**', '**Credit you bought with money: a refund Kolwen owes.**'], th: ['**เครดิตที่คุณซื้อด้วยเงิน: การคืนเงินที่คุณขอ**', '**เครดิตที่คุณซื้อด้วยเงิน: การคืนเงินที่ Kolwen ต้องจ่าย**'] };
+  const row = REFUND_ROWS.find(r => r.en?.includes('at the price you paid'));
+  assert.ok(row, 'the refund page has its row on credit');
+  for (const lang of LANGS) {
+    const texts = {
+      ...Object.fromEntries(bullets[lang].map(b => ['TERMS.md ' + b, lineOf('TERMS.md', b)])),
+      ['the refund page (scripts/lib/legal-page-text.mjs ' + lang + ')']: row[lang],
+      [lang + ' pricing.buy.credits']: TEXT[lang]['pricing.buy.credits'],
+      [lang + ' topup.terms.s7']: TEXT[lang]['topup.terms.s7'],
+    };
+    for (const [where, text] of Object.entries(texts)) {
+      const at = [...text.matchAll(price[lang])];
+      assert.ok(at.length > 0, `${named(where)} no longer gives the price a refund is paid at`);
+      for (const m of at) assert.match(text.slice(m.index + m[0].length), tax[lang], `${named(where)} gives the price paid without the tax paid on that part`);
+    }
+  }
 });
 
 test('a dark refund row is kept in the source and stands on no page', () => {
