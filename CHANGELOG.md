@@ -41,6 +41,7 @@ edit the old text. Every shipped tag gets an entry, landed BEFORE the tag.
 - The status page: how a reader knows a real incident notice.
 - The Terms draft: where to write about a refund, and when a credit pack's last day moves while a refund is asked for; both passages wait for legal review.
 - The Terms draft: how the time to ask for a refund is counted; the passage waits for legal review.
+- The Terms draft and the pages on prices, credit and refunds: credit expiry, refunds and tax, and when a price rise takes effect; the passages wait for legal review. The way back after a bad deploy: what one walk of it showed.
 - The contributing guide and the security policy: how a reporter's credit gets into a Release, and what the credit field of an advisory names.
 - The response plan: the severity levels now cite the source repository of the guide they draw on, and the tampered-build steps also cover credentials that the pipeline could read.
 - The incident cards: which computer to use, going on to another card, and which secrets of a build pipeline to replace.
