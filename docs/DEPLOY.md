@@ -66,7 +66,7 @@ keys or people's data in reach are [incident card 2](../governance/incident-card
   It compares the site with the tree it runs in.
 - **Worker:** GET `/status.json` answers 200, JSON, `noindex`. Its record is that of the last run (every 15 minutes), so only one checked after the way back says
   anything about it. GET `/subscribe` answers 404, plain text, `not found`.
-- **Schedule:** a rollback does not bring it back (the plan's row on putting the last good version back).
+- **Schedule:** a rollback leaves a standing one as it is and does not bring back a deleted one (the plan's row on putting the last good version back).
 - **Mail policy:** compare <https://mta-sts.kolwen.com/.well-known/mta-sts.txt> with `worker/mta-sts.mjs` on `main`. A version from before 2026-12-24
   (`87f8467`) serves the earlier mail server name, and the way back is not finished until that file is right again. The policy stands in `testing`
   ([inventory](../governance/inventory.md)), where a sender that meets a wrong name reports it and still delivers (RFC 8461, section 5); in `enforce` a wrong
