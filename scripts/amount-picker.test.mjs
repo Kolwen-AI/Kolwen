@@ -2790,3 +2790,28 @@ test('the quote changed with a transaction id of null is the quote changed, and 
     assert.equal(h.said(), COPY[lang]['topup.total.same'], lang);
   }
 });
+
+// Two parts of the page that a reader who does not see the screen, or whose hand is on Continue, rests on.
+test('the notice above the choice is an empty status region of the built page, and the message of a closed review is told in one that stands after Continue', async () => {
+  for (const [lang, html] of [['en', builtTopup()], ['th', builtThai()]]) {
+    assert.match(html, /<div id="topup-notice" role="status"><\/div>/, lang + ': the notice region is there before the script writes in it');
+    const h = await (await sitting(lang, good, [{ ok: false, code: 'quote_changed', quote: noticed(undefined, { quote_id: 'q2', tax_minor: 300, total_minor: 2300 }) }])).cont();
+    await h.press();
+    const at = h.dom.doc.inserted.filter(x => x.on === h.dom.button);
+    assert.deepEqual(at.map(x => [x.pos, x.n.attrs.role]), [['afterend', 'status']], lang + ': the one element put beside Continue');
+    assert.ok(shownIn(at[0].n).includes(COPY[lang]['topup.total.changed']), lang + ': the message is told there');
+  }
+});
+
+test('CI walks the focus leg of the credit page, and the three papers that say so say it still', () => {
+  const text = f => readFileSync(join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+  const job = /\n  rendered:\n[\s\S]*?(?=\n  [\w-]+:\n)/.exec(text('.github/workflows/ci.yml'))?.[0] ?? '';
+  const step = job.split(/\n(?= {6}- )/).filter(s => /^(?: {6}- | {8})run: node (?:--max-old-space-size=\d+ )?scripts\/rendered-check\.mjs --only focus$/m.test(s));
+  assert.equal(step.length, 1, 'the rendered job of ci.yml has one step for the focus leg');
+  assert.doesNotMatch(step[0], /^(?: {6}- | {8})(?:if|continue-on-error):/m, 'nothing lets that step be passed over');
+  for (const [file, words] of [
+    ['CONTRIBUTING.md', '`rendered` job, which runs the rendered check in a headless Chrome on the runner, and then the check of its `focus` leg'],
+    ['docs/DEPLOY.md', 'A further step runs `--only focus` on a copy with the credit page switched on.'],
+    ['docs/AMOUNT-PICKER.md', 'The `rendered` job of CI runs that leg, `node scripts/rendered-check.mjs --only focus`'],
+  ]) assert.ok(text(file).includes(words), file + ' no longer says: ' + words);
+});

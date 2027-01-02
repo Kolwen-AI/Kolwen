@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { flatten } from './lib/i18n-catalogue.mjs';
-import { COUNTRIES_POSTAL, COUNTRIES_SOLD, CREDITS_PER_DOLLAR, EU_LINE_COUNTRIES, PACKS, creditsText, euLineSwitchOn, pageSwitchOn, readQuote, renderPicker } from './lib/amount-picker.mjs';
+import { COUNTRIES_POSTAL, COUNTRIES_SOLD, CREDITS_PER_DOLLAR, EU_LINE_COUNTRIES, PACKS, creditsText, euLineSwitchOn, getQuote, pageSwitchOn, readQuote, renderPicker } from './lib/amount-picker.mjs';
 import { pickerScriptHtml } from './lib/picker-script.mjs';
 import { BANNER, PAGES, REFUND_ROWS, TEXT_TWINS } from './lib/legal-page-text.mjs';
 import { VETO_DAYS, validateState } from './lib/legal-state.mjs';
-import worker, { PATHS, composeAlert, monitor } from '../worker/index.mjs';
+import worker, { PATHS, WORKER_ROUTES, composeAlert, monitor } from '../worker/index.mjs';
 import { addressesIn } from './address-check.mjs';
 import { reEscape } from './lib/re-escape.mjs';
 import { htmlTokens } from './lib/html-tokens.mjs';
@@ -501,4 +501,181 @@ test('a dark refund row is kept in the source and stands on no page', () => {
   assert.ok(rows.length, 'no dark row left: this test holds nothing');
   const pages = readdirSync(new URL('../web/', import.meta.url), { recursive: true }).map(String).filter(f => f.endsWith('.html'));
   for (const r of rows) for (const lang of LANGS) for (const f of pages) assert.ok(!read('web/' + f.replace(/\\/g, '/')).includes(r[lang].slice(-40)), `web/${f} shows refund row ${r.id}`);
+});
+
+test('the design note of the credit page says which notice changes the confirm button, what a code beside a quote does and what takes a message away, as the page has it', async () => {
+  const file = 'docs/AMOUNT-PICKER.md', asked = { amount_minor: 2000, currency: 'USD', country: 'TH', postal_code: null };
+  const whole = { quote_id: 'q', ...asked, credits: PACKS[0].credits, tax_minor: 140, total_minor: 2140, place_known: true };
+  assert.ok(readQuote(whole, asked), 'the quote is whole');
+  // The page: the codes it knows, from its own list; a stop among them wins over a whole quote; one notice of two changes the button; a stop empties the message.
+  const known = found('getQuote', getQuote.toString(), /\[((?:'\w+'(?:, )?)+)\]\.indexOf\(body\.code\)/)[1].match(/\w+/g);
+  const stops = known.filter(c => c.startsWith('payment_'));
+  assert.ok(stops.length > 0 && stops.length < known.length, 'the page knows stops and places');
+  for (const code of stops) assert.deepEqual(await getQuote(asked, async () => new Response(JSON.stringify({ ...whole, code }))), { code }, 'a stop beside a whole quote');
+  const script = pickerScriptHtml({ copy: TEXT.en });
+  says('the page script', script, 'if (current.notice === "payment_booking") {');
+  assert.match(script, /function showStop\(code\) \{[^}]*\btellBack\(\[\]\);/, 'a stop takes the message of a closed review away');
+  // The note: every line that is wrong is named at once.
+  const wrong = [];
+  const holds = (start, words, why) => { if (!lineOf(file, start).includes(words)) wrong.push(`${start} ... : ${why}`); };
+  for (const start of ['| Review shown |', '- Confirm button: **"Confirm"**', '- The confirm button (its word is "Confirm"']) holds(start, 'hile the `payment_booking` notice stands', 'beside payment_open the button keeps "Confirm"');
+  holds('- A repeat of a held Enter or Space', 'it stays until the next Continue or a stop on a payment', 'a stop takes the message away too');
+  holds('- An answer has one of two shapes', '`code` is read as the paragraph on a stop says', 'a code beside a quote is read');
+  if (/a `code` among them, is not read/.test(lineOf(file, '- An answer has one of two shapes'))) wrong.push('- An answer has one of two shapes ... : it also says that a code beside a quote is not read');
+  holds('- A repeat of a held Enter or Space', 'A change of the choice', 'a change of the choice puts other words in the message\'s place');
+  for (const code of known) holds('- A refusal is `{ "code"', '`' + code + '`', `the page knows ${code}`);
+  assert.deepEqual(wrong, [], file + ' says what the page does not do');
+});
+
+test('what the draft sentences of the credit page promise is on the list of what is built before the page switch is turned on', () => {
+  const item = lineOf('docs/AMOUNT-PICKER.md', '6. **The draft sentences.**');
+  // Each promise: its key, its words on the page, and its words on the list. A row whose words the page no longer has is named; a promise new to the page is not found here.
+  const promises = [
+    ['topup.terms.s3', 'Your account shows the expiry date', 'the account shows the expiry date'],
+    ['topup.terms.s3', 'We email you 30 days and 7 days', 'the two emails before expiry are sent, at 30 days and at 7 days'],
+    ['topup.terms.s3', 'we email you when it stops moving', 'one more is sent when a day that moved stops moving'],
+    ['topup.terms.s3', 'The credits closest to expiry are used first', 'the credits closest to expiry are used first'],
+    ['topup.terms.s7', 'Refunded credits are removed from your balance', 'refunded credits are removed from the balance'],
+    ['topup.terms.floor', 'Your balance never goes below zero', 'the balance never goes below zero'],
+    ['topup.terms.counted-use', 'We show you what we counted', 'what was counted is shown'],
+    ['topup.terms.chargeback', 'we remove the unused credits', 'charged-back pack are removed'],
+  ];
+  const reworded = promises.filter(([key, said]) => !TEXT.en[key].includes(said)).map(([key, said]) => `${key} no longer says "${said}": give its row the page's new words`);
+  const unlisted = promises.filter(([, , listed]) => !item.includes(listed)).map(([key, said]) => `${key} promises "${said}", and it is not on the list`);
+  assert.deepEqual([...reworded, ...unlisted], []);
+});
+
+test('the draft money sentences of the Terms stand, in both languages, and the page that gives the same rule says it too', () => {
+  const terms = flatText('TERMS.md');
+  // Each rule: its words in the Terms, and where a page says it too, the key and the words there. A rule with no Thai here has its English held only.
+  const rules = [
+    ['the price in force', 'A request is charged at the price in force when the request starts, even if the price changes before it ends.', 'คำขอแต่ละรายการคิดตามราคาที่ใช้อยู่ตอนที่คำขอนั้นเริ่ม แม้ราคาจะเปลี่ยนก่อนคำขอนั้นจบ', 'topup.terms.estimate'],
+    ['the balance', 'Your credit balance never goes below zero.', 'ยอดเครดิตคงเหลือของคุณไม่มีวันติดลบ', 'topup.terms.floor', 'Your balance never goes below zero: if a request uses more than you have, the extra is our cost, and nothing is taken from your next purchase.', 'ยอดคงเหลือของคุณไม่มีวันติดลบ ถ้าคำขอใดใช้เกินยอดที่มี ส่วนที่เกินเป็นค่าใช้จ่ายของเรา และเราไม่หักจากการซื้อครั้งถัดไป'],
+    ['counted use', "Credits that your counted use has already cost are used, even before that month's line is taken.", 'เครดิตที่เป็นค่าใช้งานซึ่งนับไว้แล้ว ถือว่าใช้แล้ว แม้ยังไม่ได้หักเป็นรายการประจำเดือน', 'topup.terms.counted-use', "this month's use that we have counted but not yet charged counts as used", 'การใช้ของเดือนนี้ที่เรานับแล้วแต่ยังไม่ได้หัก ถือว่าใช้แล้ว'],
+    ['the tax in a refund you ask for', 'you can ask for a refund of the part you have not used, at the price you paid for it, including the tax paid on that part.', 'คุณขอคืนเงินส่วนที่ยังไม่ได้ใช้ได้ ตามราคาที่คุณจ่าย รวมภาษีที่จ่ายสำหรับส่วนนั้น', 'topup.terms.s7', 'at the price you paid for them, including the tax paid on that part.', 'ตามราคาที่คุณจ่าย รวมภาษีที่จ่ายสำหรับส่วนนั้น'],
+    ['the tax in a refund Kolwen owes', 'Kolwen refunds the part you have not used, at the price you paid, including the tax paid on that part, when Kolwen closes your account', 'Kolwen คืนเงินส่วนที่ยังไม่ได้ใช้ ตามราคาที่คุณจ่าย รวมภาษีที่จ่ายสำหรับส่วนนั้น เมื่อ Kolwen ปิดบัญชีของคุณ'],
+    ['when a refund is owed', 'when Kolwen closes your account, ends the contract when you are not at fault or shuts the service down', 'เมื่อ Kolwen ปิดบัญชีของคุณ ยุติสัญญาโดยที่คุณไม่ได้เป็นฝ่ายผิด หรือปิดบริการ', 'pricing.buy.credits'],
+    ['the whole payment', 'it is everything you paid for that credit, tax included, less anything already returned to you from it, by refund or by chargeback.', null],
+    ['a credit paid back', 'A credit that a refund of that payment has paid back is never recorded as owed, whether you had used it or not', null],
+    ['the pause', 'Apart from that, we may pause billing and use while we check our records.', null],
+  ];
+  for (const [rule, en, th, key, enPage = en, thPage = th] of rules) {
+    says('TERMS.md, ' + rule, terms, en);
+    if (th) says('TERMS.md, ' + rule + ', in Thai', terms, th);
+    if (key) { says('en ' + key, TEXT.en[key], enPage); says('th ' + key, TEXT.th[key], thPage); }
+  }
+  for (const key of ['pricing.tax-note', 'pricing.faq.tax-a', 'pricing.setting.tax']) { says('en ' + key, TEXT.en[key], 'US prices in US dollars, before tax'); says('th ' + key, TEXT.th[key], 'ดอลลาร์สหรัฐ ก่อนภาษี'); }
+  for (const key of ['pricing.faq.tax-a', 'pricing.setting.regional']) { says('en ' + key, TEXT.en[key], 'A credit pack costs the same in US dollars in every country where we sell it, before tax.'); says('th ' + key, TEXT.th[key], 'แพ็กเครดิตมีราคาเป็นดอลลาร์สหรัฐเท่ากันทุกประเทศที่เราขาย ก่อนภาษี'); }
+  says('en pricing.faq.limit-a', TEXT.en['pricing.faq.limit-a'], 'usage allowance first, then the credits you hold');
+  says('th pricing.faq.limit-a', TEXT.th['pricing.faq.limit-a'], 'แล้วจึงใช้เครดิตที่คุณมีอยู่');
+});
+
+// Promises about time, money and visitor data that stand in more than one place: each row names a promise and the places it holds to it. A figure moved in a named place and a named passage that is gone both fail.
+// A figure as written, in digits or in a word this file knows. Another word is named as unknown, never read as another figure.
+const WORDS = { one: '1', seven: '7', หนึ่ง: '1' };
+const figure = (word, where) => /^\d+$/.test(word) ? word : WORDS[word] ?? assert.fail(`${named(where)} gives a number as "${word}", a word this test does not know: add it to WORDS`);
+
+test('a figure promised in more than one place is one figure in all of them', () => {
+  const P = 'PRIVACY.md', T = 'TERMS.md', S = 'SECURITY.md', A = 'governance/addresses.md', I = 'governance/incident-response.md';
+  const papers = ['governance/person-requests.md', 'governance/retention-deletion.md', A];
+  const text = where => /^(en|th) /.test(where) ? TEXT[where.slice(0, 2)][where.slice(3)] : read(where).replace(/\s+/g, ' ');
+  const rows = [
+    ['days to answer a request about personal data', [[P, /We answer within (\d+) days of receiving your request/g], [P, /เราตอบภายใน (\d+) วันนับจากวันที่ได้รับคำขอ/g], ...papers.map(f => [f, /"Your rights"[^;]{0,40} says within (\d+) days of receiving/g])]],
+    ['calendar months to answer it at the latest', [[P, /never later than (\w+) calendar months? after/g], [P, /ไม่ช้ากว่า(หนึ่ง|\S+?)เดือนปฏิทิน/g], ...papers.map(f => [f, /never later than (\w+) calendar months? after/g])]],
+    ['days evidence is kept after a matter closes', [[P, /until the matter is closed and (\d+) days after/g], [P, /จนกว่าเรื่องจะจบและต่ออีก (\d+) วัน/g], [T, /until the matter is closed and (\d+) days after/g], [T, /จนกว่าเรื่องจะจบและต่ออีก (\d+) วัน/g]]],
+    ['days the Worker\'s own log lines are kept', [[P, /own log lines, are kept for (\w+) days by default/g], ['en subprocessors.row1.retention', /own log lines, are kept for (\w+) days by default/g], ['th subprocessors.row1.retention', /เก็บไว้ (\d+) วันตามค่าเริ่มต้น/g], [I, /Workers Free plan, (\w+) days at most/g], [I, /Observability \| kept (\w+) days at most/g]]],
+    ['days of notice of a price rise', [[T, /at least \*\*(\d+) days' notice\*\*, by email/g], [T, /the day the (\d+) days' notice ends/g]]],
+    ['days of notice of a changed term, a refund rule included', [[T, /Kolwen gives \*\*(\d+) days' notice\*\* of a material change/g], [T, /"Changes to these Terms" sets, (\d+) days by email/g], [T, /"Changes to these Terms" กำหนด คือ (\d+) วัน ทางอีเมล/g]]],
+    ['days until a security report is acknowledged', [[S, /acknowledge a report within (\d+) days/g], [A, /acknowledged within (\d+) days/g]]],
+    ['days until it is assessed', [[S, /send an assessment within (\d+) days/g], [A, /assessed within (\d+) days/g]]],
+    ['days until it is disclosed at the latest', [[S, /at (\d+) days at most/g], [S, /still unfixed at (\d+) days/g], [S, /advisory at (\d+) days when no patch/g], [A, /disclosed at (\d+) days at most/g], ['governance/incident-response.md', /or at (\d+) days at most/g]]],
+    ['months a browser feature has been everywhere', [['en accessibility.prereq', /for at least (\d+) months/g], ['th accessibility.prereq', /อย่างน้อย (\d+) เดือน/g]]],
+  ];
+  const held = {};
+  for (const [promise, places] of rows) {
+    const given = {};
+    for (const [where, pattern] of places) {
+      const figures = [...(text(where) ?? '').matchAll(pattern)].map(m => figure(m[1], where));
+      assert.ok(figures.length > 0, `${named(where)} no longer gives the ${promise} (${pattern})`);
+      for (const f of figures) (given[f] ??= []).push(named(where));
+    }
+    assert.equal(Object.keys(given).length, 1, `one figure for the ${promise}: ${JSON.stringify(given)}`);
+    held[promise] = Object.keys(given)[0];
+  }
+  // Which limits start again after an absence is its own rule: the same set in both files, each one a limit that a step has.
+  const steps = ['acknowledged', 'assessed', 'disclosed at the latest'].map(step => held[rows.find(([p]) => p.endsWith(step))[0]]);
+  const [here, there] = [S, A].map(f => {
+    // only the figures that count from the first day back, never another number in the sentence (the length of an absence)
+    const counted = /\bthe (\d+(?: days?|-day)?(?: limits?)?(?:(?:,? and |, )(?:the )?\d+(?: days?|-day)?(?: limits?)?)*) count from the first day back/.exec(text(f))?.[1] ?? '';
+    const days = (counted.match(/\d+/g) ?? []).sort((a, b) => a - b);
+    assert.ok(days.length > 0, `${f} no longer says which limits start again after an absence`);
+    return days;
+  });
+  assert.deepEqual(there, here, `the limits that start again after an absence are one set in ${S} and ${A}`);
+  for (const d of here) assert.ok(steps.includes(d), `${d} days count from the first day back, and no step has that limit`);
+});
+
+// A rule without a figure: the sentence that carries it, in every place that gives it. A place that says something else fails by its name.
+test('a rule given in more than one place, or in two languages, stands in all of them', () => {
+  const at = where => /^(en|th) /.test(where) ? TEXT[where.slice(0, 2)][where.slice(3)] : read(where).replace(/^> ?/gm, '').replace(/\s+/g, ' ');
+  const T = 'TERMS.md', P = 'PRIVACY.md';
+  const rules = [
+    ['We tell you when we pause, and why.', [T]],
+    ['เราจะแจ้งให้คุณทราบเมื่อเราหยุด พร้อมเหตุผล', [T]],
+    ['cannot be moved to anyone else', [T, 'en pricing.buy.credits']],
+    ['Credits are never resold or transferred, with or without that authorisation.', [T]],
+    ['ส่วนเครดิตขายต่อหรือโอนไม่ได้ ไม่ว่าจะได้รับอนุญาตเช่นนั้นหรือไม่', [T]],
+    ['first the credit that has an expiry date, the nearest date first, then the credit that has none, the oldest purchase first.', [T]],
+    ['It uses the credit nearest its expiry date first. Credit with no expiry date is used after that, the oldest purchase first.', ['en pricing.faq.limit-a']],
+    ['เครดิตที่ใกล้หมดอายุที่สุดจะถูกใช้ก่อน', ['th pricing.faq.limit-a']],
+    ['The credits closest to expiry are used first.', ['en topup.terms.s3']],
+    ['no reply goes out unless the maintainer says so.', [P, 'en subprocessors.row6.purpose']],
+    ['No reply goes out unless the person in charge says so.', ['governance/person-requests.md']],
+    ['ไม่มีการตอบกลับใดส่งออกโดยที่ผู้ดูแลไม่ได้สั่ง', ['th subprocessors.row6.purpose']],
+    ['No decision about you is made by automated means alone.', [P]],
+    ['การตัดสินใจเกี่ยวกับคุณไม่มีเรื่องใดที่ทำด้วยวิธีอัตโนมัติเพียงอย่างเดียว', [P]],
+    ['There will be no advertising cookie and no advertising tracker.', [P]],
+    ['No advertising cookies, no advertising trackers, one necessary cookie so chat works.', [P]],
+    ['ไม่มีคุกกี้โฆษณา ไม่มีตัวติดตามเพื่อการโฆษณา', [P]],
+    ['is also published as a GitHub security advisory, unless its impact is limited or it reaches a niche configuration only.', ['SECURITY.md']],
+    ['for your name to be taken out; copies others have already made are not removed by this', ['SECURITY.md']],
+    ['for their name to be taken out of a credit; copies others have already made are not removed by this', ['governance/addresses.md']],
+    ['Contributions are accepted case by case, under a separate agreement.', ['CONTRIBUTING.md']],
+  ];
+  for (const [rule, places] of rules) for (const where of places) assert.ok((at(where) ?? '').toLowerCase().includes(rule.toLowerCase()), `${named(where)} no longer says: ${rule}`);
+  for (const path of WORKER_ROUTES) for (const f of [P, 'THREAT_MODEL.md', 'docs/DEPLOY.md']) says(f, read(f), path);
+  says(P, lineOf(P, 'invocation logs are switched on, Cloudflare Workers Logs will record'), `answers with code of ours (${WORKER_ROUTES.slice(0, -1).join(', ')} and ${WORKER_ROUTES.at(-1)}`);
+});
+
+// How long a price is held is not decided yet. What is held is that the places agree: all still open, or all the same number of months.
+test('how long a price is held reads the same in every place that gives it, open or set', () => {
+  const EN = /a live subscription keeps its old price for (?:some time at least; how long is not set yet|at least (\S+) months?)\./;
+  const TH = /การสมัครสมาชิกที่ยังมีผลอยู่จะยังใช้ราคาเดิมต่อไปอย่างน้อย(?:ระยะหนึ่ง ระยะเวลานั้นยังไม่ได้กำหนด| ?(\S+?) ?เดือน)/;
+  const TERMS = /An existing subscriber keeps the price they pay for at least \*\*(?:\[N months\]|(\S+) months?)\*\*, and no price rise takes effect before that hold ends\./;
+  const places = [['TERMS.md', TERMS, read('TERMS.md').replace(/\s+/g, ' ')], ...['pricing.lite.price-lock', 'pricing.tax-note', 'pricing.setting.keeps'].flatMap(k => [['en ' + k, EN, TEXT.en[k]], ['th ' + k, TH, TEXT.th[k]]])];
+  const given = {};
+  for (const [where, pattern, text] of places) {
+    const m = pattern.exec(text ?? '');
+    assert.ok(m, `${named(where)} no longer says how long a price is held`);
+    (given[m[1] === undefined ? 'not set yet' : figure(m[1], where)] ??= []).push(named(where));
+  }
+  assert.equal(Object.keys(given).length, 1, `how long a price is held is an open value, and all ${places.length} places move together: ${JSON.stringify(given)}`);
+});
+
+// The provider list gives periods that only the provider sets: nothing here can read the provider, so the two languages hold each other.
+test('every number of the provider list and of the accessibility statement is the same in English and Thai', () => {
+  const MONTHS = ['January มกราคม', 'February กุมภาพันธ์', 'March มีนาคม', 'April เมษายน', 'May พฤษภาคม', 'June มิถุนายน', 'July กรกฎาคม', 'August สิงหาคม', 'September กันยายน', 'October ตุลาคม', 'November พฤศจิกายน', 'December ธันวาคม'];
+  // A date is read as year, month and day in either writing, a Thai year as its common year; "seven" as 7.
+  const plain = s => MONTHS.reduce((t, m, i) => t.replace(new RegExp(`(\\d+) (?:${m.replace(' ', '|')}) (\\d{4})`, 'g'), (_, d, y) => `${y > 2400 ? y - 543 : y}-${String(i + 1).padStart(2, '0')}-${d.padStart(2, '0')}`), s.replace(/https?:\S+|\{[^}]*\}/g, '').replace(/\bseven\b/g, '7'));
+  // A period spelt in a word this test does not read would look like a missing figure, so it is named first.
+  const SPELT = { en: /\b(?:one|two|three|four|five|six|eight|nine|ten|eleven|twelve|fourteen|fifteen|twenty|thirty|sixty|ninety)(?=[ -](?:day|week|month|year|hour|minute)s?\b)/i, th: /(?:สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ[^ ]{0,4}?) ?(?=วัน|สัปดาห์|เดือน|ปี|ชั่วโมง|นาที)/ };
+  for (const key of Object.keys(TEXT.en).filter(k => /^(subprocessors|accessibility)\./.test(k))) {
+    const [en, th] = LANGS.map(l => {
+      const t = plain(TEXT[l][key]), spelt = SPELT[l].exec(t);
+      assert.equal(spelt, null, `${named(l + ' ' + key)} gives a number as "${spelt?.[0].trim()}", a word this test does not read: write it in digits or teach the test the word`);
+      return t.match(/\d+(?:[-.,]\d+)*/g) ?? [];
+    });
+    const order = String([...th].sort()) === String([...en].sort()) ? 'the same numbers as the English, only the order differs' : 'its numbers beside the English';
+    assert.deepEqual(th, en, `${named('th ' + key)}: ${order}`);
+  }
 });
